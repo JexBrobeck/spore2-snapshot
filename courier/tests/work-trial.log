@@ -1,0 +1,73 @@
+warning: in the working copy of 'BOARD.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'LEDGER.tsv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'TASKS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/codex/CLAUDE-R971.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/freebuff/CLAUDE-R972.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/gpt/CLAUDE-R970.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'relay.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'strata-lint.js', LF will be replaced by CRLF the next time Git touches it
+PASS one seat for both inboxes
+PASS same wake, two eligible seats
+PASS no owner or director reservations
+PASS manual Freebuff
+PASS exactly one start after remote confirmation
+PASS restart recovers winning record
+PASS one answer with correct pin and no repeat
+PASS 24 h boundary
+PASS unresolved suppresses recommendations
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-seat="sentinel"]').locator('summary')
+    - locator resolved to <summary>sentinel  ·  0 mail  ·  T90 claimed</summary>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="modal" id="relayModal">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="modal" id="relayModal">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    57 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="modal" id="relayModal">…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at run (<checkout>\courier\tests\work-trial.cjs:80:70) {
+  log: [
+    `  - waiting for locator('[data-seat="sentinel"]').locator('summary')`,
+    '    - locator resolved to <summary>sentinel  ·  0 mail  ·  T90 claimed</summary>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div class="modal" id="relayModal">…</div> intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div class="modal" id="relayModal">…</div> intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    57 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div class="modal" id="relayModal">…</div> intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}

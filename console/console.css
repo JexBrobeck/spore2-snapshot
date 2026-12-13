@@ -293,3 +293,10 @@ select {
 .relayRow pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px var(--mono); background: var(--bg); padding: 8px; border-radius: 6px; margin: 0 0 10px; }
 .relayRow .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .oneRelay { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+
+#workList { margin-bottom: 20px; }
+.seatWork { border-bottom: 1px solid var(--line); padding: 9px 4px; overflow-wrap: anywhere; }
+.seatWork summary { cursor: pointer; font-weight: 600; }
+.seatWork[open] { background: #10161e; padding: 10px; }
+.seatWork a { display: block; margin-top: 9px; color: #8ed9ec; }
+.seatWork p { margin: 9px 0 4px; }

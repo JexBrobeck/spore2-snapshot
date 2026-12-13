@@ -257,7 +257,7 @@
         td.addEventListener('click', function () { copyText('Team console says (' + (b.kind || 'note') + (b.time ? ' at ' + b.time : '') + '): ' + b.text, td); });
         acts.appendChild(td);
       }
-      if (b.kind === 'carry') {
+      if (b.kind === 'carry' && b.to !== 'freebuff') {
         if (b.message) {
           var full = el('button', 'btn small', 'Copy message');
           full.type = 'button'; full.dataset.label = 'Copy message';
@@ -325,7 +325,8 @@
       var n = grp.items.length, isDir = grp.to === 'claude';
       row.appendChild(el('div', 'who', isDir ? 'To the Director (Claude)' : 'To ' + grp.to + ' \u2014 ' + n + ' relay' + (n > 1 ? 's' : '')));
       row.appendChild(el('div', 'ids', isDir ? grp.items[0].text : grp.items.map(function (b) { return b.msgId; }).join(', ')));
-      var text = mailText(grp);
+      var manual = grp.to === 'freebuff';
+      var text = manual ? 'Use your own words each time. Remind Freebuff by hand.' : mailText(grp);
       row.appendChild(el('pre', null, text));
       var acts = el('div', 'acts');
       var c1 = el('button', 'btn small', isDir ? 'Copy "relay"' : (n > 1 ? 'Copy all ' + n + ' as one "You have mail"' : 'Copy "You have mail"')); c1.type = 'button'; c1.dataset.label = c1.textContent;
@@ -341,7 +342,7 @@
           .catch(function (e) { done.disabled = false; pushBanner('ack-failed', 'Marking sent failed: ' + e.message); });
       });
       if (isDir) done.textContent = 'Told the Director';
-      if (!isDir) grp.items.forEach(function (b) {   // each relay on its own line with its own Copy (owner request)
+      if (!isDir && !manual) grp.items.forEach(function (b) {   // each relay on its own line with its own Copy (owner request)
         var one = el('div', 'oneRelay');
         one.appendChild(el('span', 'ids', b.msgId));
         var c = el('button', 'btn ghost small', 'Copy this relay'); c.type = 'button'; c.dataset.label = c.textContent;
@@ -349,7 +350,7 @@
         one.appendChild(c);
         row.appendChild(one);
       });
-      acts.appendChild(c1); if (!isDir) acts.appendChild(c2); acts.appendChild(done);
+      if (!manual) { acts.appendChild(c1); if (!isDir) acts.appendChild(c2); } acts.appendChild(done);
       row.appendChild(acts);
       box.appendChild(row);
     });
@@ -448,7 +449,7 @@
       var mc = el('button', 'btn ghost small', 'Copy');
       mc.type = 'button'; mc.dataset.label = 'Copy';
       mc.addEventListener('click', function () { copyText(m.text || '', mc); });
-      head.appendChild(mc);
+      if (state.agent !== 'freebuff') head.appendChild(mc);
       d.appendChild(head);
       d.appendChild(el('pre', null, m.text || ''));
       box.appendChild(d);
@@ -486,16 +487,54 @@
           '\nResend the whole reply with only that fixed. Keep every other word, use only STRATA-002 verbs (NOTE, PASS, FAIL, FIND, FIX, CLOSE, AGREE and the rest on the page), and no markdown.';
         var rb = el('button', 'btn small', 'Copy "please resend" for ' + name); rb.type = 'button'; rb.dataset.label = rb.textContent;
         rb.addEventListener('click', function () { copyText(ask, rb); });
-        hint.appendChild(rb);
+        if (name !== 'freebuff') hint.appendChild(rb);
       }
     });
   }
 
   /* ---------- board ---------- */
 
+  function renderWork(work) {
+    var box = $('workList');
+    if (!work) { delete box.dataset.sig; clear(box).appendChild(el('p','hint','Waiting for the updated server.')); return; }
+    var sig = JSON.stringify([work.warnings,work.seats]);
+    if (box.dataset.sig !== sig) {
+      var expanded = Array.from(box.querySelectorAll('details[open]'),function (d) { return d.dataset.seat; });
+      clear(box); box.dataset.sig = sig;
+      box.appendChild(el('p','hint','Read mail first. Confirm your claim in the remote ledger before starting. Backup roles need a handoff.'));
+      work.warnings.forEach(function (w) { box.appendChild(el('p','err',w)); });
+      work.seats.forEach(function (s) {
+        var row = el('details','seatWork');
+        row.dataset.seat = s.name; row.open = expanded.indexOf(s.name) >= 0;
+        var title = s.name === 'astra' ? 'Astra · GPT + Codex' : s.name;
+        var next = s.next;
+        var status = [s.messages.length + ' mail'].concat(s.held.map(function (h) { return h.id + ' claimed'; }));
+        if (next) status.push((s.backup ? 'Backup ' : 'Next ') + next.id);
+        row.appendChild(el('summary',null,title + '  ·  ' + status.join('  ·  ')));
+        if (s.name === 'freebuff') row.appendChild(el('p','hint','Manual only. Write a fresh reminder each time.'));
+        s.messages.forEach(function (m) {
+          var a = el('a',null,m.state + ' · ' + m.id + ' from ' + m.from);
+          a.href = m.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.appendChild(a);
+        });
+        s.held.forEach(function (h) {
+          row.appendChild(el('p',null,'Resume ' + h.id + ' · ' + h.task.title));
+          row.appendChild(el('div','itemMeta',h.record + ' · expires ' + new Date(h.until).toLocaleString()));
+        });
+        if (next) {
+          row.appendChild(el('p',null,(s.backup ? 'Backup only · ' : 'Next eligible · ') + next.id + ' · ' + next.title));
+          row.appendChild(el('div','itemMeta',[next.can,next.notes].filter(Boolean).join(' · ')));
+        } else if (!work.warnings.length) row.appendChild(el('p','hint','No unclaimed task listed.'));
+        box.appendChild(row);
+      });
+      box.appendChild(el('p','hint syncStamp'));
+    }
+    box.querySelector('.syncStamp').textContent = work.synced ? 'Last sync ' + new Date(work.synced).toLocaleTimeString() : '';
+  }
+
   function renderBoard() {
     var box = clear($('board'));
     var b = state.board || {};
+    renderWork(b.work);
     var groups = (b.agents || []).filter(function (g) { return g.waiting && g.waiting.length; });
     if (!groups.length) box.appendChild(el('p', 'empty', 'No open items.'));
     groups.forEach(function (g) {
@@ -506,7 +545,7 @@
         var li = el('li');
         li.appendChild(el('div', 'itemId', w.id || '?'));
         li.appendChild(el('div', 'itemMeta', 'from ' + (w.from || '?') + (w.time ? ' · ' + w.time : '') + (w.held ? ' · information only: the agent reads it on its next relay, no need to carry' : '')));
-        if (w.link) {
+        if (w.link && g.name !== 'freebuff') {
           var bc = el('button', 'btn ghost small', 'Copy "You have mail"'); bc.type = 'button'; bc.dataset.label = bc.textContent;
           bc.addEventListener('click', function () { copyText('You have mail. Read it in full and reply in STRATA-002:\n' + w.link, bc); });
           li.appendChild(bc);
@@ -719,6 +758,7 @@
       state.board = r || {};
       renderBoard();
     }).catch(function (e) {
+      renderWork(null);
       clear($('board')).appendChild(el('p', 'err', 'Board failed: ' + e.message));
     });
   }

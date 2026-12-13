@@ -81,15 +81,30 @@ function status() {
     if (r.event === 'posted') posted.set(r.id + '>' + r.to, r);
     else if (r.event === 'withdrawn') withdrawn.add(r.id + '>' + r.to);   /* relay.js withdraw (CODEX-R15): a withdrawn message is never carried */
     else if (r.event === 'delivered') delivered.add(r.id + '>' + r.to);
-    else if (r.event === 'answered') answered.add(r.id);
+    else if (r.event === 'answered') answered.add(r.id + '>' + r.from);
   }
   const waiting = [], expecting = [];
   for (const [k, r] of posted) {
-    if (withdrawn.has(k)) continue;
+    if (withdrawn.has(k) || answered.has(k)) continue;
     if (!delivered.has(k)) waiting.push(r);
-    else if (!answered.has(r.id) && r.to !== 'owner' && !askNone(r)) expecting.push(r);
+    else if (r.to !== 'owner' && !askNone(r)) expecting.push(r);
   }
   return { waiting, expecting };
+}
+let lastSync = null;
+function workList(waiting, expecting) {
+  try {
+    const rows = ledger();
+    if (!lastSync || !rows.length) throw Error('No verified ledger sync yet');
+    const work = require('./work').work({
+      md: fs.readFileSync(path.join(REPO,'TASKS.md'),'utf8'), rows, names:AGENTS,
+      read:id=>fs.readFileSync(path.join(REPO,'inbox','claude',id+'.txt'),'utf8'),
+      mail:[...waiting,...expecting].map(r=>({id:r.id,from:r.from,to:recipient(r),
+        state:expecting.includes(r)?'Reply due':askNone(r)?'Read':'New',
+        link:RAW+'inbox/'+r.to+'/'+r.id+'.txt'}))
+    });
+    return {...work, synced:lastSync};
+  } catch (e) { return {warnings:['Work list unavailable. Check queue sync and TASKS.md.'],seats:[]}; }
 }
 function board() {
   const { waiting, expecting } = status();
@@ -100,7 +115,7 @@ function board() {
     if (w.length) agents.push({ name: a, waiting: w.map(r => ({ id: r.id, from: r.from, time: r.time.slice(11, 19), link: RAW + 'inbox/' + r.to + '/' + r.id + '.txt',
       held: askNone(r) && a !== 'owner' })) });   // information-only mail for a routine agent waits to ride along with its next real message (ABACUS-F30)
   }
-  return { agents, replyExpected: expecting.map(r => ({ id: r.id, from: r.from, to: recipient(r), time: r.time.slice(11, 19) })) };
+  return { agents, work:workList(waiting,expecting), replyExpected: expecting.map(r => ({ id: r.id, from: r.from, to: recipient(r), time: r.time.slice(11, 19) })) };
 }
 
 /* One carry banner per undelivered item. Acknowledging it records "delivered" (the Owner says: I pasted it). */
@@ -120,6 +135,10 @@ function carryBanners() {
     if (recipient(r) === r.to && LOCAL()[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted|running)/.test(hk[r.id + '>' + r.to]))) continue;   // the local agent has it
     if (askNone(r) && r.to !== 'owner') continue;   // information only: every agent now reads its whole inbox on its next relay, so nothing to carry
     if (r.to === 'owner') { add.push(['owner', `Message for you: ${r.id} from ${r.from}. Read it: ${RAW}inbox/owner/${r.id}.txt`, { id: r.id, to: r.to }]); continue; }
+    if (r.to === 'freebuff') {
+      add.push(['carry', 'Freebuff has ' + r.id + '. Write a fresh personal reminder by hand. Do not paste a template.', {id:r.id,to:r.to}]);
+      continue;
+    }
     const tail = recipient(r) === r.to && ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
     add.push(['carry', `Carry ${r.id} to ${recipient(r)}. Paste into the ${recipient(r)} chat: You have mail. Read it in full and reply in STRATA-002: ${RAW}inbox/${r.to}/${r.id}.txt${tail}`, { id: r.id, to: r.to, address: recipient(r) }]);
   }
@@ -133,7 +152,7 @@ function carryBanners() {
 /* ---------- automatic delivery through official local hooks (Abacus routines; see README) ----------
    COURIER_DATA/hooks.json, kept outside the repo: { "abacus": "http://127.0.0.1:8642/hooks/<token>" }.
    One POST per newly waiting message, never on a timer, never twice; 202 = accepted = delivered. */
-function hooks() { try { return JSON.parse(fs.readFileSync(path.join(DATA, 'hooks.json'), 'utf8')); } catch (e) { return {}; } }
+function hooks() { try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'hooks.json'), 'utf8')); delete o.freebuff; return o; } catch (e) { return {}; } }
 function okHook(u) { try { const x = new URL(u); return x.protocol === 'http:' && x.hostname === '127.0.0.1' && /^\/hooks\/[0-9a-f]{16,}$/.test(x.pathname); } catch (e) { return false; } }
 /* One run at a time per agent. Abacus drops a fire while the routine's previous run is still going, and a run is still
    finishing (push, clean-up) for a short while after its reply lands, so an agent is busy while its last fired message is
@@ -224,7 +243,7 @@ async function fireHooks() {
    One run per new message (never for ASK none), at most dailyCap runs a UTC day. The agent works in its own private
    checkout with file edits allowed and shell and web access denied, and its only output is .scout/reply.txt; the console
    checks that reply exactly like an Owner paste and publishes it through relay.js, so the agent never pushes anything. */
-function LOCALALL() { try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'local-agents.json'), 'utf8')); for (const k of Object.keys(o)) if (!AGENTS.includes(k) || !/^openrouter\/[A-Za-z0-9._\/:-]+$/.test(o[k].model || '')) delete o[k]; return o; } catch (e) { return {}; } }
+function LOCALALL() { try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'local-agents.json'), 'utf8')); for (const k of Object.keys(o)) if (k === 'freebuff' || !AGENTS.includes(k) || !/^openrouter\/[A-Za-z0-9._\/:-]+$/.test(o[k].model || '')) delete o[k]; return o; } catch (e) { return {}; } }
 function LOCAL() { const o = LOCALALL(); for (const k of Object.keys(o)) if (o[k].enabled === false) delete o[k]; return o; }   // a teammate on standby is listed but never run
 function poolCap() { try { return +JSON.parse(fs.readFileSync(path.join(DATA, 'local-agents.json'), 'utf8'))._poolCap || 0; } catch (e) { return 0; } }
 function poolRunsToday() { return Object.keys(S.localRuns || {}).reduce((n, a) => n + localRunsToday(a), 0); }
@@ -307,18 +326,20 @@ async function runLocal(agent, cfg, r, infos) {
 let busy = Promise.resolve();
 const serial = fn => (busy = busy.then(fn, fn));   // one git operation at a time (GPT-R47 F5)
 function sync() {
+  lastSync = null;
   const r = git(['fetch', '-q', '--prune', 'origin'], { ok: true });
   if (r.status !== 0) { banner('git', 'Cannot reach GitHub: ' + String(r.stderr).trim().slice(0, 160)); return false; }
   const ff = git(['merge', '-q', '--ff-only', 'origin/' + BRANCH], { ok: true });
   if (ff.status !== 0) { banner('git', 'The local queue has diverged from GitHub. Nothing was overwritten. Tell the Director.'); return false; }
   treeCheck();
+  lastSync = new Date().toISOString();
   carryBanners();
   setImmediate(fireHooks);
   return true;
 }
 /* The queue should hold only the tools, the ledger, the board and message files. Anything else was added outside relay.js. */
 function treeCheck() {
-  const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
+  const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|TASKS\.md|ROSTER\.md|relay-test\.cjs|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
   const posted = new Set(ledger().filter(r => r.event === 'posted').map(r => 'inbox/' + r.to + '/' + r.id + '.txt'));
   const files = git(['ls-files', '-z']).split('\0').filter(Boolean);
   const stray = files.filter(f => !ok(f));
@@ -452,7 +473,7 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time, carry }) => {
         const o = { id, kind, text, time };
         if (carry && kind === 'carry') { o.to = carry.address || carry.to; o.msgId = carry.id; o.link = RAW + 'inbox/' + carry.to + '/' + carry.id + '.txt'; o.self = ADAPTER[o.to] === 'self'; }
-        if (carry && kind === 'carry') { try { o.message = fs.readFileSync(path.join(REPO, 'inbox', carry.to, carry.id + '.txt'), 'utf8').replace(/\r\n/g, '\n').replace(/\n+$/, ''); } catch (e) {} }   // full relay for the Copy message button
+        if (carry && kind === 'carry' && carry.to !== 'freebuff') { try { o.message = fs.readFileSync(path.join(REPO, 'inbox', carry.to, carry.id + '.txt'), 'utf8').replace(/\r\n/g, '\n').replace(/\n+$/, ''); } catch (e) {} }   // full relay for the Copy message button
         return o;
       }));
       let m;
