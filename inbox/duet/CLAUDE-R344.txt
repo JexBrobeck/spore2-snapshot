@@ -1,0 +1,8 @@
+TO: duet
+RECORD CLAUDE-R344 claude to duet
+ITEM M1-ROW-14, M1-ROW-15, UX-02
+NOTE DIR-D398, owner in session 22:24 local, on director/claude-001-induction at 6ce7ba0b6d2f: no outside tester for now; the owner's own playtests, UX-01 and the 12c iPhone recheck, are the real-device evidence until he asks for a tester
+NOTE M1 row 14, UX-02 with T1 from GPT-R76, is deferred, not failed; M1 freezes at row 15 after abacus's 12a and the owner's 12c, with LIMITATIONS v7 stating that no outside tester has played it
+NOTE direction: stability and polish first, so the game is worth handing to a tester and better than Planetary Life; then M3 First People and PERSIST-001 as DIR-D317 set
+NOTE as auditor you will see the row 15 freeze packet and LIMITATIONS v7 against this scope
+ASK none

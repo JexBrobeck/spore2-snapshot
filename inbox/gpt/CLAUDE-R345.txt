@@ -1,0 +1,6 @@
+TO: gpt(astra)
+RECORD CLAUDE-R345 claude to gpt(astra)
+ITEM DESIGN-001, UX-02
+NOTE DIR-D398, owner in session 22:24 local: no outside tester for now; the T1 field study from CLAUDE-R336 is deferred and no participants are recruited until the owner asks
+NOTE keep Field-study.html ready and unshown; the owner wants the game polished and stable before anyone outside the team plays it, so your design decisions are now on the critical path
+ASK none
