@@ -1,5 +1,8 @@
 'use strict';
-/* SENTINEL-R72-F11, F14, F16 — the three save follow-ups the Director ordered first (CLAUDE-R364 part 2).
+/* SENTINEL-R72-F11, F14, F16 and SENTINEL-R73-F22, F23, F24 — the save follow-ups the Director ordered (CLAUDE-R364 part 2).
+   F22: the start screen's waiting note follows the hold while its panel is open.
+   F23: the warning claims only what is true of the store, that this tab did not overwrite the kept world.
+   F24: a record names its writer, so another tab's change is named and this tab's own change is silent.
    F11: an autosave that waits its turn in the queue must not commit after the hold went up.
    F14: a release of the hold is said where it happens, on a plain load and on a confirmed replacement alike.
    F16: the reason commitReplacement is given reaches a record, so the audit trail exists in the code.
@@ -28,6 +31,28 @@ module.exports = async (page, log) => {
     await delay(1600);
     const before = ident(await get('auto'));
     check('a world is in the autosave slot to protect', before !== 'none', before);
+
+    /* ---- F23 and F24: the warning's words, and who wrote the change. This runs first, on this page's first hold, so the
+       one warning the watch is allowed to say is the one these checks are about. ---- */
+    const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return true; await delay(250); } return false; };
+    makePartial(); await window.Saves.loadFrom('auto'); heal();      /* a hold is up, with a record to protect */
+    const held = await get('auto');
+    await delay(5200);                                              /* one watch tick: the held record becomes the baseline */
+    const before3 = msg();
+    /* this tab's own writer, a later order, the same time stamp and byte count: it must not be called another tab */
+    const own = Object.assign({}, held, { meta: Object.assign({}, held.meta, { seq: ((held.meta || {}).seq || 0) + 7 }) });
+    await window.__save.idb('readwrite', st => st.put(own, 'auto'));
+    const spokeOwn = await until(() => msg() !== before3, 6500);
+    check("F24 this tab's own write is not reported as another tab", !spokeOwn, { before: before3, after: msg() });
+    /* another writer, the same time stamp and the same byte count: the old identity could not see this at all */
+    const other = Object.assign({}, held, { meta: Object.assign({}, held.meta, { by: 'probe-other-tab', seq: 1 }) });
+    await window.__save.idb('readwrite', st => st.put(other, 'auto'));
+    const spokeOther = await until(() => msg() !== before3, 6500);
+    const t3 = msg();
+    check('F23 the warning says the kept autosave was not overwritten', spokeOther && /has not overwritten it/.test(t3) && !/written nothing/.test(t3), t3);
+    check('F24 a record with the held time stamp and byte count is seen when another writer wrote it', spokeOther && /another tab/.test(t3), t3);
+    check('F24 the warning names the world that changed', t3.indexOf(String(other.meta.planet)) >= 0 && t3.indexOf('year ' + other.meta.year) >= 0, t3);
+    await window.Saves.loadFrom('auto');                            /* a complete load releases the hold for the rest */
 
     /* ---- F11: a write that waits its turn must not commit after the hold went up ---- */
     /* only writes are slow, so the hold goes up (a fast read and a fast apply) long before the queued write's turn comes */
@@ -77,6 +102,26 @@ module.exports = async (page, log) => {
     check('the replacement ran while the hold was up', up3 === true, up3);
     check('F14 a confirmed replacement says that autosave is running again, and names itself', /Autosave is running again/.test(text2) && text2.indexOf(why) >= 0, text2);
     check('F16 the reason reaches a record', !!rec && rec.why === why && typeof rec.when === 'number' && rec.released === true, rec);
+
+    /* ---- F22: the start screen's waiting note follows the hold while its panel is open ---- */
+    let f22 = { hiddenWhileFree: null, visible: null, text: '' };
+    if (window.__startScreen && window.__startScreen.open) {
+      await window.Saves.loadFrom('auto');                 /* a complete load: nothing waits */
+      window.__startScreen.open();
+      await delay(250);
+      const p0 = document.getElementById('sthold');
+      f22.hiddenWhileFree = !!p0 && p0.hidden === true;
+      makePartial(); await window.Saves.loadFrom('auto'); heal();   /* a hold goes up while the panel stays open */
+      await delay(250);
+      const p1 = document.getElementById('sthold');
+      f22.visible = !!p1 && p1.hidden === false;
+      f22.text = p1 ? p1.textContent.trim() : '';
+      window.__startScreen.close();
+    }
+    check('F22 the start screen note follows the hold while its panel stays open',
+      f22.hiddenWhileFree === true && f22.visible === true && /saved world is waiting/.test(f22.text) && window.Saves.holding() === true,
+      { hiddenWhileFree: f22.hiddenWhileFree, visible: f22.visible, hold: window.Saves.holding(), text: f22.text });
+
     return out;
   });
   for (const r of rows) log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail === '' ? '' : ' — ' + r.detail));

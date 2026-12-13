@@ -28,8 +28,11 @@
           <select data-k="moons" aria-label="Orbit ${i + 1}: moons"><option value="0"${q.moons == 0 ? ' selected' : ''}>No moon</option><option value="1"${q.moons == 1 ? ' selected' : ''}>1 moon</option><option value="2"${q.moons == 2 ? ' selected' : ''}>2 moons</option></select></div>`).join('')}
         <div class="fr-slotbtns"><button type="button" data-slots="-1"${slots.length <= 1 ? ' disabled' : ''}>− Orbit</button><button type="button" data-slots="1"${slots.length >= 6 ? ' disabled' : ''}>+ Orbit</button></div>
         ${slots.some(q => q.size === 'big') ? '<p class="fr-perf">Big planets are slower to simulate on a phone.</p>' : ''}
-      </div>${window.Saves && Saves.holding && Saves.holding() ? '<p class="fr-perf">A saved world is waiting to be loaded. Starting a new game lets autosave replace it.</p>' : ''}<div class="fr-starfoot"><button type="button" data-act="back">Back</button><button type="button" data-act="loadworld">Load a world…</button><button type="button" data-act="start" class="go">Start</button></div></div>`;
+      </div><p class="fr-perf" id="sthold"${window.Saves && Saves.holding && Saves.holding() ? '' : ' hidden'}>A saved world is waiting to be loaded. Starting a new game lets autosave replace it.</p><div class="fr-starfoot"><button type="button" data-act="back">Back</button><button type="button" data-act="loadworld">Load a world…</button><button type="button" data-act="start" class="go">Start</button></div></div>`;
     }
+    /* SENTINEL-R73-F22: the note follows the hold while this panel is open. The panel is built once, so a hold that goes up
+       or comes down later must still be able to speak; it does, through Saves.onHold. */
+    function syncHold() { const p = $('sthold'); if (p) p.hidden = !(window.Saves && Saves.holding && Saves.holding()); }
     function orbitsSvg() { const n = slots.length; let s = '<circle cx="-30" cy="27" r="48" fill="#f5d02a"/>'; for (let i = 0; i < n; i++) { const x = 40 + i * (240 / Math.max(1, n - 1 || 1)); s += `<path d="M${x} 0 Q${x + 14} 27 ${x} 54" stroke="#c9b9a8" fill="none" stroke-width="1"/>`; const q = slots[i], r = q.size === 'small' ? 5 : q.size === 'big' ? 10 : 7.5; s += `<circle cx="${x + 6}" cy="27" r="${r}" fill="${q.type === 'water' ? '#4a8fd0' : '#b98a5a'}" stroke="${q.balanced ? '#7fe08a' : '#ff8a7a'}" stroke-width="1.6"/>`; for (let m = 0; m < q.moons; m++) s += `<circle cx="${x + 6 + r + 4}" cy="${27 - r - 2 + m * 8}" r="2" fill="#ddd"/>`; } return s; }
     ov.addEventListener('input', e => { if (e.target.id === 'stname') name = e.target.value; });
     ov.addEventListener('change', e => { const sl = e.target.closest('[data-slot]'); if (!sl) return; const q = slots[+sl.dataset.slot], k = e.target.dataset.k; q[k] = k === 'balanced' ? e.target.value === '1' : k === 'moons' ? +e.target.value : e.target.value; render(); });
@@ -47,6 +50,7 @@
     function close() { ov.hidden = true; try { localStorage.setItem('spore2.started', '1'); } catch (e) {} }
     window.__startScreen = { open, close };
     stage.appendChild(ov);
+    (function watchHold() { if (window.Saves && Saves.onHold) Saves.onHold(syncHold); else setTimeout(watchHold, 250); })();
     // a "New game…" button at the top of the Game panel
     const game = document.querySelector('[data-tabpanel="game"]'), box = document.createElement('div'); box.className = 'ctl';
     box.innerHTML = '<h2>New game</h2><p class="note">A new star system from the start screen: a random star or one you set up orbit by orbit.</p><div class="row"><button type="button" id="newgame">New game…</button></div>';
