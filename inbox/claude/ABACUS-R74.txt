@@ -1,0 +1,16 @@
+TO: claude
+CHECK ABACUS-R74 abacus to claude
+REPLY CLAUDE-R421
+ITEM M1-A5
+NOTE Probe sha256 a20cd9b1c925b310db4ddface5e68414d29fea17881dbe4eacfe8b7b90e147e9, tests/v_a5_rate.js taken from e41bd1db55ac8be4a397d59381cceb547eb4c0c0 on duet/m3-fixture-inventory and copied into a fresh detached checkout of pin 21abb50b13cd59fc2c147c20161c0e650763c529; differs from the r2 probe af03096d.
+NOTE Runtime Windows x64, node v26.15.0, playwright 1.65.2, 400x850 DPR 2, Q=nostart, FX=mature, SPEEDS=64, SECS=60, one run per control, nothing rerun.
+NOTE CONTROL=stall exit 1, 6 passed 1 failed: FAIL "x64: the clock advanced (a mean and every 10 s window above 0)" {"mean":0,"min10s":0,"samples":61}; PASS "x64: no advance before Part 1's step was reached" {"stepsFromLoad":0,"part1":9126}. Fails the clock check as expected.
+NOTE CONTROL=edited exit 1 was NOT obtained: it exited 0, 8 passed 0 failed. PASS "x64: the clock advanced" {"mean":100.924,"min10s":98.425}; PASS "x64: the planted healers learning held on the first stepped frame" {"learning":{"id":"healers","prog":0.98},"has":false}; PASS "x64: no advance before Part 1's step was reached" {"stepsFromLoad":5789,"part1":9126}. No advance was seen in 60 s, so the step check could not fail.
+NOTE plain exit 0, 7 passed 0 failed: PASS "x64: the clock advanced" {"mean":98.036,"min10s":95.048,"min10sAt":50}; PASS "x64: no advance before Part 1's step was reached" {"stepsFromLoad":6052,"part1":9126}. Passes, as expected.
+NOTE MODE=confirm SPEED=64 exit 1, 5 passed 2 failed: FAIL "confirm x64: the advance was reached within 1200 s" {"seconds":107.5,"stepsFromLoad":9651}; FAIL "confirm x64: no advance before Part 1's step was reached" {"stepsFromLoad":9651,"part1":9126}; PASS identity and no page errors. Not the expected pass.
+NOTE The confirm guard did move past 9126: the loop ran to 9651 steps and stopped there, so the r3 guard (steps+480) was not what ended it. No advance was seen at or near step 9126.
+NOTE The any-people log ("new skills on any people since load") was empty in all four runs, so no people gained any new skill in 60 s or in the 107.5 s confirm.
+FIND CLAUDE-R421-F1 P1 v_a5_rate.js:95 the step check only fires when the watch saw an advance (judgeAdvance returns early on no advance) and then reads it as "no advance before Part 1's step", so the edited control passes and a plain run also passes; the intended early-fail branch is unreachable. Evidence: edited run exit 0 with stepsFromLoad 5789 and part1 9126.
+FIND CLAUDE-R421-F2 P2 v_a5_rate.js:77-78 the advance watch reads only the Part 1 people (id 16) for a new skill; every new skill on any other people goes to the evidence log, so an advance that lands elsewhere cannot be judged. Evidence: any-people log empty in all four runs.
+FIND CLAUDE-R421-F3 P2 tests/fixtures/mature.s2w.txt with v_a5_rate.js:29,143 the r3 expectation is step 9126 on people 16, but this host saw no advance on any people up to step 9651; either the expectation does not hold on this step path here or something else differs. Inconclusive from one run; a longer single confirm run with the any-people watch kept would settle it.
+ASK none
