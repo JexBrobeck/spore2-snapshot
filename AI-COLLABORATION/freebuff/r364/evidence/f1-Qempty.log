@@ -1,0 +1,45 @@
+tile with a fruiting plant: {"k":5497,"c":0.7987760305404663,"id":7,"name":"Junglewood","stem":3,"spp":"Junglewood 0.80 | Belela 0.15"}
+PASS a land tile draws a plant that bears fruit {"k":5497,"c":0.7987760305404663,"id":7,"name":"Junglewood","stem":3,"spp":"Junglewood 0.80 | Belela 0.15"}
+side view at the start: {"view":"ground","phone":true,"traysShown":0,"sheet":false,"plants":7,"all":24,"canvas":[644,1397]}
+PASS the side view is on and draws plants {"view":"ground","phone":true,"traysShown":0,"sheet":false,"plants":7,"all":24,"canvas":[644,1397]}
+PASS no tray and no sheet sit over the side view at the start {"view":"ground","phone":true,"traysShown":0,"sheet":false,"plants":7,"all":24,"canvas":[644,1397]}
+the tree: {"i":2,"id":7,"name":"Junglewood","picture":true,"sway":0.0203,"crown":[594.5383268681068,877.6132794029154],"trunk":[594.5383268681068,930.1122582916136],"fruit":[622.037792000282,848.863838582914]}
+PASS the fruiting plant is in the tap list {"i":2,"id":7,"name":"Junglewood","picture":true,"sway":0.0203,"crown":[594.5383268681068,877.6132794029154],"trunk":[594.5383268681068,930.1122582916136],"fruit":[622.037792000282,848.863838582914]}
+tap on the crown centre (finger at {"x":397,"y":585,"onTop":"map"}): {"pick":{"kind":"plant","id":7},"open":true,"name":"Junglewood","box":[8,104,414,317],"traysShown":0}
+PASS the map is under the finger at the crown centre "map"
+PASS a tap on the crown centre picks this plant (Junglewood) {"kind":"plant","id":7}
+PASS a tap on the crown centre shows that plant's card {"card":"Junglewood","want":"Junglewood","box":[8,104,414,317]}
+PASS the card brings no tray over the field (crown centre) 0
+tap on the trunk (finger at {"x":397,"y":621,"onTop":"map"}): {"pick":{"kind":"plant","id":7},"open":true,"name":"Junglewood","box":[8,104,414,317],"traysShown":0}
+PASS the map is under the finger at the trunk "map"
+PASS a tap on the trunk picks this plant (Junglewood) {"kind":"plant","id":7}
+PASS a tap on the trunk shows that plant's card {"card":"Junglewood","want":"Junglewood","box":[8,104,414,317]}
+PASS the card brings no tray over the field (trunk) 0
+tap on the fruit (finger at {"x":415,"y":566,"onTop":"map"}): {"pick":{"kind":"plant","id":7},"open":true,"name":"Junglewood","box":[8,104,414,317],"traysShown":0}
+PASS the map is under the finger at the fruit "map"
+PASS a tap on the fruit picks this plant (Junglewood) {"kind":"plant","id":7}
+PASS a tap on the fruit shows that plant's card {"card":"Junglewood","want":"Junglewood","box":[8,104,414,317]}
+PASS the card brings no tray over the field (fruit) 0
+second tap on the crown with a card up (finger at {"x":397,"y":585,"onTop":"map"}): {"pick":{"kind":"plant","id":7},"open":true,"name":"Junglewood","box":[8,108,414,317],"traysShown":0}
+PASS the card leaves the foot of the screen free {"x":397,"y":585,"onTop":"map"}
+PASS a second tap with a card up still picks the same plant {"want":{"i":2,"id":7,"name":"Junglewood","picture":true,"sway":0.0203,"crown":[594.5383268681068,877.6132794029154],"trunk":[594.5383268681068,930.1122582916136],"fruit":[622.037792000282,848.863838582914]},"got":{"kind":"plant","id":7}}
+PASS and shows that plant's card {"card":"Junglewood","want":"Junglewood"}
+tap on empty sky: {"pick":null,"open":false,"name":"Junglewood","box":[0,0,0,0],"traysShown":0}
+PASS a tap on empty sky opens nothing {"pick":null,"open":false,"name":"Junglewood","box":[0,0,0,0],"traysShown":0}
+a 700 ms press on the trunk: {"pick":null,"open":false}
+PASS a press held 700 ms is not a tap (recorded limit) {"pick":null,"open":false}
+a tap that moves 12 px: {"pick":null,"open":false}
+PASS a tap that moves 12 px is not a tap (recorded limit) {"pick":null,"open":false}
+cover and gap around the frontmost plant (points in canvas pixels): {"front":[145,958],"gap":{"p":[205,796],"back":{"kind":"plant","id":7,"name":"Junglewood"}},"targetBehind":0,"targetCovered":0,"target":{"i":23,"id":7,"name":"Junglewood"}}
+tap where the frontmost plant covers another: {"pick":{"kind":"plant","id":7},"open":true,"name":"Junglewood","box":[8,108,414,317],"traysShown":0}
+PASS where a plant is painted in front, that plant wins {"at":{"x":97,"y":639,"onTop":"map"},"want":{"i":23,"id":7,"name":"Junglewood"},"card":"Junglewood","pick":{"kind":"plant","id":7}}
+tap through a gap in the tree, over the Junglewood: {"pick":{"kind":"plant","id":7},"open":true,"name":"Junglewood","box":[8,108,414,317],"traysShown":0}
+PASS a transparent gap lets the plant behind be hit {"want":{"kind":"plant","id":7,"name":"Junglewood"},"got":{"kind":"plant","id":7},"card":"Junglewood"}
+PASS the card shown is the plant behind the gap {"card":"Junglewood","want":"Junglewood"}
+the smallest plant that nothing covers: {"i":22,"id":22,"name":"Belela","r":236.6,"p":[539.9998348765074,1155.28520585025],"sway":-0.0499}
+tap on the small Belela (sway -0.0499): {"pick":{"kind":"plant","id":22},"open":true,"name":"Belela","box":[8,108,414,317],"traysShown":0}
+PASS a tap on the small plant picks it {"kind":"plant","id":22}
+PASS a tap on the small plant shows its card {"card":"Belela","want":"Belela","at":{"x":361,"y":771,"onTop":"map"}}
+27 passed, 0 failed, 0 skipped
+page errors: none
+runner: 27 passed, 0 failed (returned counts) — ok: every check passed

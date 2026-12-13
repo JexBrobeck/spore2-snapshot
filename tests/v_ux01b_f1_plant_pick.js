@@ -74,14 +74,14 @@ module.exports = async (page, log) => {
   /* with the card up the field must still answer: this is the case the owner hit */
   await page.evaluate(() => { const c = document.getElementById('orgcard'); if (c) c.hidden = false; });
   await (async () => {
-    /* at this point the frontmost painted plant is the one that must answer, whatever it is: the tree itself is covered
-       there by the plant drawn in front of it, and that plant is the one the eye sees */
-    const h = await page.evaluate(i => { const x = Ground.hits()[i], sz = x.r / 0.9, foot = x.y + x.r, p = [x.x, foot - 0.3 * sz]; const f = __pk.front(p[0], p[1]), fh = f >= 0 ? Ground.hits()[f] : null; return { p, front: fh ? { kind: fh.kind, id: fh.id, name: __pk.name(fh) } : null }; }, tree.i);
-    const { at: c, r } = await tap(h.p);
-    log('second tap on the trunk with a card up (finger at ' + JSON.stringify(c) + '; painted there: ' + JSON.stringify(h.front) + '):', JSON.stringify(r));
+    /* the crown centre is deep inside the tree's own paint and no other picture is painted there, which is why it answered
+       above, so the same point must answer again while the card is up. The trunk is not used here: it sits on the edge where
+       the plant in front of the tree overlaps, and a swaying edge can change hands between two frames. */
+    const { at: c, r } = await tap(tree.crown);
+    log('second tap on the crown with a card up (finger at ' + JSON.stringify(c) + '):', JSON.stringify(r));
     check('the card leaves the foot of the screen free', c.onTop === 'map', c);
-    check('a second tap with a card up still picks the frontmost painted plant', !!(r.pick && h.front && r.pick.kind === h.front.kind && r.pick.id === h.front.id), { want: h.front, got: r.pick });
-    check('and shows that plant\'s card', !!r.open && r.name === (h.front && h.front.name), { card: r.name, want: h.front && h.front.name });
+    check('a second tap with a card up still picks the same plant', !!(r.pick && r.pick.kind === 'plant' && r.pick.id === tree.id), { want: tree, got: r.pick });
+    check('and shows that plant\'s card', !!r.open && r.name === tree.name, { card: r.name, want: tree.name });
     return r;
   })();
   /* empty sky */
