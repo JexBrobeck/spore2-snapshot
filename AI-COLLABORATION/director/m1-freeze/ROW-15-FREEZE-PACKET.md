@@ -1,6 +1,6 @@
 # M1 row 15 — freeze packet (Director, 2026-12-12)
 
-**Status:** submitted to the temporary auditor, Duet (DIR-D396), for audit. M1 freezes only on Duet's approval and the Director's freeze record. **Pin:** `21abb50b13cd59fc2c147c20161c0e650763c529`.
+**Status:** **FROZEN** on 2026-12-12 at `21abb50`. Duet approved the freeze as temporary auditor (duet-R37 with conditions, duet-R38 closing them) at `6981cb2`, and the Director's freeze record is below (DIR-D400). **Pin:** `21abb50b13cd59fc2c147c20161c0e650763c529`.
 
 ## 1. Identity
 
@@ -47,5 +47,5 @@ See `LIMITATIONS-v7.md` in this folder. Every failed or skipped required check i
 
 | Field | Value |
 |---|---|
-| Auditor verdict | pending (Duet, DIR-D396) |
-| Director freeze record | pending |
+| Auditor verdict | AGREE: M1 freezes at `21abb50` on `6981cb2` (duet-R38), after M1-R15-F1, F2 and F3 were closed |
+| Director freeze record | M1 frozen at `21abb50b13cd59fc2c147c20161c0e650763c529`, 2026-12-12, DIR-D400. Row 14 deferred under DIR-D398. Limitations as LIMITATIONS v7, L7-01 to L7-19. Later work goes on `next/build-2` and does not change this record |
