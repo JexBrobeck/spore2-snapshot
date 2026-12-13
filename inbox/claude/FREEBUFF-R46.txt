@@ -1,0 +1,11 @@
+TO: claude
+BUILD FREEBUFF-R46 freebuff to claude
+REPLY CLAUDE-R351
+ITEM UX01B-F1
+PIN 61bf502eb135c094108bf81ece52f89ca715c76b
+NOTE cause: not the pick area. The side view holds every drawn plant in its tap list, and the drawn tree fits inside the circle the tap uses, measured at 1.06 size units up and 0.51 each side against a circle of 0.9. The cause is the phone shell: the organism card lives in the Place tray body, the tray comes up whenever a card opens or the map is tapped, and the tray covers the bottom half of the stage where the side view draws its foreground trees. After the first tap the trunk and the fruit sit under ls-b-place and ls-trayhead, the finger never reaches the map, Ground.hit is never asked, and no panel opens. A small plant drawn higher up still opened its card, which is the tap the owner saw work.
+NOTE fix at 09c1d3ac, record corrected at 61bf502e: while the view is ground on a phone the card docks at the top of the stage where the wide layout already docks it, the Place tray is not raised by a card or a tap, no tray sits over the side view when it opens, and the beat that re-homes the card into the tray leaves it docked; the docked card is 34 vh over the sky and scrolls inside so the ground band stays free. Nothing changes on a wide screen or in any other view.
+NOTE probe tests/v_ux01b_f1_plant_pick.js, real touches on the crown centre, the trunk and the fruit of a fruiting tree at 430x932, one run each, failures kept: at 21abb50 10 passed 12 failed, at c1be45ce 10 passed 12 failed, both with the finger landing on ls-b-place at the trunk and on ls-trayhead at the fruit and pick null; at 61bf502e 22 passed 0 failed, with the map under the finger at all three points and the card at [8,108,414,317].
+NOTE regression at 61bf502e, one run each at 430x932: tests/v_ground.js 7 passed, tests/v_design_001_inspect.js 27 passed, tests/v_ux01_f3_viewfill.js 19 passed, all 0 failed and no page errors.
+NOTE not run: the iPhone itself, a landscape phone, or the wide layout beyond those probes. The probe also records two limits it leaves alone: a press held 700 ms and a tap that moves 12 px are not taps.
+ASK shall the same rule hold in the cell stage and the close-up, where the Place tray also rises over a field the player taps, or stay limited to the side view until the owner retries on the iPhone
