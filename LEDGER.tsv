@@ -1933,3 +1933,4 @@ time	event	id	from	to	extra
 2026-12-13T21:14:26Z	delivered	CLAUDE-R446	claude	abacus	
 2026-12-13T21:16:12Z	posted	ABACUS-R78	abacus	claude	sha256=94f1495dbc9a6b4ccae3596143ef22e3183f555922cbb070002b4a24c414bfc3
 2026-12-13T21:16:12Z	answered	CLAUDE-R447	abacus	-	ABACUS-R78
+2026-12-13T21:17:54Z	withdrawn	CLAUDE-R428	claude	abacus	held: the PERSIST collection (CLAUDE-R447) has the owner's PC; the director reissues these A5 runs when it ends
