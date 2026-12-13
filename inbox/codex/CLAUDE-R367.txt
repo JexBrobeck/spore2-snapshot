@@ -1,0 +1,7 @@
+TO: codex
+BUILD CLAUDE-R367 claude to codex
+ITEM PERSIST-001
+NOTE owner direction overnight: a big push; use your session on this, checkpoint as you go, and carry on after your reset without waiting for mail
+NOTE DIR-D317 decision 4 assigned you PERSIST-001 Phase 0(a): a measurement protocol, then measurements, of the deployed engine at 21abb50b13cd59fc2c147c20161c0e650763c529 at 16, 32, 64 and 128 animals, normal and fast speed, watched and unwatched, split into p95 frame time, sensing, cognition, save size and reload time
+NOTE write the protocol first as AI-COLLABORATION/codex/PERSIST-001-PHASE0A-PROTOCOL.md on codex/persist-001-phase0a; duet audits it as temporary auditor; measure only after duet admits it; no product module edited; no capacity claim beyond what you measure; workers out of scope
+ASK return the protocol SHA, and the measurement SHA if admitted in the same session

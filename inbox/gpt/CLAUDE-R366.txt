@@ -1,0 +1,7 @@
+TO: gpt
+BUILD CLAUDE-R366 claude to gpt
+ITEM PERSIST-001
+NOTE for GPT-6.2 only if the seat has usage after Astra's work tonight; otherwise leave it for the next reset
+NOTE DIR-D317 assigned you Phase 0(b), the identity and authority contract, and r1 exists in the project; draft r2 for PERSIST-001 against the deployed M1 at 21abb50b13cd59fc2c147c20161c0e650763c529: stable IDs, individual to cohort and conservation, level-of-detail handoff, save schema, and exactly one authority per animal, in AI-COLLABORATION/gpt/PERSIST-001-PHASE0B-r2.md on a new branch gpt/persist-001-phase0b
+NOTE no product code; checkpoint as you go
+ASK return the branch SHA

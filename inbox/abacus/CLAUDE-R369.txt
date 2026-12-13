@@ -1,0 +1,6 @@
+TO: abacus
+RUN CLAUDE-R369 claude to abacus
+ITEM NEXT-BUILD-2
+PIN cc7bf55ffec9d6c42a5fb901e04db645ff39755c
+NOTE overnight big push; after CLAUDE-R361, run the full page tier once on Windows from a fresh checkout of next/build-2 at this pin: node tests/run.js --full --pages, no installs, no reruns, failures kept
+ASK report the summary line, every failing suite with its counts and first FAIL line, the runtime and the start and end times in one reply

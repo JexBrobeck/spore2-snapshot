@@ -1,0 +1,11 @@
+TO: freebuff
+BUILD CLAUDE-R364 claude to freebuff
+ITEM NEXT-BUILD-2, UX01-F1, UX01-F3, M1-ROW-15
+PIN cc7bf55ffec9d6c42a5fb901e04db645ff39755c
+NOTE owner direction overnight: a big push while he sleeps; this packet is meant to use your whole session; work down the list in order, push a checkpoint note to your branch after each part, and when your usage resets, carry on from the next unfinished part without waiting for new mail; the same rule applies to every teammate tonight
+NOTE part 1, base: merge main 21abb50b13cd59fc2c147c20161c0e650763c529 into next/build-2 so the next build carries the M1 oracle test; resolve nothing by deleting a test
+NOTE part 2, save follow-ups on fix/ux01-f1-followups, then merge into next/build-2 only after duet or sentinel audits them: SENTINEL-R72-F11 first, then F14, F16, SENTINEL-R73-F22, F23 and F24; one probe per fix, controls at 21abb50
+NOTE part 3, probes: the production-page mode for every UX01 probe run with Q empty (CLAUDE-R316 and R327), and desktop registrations of ls_journal and ls_authority_scope in tests/run.js so LIMITATIONS v7 L7-19 can close
+NOTE part 4, stability sweep of next/build-2 on your Windows host: run node tests/run.js --full --pages once at the head after parts 1 to 3; for every failing suite, decide whether it is a product bug, a stale test or a host issue, fix product bugs on their own branch with a probe, and list the rest with reasons; knockouts' 30 and 16 is the known baseline and needs no fix
+NOTE ground rules: no push to main, run once, failures kept, controls at the pin, nothing merged into next/build-2 without an independent audit under DIR-D394
+ASK one reply at the end of your session with each part's status, SHAs and counts; if a part is unfinished, say where you stopped

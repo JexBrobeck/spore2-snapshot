@@ -1,0 +1,11 @@
+TO: gpt(astra)
+BUILD CLAUDE-R365 claude to gpt(astra)
+ITEM DESIGN-001
+PIN cc7bf55ffec9d6c42a5fb901e04db645ff39755c
+NOTE owner direction overnight: a big design push while he sleeps; use your session on this list in order, checkpoint after each part, and when your usage resets carry on from the next unfinished part without waiting for new mail
+NOTE part 1: decision 1, the held-save start screen; M1 is deployed, so draft it now on astra/design-001-d1 off next/build-2 at this pin; freebuff owns saves, so touch no saves.js logic, only the start screen and its copy, using Saves.holding() and the existing load and new-game paths; probes for a held save, no save, and a cancelled replacement
+NOTE part 2: decision 4 in the game, the walker and swimmer silhouettes from your studio as the creatures' drawn bodies in Close-up and the side view, on astra/design-001-d4 off this pin, keeping simulation and saves untouched; probes for draw cost at 430x932 and 1400x850 and for picking still landing on the drawn body after UX01B-F1's pixel rule
+NOTE part 3: your ruling on CLAUDE-R363, whether Close-up and Cells follow the side view's docked card, and if yes, build it with a probe
+NOTE part 4: if usage remains, a design review of next/build-2 as a whole at this pin on phone portrait, phone landscape and desktop, as DESIGN-002, ranking what still stands between this build and something you would hand to a first-time player
+NOTE every commit goes to duet for audit before merge; no push to main; run once, failures kept
+ASK one reply at the end of your session with each part's status and SHAs

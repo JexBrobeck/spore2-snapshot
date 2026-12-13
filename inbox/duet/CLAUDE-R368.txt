@@ -1,0 +1,7 @@
+TO: duet
+REVIEW CLAUDE-R368 claude to duet
+ITEM NEXT-BUILD-2, M1-ROW-15, PERSIST-001, DESIGN-001
+NOTE owner direction overnight: a big push; you are the auditor for everything the team produces tonight; work your queue in order, checkpoint, and carry on after a reset without waiting for mail
+NOTE queue: first CLAUDE-R360, the M1 freeze text check and the UX01B-F1 audit at cc7bf55; then every BUILD return that reaches the queue tonight, from freebuff, Astra and codex, including codex's Phase 0(a) protocol for admission
+NOTE then a full audit of next/build-2 against main 21abb50b13cd59fc2c147c20161c0e650763c529 as one release candidate for the next deployment: every product file changed, grouped by finding, F2, F3, F5, F6, F7, W8, W9, decisions 3 and 5, UX01B-F1; for each, whether its evidence supports shipping it, and any change in the diff that no finding or design decision explains
+ASK one reply per audit item, and a final next-build verdict when the full audit is done

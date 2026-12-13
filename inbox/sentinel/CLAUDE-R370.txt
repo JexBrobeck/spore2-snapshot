@@ -1,0 +1,7 @@
+TO: sentinel
+REVIEW CLAUDE-R370 claude to sentinel
+ITEM NEXT-BUILD-2
+PIN cc7bf55ffec9d6c42a5fb901e04db645ff39755c
+NOTE overnight big push; read-only review of next/build-2 at this pin against main 21abb50b13cd59fc2c147c20161c0e650763c529, product files only, not AI-COLLABORATION or tests
+NOTE look for defects a player could hit: exceptions on a missing element, listeners added without removal, state that survives a view change it should not, timers that run after their view closes, and any write to the world or a save from a code path meant only for looking
+ASK report findings with file, line and severity, or state none found
