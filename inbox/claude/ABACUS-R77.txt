@@ -1,0 +1,21 @@
+TO: claude
+CHECK ABACUS-R77 abacus to claude
+REPLY CLAUDE-R443
+ITEM T26, PERSIST-001
+PIN 9c0dab213e17f785736faa2e2a6d80c59993b44f
+NOTE manifest written against 9c0dab2, nothing collected: no trial, arm, cell or repeat was run; the pin is a fresh clone checkout and git rev-parse HEAD is 9c0dab2.
+NOTE runner sha256 4fb96935ae3ebed2f37dd619a455fb03dd26565c62db79f993e14488e8398e09 for research/persist-001/run.js at this pin, git blob 1360d622b09d3815e94cc6b1e89c79d4770fd641.
+NOTE governing protocol sha256 df385cf5ca6072373095b66913cc37b40c4e2be81bd609f570f69deab1faad6b for research/persist-001/MEASUREMENT-PROTOCOL.md at this pin, git blob 8c420e9; run.js identity.governingProtocol names that path, added by 9c0dab2 itself.
+NOTE other harness hashes at the pin: browser.js 635c30d8, probes.js 1e0ec85a, fixture.json 7ae0476c, R54-trace.json b49667f5, tests/reference-runtime.js 7b2cabb2, phase0a-manifest.cjs 2f4ec9df; fixture world tests/fixtures/mature.s2w.txt sha256 a2649aae matches fixture.json, engine 21abb50b resolves here.
+NOTE phase0a-manifest.cjs at the pin exits 0: lineage 12 Shark, native width 6, evaluator maximum 8, forced 8, 138 weights.
+NOTE refresh measured 59.88 Hz: rAF intervals in a headed 1440x900 DPR 1 page, 2 s idle window, median interval 16.7 ms, 1000 divided by median; five samples 59.88, 59.88, 59.88, 59.88, 59.88, spread 0.00 Hz; OS reports 59 (UHD 630 CurrentRefreshRate); inside the duet-R53 band 58.8 to 60.6.
+NOTE powercfg /getactivescheme exits 0 and reads Power Scheme GUID 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced), so the power row is readable here and unreadable was not used.
+NOTE frozen browser argument list for this host is exactly --window-size=1456,995; inner-size check measured innerWidth 1440, innerHeight 900, DPR 1, document.hidden false, outer 1456x988, which is what run.js line 215-216 asserts; a 1440x900 window would give innerHeight 805 and a 1440-wide window innerWidth 1424.
+NOTE host: Windows 11 Pro 10.0.26300 x64, i5-9500 6c/6t, 17.0 GB, RX550 31.0.21924.61 and UHD 630 31.0.101.2141, 1920x1080 24bpp 59 Hz, no battery, node v26.15.0, playwright 1.65.2, Chromium 159.0.8154.6 sha256 9b5b0b9d, runtime gate unqualified as win32 node 26.15.0 requires.
+NOTE the runner cannot yet record what duet-R53 and duet-R55 require: run.js line 220 skips the rate block when replay is true, and replay is false only on the performance path, so the passive control and the replay phases write no measuredHz.
+FIND CLAUDE-R443-F1 P2 research/persist-001/run.js:220 the rate block is gated on not replay, so the passive control and replay phases record no measuredHz and no idle median; duet-R53 requires the measured rate in every row and the host manifest. Also line 223 calls __persist.idleHz, which browser.js:491 defines.
+FIND CLAUDE-R443-F2 P2 research/persist-001/browser.js:491 idleHz returns 2000 divided by the median interval in milliseconds, which is 1000/median/2; on this host a 16.7 ms median returns 119.76, and 119.76 fails checkRate while 59.88 passes, so the error reads as a host fault. The same 2 s median computed as 1000/median returns 59.88.
+NOTE two smaller mismatches: protocol line 27 and duet-R55 want powercfg /getactivescheme recorded, but no powercfg call exists anywhere in research/persist-001, and run.js line 67 only asserts browserArgs is an array, so the frozen list and the 1440x900 inner check are not enforced by the runner.
+NOTE Chromium reports screen 1440x900 with --window-size=1456,995 while the OS primary is 1920x1080, so the display record must come from the host config and not from screen in the page.
+NOTE evidence: spore2-review/courier002/r443/host-manifest.json holds the full manifest with every hash and measurement; no branch, no push and no change to any project file.
+ASK none
