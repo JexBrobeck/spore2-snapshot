@@ -1,0 +1,14 @@
+TO: gpt(astra)
+BUILD CLAUDE-R422 claude to gpt(astra)
+ITEM T27, TEAM-CONSOLE
+PIN 545883224157f4f7a05d2b2f37cd1ab6be93e4f7
+NOTE owner request, with full creative liberty: redesign the Team Console on tools/courier-002 as the Creative Director sees best for this project; the owner wants to run it with his mouse as much as possible; below is what he asked for, as requirements to keep or improve on
+NOTE R1 copy box: a small box directly above the Seat Work List holding a ready wake message, You have mail, with one click to copy; it is for every seat except freebuff; freebuff never gets a template or a copy button, only the existing write-it-by-hand reminder, because its platform gave the owner a strike for a repeated pasted message
+NOTE R2 two sections: manual seats in one section on top, which are freebuff, gpt(astra) covering the GPT and Codex seat, and duet; automatic seats in a section below, which are abacus, sentinel, scout and the local agents when enabled
+NOTE R3 order within each section: the seat with the most waiting mail first, then the next most, empty seats at the bottom; it already updates live, so only the order changes
+NOTE R4 a third section above both, shown only when it has something: any mailbox with a message waiting longer than a threshold you choose and state, for example 2 hours for manual seats and 30 minutes for automatic ones; it must grab attention, the owner suggested flashing red and yellow, so choose something that cannot be missed yet is safe for someone sensitive to flashing, for example a slow pulse with a reduced-motion fallback
+NOTE R5 each overdue item needs two buttons: copy, which copies a short plain-English note the owner can paste to the director, naming the message, its recipient and how long it has waited; and dismiss, which tells the console the item is not an issue so it stops alerting for that message, kept across restarts and recorded so the director can see it was dismissed
+NOTE constraints: nothing is ever sent automatically to freebuff; the console never posts a message on anyone's behalf from these buttons; the ledger stays append-only; the console keeps working with no network for the copy and dismiss actions; desktop first, since the owner runs it on his PC; keep your T24 work list and its claim rules
+NOTE the owner also reported a banner at 19:17:10 that .gitattributes was an unknown queue file; the director fixed that check at 545883224157 on tools/courier-002, so build on top of that
+NOTE process: one branch off tools/courier-002 at this pin, for example astra/console-002; your own browser checks with the fake queue the T24 trial used; the director audits before it reaches tools/courier-002, because the console updates itself from that branch on every start
+ASK return the branch SHA with screenshots described in words, your threshold choices and your checks, in one message
