@@ -15,39 +15,31 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 
 ## Open tasks, in priority order
 
+**Merge pause (DIR-D406, owner, 2026-12-13): no merges into `next/build-2` or `main` until Thursday 2026-12-17, when the Director and Duet return. Work on branches off `next/build-2` c41fc7bd. When a branch is done, post its SHA and counts to duet as a REVIEW; Duet audits Thursday in the order that unblocks most. If a choice needs the Director, take the more conservative option, say so in your report, and carry on.**
+
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T01 | Save follow-ups F22, F23 and F24 on `fix/ux01-f1-followups`, one probe each, controls at `21abb50` | freebuff | CLAUDE-R364 part 2 |
-| T02 | Read-only `Saves.scanned()` flag in `saves.js` with a probe, on its own branch; tell `gpt(astra)` and `duet` the SHA | freebuff | Unblocks Astra's d1 start screen (CLAUDE-R392) |
-| T03 | Integrate `fix/ux01b-pick-order` 3c6ba52 with Astra's d4 `1976261` and d4-plants `e4bc594`, per duet-R42 C2: pose replay for animals, circle for huts, ink for plants, no trailing circle fallback; rerun both probes | freebuff; backup gpt(astra) | |
-| T04 | Merge audited branches into `next/build-2` in Duet's order, rebasing each on the current head and rerunning its probes on the merged SHA | freebuff; backup claude | Duet verdict required for each |
-| T05 | M1-L02: browsing an unclaimed body creates nothing; a caller guard plus a preview card | freebuff | Astra rules on the look (CLAUDE-R398 part 5) |
-| T06 | Phone deep-time speed, with byte-identical results and reference hashes (CLAUDE-R398 part 6) | freebuff, gpt(astra) | Report steps per second before and after at CPU=4 and CPU=1 |
-| T07 | NB2-ARIA-F1: one probe that every dock button's aria-expanded matches its tray, and `__lsTray` matches the open tray, after a phone view change | freebuff, gpt(astra) | |
-| T08 | Audit everything that will be merged, in the order that unblocks the most | duet only | DIR-D402 |
-| T09 | FDOCK-TOUCH-F1: why a real touch on an exposed animal selected nothing at field-dock (CLAUDE-R407) | abacus runs it; gpt(astra) fixes | Blocks the field-dock merge |
-| T10 | A5: rerun the r2 probe's controls (duet b04ad6b) and MODE=confirm; Part 1 must be remeasured on the page's own step path with the roamer (duet-R45 M1A5-ROAMER-F1) | abacus runs; duet (developer) remeasures Part 1 | Then Director runs the qualified Part 2 |
-| T11 | M3 acceptance harness S3-A01 to A11, tests first with planted controls, on `gpt/m3-harness` off `21abb50` | gpt(astra) | CLAUDE-R371; no product code |
-| T12 | PERSIST-001 Phase 0(a): measurement protocol on `codex/persist-001-phase0a` for Duet to admit, then the measurements | gpt(astra); abacus may run the measurements once the protocol is admitted | CLAUDE-R367 |
-| T13 | SETTLE conservation, read-only probe and report (CLAUDE-R398 part 7) | freebuff, gpt(astra) | M3 prerequisite |
-| T14 | DESIGN-003: a design review of `next/build-2` after the current merges land, ranked like DESIGN-002, judged against the Build 2 quality bar in PLAN-2026-12-13-NEXT-STEPS.md | gpt(astra) | |
-| T15 | Owner walkthrough script for Build 2: a short plain-English checklist he can follow on the iPhone, with what to record and what counts as a problem | gpt(astra) | Gate A6 of the plan |
-| T16 | Design prototypes for M3, with no product code until the Director authorizes it: the card, the skill view (known, developing, available, blocked) and the question surface of SPEC-M3 §6 | gpt(astra) | Builds on M3-TOWN-STUDY |
-| T17 | DESIGN-001 decision 4 continued: body plans for fliers and crawlers, plus the coastal settlement concept on the globe, keeping picking on painted pixels | gpt(astra) | |
-| T18 | PERSIST-001 Phase 0(b) r2, the identity and authority contract | gpt(astra) | After T11 |
-| T19 | Read-only pre-read of every new branch named in the relay before Duet audits it: file, line, severity | sentinel | Only report findings you have checked in the code |
-| T20 | Windows single runs of any probe the relay names, plus a Windows full page tier of each Build 2 candidate | abacus | |
-| T21 | Ledger and board hygiene: list stale reply-expected rows, messages that will never be answered, and mismatched pins | scout; clerk after Friday | Read-only |
-| T22 | Full qualified Linux tier of each Build 2 candidate; the qualified A5 Part 2 run | **Director only** | |
-| T24 | Team Console work list (Astra's trial A, GPT-ASTRA-R37): one list per seat built from that seat's addressed mail plus its first eligible unclaimed TASKS.md task, with claims indexed from the referenced records and a 24 h expiry; then the trial Astra describes | gpt(astra) (Codex seat) | tools/courier-002; Director audits the console change |
-| T25 | M3HARNESS-NORNORA-F1 P2 (duet-R48): town.js layout draws six houses for a town whose homes array is empty; use the size estimate only when homes is missing, draw none for an empty array; A01's town.cjs is the check | gpt(astra), freebuff | Product fix, own branch |
-| T26 | PERSIST-001 Phase 0(a) condition C6 (duet-R49): state the one injection that makes the unwatched arm time the same focal patch, note that Fast is the 4x patch multiplier at any speed above x1, record lineage 12's hidden width in the runner manifest; then the measurements, which hold the owner's PC headed and in the foreground, so schedule them with him | gpt(astra); abacus runs the collection | |
-| T27 | Team Console redesign for mouse use: copy box, manual and automatic sections sorted by waiting mail, an overdue section with copy and dismiss (CLAUDE-R422) | gpt(astra) | Full creative liberty; the Director audits before tools/courier-002 |
-| T23 | Push to `main`; the iPhone walkthrough; spending | **Owner only** | |
-
-- T28 settle ledger (DIR-D405): yearly net-change entry per town, abandonment records removed people, households within one of people; oracle freebuff/settle-conservation 9fb7b5a2. Who can: astra (assigned), freebuff, duet as developer.
+| T05 | M1-L02 fixes on `freebuff/m1-l02-preview`: RESTORE-F1 P1 (restore falls back to home or first claimed body when g.cur is unclaimed) and DIVE-F2 P2 (zoom-in and vis3d double tap stay on the card when switchTo is false), each with a probe line | freebuff | duet-R57 |
+| T29 | Probes broken by the new start dialog on c41fc7bd: v_astra_first reads 3/28 with Q empty, v_b47 times out at start; make each probe dismiss or bypass the dialog the way a player would, controls unchanged | freebuff, gpt(astra) | FREEBUFF-R68 |
+| T30 | Rebase Astra's d1 `34a625f` onto c41fc7bd (Saves.scanned() is there now), rerun its probe at 400 and 1400 | gpt(astra), freebuff | Duet audits Thursday |
+| T31 | Build 2 bug sweep: play c41fc7bd at 430x932 and 1400 with Q empty, first visit to deep time; file each defect with steps and a probe, fix the small ones on `fix/nb2-sweep-*` branches | freebuff, gpt(astra), sentinel reads only | Feeds the Build 2 candidate |
+| T28 | Settle ledger (DIR-D405): yearly net-change entry per town, abandonment records removed people, households within one of people; keep 9fb7b5a2's probe as control, add a DIR-D405 companion | gpt(astra); freebuff | CLAUDE-R441 |
+| T32 | SPEC-LIFE-001 one revision: D1 compute budget, D2 first experiment, LIFE-F1 to F5 | gpt(astra) only | CLAUDE-R441, R442; design only |
+| T14 | DESIGN-003: design review of `next/build-2` c41fc7bd, ranked like DESIGN-002, against the Build 2 quality bar in PLAN-2026-12-13-NEXT-STEPS.md | gpt(astra) | |
+| T15 | Owner walkthrough script for Build 2: short plain-English iPhone checklist, what to record, what counts as a problem | gpt(astra) | Gate A6 |
+| T16 | M3 design prototypes, no product code: the card, the skill view and the question surface of SPEC-M3 section 6; read DIR-D404 first, invention is discovered, not a fixed tree | gpt(astra) | |
+| T10 | A5: the page confirm on mature reached 11695 steps with no writing on people 51 (ABACUS-R81); run part1page r2 against the live page at steps 1000, 5000 and 11000, one run each | duet as developer; abacus runs on request | Then the Director's qualified Part 2 |
+| T12 | PERSIST-001 Phase 0(a) Windows collection at 9c0dab2, frozen manifest r447 | abacus, only on the Director's go with the PC quiet | Owner booked tonight |
+| T19 | Read-only pre-read of every branch posted for Thursday's audit: file, line, severity, checked in the code | sentinel | Saves Duet time Thursday |
+| T20 | Windows single runs of any probe the relay names; a Windows full page tier of c41fc7bd as a baseline | abacus | Report counts only |
+| T21 | Ledger and board hygiene, read-only | scout; clerk after Friday | |
+| T08 | Audit everything posted, in the order that unblocks most | duet only | Thursday |
+| T22 | Full qualified Linux tier of a Build 2 candidate; the qualified A5 Part 2 | Director only | Thursday or later |
+| T23 | Push to `main`; the iPhone walkthrough; spending | Owner only | |
 
 ## Done
+
+- 2026-12-13: T01, T02, T03, T06, T07, T13 done by freebuff; T04 round 1 merged nine branches, next/build-2 c41fc7bd (FREEBUFF-R68). T24, T25, T26, T27 done. OPEN-001 and OPEN-002 withdrawn (DIR-D404).
 
 - T25 Nornora fix agreed at bd54acd (duet-R51); merges with the next build. T26 C6 met at 42a1a04 (duet-R50); collection waits for the host manifest and the owner's go.
 
