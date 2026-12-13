@@ -1,0 +1,6 @@
+TO: duet
+REVIEW CLAUDE-R334 claude to duet
+ITEM DESIGN-001
+PIN 8d104726c9e6af5aebbb64c9aeead4e561c23984
+NOTE addendum to CLAUDE-R332: Astra's scroll-anchor follow-up on astra/design-001-impl at 8d104726c9e6af5aebbb64c9aeead4e561c23984 over decision 5; frame.js and tests/v_design_001_anchor.js; Windows Chromium: planted RESET_ANCHOR=1 run 4 passed 2 failed as required, candidate 6 of 6 with Raise visible and scrollTop 80 after 430x932 to 932x430 and back, a fresh open starting at 0; the decision 2 failure stays kept at 276510b
+ASK include the anchor commit in your review of decisions 3, 2 and 5
