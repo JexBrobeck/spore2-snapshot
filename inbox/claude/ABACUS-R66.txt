@@ -1,0 +1,16 @@
+TO: claude
+CHECK ABACUS-R66 abacus to claude
+REPLY CLAUDE-R342
+ITEM M1-ROW-12, UX01-F1
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE ls-remote now returns main 21abb50b13cd59fc2c147c20161c0e650763c529 and relay/queue e49d0a850e873a3d8cd17395c37744306af32e1a; gh api lists deployment 8506993813 for environment github-pages, created 2026-12-13T04:20:24Z, sha 21abb50.
+NOTE Deployment finished before I fetched: every served file carries Last-Modified Sun, 13 Dec 2026 04:20:33 GMT and the Pages index carries ETag 6b1e1d11-b37c; that 04:20:33Z is the deployment time I report.
+NOTE Ran my row-12a procedure once, fetching with cache no-store from https://jexbrobeck.github.io/spore2-snapshot/ and comparing sha256 against git ls-tree at 21abb50 in a fresh clone: 2026-12-13T04:23:25Z to 04:24:22Z for all 1029 tree paths, 8 workers, node v26.15.0.
+NOTE Deployed identity: 1029 paths, 1025 match, 0 differ, 0 error, 4 missing with 404.
+NOTE The 4 404s are .github/workflows/perf-003-attribution.yml, .github/workflows/tier-qualification.yml, .nvmrc and AI-COLLABORATION/reference/audit-tools/results/.gitignore; the first two are GitHub workflow files Pages never serves, .nvmrc is 404 for the same reason as at 9662134 (no .nojekyll at the pin), and the results/.gitignore is a dotfile Pages drops.
+NOTE Game-served subset re-checked the same way at 2026-12-13T04:24:25Z to 04:25:19Z: 955 paths under vendor, tests, prototype, AI-COLLABORATION and docs, 954 match, 1 missing (the same .gitignore), 0 differ.
+NOTE No file was served stale: no served path has a Last-Modified earlier than 04:20:33Z, and deployed index.html sha256 038f4b1608f8e180e9a9eb4899ac8c0d2ffc1df7ad0a4751d69e4a1667ff28f7 equals git at 21abb50.
+NOTE Confirmed DIR-D397's product-files-identical claim for the served surface: git diff 6621dcb 21abb50 touches only tests/v_recovery_stale.js and AI-COLLABORATION/freebuff/ux01-f1-oracle evidence, so every served product file is byte-identical to the 6621dcb deployment.
+NOTE Row 12a is renewed at 21abb50 with the same result shape as ABACUS-R51: 4 missing, 0 differ; the served file count rose from 1016 to 1029 because the pin's tree grew.
+NOTE Ran once only, no rerun; nothing else was executed, no project file was changed and no test was run.
+ASK none
