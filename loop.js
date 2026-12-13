@@ -5,6 +5,20 @@
    The parts share one scope: they are classic scripts loaded in order by the page (see index.html, BOOT), so a name declared here is visible to the parts after it.
    The order is load-bearing: game, render, closeview, places, ui, input, powers, view, loop. */
 'use strict';
+  // Adapt the first advice to the controls in the current shell.
+  function firstHint(text) {
+    const phone = $('stage')?.classList.contains('ls-phone');
+    const time = phone ? 'Open Time. ' : '';
+    if (text.startsWith('Life is still in the sea.'))
+      return 'Tap a coast to see what lives there. ' + time + (playing ? '' : 'Press Play. ') + 'Watch the year change.';
+    if (text.startsWith('Plants are established'))
+      return 'Plants are here. Animals need plankton and oxygen. ' + time + 'For a longer wait, cycle Deep time to 1 million.';
+    if (text.startsWith('Animals live only in the sea.'))
+      return 'Animals live in the sea. Open ' + (phone ? 'Atlas' : 'Game') + ' and choose Close-up to watch one.';
+    if (text.startsWith('There is no life here.') && phone)
+      return 'No life yet. Open Experiment to explore ways to seed the sea.';
+    return text;
+  }
   // ---- main loop ----------------------------------------------------------
   /* BOOT-001: `frame` and `aTick` are declared before anything can read them. __sys() below closes over `frame`,
      and the initial UI calls on the next line ran ahead of the old declaration site, so a caller in that window
@@ -46,7 +60,7 @@
   function tick() {
     if (window.Clock && (!playing || view === 'battle' || view === 'cells' || view === 'close' || window.__saveHold)) Clock.idle(); /* (build 57) the planet also waits while a save is being written */ /* the planet waits: nothing is owed for this time */
     /* (build 53) pausing no longer finishes the year's waiting work early: that changed the future. Saves keep where the work stands (_jd). */
-    if (++aTick % 60 === 1 && !playing) { let a = ''; try { a = planet.advice(); } catch (e) {} if (a && $('advicetext').textContent !== a) $('advicetext').textContent = a; } /* the advice stays true while paused too (after a load, say) */
+    if (++aTick % 60 === 1 && !playing) { let a = ''; try { a = firstHint(planet.advice()); } catch (e) {} if (a && $('advicetext').textContent !== a) $('advicetext').textContent = a; } /* the advice stays true while paused too (after a load, say) */
     if (view === 'battle' && fight) { const now = performance.now(), dt = Math.min(0.1, (now - (fight.last || now)) / 1000) * (fastOn ? 6 : 2.5); fight.last = now; if (!fight.B.over) { for (let i = 0; i < 4; i++) Battle.step(fight.B, dt / 4); if (fight.B.over) battleDone(); } draw(); if (frame++ % 6 === 0) battleCard();
     } else if (playing && view === 'cells' && cellStage) { // the cell stage runs at the pace of a drop of water; the planet waits
       const now = performance.now(), dt = Math.min(0.1, (now - (cellStage.last || now)) / 1000) * (fastOn ? 4 : 1.5); cellStage.last = now; for (let i = 0; i < 4; i++) cellStage.step(dt / 4); draw(); if (frame++ % 6 === 0) cellsCard();
@@ -59,7 +73,7 @@
         if (q.p.geo > 100 && !q.easedFarm && q.animals.some(a => a.skills.farming)) { q.easedFarm = true; q.p.geo = 100; if (q === planet) { geoBtn(); $('clockmsg').textContent = `A people on ${b.name} has begun farming. The clock is now 100 years a step so their history is not skipped. Change it back any time.`; } }
         else if (!q.easedInd && q.animals.some(a => a.skills.industry)) { q.easedInd = true; q.p.geo = 0; if (q === planet) { geoBtn(); $('clockmsg').textContent = `A people on ${b.name} has industry and is burning fossil carbon. The clock is now one year a step so you can watch the air change.`; } } }
       if (frame % 30 === 0 && !fingerBusy()) noticeFight();
-      if (frame % 45 === 0 && !fingerBusy()) { let a = ''; try { a = planet.advice(); } catch (e) {} if (a && $('advicetext').textContent !== a) $('advicetext').textContent = a; }
+      if (frame % 45 === 0 && !fingerBusy()) { let a = ''; try { a = firstHint(planet.advice()); } catch (e) {} if (a && $('advicetext').textContent !== a) $('advicetext').textContent = a; }
       if (frame++ % 6 === 0 && !fingerBusy()) { readouts(); showProbe(); lineageList(); orgCard(); bankText(); peoples(); if (view === 'system' && frame % 30 === 1 && $('sysinfo')) $('sysinfo').innerHTML = sysCard(true); if (view === 'town' && frame % 60 === 1) townCard(); } // refresh the figures only: replacing buttons mid-tap would lose the tap
     }
     requestAnimationFrame(tick);

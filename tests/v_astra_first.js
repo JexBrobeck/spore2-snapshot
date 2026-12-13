@@ -1,0 +1,29 @@
+module.exports=async(page,log)=>{
+  let passed=0, failed=0;
+  const check=(name,ok,d='')=>{ok?passed++:failed++;log(ok?'PASS':'FAIL',name,JSON.stringify(d));};
+  const wait=ms=>page.waitForTimeout(ms);
+  await page.waitForFunction(()=>window.__lsShell&&window.__planet);
+  const click=async (sel,trial=false)=>{
+    try{await page.locator(sel).first().click({trial,timeout:1800});check(sel,true);await wait(220);}
+    catch(e){check(sel,false,e.message.slice(0,140));}
+  };
+  for(const [width,height] of [[430,932],[932,430],[1400,850]]){
+    await page.setViewportSize({width,height});await wait(600);
+    const phone=width<1000;
+    if(width===430)await click('#welcomeok');
+    await page.evaluate(()=>{__lsShell.setTray(null);if(playing)document.querySelector('#play').click()});
+    if(phone)for(const n of ['journal','experiment','time']){
+      await click('[data-dock="'+n+'"]');
+      check(width+' '+n,await page.evaluate(n=>__lsShell.openName()===n,n));
+      if(n!=='time')await page.evaluate(()=>__lsShell.setTray(null));
+    }
+    await click('#play');
+    check(width+' play',await page.evaluate(()=>playing));
+    await click('#frdt',true);
+    await page.evaluate(()=>__lsShell.setTray(null));
+    await click(phone?'[data-dock="atlas"]':'.fr-icon[data-tab="game"]');
+    await click('#views [data-v="close"]',true);
+    await page.evaluate(()=>__lsShell.setTray(null));
+  }
+  return {passed,failed};
+};
