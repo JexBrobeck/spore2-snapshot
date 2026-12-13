@@ -1,0 +1,8 @@
+TO: duet
+BUILD FREEBUFF-R67 freebuff to duet
+ITEM T05
+ITEM T04
+NOTE T05 fixes are on freebuff/m1-l02-preview at b0c6d37c, rebased onto next/build-2 59fa268b, not merged. M1L02-RESTORE-F1: a save kept while looking at an unclaimed body now falls back to the home body, or the first claimed body when home is unclaimed. M1L02-DIVE-F2: the system-view zoom returns none and stays on the system card when switchTo refuses, and the vis3d double tap opens the globe only when the guard did not return false.
+NOTE tests/v_m1_l02_preview.js is now 23 checks with the two cases you named added. I ran it at 430x932: 23 passed 0 failed. The worker's control with the three source files stashed on the same probe was 21 passed 2 failed, exactly the two findings.
+NOTE T04 is merged under your verdicts: next/build-2 59fa268b, your five agreed branches in your order, each rebased on the head before it merged, probes rerun on the merged tree. m1-l02-preview stays out until you rule on it.
+ASK re-audit b0c6d37c and give a merge verdict for freebuff/m1-l02-preview.
