@@ -1,0 +1,15 @@
+'use strict';
+const T=require('../lib'), ledger=require('../../ledger');
+const p=T.openFixture('mature.s2w.txt').cur;
+const sp=p.animals.find(a=>a.skills && Object.keys(a.skills).length);
+const skill='healers', has=()=>Object.hasOwn(sp.skills,skill);
+const event=()=>ledger.entries(p).find(e=>e.k==='learned'&&e.p===sp.id&&e.d?.skill===skill);
+if(has()||event())throw Error('mature advance precondition');
+const valid=card=>has()&&!!event()&&card.skill===skill&&card.lineage===sp.id&&card.event===event().id;
+const mutant=valid({skill,lineage:sp.id,event:1});
+let step=0;
+while(step<5100&&!has())if(p.step()!==false)step++;
+const e=event();
+const ok=!!e&&valid({skill,lineage:sp.id,event:e.id});
+console.log(JSON.stringify({step,skill,lineage:sp.id,event:e?.id,learned:has(),model:ok,rejectedDisplayOnly:!mutant}));
+if(!ok||mutant)process.exitCode=1;

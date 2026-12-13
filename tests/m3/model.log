@@ -1,0 +1,20 @@
+3 PASS autonomous year {"n":68,"calls":2,"eligible":true,"progress":true}
+3 PASS reject suppressed annual {"n":68,"calls":2,"eligible":true,"progress":false}
+4 PASS follow preserves settlement records ""
+4 PASS reject population creation ""
+5 PASS known takes precedence ""
+5 PASS low grasp capability contrast {"state":"blocked","why":["needs hands, grasping arms, a trunk or a grasping tail"],"loss":null}
+5 PASS eligible ""
+5 PASS developing ""
+8 PASS browse [true,true]
+8 PASS write [false,false]
+8 PASS spoken [false,false]
+9 PASS allowed writes only ""
+9 PASS re-represented repeat ""
+9 PASS matched annual 1 {"n":68,"calls":2,"eligible":true,"progress":true}
+9 PASS repeat after reload ""
+9 PASS reject duplicate after reload ""
+9 PASS matched annual 2 {"n":46,"calls":1,"eligible":true,"progress":true}
+9 PASS matched annual 3 {"n":48,"calls":1,"eligible":true,"progress":true}
+9 PASS refusal is inert ""
+9 PASS reject RNG draw ""
