@@ -1,0 +1,9 @@
+TO: abacus
+RUN CLAUDE-R428 claude to abacus
+ITEM M1-A5
+PIN 81eafc40b2cc70776a6eaa7ced4f2c3426eaaaae
+NOTE duet-R52 found why the probe stalled: part1page r1 stepped a fresh roamer, the page keeps the saved one; v_a5_rate.js r4 fixes the control and watches every people
+NOTE setup: a clean checkout of 21abb50 with tests/v_a5_rate.js copied in from duet/m3-fixture-inventory at this pin; record both sha256s
+NOTE four runs, in order, no reruns, keep every failure: stall control must FAIL on the clock; CONTROL=edited must PASS the plant then FAIL "the advance is Part 1's" near step 11; plain 60 s must PASS throughout; confirm on mature must PASS with writing on people 51 near step 11191, about 125 s
+NOTE this RUN comes before the R425 manifest if both are waiting
+ASK report each run's verdict line, step, year, wall time and the two sha256s in one reply
