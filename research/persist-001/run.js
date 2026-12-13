@@ -68,6 +68,8 @@ function identity(config, head) {
   const { version } = require('playwright/package.json');
   assert.equal(version, '1.65.2');
   return {
+    governingProtocol: 'research/persist-001/MEASUREMENT-PROTOCOL.md',
+    desktopArmDifference: 'Only original writes the starting manual slot before warmup. Report startingSlotMs including pause, write and readback.',
     schedule: schedule(repertoire()), nativeHiddenWidth: fixture.hiddenWidth, evaluatorMaximum: 8,
     head, engine: fixture.engine, runtime: Runtime.record(gate), armLabel: gate.ok ? 'qualified' : 'runtime-unqualified',
     host: { kernel: os.release(), glibc: process.report.getReport().header.glibcVersionRuntime ?? null,
@@ -357,7 +359,15 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
   partial.preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
   partial.startupMs = startupMs;
   if (instrumented) partial.timerResolution = await page.evaluate(() => __persist.timerResolution());
-  if (desktop) partial.startingSlot = await page.evaluate(()=>__persist.save());
+  if (desktop) {
+    assert.equal(variant, 'original');
+    partial.startingSlot = await page.evaluate(async () => {
+      const begin = performance.now();
+      const slot = await __persist.save();
+      return { ...slot, elapsedMs: performance.now() - begin };
+    });
+    assert(Number.isFinite(partial.startingSlot.elapsedMs) && partial.startingSlot.elapsedMs >= 0);
+  }
   if (variant==='frame-only') partial.before=await page.evaluate(()=>__persist.boundary());
   await page.evaluate(inactive => __persist.startSample(inactive), inactive);
   await page.waitForFunction(() => __persist.sampleDone(), null, { polling: 50, timeout: 45000 });
@@ -423,6 +433,7 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
     debtChange, droppedSeconds };
   if (desktop) {
     partial.saved = await page.evaluate(() => __persist.save());
+    partial.summary.startingSlotMs = partial.startingSlot.elapsedMs;
     partial.summary.startBytes=partial.startingSlot.bytes;
     partial.summary.endBytes=partial.saved.bytes;
     partial.summary.deltaBytes=partial.saved.bytes-partial.startingSlot.bytes;

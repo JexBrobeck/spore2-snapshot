@@ -42,3 +42,9 @@ Desktop amendment under duet-R54 supersedes the exact 60 Hz requirement. Keep OS
 Publish one row per host, arm, cell, seed and repeat plus raw intervals, workload traces, invalid reasons, environment receipts, controls, checkpoint digests and commands. For each cell give valid and attempted counts, median and worst run p95, throughput and save/reload distributions. Never pool hosts. Record unavailable channels explicitly. Failed attribution does not establish a frame failure.
 
 Only the four 16-animal Windows cells have a preregistered desktop screen. Require all nine valid repetitions per cell, both hosts pure, and the reference timing-effect and throughput gates. For each cell median run p95 must be at most 20 ms, worst at most 25 ms and every repetition at most 5% over 33.33 ms. Missing validation makes the affected result inconclusive. Report larger cells descriptively. No inference to persistent-agent budgets, other hardware or unmeasured animals. Submit any changes prospectively for renewed review.
+
+## Collection record under duet-R56
+
+This branch's research/persist-001/MEASUREMENT-PROTOCOL.md governs collection, including the fresh registered zero-visit Roamer amendment. The codex protocol at 42a1a04 is historical where the two differ. Cite the governing file and runner SHA in the first collection record.
+
+Report the desktop original arm's extra pre-warmup IndexedDB save explicitly. startingSlotMs measures elapsed in-page time from entry to the paused save through slot readback, including settling frames. It is neither pure disk latency nor part of the frame sample. Preserve it per trial and report median and maximum by cell. Other arms have no starting write. Do not impute zero or treat the original comparison as differing by instrumentation alone.
