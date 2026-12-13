@@ -395,8 +395,24 @@
       else for (let b = 0; b < nb; b++) { const side = b % 2 ? 1 : -1, fy = ty * (0.5 + 0.1 * Math.floor(b / 2) + 0.12 * (b === 0 ? 0 : 1)), spread = 0.35 + 0.28 * Math.floor(b / 2) * 0.5; lim(tx * (fy / ty) , fy, -1.57 + side * (0.7 + 0.1 * b), H * (0.28 + 0.06 * (4 - b)), Math.max(0.8, tw * 0.55), nb >= 4 ? 1 : 0); }
       if (nb >= 4) tips.push([tx, ty]);
     }
-    if (!bare && L.leaves > 0 && L.stem > 1) { g.fillStyle = rgb(lc, -0.25); g.globalAlpha = 0.4; for (const [x, y] of tips) { g.beginPath(); g.arc(x, y - lr * 0.8, lr * 2.2, 0, 7); g.fill(); } g.globalAlpha = 1; }
-    if (!bare && L.leaves > 0) for (const [x, y] of tips) { const n = L.leaves === 1 ? 7 : lt === 'needle' ? 11 : 7; for (let i = 0; i < n; i++) { const a = -1.57 + (i - (n - 1) / 2) * (lt === 'needle' ? 0.35 : 0.7) + (rnd() - 0.5) * 0.4 + sw * 0.08; leaf(g, lt, x, y, a, lr * (0.85 + 0.4 * rnd()), lc, (rnd() - 0.5) * 0.3); } }
+    // Ground sprite only. Folded blades fan from each recorded branch tip.
+    const folded = o.studio && !bare && type === 'broad' && L.leaves >= 2 && L.stem >= 2;
+    if (folded) for (const [x,y] of tips) {
+      for (let i=0; i<9; i++) {
+        const a = (i-4)*.54 + (rnd()-.5)*.22, r = lr*(1.45+rnd()*.86);
+        g.save(); g.translate(x,y); g.rotate(a);
+        const light = .1 - Math.abs(a)*.1 + (i%2)*.1;
+        for (const side of [-1,1]) {
+          g.fillStyle = rgb(lc,light-side*.14);
+          g.beginPath(); g.moveTo(0,0);
+          g.quadraticCurveTo(side*r*.53,-r*.48,0,-r);
+          g.lineTo(0,0); g.fill();
+        }
+        g.restore();
+      }
+    }
+    if (!folded && !bare && L.leaves > 0 && L.stem > 1) { g.fillStyle = rgb(lc, -0.25); g.globalAlpha = 0.4; for (const [x, y] of tips) { g.beginPath(); g.arc(x, y - lr * 0.8, lr * 2.2, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    if (!folded && !bare && L.leaves > 0) for (const [x, y] of tips) { const n = L.leaves === 1 ? 7 : lt === 'needle' ? 11 : 7; for (let i = 0; i < n; i++) { const a = -1.57 + (i - (n - 1) / 2) * (lt === 'needle' ? 0.35 : 0.7) + (rnd() - 0.5) * 0.4 + sw * 0.08; leaf(g, lt, x, y, a, lr * (0.85 + 0.4 * rnd()), lc, (rnd() - 0.5) * 0.3); } }
     if (!bare) for (const [x, y] of tips) bearing(g, L.repro, x, y - lr * 0.6, lr * 2, col, rnd, S);
     g.restore();
   }
@@ -425,7 +441,20 @@
     if (L.cap === 0) { g.fillStyle = rgb(tone, 0.1); g.beginPath(); g.ellipse(0, -s * 0.015, s * 0.07 + CW, s * 0.025, 0, 0, 7); g.fill(); if (L.stalk) { g.strokeStyle = rgb(tone, 0.4); g.lineWidth = Math.max(1, s * 0.015); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -SH); g.stroke(); g.fillStyle = rgb(tone, 0.5); g.beginPath(); g.arc(0, -SH, Math.max(1.5, s * 0.02), 0, 7); g.fill(); } g.restore(); return; }
     const sw = Math.max(1.5, s * (0.02 + 0.015 * L.stalk)); if (L.stalk) { g.fillStyle = rgb(tone, 0.5); g.strokeStyle = rgb(tone, -0.1); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-sw, 0); g.lineTo(-sw * 0.7, -SH); g.lineTo(sw * 0.7, -SH); g.lineTo(sw, 0); g.closePath(); g.fill(); g.stroke(); }
     const cy = -SH; g.fillStyle = rgb(tone, 0); g.strokeStyle = rgb(tone, -0.4); g.lineWidth = 0.9;
-    if (L.cap === 3) { g.strokeStyle = 'rgba(245,235,215,.8)'; g.lineWidth = 0.7; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * CW * 0.2, cy); g.lineTo(i * CW * 0.12, cy + CH * 0.7); g.stroke(); } g.strokeStyle = rgb(tone, -0.4); g.lineWidth = 0.9; }
+    if (o.studio && L.cap === 3) {
+      // A foreshortened underside, with radial gills converging at the stalk.
+      g.fillStyle = rgb(tone,-.45);
+      g.beginPath(); g.ellipse(0,cy,CW,CH*.92,0,0,Math.PI*2); g.fill();
+      g.strokeStyle = '#ffe1ad'; g.lineWidth = Math.max(.55,CW*.045);
+      for (let i=1;i<14;i++) {
+        const a = Math.PI*i/14;
+        g.beginPath(); g.moveTo(Math.cos(a)*sw*.6,cy);
+        g.lineTo(Math.cos(a)*CW*.96,cy+Math.sin(a)*CH*.88); g.stroke();
+      }
+      const sheen = g.createLinearGradient(-CW,cy-CH,CW,cy);
+      sheen.addColorStop(0,rgb(tone,.36)); sheen.addColorStop(.44,rgb(tone,.07)); sheen.addColorStop(1,rgb(tone,-.3));
+      g.fillStyle = sheen; g.strokeStyle = rgb(tone,-.35); g.lineWidth = .65;
+    } else if (L.cap === 3) { g.strokeStyle = 'rgba(245,235,215,.8)'; g.lineWidth = 0.7; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * CW * 0.2, cy); g.lineTo(i * CW * 0.12, cy + CH * 0.7); g.stroke(); } g.strokeStyle = rgb(tone, -0.4); g.lineWidth = 0.9; }
     g.beginPath(); g.moveTo(-CW, cy); g.quadraticCurveTo(-CW * 0.8, cy - CH * 2.2, 0, cy - CH * 2); g.quadraticCurveTo(CW * 0.8, cy - CH * 2.2, CW, cy); g.quadraticCurveTo(0, cy + CH * 0.5, -CW, cy); g.fill(); g.stroke();
     if (mode === 'para') { g.fillStyle = 'rgba(255,245,230,.9)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc((rnd() - 0.5) * CW * 1.1, cy - CH * (0.5 + rnd()), Math.max(0.8, CW * 0.07), 0, 7); g.fill(); } }
     g.restore();
