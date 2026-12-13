@@ -1,0 +1,318 @@
+{
+  "classification": "headless correctness only",
+  "seed": 17011,
+  "count": 16,
+  "speed": 16,
+  "traces": [
+    {
+      "arm": "original",
+      "path": "close",
+      "widths": {
+        "native": 6,
+        "maximum": 8,
+        "spawned": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "initial": "4f90df52ddcfd282f76a2102e3aed5258e5413daafa5dadcd6b0d16d4205e6c1",
+      "steps": 384,
+      "main": [
+        [
+          0,
+          "4f90df52ddcfd282f76a2102e3aed5258e5413daafa5dadcd6b0d16d4205e6c1"
+        ],
+        [
+          1,
+          "5faa89fa69386b6775906e609a1d680c0ee69b2f325a84b8b5def2bdc854c7c7"
+        ],
+        [
+          16,
+          "9e7193110c6ca8ade4578fec9616661695a067d6f2079b9c59f5b06be33dd7cd"
+        ],
+        [
+          32,
+          "02b2c26ed94262aec6fee8972e817ddd980c82ffb24fd402ee9426e7601f5823"
+        ],
+        [
+          48,
+          "d93c9deca61ef4d3e09945fad5d1b1f40494a5ae1051f2d8cc0da3299c8ad108"
+        ],
+        [
+          64,
+          "d9af2251e64cec3423806649de9f3816b283899090220d3269594679190a3b94"
+        ],
+        [
+          80,
+          "abd30d23d8008364290c4629a9897c93c4fd75ae0edb3ede2a7903a97b4bacf0"
+        ],
+        [
+          96,
+          "0ea70d50fe0a101d5c0d13529a14a44b62600f152240e1fc6aaf7f875595d8f4"
+        ]
+      ],
+      "before": "008677b0769d18addcc4ecf404e74d1fc4175a00bdd90aa29569f2c7d4b189d1",
+      "after": "008677b0769d18addcc4ecf404e74d1fc4175a00bdd90aa29569f2c7d4b189d1",
+      "reloaded": "5f1f8a083905cc7d5bc8006fb24867aae37e6c69cad4de3e15fb049aaa8854ef"
+    },
+    {
+      "arm": "instrumented",
+      "path": "close",
+      "widths": {
+        "native": 6,
+        "maximum": 8,
+        "spawned": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "initial": "4f90df52ddcfd282f76a2102e3aed5258e5413daafa5dadcd6b0d16d4205e6c1",
+      "steps": 384,
+      "main": [
+        [
+          0,
+          "4f90df52ddcfd282f76a2102e3aed5258e5413daafa5dadcd6b0d16d4205e6c1"
+        ],
+        [
+          1,
+          "5faa89fa69386b6775906e609a1d680c0ee69b2f325a84b8b5def2bdc854c7c7"
+        ],
+        [
+          16,
+          "9e7193110c6ca8ade4578fec9616661695a067d6f2079b9c59f5b06be33dd7cd"
+        ],
+        [
+          32,
+          "02b2c26ed94262aec6fee8972e817ddd980c82ffb24fd402ee9426e7601f5823"
+        ],
+        [
+          48,
+          "d93c9deca61ef4d3e09945fad5d1b1f40494a5ae1051f2d8cc0da3299c8ad108"
+        ],
+        [
+          64,
+          "d9af2251e64cec3423806649de9f3816b283899090220d3269594679190a3b94"
+        ],
+        [
+          80,
+          "abd30d23d8008364290c4629a9897c93c4fd75ae0edb3ede2a7903a97b4bacf0"
+        ],
+        [
+          96,
+          "0ea70d50fe0a101d5c0d13529a14a44b62600f152240e1fc6aaf7f875595d8f4"
+        ]
+      ],
+      "before": "008677b0769d18addcc4ecf404e74d1fc4175a00bdd90aa29569f2c7d4b189d1",
+      "after": "008677b0769d18addcc4ecf404e74d1fc4175a00bdd90aa29569f2c7d4b189d1",
+      "reloaded": "5f1f8a083905cc7d5bc8006fb24867aae37e6c69cad4de3e15fb049aaa8854ef"
+    },
+    {
+      "arm": "original",
+      "path": "roamer",
+      "widths": {
+        "native": 6,
+        "maximum": 8,
+        "spawned": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "roamer": {
+        "origin": "new",
+        "replaced": true,
+        "visits": 0,
+        "registered": true
+      },
+      "initial": "2190ac07de4d67b61ff3e155e0a48f7c24099745e80a31ed42202e570e990cd1",
+      "steps": 918,
+      "main": [
+        [
+          0,
+          "5482c317ae0371071f4d768ab5adfd0ffa2b8a1348b09730207e4e323bba6d9d"
+        ],
+        [
+          1,
+          "cc2917095c35580d50852a2e2a2675ef678660ca22a04969d5f7543fe08b4c69"
+        ],
+        [
+          3,
+          "7a5b346bfdb9177a564ac817ec4928cee91487ec8ca96c3a7eb7db27aed7ffec"
+        ],
+        [
+          16,
+          "9326f0d253b9175a58b609dbfb8edc63fe9f812be24717e5784a381e8012bcc8"
+        ],
+        [
+          32,
+          "249b2bfa5bf646413c61046aa3c6f1d2ffb403df1d1ffb697a631d07c5ee60ba"
+        ],
+        [
+          40,
+          "b329ecd22587452da32cb2840440a867df13bdec06feae163d908306edaf8c9b"
+        ]
+      ],
+      "before": "906a3fe63ba1b763525a6bc17f4c01e10f79ff39ba85d9aff61e6f27c6a738af",
+      "after": "906a3fe63ba1b763525a6bc17f4c01e10f79ff39ba85d9aff61e6f27c6a738af",
+      "reloaded": "368f6020d9bcb508d5413990acbcf33fd405265035e17dc75b8f3138bf62dd79",
+      "binding": {
+        "copiedRejected": true,
+        "agents": 3,
+        "visits": 0
+      },
+      "continuation": [
+        [
+          0,
+          "368f6020d9bcb508d5413990acbcf33fd405265035e17dc75b8f3138bf62dd79"
+        ],
+        [
+          1,
+          "a0431a9dd984a71013668cd7e827feae7754a74a03a257e4a8810df7405e9a26"
+        ],
+        [
+          3,
+          "0d442648338e9f369aa614e9146d93cd24813131e30a78ff20c43e2195749a9a"
+        ],
+        [
+          16,
+          "c20baad67e597c7b7d5b56e7d0bded70ec5cd65627e05e59f74c2b166dcc0285"
+        ],
+        [
+          24,
+          "c055799379f617cff7976c912b72c665fb5c7bfc58457f648989a71372d4f643"
+        ]
+      ]
+    },
+    {
+      "arm": "instrumented",
+      "path": "roamer",
+      "widths": {
+        "native": 6,
+        "maximum": 8,
+        "spawned": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "roamer": {
+        "origin": "new",
+        "replaced": true,
+        "visits": 0,
+        "registered": true
+      },
+      "initial": "2190ac07de4d67b61ff3e155e0a48f7c24099745e80a31ed42202e570e990cd1",
+      "steps": 918,
+      "main": [
+        [
+          0,
+          "5482c317ae0371071f4d768ab5adfd0ffa2b8a1348b09730207e4e323bba6d9d"
+        ],
+        [
+          1,
+          "cc2917095c35580d50852a2e2a2675ef678660ca22a04969d5f7543fe08b4c69"
+        ],
+        [
+          3,
+          "7a5b346bfdb9177a564ac817ec4928cee91487ec8ca96c3a7eb7db27aed7ffec"
+        ],
+        [
+          16,
+          "9326f0d253b9175a58b609dbfb8edc63fe9f812be24717e5784a381e8012bcc8"
+        ],
+        [
+          32,
+          "249b2bfa5bf646413c61046aa3c6f1d2ffb403df1d1ffb697a631d07c5ee60ba"
+        ],
+        [
+          40,
+          "b329ecd22587452da32cb2840440a867df13bdec06feae163d908306edaf8c9b"
+        ]
+      ],
+      "before": "906a3fe63ba1b763525a6bc17f4c01e10f79ff39ba85d9aff61e6f27c6a738af",
+      "after": "906a3fe63ba1b763525a6bc17f4c01e10f79ff39ba85d9aff61e6f27c6a738af",
+      "reloaded": "368f6020d9bcb508d5413990acbcf33fd405265035e17dc75b8f3138bf62dd79",
+      "binding": {
+        "copiedRejected": true,
+        "agents": 3,
+        "visits": 0
+      },
+      "continuation": [
+        [
+          0,
+          "368f6020d9bcb508d5413990acbcf33fd405265035e17dc75b8f3138bf62dd79"
+        ],
+        [
+          1,
+          "a0431a9dd984a71013668cd7e827feae7754a74a03a257e4a8810df7405e9a26"
+        ],
+        [
+          3,
+          "0d442648338e9f369aa614e9146d93cd24813131e30a78ff20c43e2195749a9a"
+        ],
+        [
+          16,
+          "c20baad67e597c7b7d5b56e7d0bded70ec5cd65627e05e59f74c2b166dcc0285"
+        ],
+        [
+          24,
+          "c055799379f617cff7976c912b72c665fb5c7bfc58457f648989a71372d4f643"
+        ]
+      ]
+    }
+  ]
+}

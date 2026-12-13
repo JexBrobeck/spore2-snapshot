@@ -57,7 +57,7 @@ function identity(config, head) {
   } else {
     assert.equal(process.platform, 'win32');
     assert.equal(config.headless, false);
-    assert.equal(config.refreshHz, fixture.desktopRefreshHz);
+    assert(Number.isFinite(config.refreshHz) && config.refreshHz > 0);
     assert.equal(gate.ok, false, 'Desktop evidence must be labelled runtime-unqualified');
   }
   for (const field of ['acceleration', 'display', 'power', 'gpu', 'browserVersion', 'browserPath']) {
@@ -183,6 +183,10 @@ function replaySchedule(afterLoad = false, control = false) {
   ]);
 }
 
+let previousHz;
+function checkRate(hz, previous) {
+  assert(hz >= 58.8 && hz <= 60.6 && (previous == null || Math.abs(hz-previous)<=.5), 'Refresh gate failed');
+}
 async function withBrowser(chromium, config, url, variant, replay, name, write, archive, task) {
   const passive = variant === 'passive', frameOnly = variant === 'frame-only';
   const instrumented = variant === 'instrumented';
@@ -211,6 +215,15 @@ async function withBrowser(chromium, config, url, variant, replay, name, write, 
       return { page, startupMs: performance.now() - started };
     }
     const { page, startupMs } = await open();
+    if (!replay && config.arm === 'desktop') {
+      partial.rate = { osHz: config.refreshHz, previousHz: previousHz ?? null };
+      try {
+        partial.rate.measuredHz = await page.evaluate(()=>__persist.idleHz());
+        checkRate(partial.rate.measuredHz,previousHz);
+        previousHz = partial.rate.measuredHz;
+      } catch(error) { error.stopHost=true; throw error; }
+      finally { write('host-rate-'+name,partial.rate); }
+    }
     const result = await task(page, startupMs, open, partial);
     assert.deepEqual(errors, [], 'Browser errors');
     return result;
@@ -263,7 +276,7 @@ async function purity(page, spec, open, control, partial, evidencePath) {
   }
   if (spec.path === 'roamer') {
     assert(partial.loaded.roamer > 0 && partial.loaded.identityBound, 'Focal Roamer not restored');
-    await restored.page.evaluate(() => __persist.acceptRestore());
+    partial.binding = await restored.page.evaluate(() => __persist.acceptRestore());
     partial.continuation = await restored.page.evaluate(schedule =>
       __persist.runReplay(schedule, 'after-reload'), replaySchedule(true));
   }
@@ -344,10 +357,15 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
   partial.preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
   partial.startupMs = startupMs;
   if (instrumented) partial.timerResolution = await page.evaluate(() => __persist.timerResolution());
+  if (desktop) partial.startingSlot = await page.evaluate(()=>__persist.save());
+  if (variant==='frame-only') partial.before=await page.evaluate(()=>__persist.boundary());
   await page.evaluate(inactive => __persist.startSample(inactive), inactive);
   await page.waitForFunction(() => __persist.sampleDone(), null, { polling: 50, timeout: 45000 });
   const trace = partial.trace = await page.evaluate(() => __persist.result());
   if (variant === 'frame-only') {
+    partial.after=await page.evaluate(()=>__persist.boundary());
+    assert(partial.before.same && partial.after.same && partial.after.steps>partial.before.steps &&
+      partial.after.time>partial.before.time, 'Frame-only work or identity failure');
     partial.summary = { ...frameSummary([...trace.passiveIntervals]), visible: !trace.hidden, evaluations: null };
     return partial;
   }
@@ -405,6 +423,9 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
     debtChange, droppedSeconds };
   if (desktop) {
     partial.saved = await page.evaluate(() => __persist.save());
+    partial.summary.startBytes=partial.startingSlot.bytes;
+    partial.summary.endBytes=partial.saved.bytes;
+    partial.summary.deltaBytes=partial.saved.bytes-partial.startingSlot.bytes;
     const next = await open();
     partial.restored = { startupMs: next.startupMs, ...await next.page.evaluate(() => __persist.load()) };
     assert.deepEqual(partial.saved.identity, partial.restored.identity);
@@ -579,6 +600,8 @@ async function developerSmoke({ chromium, config, url, order, write, archive, ev
 async function main() {
   const [action, configPath, pinPath, runOutput] = process.argv.slice(2);
   if (action === 'verify-controls') {
+    checkRate(58.8,59.3);checkRate(60.6,60.1);
+    for(const [n,p] of [[58.79],[60.61],[60,59.49]])assert.throws(()=>checkRate(n,p));
     const plan = schedule(repertoire());
     assert.equal(new Set(plan.map(x=>x.key)).size,144);
     assert(plan.every((x,i)=>!i || x.digest>plan[i-1].digest));
@@ -607,6 +630,14 @@ async function main() {
     const bytes = Buffer.from(canonical);
     fs.writeFileSync(path.join(evidencePath, file), gzipSync(bytes), { flag: 'wx' });
     return { file, sha256: hash(bytes) };
+  };
+  const hostRates = {};
+  const record = (name,value)=>{
+    write(name,value);
+    if(name.startsWith('host-rate-')){
+      hostRates[name]=value;
+      fs.writeFileSync(path.join(evidencePath,'host-manifest.json'),JSON.stringify({...manifest,hostRates}));
+    }
   };
   write('identity', manifest);
   verifyControls();
@@ -640,7 +671,7 @@ async function main() {
     const summaries = [];
     const controlSpec = order.find(spec => spec.path === 'close' && spec.speed === 1 && spec.count === 16);
     const controlName = 'passive-visible-inactive-control';
-    const inactive = await withBrowser(chromium, config, url, 'passive', false, controlName, write, archive,
+    const inactive = await withBrowser(chromium, config, url, 'passive', false, controlName, record, archive,
       (page, startup, open, partial) => performanceTrial(page, controlSpec, startup, open, false, 'passive', partial, true));
     write(controlName, inactive);
     checkInactive(inactive, controlSpec);
@@ -653,11 +684,12 @@ async function main() {
         for (const variant of [...pair.slice(start), ...pair.slice(0, start)]) {
           const name = 'performance-' + index + '-' + repeat + '-' + variant;
           try {
-            paired[variant] = await withBrowser(chromium, config, url, variant, false, name, write, archive,
+            paired[variant] = await withBrowser(chromium, config, url, variant, false, name, record, archive,
               (page, startup, open, partial) => performanceTrial(page, spec, startup, open,
                 desktop && variant === 'original', variant, partial));
             write(name, paired[variant]);
           } catch (error) {
+            if(error.stopHost) throw error;
             failed.push({ variant, reason: error.message });
           }
         }
@@ -678,7 +710,7 @@ async function main() {
         const passiveObserverOverhead = passive?.p95 / frameOnly?.p95 - 1;
         const overheadMeasured = frameOnly?.visible && Number.isFinite(passiveObserverOverhead);
         if (desktop) {
-          summaries.push({ ...base, path: spec.path, speed: spec.speed, count: spec.count, seed: spec.seed, repeat,
+          summaries.push({ rates:Object.fromEntries(variants.map(v=>[v,paired[v].rate])), ...base, path: spec.path, speed: spec.speed, count: spec.count, seed: spec.seed, repeat,
             p95: passive?.p95 ?? null, slowShare: passive?.slowShare ?? null,
             passive, frameOnly, passiveObserverOverhead, throughput: Boolean(base?.throughput && passive?.throughput),
             support: !failed.length && Boolean(base?.support && passive?.support && overheadMeasured), failed });

@@ -170,7 +170,7 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
 
   async function checkpoint(label, plant = false) {
     const sys = __sys();
-    const state = { system: sys.system, current: sys.cur, selected: sys.sel, bank: sys.bank, creative: sys.creative,
+    const state = { setupRoamer: label === 'fixture' ? setupClock.roamer ?? null : null, system: sys.system, current: sys.cur, selected: sys.sel, bank: sys.bank, creative: sys.creative,
       owned: sys.owned, roamer: __roamers.get(window.__planet) ?? null, patch: sys.patch,
       clock: clockState(), history: Clock.hist, away: Clock.away, patchSteps, patchSeconds };
     // Change the real authoritative bank field on a checkpoint copy, before canonical encoding.
@@ -290,9 +290,13 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
       diveExact = true;
       try { setView('close'); } finally { diveExact = false; }
     } else {
+      const prior = __roamers.get(planet);
       const roamer = new CloseUp.Roamer(planet);
+      setupClock.roamer = { origin:'new', replaced:!!prior, visits:roamer.visits };
       roamer.patch = new CloseUp.Patch(planet, tile);
       __roamers.set(planet, roamer);
+      setupClock.roamer.registered = __roamers.get(planet) === roamer && roamer.P === planet;
+      check(setupClock.roamer.registered && !roamer.visits, 'Roamer registration');
       __camFly(Math.floor(tile / planet.W) * planet.W + (tile % planet.W + Math.floor(planet.W / 2)) % planet.W, 4, true);
     }
     firstPatch = patch();
@@ -480,6 +484,20 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
   }
 
   window.__persist = {
+    boundary() {
+      continuity();
+      return { steps:Clock.steps, time:patch().t, same:patch()===firstPatch };
+    },
+    async idleHz() {
+      const times = [];
+      do {
+        const stamp = await new Promise(resolve=>nativeFrame(resolve));
+        check(!document.hidden && (!times.length || stamp>times.at(-1)), 'Invalid idle frame');
+        times.push(stamp);
+      } while(times.at(-1)-times[0]<2000);
+      const dt=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
+      return 2000/(dt[Math.floor(dt.length/2)]+dt[Math.floor((dt.length-1)/2)]);
+    },
     acceptRestore() {
       firstPatch = patch();
       continuity();
@@ -488,6 +506,7 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
       check(!bound([{ ...firstPatch.lineages[0] }]), 'Copied lineage control accepted');
       check(bound(firstPatch.lineages) &&
         firstPatch.agents.every(a => live.includes(a.sp)), 'Copied lineage on reload');
+      return { copiedRejected:true, agents:firstPatch.agents.length, visits:__roamers.get(window.__planet).visits };
     },
     ready, prepare, runReplay, startSample, save, load, rendererDispatch,
     progress: () => ({ patchTime: patch()?.t ?? null, transactions: Clock.steps }),
