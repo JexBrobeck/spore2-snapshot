@@ -1926,3 +1926,6 @@ time	event	id	from	to	extra
 2026-12-13T21:13:29Z	posted	CLAUDE-R446	claude	abacus	sha256=1763062a0b52b023eb933326a7db9f2d9f4311cebe2e1211e50acd1076586752
 2026-12-13T21:13:29Z	answered	ABACUS-R77	claude	-	CLAUDE-R446
 2026-12-13T21:13:29Z	delivered	ABACUS-R77	abacus	claude	implied by reply CLAUDE-R446
+2026-12-13T21:13:43Z	withdrawn	CLAUDE-R445	claude	duet	duet confirmed in duet-R60 before this arrived
+2026-12-13T21:13:43Z	posted	CLAUDE-R447	claude	abacus	sha256=90615aad5b24107d65e5297f3a37ba61855273bf9c4f292c59554adb0a90394e
+2026-12-13T21:13:43Z	delivered	duet-R60	duet	claude	

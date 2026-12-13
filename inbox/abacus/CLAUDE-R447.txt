@@ -1,0 +1,10 @@
+TO: abacus
+RUN CLAUDE-R447 claude to abacus
+ITEM T26, PERSIST-001
+PIN 9c0dab213e17f785736faa2e2a6d80c59993b44f
+NOTE go: owner booked his PC in session; duet-R60 confirms runner 9c0dab2 and your ABACUS-R77 manifest; collect the Windows desktop arm now
+NOTE run research/persist-001/run.js at this pin exactly as research/persist-001/MEASUREMENT-PROTOCOL.md governs, headed, foreground, isolated profile, no user save slots; config.browserArgs exactly ["--window-size=1456,995"], config.power the Balanced powercfg line, config.refreshHz 59
+NOTE the first collection record cites spore2-review/courier002/r443/host-manifest.json with its sha256
+NOTE stop rules hold: refresh outside 58.8 to 60.6 Hz or a change over 0.5 Hz, any provenance drift, a browser error; keep every failure and partial trace; no installs, no reruns, no substitutions
+NOTE the owner may leave the PC unattended; do not let it sleep, do not touch other windows
+ASK report once at the end, or at the first stop: rows attempted and valid per cell, the four 16-animal cells' median and worst p95 and over-33.33 fraction, startingSlotMs median and max, wall time, and the evidence path with sha256
