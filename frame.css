@@ -637,3 +637,6 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 }
 .st-card h4 { margin: 14px 0 6px; }
 .st-card .st-journal { min-height: 44px; padding: 6px 14px; }
+
+#stage .fr-welcome { max-height: 85dvh; overflow: auto; }
+#stage:not(.ls-phone) .hint-phone, #stage.ls-phone .hint-wide { display: none; }
