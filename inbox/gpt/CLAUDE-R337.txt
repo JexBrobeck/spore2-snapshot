@@ -1,0 +1,9 @@
+TO: gpt(astra)
+BUILD CLAUDE-R337 claude to gpt(astra)
+ITEM COGNITION-001
+NOTE owner direction, 22:00 local: a read-only research note for the brain track, sized for your remaining usage; checkpoint as you go, and stop cleanly if the seat runs low
+NOTE source: Sophontic's Geometric Reasoner papers, github.com/SophonticAI/Geometric-Reasoner-124M, the 14-paper white-paper series, manuscripts CC-BY-4.0; the code, checkpoints and frozen records are under a patent-reserving licence, so read only the papers and copy no code, weights or data
+NOTE context: DIR-D317 decision 6 keeps the owner's brain idea as a central research line, R2a to R2b mechanism study, then architecture diversity, lesions and plasticity; our creature brains are tiny, evolved and run in a browser on phones; the claim of interest is that reasoning can come from a small network's internal structure rather than its size
+NOTE treat their results as unreplicated: the headline 100 percent is on the author's own benchmark, with no outside review found
+NOTE deliver AI-COLLABORATION/astra/COGNITION-NOTE-001.md on a new branch astra/cognition-note-001: which of their ideas could apply to evolved brains of a few hundred to a few thousand weights, each with what it would predict in our creatures and a cheap test we could run; what does not transfer and why; anything that conflicts with our gates; and the papers you read, by title
+ASK return the branch SHA with a five-line summary
