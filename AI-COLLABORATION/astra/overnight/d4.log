@@ -1,0 +1,16 @@
+viewport 430 932 map [644,1397] median and p95 ms [["ground 801",[1.1,1.3]],["ground 802",[0.7,0.8]],["close 24 bodies",[5.2,6.1]]]
+PASS ground painted body 801 430 ""
+PASS ground painted body 802 430 ""
+PASS close body 801 430 ""
+PASS close body 802 430 ""
+PASS frontmost close body 430 ""
+PASS painted fruit tree still picks 430 ""
+viewport 1400 850 map [1218,739] median and p95 ms [["ground 801",[2,2.5]],["ground 802",[2,2.6]],["close 24 bodies",[6.5,6.8]]]
+PASS ground painted body 801 1400 ""
+PASS ground painted body 802 1400 ""
+PASS close body 801 1400 ""
+PASS close body 802 1400 ""
+PASS frontmost close body 1400 ""
+PASS painted fruit tree still picks 1400 ""
+page errors: none
+runner: 12 passed, 0 failed (returned counts) — ok: every check passed

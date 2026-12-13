@@ -77,7 +77,22 @@
     if (!diveExact && (k < 0 || planet.animTot[k] < 0.02)) { let best = -1, bv = 0.02; for (let q = 0; q < planet.N; q++) { const v = planet.animTot[q] * (planet.elev[q] > 0 ? 1.5 : 1) * (planet.aPred[q] > 0.03 ? 2 : 1); if (v > bv) { bv = v; best = q; } } if (best >= 0 && k < 0) k = best; else if (k < 0) k = (planet.N / 2) | 0; }
     probeAt = { i: k % planet.W, j: (k / planet.W) | 0 }; if (patch && patch.keepMemory) patch.keepMemory(); patch = new CloseUp.Patch(planet, k); window.__patch = patch;
   }
+  // Display list lives outside the patch so selection geometry never enters a save.
+  const patchDisplays = new WeakMap();
+  function bodyAt(P,x,y) {
+    const drawnBodies = patchDisplays.get(P);
+    if (!drawnBodies || !window.Art?.bodyPixel) return null;
+    const scale=cv.width/P.W;
+    for (let i=drawnBodies.length-1;i>=0;i--) {
+      const p=drawnBodies[i];
+      if (p.agent.alive && Art.bodyPixel(Art.creature,p,x*scale,y*scale)) return p.agent;
+    }
+    return null;
+  }
   function drawPatch() {
+    const drawnBodies = patchDisplays.get(patch) || [];
+    drawnBodies.length=0;
+    patchDisplays.set(patch,drawnBodies);
     const P = patch, s = cv.width / P.W, k = P.k, bc = BIOMES[planet.biome[k]].color, g = ctx;
     g.fillStyle = P.land ? `rgb(${bc})` : '#1d4f7a'; g.fillRect(0, 0, cv.width, cv.height);
     g.fillStyle = P.land ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)'; for (let i = 0; i < 40; i++) { const x = (i * 197.3) % cv.width, y = (i * 113.7) % cv.height; g.beginPath(); g.ellipse(x, y, 46, 18, (i % 5) * 0.4, 0, 7); g.fill(); } // ground texture
@@ -107,7 +122,13 @@
       g.fillStyle = `rgb(${f.color})`; g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1; g.beginPath(); g.arc(f.x * s, f.y * s, f.size * s * 0.6, 0, 7); g.fill(); g.stroke(); }
     for (const a of P.agents) { if (!a.alive) continue; const sp = a.sp, x = a.x * s, y = a.y * s, r = a.r * s * 0.9;
       g.save(); g.translate(x, y); g.rotate(a.th);
-      if (window.Art) Art.creature(g, sp.L, a.age > sp.life * 2 ? sp.color.map(v => Math.round(v * 0.6 + 200 * 0.4)) : sp.color, r * 1.15 * (a.age < 6 ? 0.6 + 0.4 * a.age / 6 : 1), P.t, { carn: sp.diet === 'carn', moving: Math.min(1, a.thrust === undefined ? 0.6 : a.thrust), seed: a.id * 1.7, person: !!a.person, sick: !!a.sick }); /* drawn from its body plan (art.js) */
+      if (window.Art) {
+        const color = a.age > sp.life * 2 ? sp.color.map(v => Math.round(v * 0.6 + 200 * 0.4)) : sp.color;
+        const radius = r * 1.15 * (a.age < 6 ? 0.6 + 0.4 * a.age / 6 : 1);
+        const options = {studio:true, carn: sp.diet === 'carn', moving: Math.min(1, a.thrust === undefined ? 0.6 : a.thrust), seed: a.id * 1.7, person: !!a.person, sick: !!a.sick};
+        Art.creature(g,sp.L,color,radius,P.t,options);
+        drawnBodies.push({agent:a,x,y,r:radius,angle:a.th,t:P.t,L:sp.L,color,options});
+      }
       g.restore();
       g.fillStyle = a.e < 0.35 * a.max ? '#e5484d' : '#fff'; g.fillRect(x - r, y - r - 6, 2 * r * a.e / a.max, 2.5); // energy
       if (a === P.selected) { g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 9, 0, 7); g.stroke(); g.strokeStyle = '#000'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 11, 0, 7); g.stroke(); } }
