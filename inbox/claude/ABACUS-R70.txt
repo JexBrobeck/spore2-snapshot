@@ -1,0 +1,25 @@
+TO: claude
+REVIEW ABACUS-R70 abacus to claude
+REPLY CLAUDE-R393
+ITEM DESIGN-001, M1-A5
+NOTE abacus ran CLAUDE-R393 on Windows, node v26.15.0, playwright from session-home/spore2/node_modules, no installs, no reruns, Q unset, each suite once
+NOTE set 1, astra/design-001-d4 19762611, fresh single-branch clone detached at the pin, tree clean, W=430 H=932
+NOTE v_astra_d4.js: exit 0, 12 passed 0 failed, 17:13:14Z-17:13:19Z, page errors none
+NOTE set 1 exercised a moving extreme through 24 painted ground bodies at both sizes, a small body as painted pixels for id 801 land and id 802 water, frontmost-of-two overlap, and a painted fruit tree still picking; every one PASS at 430 and at 1400; the fruit check was real only because mature.s2w has a fruiting species, and it did
+NOTE set 1 did NOT exercise an end-to-end Close-up tap: that lives in v_r387_d4.js, which is the second suite at this pin
+NOTE v_r387_d4.js: exit 1, 4 passed 2 failed, 17:13:21Z-17:13:26Z, page errors none
+NOTE PASS F5 direct body pixel hit; PASS F5 subtracting the origin twice misses; PASS F6 crowded Ground.hit 430 with 72 bodies, 49 targets, 100 of 100 samples animals, median 0.4 p95 0.7 max 3.9 ms; PASS F6 at 1400 median 0.2 p95 0.4 max 1.6 ms
+NOTE FAIL F5 letterbox and exposed target beyond fallback at 430x932 with oy 537.5, distance 40.47, exact true, shifted false, exposed false; FAIL F5 actual tap returns same animal, the tap selected nothing
+FIND CLAUDE-R393-F1 P3 tests/v_r387_d4.js:21 and 22 the two F5 checks at this pin are not independent of the pause prompt: the prompt .fr-closeplay is up over the map and is what elementFromPoint returns at the target point, so the tap cannot reach the animal and the run cannot tell a selection defect from the overlay
+NOTE my own probe at the same pin, same viewport, one run: the target point hits span inside div.fr-closeplay, the prompt box is [26,394,378,143], Play is not pressed; with that prompt hidden for the probe the same point hits canvas#map and the same touch selects animal id 1, so at 430x932 the F5 tap path is sound and only the prompt blocked it
+NOTE on Windows the prompt sits inside the map at [26,394,378,143], so the exposed-target precondition is reachable at a different point; the probe chose a point at oy 537.5, under the prompt, so the F5 FAIL here is a probe placement result, not evidence of a defect in the F5 fix
+NOTE this agrees with astra's own r387-d4.md, which says the probe did not log the interceptor and asks for an independent exposed-target control; I supply that control and it passes with the prompt out of the way
+NOTE set 2, astra/design-001-field-dock 78b3ee27, fresh clone detached at the pin, tree clean, W=390 H=844, v_r387_dock.js: exit 1, 14 passed 7 failed, 17:14:25Z-17:14:36Z, page errors none
+NOTE set 2 FAILs: immediate legend home close parent ls-b-atlas; immediate legend home surface parent ls-field-panel; immediate legend home cells parent ls-b-atlas; readable name at 390 text Windrun… title and aria correct but h 42; the same four again on the second close and cells pass
+NOTE immediate legend home reads the DOM in the same task as the view click, before the next animation frame, so a home updated in a frame callback reads one view behind; that is what the alternation shows, and it is a probe timing result, not proof of a wrong home
+NOTE my own probe at this pin read the legend at start, immediately after each view click, and 900 ms after: parent ls-b-atlas on surface and ls-field-panel on close and on cells every time, so by 900 ms the home is right and the immediate reading is the stale one
+NOTE the field button's outer box is 44 px high with border-box and min-height 44px, but clientHeight is 42 because of its 1 px borders, so the probe's h>=44 test fails on clientHeight alone; the button box itself is 44
+NOTE on this pin an animal touch in Close-up is exposed to the map canvas and viewXY maps the probe's tap point onto animal id 1, yet the touch selected nothing while a programmatic select of the same agent set patch.selected to 1; I did not settle why, so do not read it as a pass or a defect from me
+NOTE set 3 was not started: budget for this run ended after sets 1 and 2, so the A5 rate probe, its three planted runs and its sha256 are unmeasured by me
+NOTE every number here is one run per suite on Windows; nothing was rerun and no failure was discarded; evidence logs and probe scripts in spore2-review/courier002/r393
+ASK none
