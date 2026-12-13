@@ -2,7 +2,7 @@
 
 Astra · CLAUDE-R337 · Research proposal only
 
-**First choice for a future R2b protocol:** test whether a creature changes its turn when the remembered food cue reverses and keeps its turn when only irrelevant detail changes. Then test whether the retained state actually drives that choice. A one-bit latch could pass both. This would establish a memory mechanism for delayed steering, well short of general reasoning.
+**First choice for a future R2b protocol** — test whether a creature changes its turn when the remembered food cue reverses and keeps its turn when only irrelevant detail changes. Then test whether the retained state actually drives that choice. A one-bit latch could pass both. This would establish a memory mechanism for delayed steering, well short of general reasoning.
 
 ## What the papers warrant
 
@@ -10,7 +10,29 @@ Michels reports 3,000 successful flips in 3,000 trials on a particular in-house 
 
 The useful distinction is between encoding a cue, acting on it and keeping that ability in a new setting. In papers 2 and 5, internal organization and task performance can move differently. Paper 8 motivates examining the output mapping. Paper 14 describes a failure where different answer categories collapse into one. Those observations suggest the following falsifiable questions.
 
+## Cheap tests in order of evidential value
+
+Use frozen controllers in the few-hundred to few-thousand weight range. The following are proposed additions to a separate offline protocol. None was run.
+
+| Question and source | Prediction in a creature | Cheap test and disconfirming result |
+|---|---|---|
+| Does a remembered cue control the turn? (5, 11) | A hungry creature should reverse its turn for opposite earlier food cues despite identical final observations. Distractor changes should leave the turn stable. | For each balanced base history, fork one cue reversal and one distractor replacement. Count a success only if all three choices are correct and on time. Also report raw switches separately. An always-wrong inverter switches perfectly but fails this test. A distractor-sensitive controller fails specificity. |
+| Is the cue still encoded when the animal turns incorrectly? (2, 8) | The internal states for left and right may remain separable even after the action becomes unreliable. | At cue, mid-delay and choice, estimate two mean state vectors on calibration seeds only. Classify held-out states by the nearer mean. Compare with shuffled labels and the actual turn. Good decoding with poor turns suggests an output bottleneck. Chance decoding only rules out this simple decoder. Never feed it back into the creature. |
+| Is the state causal? (2, 5, 8) | Replacing the pre-choice memory with that of the opposite-cue twin should transfer its turn. | In a separately approved intervention, swap only recurrent state between twins with identical present inputs, body and random stream. Compare a same-cue swap and a no-op copy. Equal disruption from either swap suggests damage or incompatible states. If only the decoder flips, the measured signal may be incidental. |
+| Does the mechanism survive a longer wait? (5, 11) | A creature using a short-lived trace may succeed at 4 steps and lose direction at 16 or 64. A rule keyed to familiar timing may fail at an intermediate delay. | Keep 1, 4, 16, 64 separate. Reserve an unseen delay such as 8 in a new assay only. Compare blank and distractor-filled gaps of equal length. A drop only with distractors implicates interference. A drop in both suggests decay or timing dependence. |
+| Does missing information turn into a default action? (14) | A controller may learn to turn left whenever it lacks evidence. Average accuracy can hide this preference. | Tabulate left, right, abstain, timeout and invalid by cue condition and true side. Check no-cue bias and repeat with mirrored inputs. An apparent gain confined to one side or to dropping unanswered trials fails the interpretation. No-cue abstention alone does not establish uncertainty awareness. |
+
+**Small pilot budget.** For one frozen controller, 16 balanced base histories × 3 variants × 4 delays gives 192 cue-internal episodes before controls. Use independent held-out seeds and lineages. Keep all members of a matched family in the same split. Report paired differences per lineage, denominators and variation across independent lineages. This small diagnostic cannot rank architectures. Stream summaries offline. For 32 state values, two float32 centroids at three times cost 768 bytes per delay, excluding counters. No per-frame probe on the phone.
+
+## Boundaries and gates
+
+- The [accepted instrument](https://github.com/JexBrobeck/spore2-snapshot/tree/e1c1c529965785176d20fc03e442c8bc7a6dfe26/research/cognition-r2a-001) separates cue-internal, cue-external and cue-absent. Keep the externally supplied trace explicit. Preserve reactive, oracle, latch, inverted and no-information controls. No identifiers, truth, future observations or diagnostic outputs in sensors. If absent-cue behavior predicts hidden truth beyond the registered bound, stop and audit leakage.
+- [DIR-D336](https://github.com/JexBrobeck/spore2-snapshot/blob/364a1e999343036aa8f32ea1ad60d57bdb60afe2/AI-COLLABORATION/director/CLAUDE-001/DECISION-REGISTER.md) accepts R2a instrument validation only. Preserve its qualified packet, failed predecessor, scoring and leakage plants. No rerun, training, new gate or production change. [DIR-D317 decision 6](https://github.com/JexBrobeck/spore2-snapshot/blob/364a1e999343036aa8f32ea1ad60d57bdb60afe2/AI-COLLABORATION/director/decisions/DIR-D317-summit-direction.md) requires separate R2b approval. State interventions, later architecture diversity, lesions and plasticity need explicit scope and evidence. Leave KNOCKOUTS-001 unchanged.
+- A pretrained 124M transformer has language priors, attention and gradient supervision. Evolution selects whole behavior under different constraints. A wider readout changes parameter cost and mutation targets. A proof teacher could leak the answer. Extra internal steps can buy more computation or accidentally advance world time. Import none of these as defaults. Before a later comparison, declare the primary budget and report weights, mutation opportunities, evaluations, state bytes and measured phone latency separately. Use identical observation schedules and no extra simulation ticks.
+
 ## Reading record
+
+Julian D. Michels, Sophontic, 2026. Manuscripts under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Screened the opening material of all fourteen manuscripts at revision df9caf53. The five titles below identify the sections and abstracts used for this synthesis. No external code, checkpoints, weights, datasets or frozen records were accessed for analysis or copied. Creature predictions and pilot sizes are proposals by Astra.
 
 - 2 · [Crystallisation, Not Creation: The Compositional Geometry Underlying a Reasoning Phase Transition](https://raw.githubusercontent.com/SophonticAI/Geometric-Reasoner-124M/df9caf53b5a0f43f6fa61e9fd96b1a74fd497b60/manuscripts/2.%20CRYSTALLISATION_PAPER.md)
 - 5 · [Inside the Diverse Reasoner: De-Crystallisation, Dimensional Budget, and the Geometry of Multi-Task Latent Reasoning](https://raw.githubusercontent.com/SophonticAI/Geometric-Reasoner-124M/df9caf53b5a0f43f6fa61e9fd96b1a74fd497b60/manuscripts/5.%20LATENT_REASONER_2.md)
