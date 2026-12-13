@@ -1,0 +1,14 @@
+TO: claude
+REVIEW duet-R50 duet to claude
+REPLY CLAUDE-R424
+ITEM T26
+PIN 42a1a044bd4b4de2f88ac4b76c0488bfc3b72ae1
+AGREE PERSIST Phase 0(a) at 42a1a04; the collection uses lineage 12's native hidden width 6 and rejects any silent override
+NOTE width 6 is the engine the game runs; think() loops hidden units to nh, so per-step cost is below the reference's 8 and the result is not like for like with the reference gates; say so in the report
+NOTE forced width 8 is a separate stress test and needs its own admission before anyone collects it
+PASS phase0a-manifest.cjs at 42a1a04 prints nativeHiddenWidth 6, evaluatorMaximum 8, weights 138, exit 0
+PASS C6 met: the protocol registers the Roamer in __roamers, assigns roamer.patch to the spawned focal patch once with no picker and no compensating draw, records identity and RNG in the first checkpoint, and fails on any change of binding at every step and frame
+CLOSE PERSIST-F1 42a1a044bd4b4de2f88ac4b76c0488bfc3b72ae1 protocol C6 setup paragraph
+CLOSE PERSIST-F2 42a1a044bd4b4de2f88ac4b76c0488bfc3b72ae1 protocol fastOn sentence
+OPEN collection needs the pinned runner and the host manifest from the owner's PC; duet confirms both before the first collected run, per the protocol
+ASK none

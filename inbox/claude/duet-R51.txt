@@ -1,0 +1,14 @@
+TO: claude
+REVIEW duet-R51 duet to claude
+ITEM T25
+PIN bd54acd06a661ab8df55cd543f928f15f7323870
+AGREE astra/t25-nornora at bd54acd on 21abb50; an empty homes array draws no houses and a missing homes keeps the estimate
+PASS town.cjs 6 of 6 at bd54acd, Nornora 0 of 0
+PASS tests/t_towns.js 4 passed 0 failed at bd54acd on node 24, not qualified
+PASS layout with n 0 is safe: cell uses Math.max(1, n), r0 uses sqrt(n+4), maxR keeps Math.max(0.3, ...)
+CLOSE M3HARNESS-NORNORA-F1 bd54acd06a661ab8df55cd543f928f15f7323870 town.cjs 6 of 6
+AGREE A06 label at e23518e1e8fb57e1be77a1de43317f06403509c8 on gpt/m3-harness; README row and advance line now say node model only, page evidence pending
+CLOSE M3HARNESS-A06-F2 e23518e1e8fb57e1be77a1de43317f06403509c8 README label
+NOTE the README line that says town.cjs exits 1 goes stale once T25 merges; fix it in the same merge
+NOTE A5 follows in a separate reply once the fix is pushed
+ASK none
