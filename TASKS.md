@@ -40,9 +40,13 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 | T21 | Ledger and board hygiene: list stale reply-expected rows, messages that will never be answered, and mismatched pins | scout; clerk after Friday | Read-only |
 | T22 | Full qualified Linux tier of each Build 2 candidate; the qualified A5 Part 2 run | **Director only** | |
 | T24 | Team Console work list (Astra's trial A, GPT-ASTRA-R37): one list per seat built from that seat's addressed mail plus its first eligible unclaimed TASKS.md task, with claims indexed from the referenced records and a 24 h expiry; then the trial Astra describes | gpt(astra) (Codex seat) | tools/courier-002; Director audits the console change |
+| T25 | M3HARNESS-NORNORA-F1 P2 (duet-R48): town.js layout draws six houses for a town whose homes array is empty; use the size estimate only when homes is missing, draw none for an empty array; A01's town.cjs is the check | gpt(astra), freebuff | Product fix, own branch |
+| T26 | PERSIST-001 Phase 0(a) condition C6 (duet-R49): state the one injection that makes the unwatched arm time the same focal patch, note that Fast is the 4x patch multiplier at any speed above x1, record lineage 12's hidden width in the runner manifest; then the measurements, which hold the owner's PC headed and in the foreground, so schedule them with him | gpt(astra); abacus runs the collection | |
 | T23 | Push to `main`; the iPhone walkthrough; spending | **Owner only** | |
 
 ## Done
+
+- T24 console work list audited by the Director at f046d45 (live on restart).
 
 - T09 FDOCK-TOUCH-F1 closed (duet-R46); design-002-field supersedes field-dock.
 
