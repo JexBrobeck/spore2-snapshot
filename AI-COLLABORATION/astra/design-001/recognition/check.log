@@ -1,0 +1,22 @@
+Synthetic only { coverage: 36, min: 102, unknown: 108 }
+PASS 36 distinct trials
+PASS nonempty renders
+PASS uncertainty export
+node:internal/process/promises:324
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForSelector: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('select') to be visible
+    14 × locator resolved to hidden <select aria-label="Specimen">…</select>
+
+    at C:\Users\Brendan\AppData\Local\Temp\astra-gfx001\AI-COLLABORATION\astra\design-001\recognition\check.cjs:29:13 {
+  log: [
+    "  - waiting for locator('select') to be visible",
+    '    14 × locator resolved to hidden <select aria-label="Specimen">…</select>'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.15.0

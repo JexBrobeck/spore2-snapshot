@@ -1,0 +1,6 @@
+0 { motion: true, contact: true, stable: true, triangles: 384 }
+PASS pose 0
+1 { motion: true, contact: true, stable: true, triangles: 226 }
+PASS pose 1
+[]
+PASS no page errors
