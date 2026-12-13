@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="800" viewBox="0 0 430 800" font-family="Segoe UI, sans-serif">
+ <rect width="430" height="800" fill="#10252c"/>
+ <text x="22" y="34" font-size="13" fill="#8fcdc1">DESIGN KEY   /   ILLUSTRATIONS</text>
+ <text x="22" y="79" font-size="32" fill="#f1eada">Reading the roofs</text>
+ <text x="22" y="108" font-size="16" fill="#f1eada">Examples only. No settlement selected.</text>
+ <rect y="135" width="430" height="350" fill="#90b6b1"/>
+ <circle cx="340" cy="191" r="30" fill="#ffdda0"/>
+ <path d="M0 225L96 157L185 217L261 181L430 248V485H0Z" fill="#608784"/>
+ <path d="M0 233Q188 174 430 243V485H0Z" fill="#486c58"/>
+ <path d="M0 411Q215 320 430 367V485H0Z" fill="#416452"/>
+ <path d="M0 453Q130 441 249 465T430 432V485H0Z" fill="#32636b"/>
+ <g data-home="0" transform="translate(32 217)">
+ <ellipse cx="30" cy="46" rx="35" ry="8" fill="#172f34" opacity=".55"/>
+ <path d="M6 41L25 35L54 40L34 51Z" fill="#415454" stroke="#d7cbac" stroke-width="3"/>
+ <path d="M6 41V24L20 10L36 25V49Z" fill="#e5cb9a"/><path d="M36 49V24L53 20V41Z" fill="#a58163"/>
+ <path d="M16 44V31H25V46Z" fill="#ffcf55"/>
+ <path d="M0 22L21 2L43 7L58 22L38 29L19 13L7 28Z" fill="#da7248" stroke="#343e3e" stroke-width="2"/>
+ <path d="M16 44L25 46L30 55L8 52Z" fill="#ffd683" opacity=".48"/>
+ </g><g data-home="1" transform="translate(130 217)">
+ <ellipse cx="30" cy="46" rx="35" ry="8" fill="#172f34" opacity=".55"/>
+ <path d="M6 41L25 35L54 40L34 51Z" fill="#415454" stroke="#d7cbac" stroke-width="3"/>
+ <path d="M6 41V24L20 10L36 25V49Z" fill="#e5cb9a"/><path d="M36 49V24L53 20V41Z" fill="#a58163"/>
+ <path d="M16 44V31H25V46Z" fill="#263436"/>
+ <path d="M0 22L21 2L43 7L58 22L38 29L19 13L7 28Z" fill="#789090" stroke="#343e3e" stroke-width="2"/>
+ <path d="M14 32L27 39" stroke="#e8d8b7" stroke-width="3"/>
+ </g><g data-home="2" transform="translate(228 217)">
+ <ellipse cx="30" cy="46" rx="35" ry="8" fill="#172f34" opacity=".55"/>
+ <path d="M6 41L25 35L54 40L34 51Z" fill="#415454" stroke="#d7cbac" stroke-width="3"/>
+ <path d="M6 41V24L20 10L36 25V49Z" fill="#e5cb9a"/><path d="M36 49V24L53 20V41Z" fill="#a58163"/>
+ <path d="M16 44V31H25V46Z" fill="#263436"/>
+ <path d="M0 22L16 6L27 17L38 8L58 22L47 28L30 23L14 32Z" fill="#b48d59" stroke="#343e3e" stroke-width="2"/>
+ <path d="M28 24L24 30L31 35L28 42" fill="none" stroke="#524633" stroke-width="2"/>
+ </g><g data-home="3" transform="translate(326 217)">
+ <ellipse cx="30" cy="46" rx="35" ry="8" fill="#172f34" opacity=".55"/>
+ <path d="M6 41L25 35L54 40L34 51Z" fill="#415454" stroke="#d7cbac" stroke-width="3"/>
+ <path d="M6 41V25L14 24V31L23 33V43L34 48V39L44 34V27L53 24V40L34 51Z" fill="#aa9373"/>
+ </g><g data-home="4" transform="translate(46 295)">
+ <ellipse cx="30" cy="46" rx="35" ry="8" fill="#172f34" opacity=".55"/>
+ <path d="M6 41L25 35L54 40L34 51Z" fill="#415454" stroke="#d7cbac" stroke-width="3"/>
+ 
+ </g>
+ 
+ <text x="22" y="518" font-size="13" fill="#8fcdc1">SHAPES   /   LEFT TO RIGHT</text>
+ <text x="22" y="549" font-size="15" fill="#f1eada">Lived in</text><text x="157" y="549" font-size="15" fill="#f1eada">Empty</text><text x="292" y="549" font-size="15" fill="#f1eada">Decayed</text><text x="22" y="576" font-size="15" fill="#f1eada">Ruined</text><text x="157" y="576" font-size="15" fill="#f1eada">Footings</text>
+ <text x="22" y="625" font-size="13" fill="#8fcdc1">A broken roof marks decay. A ruin has no roof.</text>
+ 
+ <text x="22" y="666" font-size="15" fill="#f1eada">Footings leave only the foundation outline.</text>
+ <text x="22" y="779" font-size="12" fill="#9fbbb8">STUDY   /   SYMBOL GUIDE</text></svg>

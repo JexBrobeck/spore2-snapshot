@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="800" viewBox="0 0 430 800" font-family="Segoe UI, sans-serif">
+ <rect width="430" height="800" fill="#10252c"/>
+ <text x="22" y="34" font-size="13" fill="#8fcdc1">TOWN    /    SETTLED    ·    TILE 4626</text>
+ <text x="22" y="79" font-size="32" fill="#f1eada">Nornora</text>
+ <text x="22" y="108" font-size="16" fill="#f1eada">0 recorded homes    ·    0 public works</text>
+ <rect y="135" width="430" height="350" fill="#90b6b1"/>
+ <circle cx="340" cy="191" r="30" fill="#ffdda0"/>
+ <path d="M0 225L96 157L185 217L261 181L430 248V485H0Z" fill="#608784"/>
+ <path d="M0 233Q188 174 430 243V485H0Z" fill="#486c58"/>
+ <path d="M0 411Q215 320 430 367V485H0Z" fill="#416452"/>
+ <path d="M0 453Q130 441 249 465T430 432V485H0Z" fill="#32636b"/>
+ 
+ <text x="92" y="325" font-size="20" fill="#f1eada">No recorded houses here</text>
+ <text x="22" y="518" font-size="13" fill="#8fcdc1">HOUSE RECORDS</text>
+ <text x="22" y="549" font-size="15" fill="#f1eada">Lived in  0</text><text x="157" y="549" font-size="15" fill="#f1eada">Empty  0</text><text x="292" y="549" font-size="15" fill="#f1eada">Decayed  0</text><text x="22" y="576" font-size="15" fill="#f1eada">Ruined  0</text><text x="157" y="576" font-size="15" fill="#f1eada">Footings  0</text>
+ <text x="22" y="625" font-size="13" fill="#8fcdc1">PUBLIC WORKS    /    ONE BAY PER LEVEL</text>
+ 
+ <text x="22" y="666" font-size="15" fill="#f1eada">No works recorded.</text>
+ <text x="22" y="779" font-size="12" fill="#9fbbb8">FIXTURE SNAPSHOT    /    SCHEMATIC LAYOUT</text></svg>
