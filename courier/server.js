@@ -91,19 +91,55 @@ function status() {
   }
   return { waiting, expecting };
 }
+// Local receipts are independent of delivery, queue writes and GitHub availability.
+const receiptFile = path.join(DATA, 'dismissals.jsonl');
+function receipts() {
+  if (!fs.existsSync(receiptFile)) return [];
+  const valid=[];
+  for (const line of fs.readFileSync(receiptFile,'utf8').split('\n').filter(Boolean)) {
+    try {
+      const r=JSON.parse(line);
+      if (r.id && r.to && (r.dismissed || r.restored)) valid.push(r);
+      else throw Error('Invalid receipt');
+    } catch { valid.damaged=true; }
+  }
+  return valid;
+}
+function dismiss(id,to,restore) {
+  const { waiting, expecting } = status();
+  const row = [...waiting,...expecting].find(r=>r.id===id && recipient(r)===to);
+  if (!row) return null;
+  const prior = receipts().reverse().find(x=>x.id===id && x.to===to);
+  if (prior && !!prior.restored === restore) return prior;
+  if (!prior && restore) return null;
+  const receipt = {id,to,posted:row.time,[restore?'restored':'dismissed']:new Date().toISOString()};
+  fs.appendFileSync(receiptFile,'\n'+JSON.stringify(receipt)+'\n','utf8');
+  return receipt;
+}
 let lastSync = null;
 function workList(waiting, expecting) {
   try {
     const rows = ledger();
-    if (!lastSync || !rows.length) throw Error('No verified ledger sync yet');
+    if (!rows.length) throw Error('No verified ledger sync yet');
+    const enabled = LOCAL();
+    const names = AGENTS.filter(a=>!['sage','clerk','spark'].includes(a)||enabled[a]||
+      [...waiting,...expecting].some(r=>r.to===a));
     const work = require('./work').work({
-      md: fs.readFileSync(path.join(REPO,'TASKS.md'),'utf8'), rows, names:AGENTS,
+      md: fs.readFileSync(path.join(REPO,'TASKS.md'),'utf8'), rows, names,
       read:id=>fs.readFileSync(path.join(REPO,'inbox','claude',id+'.txt'),'utf8'),
-      mail:[...waiting,...expecting].map(r=>({id:r.id,from:r.from,to:recipient(r),
+      mail:[...waiting,...expecting].map(r=>({id:r.id,from:r.from,to:recipient(r),posted:r.time,
         state:expecting.includes(r)?'Reply due':askNone(r)?'Read':'New',
         link:RAW+'inbox/'+r.to+'/'+r.id+'.txt'}))
     });
-    return {...work, synced:lastSync};
+    if (!lastSync) {
+      work.warnings.push('Offline snapshot. Task suggestions paused until the next sync.');
+      for (const s of work.seats) s.next = null;
+    }
+    const log = receipts();
+    if (log.damaged) work.warnings.push('Some local dismissal entries could not be read. Check dismissal history.');
+    const routines=hooks();
+    for (const s of work.seats) s.automatic=!!(enabled[s.name] || (routines[s.name] && okHook(routines[s.name])));
+    return {...work, synced:lastSync, receipts:log};
   } catch (e) { return {warnings:['Work list unavailable. Check queue sync and TASKS.md.'],seats:[]}; }
 }
 function board() {
@@ -461,7 +497,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET') {
       if (p === '/api/board') return send(res, 200, board());
-      if (p === '/api/history') { const after = q('after'); return send(res, 200, { rows: ledger().filter(r => !after || r.time > after).reverse().map(r => Object.assign({}, r, { time: r.time.slice(11, 19), date: r.time.slice(0, 10) })), messages: {} }); }
+      if (p === '/api/history') { const after = q('after'); return send(res, 200, { rows: ledger().filter(r => !after || r.time > after).reverse().slice(0,q('limit')==='80'?80:undefined).map(r => Object.assign({}, r, { time: r.time.slice(11, 19), date: r.time.slice(0, 10) })), messages: {} }); }
       if (p === '/api/agents') {
         const last = {}; for (const r of ledger()) { if (r.from) last[r.from] = r.time; if (r.to && r.to !== '-') last[r.to] = r.time; }
         const H = hooks();   // an agent with a local routine hook is shown as automatic
@@ -495,6 +531,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}');
       let m;
+      if (p === '/api/dismiss') {
+        const receipt = dismiss(body.id,body.to,body.restore===true);
+        return receipt ? send(res,200,receipt) : send(res,404,{error:'Message no longer waiting. Refresh the board.'});
+      }
       if (p === '/api/quit') { send(res, 200, { ok: true }); log('closing: a newer copy of the console is starting'); return setTimeout(() => process.exit(0), 200); }
       if ((m = /^\/api\/banner\/([a-z0-9]+)\/ack$/.exec(p))) {
         const b = S.banners.find(x => x.id === m[1]);

@@ -1,0 +1,22 @@
+warning: in the working copy of 'BOARD.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'LEDGER.tsv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'TASKS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/codex/CLAUDE-R971.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/freebuff/CLAUDE-R972.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/gpt/CLAUDE-R970.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'relay.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'strata-lint.js', LF will be replaced by CRLF the next time Git touches it
+PASS one seat for both inboxes
+PASS same wake, two eligible seats
+PASS no owner or director reservations
+PASS manual Freebuff
+PASS exactly one start after remote confirmation
+PASS restart recovers winning record
+PASS one answer with correct pin and no repeat
+PASS 24 h boundary
+PASS unresolved suppresses recommendations
+PASS visible resume and fit 430
+PASS visible resume and fit 1400
+PASS manual banner has no template copy
+PASS no page errors
+{ passed: 13, failed: 0 }

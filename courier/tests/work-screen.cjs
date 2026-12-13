@@ -36,6 +36,7 @@ console.log(board.seats.map(s=>[s.name,s.held.map(c=>c.id),s.next?.id]));
   });
   await page.goto('http://localhost/');
   page.setDefaultTimeout(4000);
+  await page.locator('#relayBtn').click();
   await page.locator('#relayClose').waitFor();
   check('no freebuff template in modal',await page.locator('#relayList button').count()===1&&await page.locator('#relayList').getByText('Sent').isVisible());
   await page.locator('#relayClose').click();

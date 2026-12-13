@@ -86,8 +86,8 @@
 
   var MOCK = {
     banners: [
-      { id: 'b1', kind: 'carry', time: '20:56:02', text: 'Carry CLAUDE-R134 to freebuff. Paste into the freebuff chat: You have mail. Read it in full and reply in STRATA-002: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/freebuff/CLAUDE-R134.txt Post your reply with relay.js post and push.' },
-      { id: 'b2', kind: 'carry', time: '20:55:41', text: 'Carry CLAUDE-R137 to gpt. Paste into the gpt chat: You have mail. Read it in full and reply in STRATA-002: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R137.txt' },
+      { id: 'b1', kind: 'carry', time: '20:56:02', to:'freebuff', msgId:'CLAUDE-R134', text:'Freebuff has CLAUDE-R134. Write your own reminder.' },
+      { id: 'b2', kind: 'carry', to:'gpt', msgId:'CLAUDE-R137', link:'#demo', time: '20:55:41', text: 'Carry CLAUDE-R137 to gpt. Paste into the gpt chat: You have mail. Read it in full and reply in STRATA-002: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R137.txt' },
       { id: 'b3', kind: 'director', time: '20:55:09', text: 'Director has mail: CLAUDE-R141 from claude. Tell the Director "relay" (the Director reads the queue in git).' },
       { id: 'b4', kind: 'owner', time: '20:54:20', text: 'Message for you: CLAUDE-R140 from owner. Read it: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/owner/CLAUDE-R140.txt' },
       { id: 'b5', kind: 'git', time: '20:51:10', text: 'Cannot reach GitHub: fatal: unable to access the remote. The queue is unchanged.' },
@@ -161,7 +161,22 @@
   function mockRoute(path, body) {
     var u = new URL(path, 'http://mock.local');
     var p = u.pathname, g = u.searchParams;
-    if (p === '/api/board') return JSON.parse(JSON.stringify(MOCK.board));
+    if (p === '/api/board') {
+      const board=JSON.parse(JSON.stringify(MOCK.board));
+      board.work={warnings:['Sample data. No live queue changes.'],receipts:MOCK.receipts||[],seats:
+        ['astra','freebuff','duet','abacus','sentinel','scout','claude'].map(name=>{
+          const to=name==='astra'?'gpt':name;
+          const group=board.agents.find(a=>a.name===to);
+          return {name,held:[],messages:(group?.waiting||[]).map(m=>({...m,to,link:'#demo',state:'New',
+            posted:new Date(Date.now()-(name==='astra'?135:35)*60000).toISOString()}))};
+        })};
+      return board;
+    }
+    if (p === '/api/dismiss') {
+      const entry={id:body.id,to:body.to,[body.restore?'restored':'dismissed']:new Date().toISOString()};
+      (MOCK.receipts||=[]).push(entry);
+      return entry;
+    }
     if (p === '/api/history') return { rows: MOCK.history.slice(), messages: {} };
     if (p === '/api/agents') return MOCK.agents.slice();
     if (p === '/api/banners') return MOCK.banners.filter(function (b) { return !b.acked; }).slice();
@@ -242,7 +257,11 @@
   }
 
   function renderBanners() {
-    var box = clear($('banners'));
+    var box = $('banners');
+    const signature = JSON.stringify([state.showAllBanners,state.banners.map(b=>[b.id,b.text])]);
+    if(box.dataset.sig===signature)return;
+    box.dataset.sig=signature;
+    clear(box);
     var all = state.banners.slice().sort(function (a, b) { return bannerRank(a) - bannerRank(b); });
     var shown = state.showAllBanners ? all : all.slice(0, BANNER_LIMIT);
     shown.forEach(function (b) {
@@ -250,7 +269,8 @@
       row.setAttribute('role', 'status');
       var what = el('div', 'what');
       what.appendChild(el('span', 'kind', (b.kind || 'note') + (b.time ? ' at ' + b.time : '')));
-      what.appendChild(el('span', 'text', b.text || ''));
+      var headline=b.kind==='carry'&&b.msgId&&b.to!=='freebuff' ? b.msgId+' → '+b.to : b.text;
+      what.appendChild(el('span','text',headline||''));
       var acts = el('div', 'bannerActs');
       if (b.kind !== 'carry') {   // one click to copy a problem for the Director (owner request)
         var td = el('button', 'btn small', 'Copy for the Director'); td.type = 'button'; td.dataset.label = td.textContent;
@@ -271,7 +291,7 @@
         cp.addEventListener('click', function () { copyText(carryText(b.text), cp); });
         acts.appendChild(cp);
       }
-      var ack = el('button', 'btn ack', 'Acknowledge');
+      var ack = el('button', 'btn ack', b.kind==='carry'?'Mark delivered':'Acknowledge');
       ack.type = 'button';
       ack.addEventListener('click', function () { ackBanner(b.id, ack); });
       acts.appendChild(ack);
@@ -354,13 +374,20 @@
       row.appendChild(acts);
       box.appendChild(row);
     });
-    var seen = groups.reduce(function (n, g) { return n + g.items.length; }, 0);
-    if (seen > (state.relaySeen || 0) && count) openRelay();   // pop up when new relays arrive
-    state.relaySeen = seen;
-    if (!count) closeRelay();
+    // The badge updates without interrupting an active click or paste.
+    if (!count && !$('relayModal').hidden) closeRelay();
   }
-  function openRelay() { $('relayModal').hidden = false; }
-  function closeRelay() { $('relayModal').hidden = true; }
+  function openRelay() {
+    $('relayModal').hidden=false;
+    document.querySelectorAll('body > header,body > section,body > main').forEach(n=>n.inert=true);
+    $('relayClose').focus();
+  }
+  function closeRelay() {
+    $('relayModal').hidden=true;
+    document.querySelectorAll('body > header,body > section,body > main').forEach(n=>n.inert=false);
+    $('relayBtn').focus();
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('relayModal').hidden)closeRelay();});
 
   function ackBanner(id, btn) {
     if (String(id).indexOf('local-') === 0) {   // a note made by this page: dismiss here, the server never knew it (owner bug report)
@@ -379,6 +406,7 @@
   }
 
   function pushBanner(kind, text) {
+    if (state.banners.some(b=>b.kind===kind&&b.text===text))return;
     state.banners.push({ id: 'local-' + Date.now() + '-' + Math.random().toString(16).slice(2), kind: kind, text: text, time: '' });
     renderBanners();
   }
@@ -396,14 +424,19 @@
       b.appendChild(el('span', 'name', a.name));
       var sub = (a.adapter || '?') + ' · ' + (a.adapter === 'automatic' ? 'delivered by its routine, posts its own replies' : a.adapter === 'self' ? 'posts its own replies' : 'carried by the owner') +
         (a.lastActivity ? ' · ' + a.lastActivity : '');
-      b.appendChild(el('span', 'sub', sub));
+      b.title=sub;
+      b.appendChild(el('span', 'sub', (a.adapter||'?')+(a.lastActivity?' · '+a.lastActivity:'')));
       b.addEventListener('click', function () { openAgent(a.name); });
       li.appendChild(b);
       list.appendChild(li);
     });
   }
 
+  const drafts = new Map();
   function openAgent(name) {
+    if(state.sending)return;
+    if(state.agent)drafts.set(state.agent,$('sayText').value);
+    $('sayText').value=drafts.get(name)||'';
     state.agent = name;
     renderAgents();
     $('paneTitle').textContent = name;
@@ -414,9 +447,11 @@
     var box = clear($('transcript'));
     box.appendChild(el('p', 'empty', 'Loading transcript…'));
     api(PATHS.transcript(name)).then(function (t) {
+      if (state.agent !== name) return;
       state.transcript = (t && t.messages) || [];
       renderTranscript();
     }).catch(function (e) {
+      if (state.agent !== name) return;
       clear($('transcript')).appendChild(el('p', 'err', 'Transcript failed: ' + e.message));
     });
   }
@@ -459,26 +494,30 @@
 
   function send() {
     var name = state.agent;
-    if (!name) return;
+    if (!name || state.sending) return;
     var text = $('sayText').value.trim();
     if (!text) return;
+    state.sending=true;
+    $('sayText').readOnly=true;
+    $('mockBtn').disabled=true;
     $('sayBtn').disabled = true;
     $('sayHint').textContent = 'Sending…';
     api(PATHS.say(name), { text: text }).then(function (r) {
+      state.sending=false; $('sayText').readOnly=false; $('mockBtn').disabled=false;
       $('sayBtn').disabled = false;
       if (r && r.error) {
         $('sayHint').textContent = 'Not posted: ' + r.error;
         pushBanner('say', 'Your message to ' + name + ' was not posted: ' + r.error);
         return;
       }
-      $('sayText').value = '';
       var clean = /^clean/.test(r && r.lint ? r.lint : '');
+      if (clean) { $('sayText').value = ''; openAgent(name); }
       $('sayHint').textContent = (r && r.mock ? 'mock: nothing was sent. ' : '') +
-        (clean ? 'Lint clean, queued as ' + (r.id || '?') + '.' : 'Lint refused: ' + ((r && r.lint) || 'no lint result') + '. The text is not in the queue.');
+        (clean ? 'Lint clean, queued as ' + (r.id || r.result || '?') + '.' : 'Lint refused: ' + ((r && r.lint) || 'no lint result') + '. The text is not in the queue.');
       if (!clean) pushBanner('lint', 'Your message to ' + name + ' was not posted: ' + ((r && r.lint) || 'lint failed'));
-      openAgent(name);
       loadBoard(); loadHistory();
     }).catch(function (e) {
+      state.sending=false; $('sayText').readOnly=false; $('mockBtn').disabled=false;
       $('sayBtn').disabled = false;
       var hint = clear($('sayHint'));
       hint.appendChild(el('span', null, 'Not filed: ' + e.message + ' '));
@@ -495,41 +534,142 @@
   /* ---------- board ---------- */
 
   function renderWork(work) {
-    var box = $('workList');
-    if (!work) { delete box.dataset.sig; clear(box).appendChild(el('p','hint','Waiting for the updated server.')); return; }
-    var sig = JSON.stringify([work.warnings,work.seats]);
-    if (box.dataset.sig !== sig) {
-      var expanded = Array.from(box.querySelectorAll('details[open]'),function (d) { return d.dataset.seat; });
-      clear(box); box.dataset.sig = sig;
-      box.appendChild(el('p','hint','Read mail first. Confirm your claim in the remote ledger before starting. Backup roles need a handoff.'));
-      work.warnings.forEach(function (w) { box.appendChild(el('p','err',w)); });
-      work.seats.forEach(function (s) {
-        var row = el('details','seatWork');
-        row.dataset.seat = s.name; row.open = expanded.indexOf(s.name) >= 0;
-        var title = s.name === 'astra' ? 'Astra · GPT + Codex' : s.name;
-        var next = s.next;
-        var status = [s.messages.length + ' mail'].concat(s.held.map(function (h) { return h.id + ' claimed'; }));
-        if (next) status.push((s.backup ? 'Backup ' : 'Next ') + next.id);
-        row.appendChild(el('summary',null,title + '  ·  ' + status.join('  ·  ')));
-        if (s.name === 'freebuff') row.appendChild(el('p','hint','Manual only. Write a fresh reminder each time.'));
-        s.messages.forEach(function (m) {
-          var a = el('a',null,m.state + ' · ' + m.id + ' from ' + m.from);
-          a.href = m.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.appendChild(a);
-        });
-        s.held.forEach(function (h) {
-          row.appendChild(el('p',null,'Resume ' + h.id + ' · ' + h.task.title));
-          row.appendChild(el('div','itemMeta',h.record + ' · expires ' + new Date(h.until).toLocaleString()));
-        });
-        if (next) {
-          row.appendChild(el('p',null,(s.backup ? 'Backup only · ' : 'Next eligible · ') + next.id + ' · ' + next.title));
-          row.appendChild(el('div','itemMeta',[next.can,next.notes].filter(Boolean).join(' · ')));
-        } else if (!work.warnings.length) row.appendChild(el('p','hint','No unclaimed task listed.'));
-        box.appendChild(row);
-      });
-      box.appendChild(el('p','hint syncStamp'));
+    const box = $('workList'), stamp = $('syncStamp');
+    if (!work) {
+      stamp.textContent = 'No live sync';
+      if (!box.children.length) box.appendChild(el('p','hint','Waiting for a queue snapshot.'));
+      return;
     }
-    box.querySelector('.syncStamp').textContent = work.synced ? 'Last sync ' + new Date(work.synced).toLocaleTimeString() : '';
+    const receipts = work.receipts || [];
+    const dismissed = new Map();
+    receipts.forEach(r=>{
+      const key=r.id+'>'+r.to;
+      if(r.restored) dismissed.delete(key); else dismissed.set(key,r);
+    });
+    const manual = ['astra','freebuff','duet'];
+    const name = s=>s.name==='astra'?'Astra · GPT + Codex':s.name[0].toUpperCase()+s.name.slice(1);
+    const since = m=>Math.max(0,Math.floor((Date.now()-Date.parse(m.posted))/60000));
+    const duration = m=>since(m)<60?since(m)+' min':Math.floor(since(m)/60)+' h '+(since(m)%60)+' min';
+    const overdue = [];
+    for (const s of work.seats) {
+      const limit = manual.includes(s.name)||s.name==='claude'?120:30;
+      for (const m of s.messages) {
+        if (since(m)>=limit && !dismissed.has(m.id+'>'+m.to)) overdue.push({s,m});
+      }
+    }
+    overdue.sort((a,b)=>since(b.m)-since(a.m));
+    stamp.textContent = state.mock ? 'Preview' : work.synced ? 'Synced '+new Date(work.synced).toLocaleTimeString() : 'Offline snapshot';
+    const sig = JSON.stringify([work.warnings,work.seats,receipts,overdue.map(x=>since(x.m))]);
+    if (box.dataset.sig===sig) return;
+    const expanded = new Set(Array.from(box.querySelectorAll('details[open]'),d=>d.dataset.seat));
+    const focused = box.contains(document.activeElement) && document.activeElement.dataset.focus;
+    clear(box); box.dataset.sig=sig;
+    work.warnings.forEach(w=>box.appendChild(el('p','err',w)));
+    function button(text,action,key) {
+      const b=el('button','btn',text);
+      b.type='button'; b.dataset.label=text; b.dataset.focus=key;
+      b.onclick=()=>action(b);
+      return b;
+    }
+    if (overdue.length) {
+      const alerts=el('section','overdue');
+      alerts.appendChild(el('h3',null,'Needs attention · '+overdue.length));
+      alerts.appendChild(el('p',null,'Manual and Director 2 hours · Automatic 30 minutes · Dismiss keeps the mail in place.'));
+      for (const {s,m} of overdue) {
+        const line=el('div','lateRow'), key=m.to+'-'+m.id;
+        const title=el('div');
+        title.appendChild(el('strong',null,m.id));
+        title.appendChild(el('span',null,'  ·  '+m.to+'  ·  '+duration(m)));
+        line.appendChild(title);
+        // This copies a report addressed to the Director only, never a wake.
+        line.appendChild(button('Copy for Director',b=>copyText('Director, '+m.id+' for '+m.to+' has been waiting '+duration(m)+'. Please check whether it needs attention.',b),'copy-'+key));
+        const hide=button('Dismiss',async b=>{
+          b.disabled=true;
+          try {
+            const receipt=await api('/api/dismiss',{id:m.id,to:m.to});
+            if (!receipt?.dismissed) throw Error('No receipt returned');
+            $('dismissStatus').textContent=m.id+' dismissed locally. Mail unchanged.';
+            await loadBoard();
+          } catch(e) {
+            b.disabled=false;
+            $('dismissStatus').textContent='Dismissal failed. '+e.message;
+          }
+        },'dismiss-'+key);
+        hide.classList.add('ghost'); line.appendChild(hide); alerts.appendChild(line);
+      }
+      box.appendChild(alerts);
+    }
+    function section(title,items,description) {
+      if(!items.length)return;
+      items.sort((a,b)=>b.messages.length-a.messages.length||a.name.localeCompare(b.name));
+      const group=el('section','seatGroup');
+      group.dataset.group=title;
+      const head=el('div','groupHead');
+      head.appendChild(el('h3',null,title));
+      head.appendChild(el('span',null,description));
+      group.appendChild(head);
+      for(const s of items) {
+        const row=el('details','seatWork');
+        row.dataset.seat=s.name; row.open=expanded.has(s.name);
+        const summary=el('summary');
+        summary.dataset.focus=s.name;
+        const count=el('span','mailCount',String(s.messages.length));
+        count.setAttribute('aria-label',s.messages.length+' messages');
+        summary.appendChild(count);
+        summary.appendChild(el('strong',null,name(s)));
+        const tags=s.held.map(h=>'Resume '+h.id);
+        if(title==='Automatic' && s.automatic===false)tags.push('Routine off');
+        if(s.next)tags.push((s.backup?'Backup ':'Next ')+s.next.id);
+        summary.appendChild(el('span','assignment',tags.join('  /  ')||'No task'));
+        row.appendChild(summary);
+        const body=el('div','seatBody');
+        if(s.name==='freebuff')body.appendChild(el('p','manualNote','Manual only. Write a fresh reminder each time.'));
+        for(const m of s.messages){
+          const a=el('a',null,m.state+' · '+m.id+' from '+m.from);
+          a.href=m.link; a.target='_blank'; a.rel='noopener noreferrer'; a.dataset.focus=m.to+'-'+m.id;
+          body.appendChild(a);
+        }
+        for(const h of s.held){
+          body.appendChild(el('p',null,'Resume '+h.id+' · '+h.task.title));
+          body.appendChild(el('div','itemMeta',h.record+' · expires '+new Date(h.until).toLocaleString()));
+        }
+        if(s.next){
+          body.appendChild(el('p',null,(s.backup?'Backup only · ':'Next eligible · ')+s.next.id+' · '+s.next.title));
+          body.appendChild(el('div','itemMeta',[s.next.can,s.next.notes].filter(Boolean).join(' · ')));
+        } else if(!work.warnings.length)body.appendChild(el('p','hint','No unclaimed task listed.'));
+        const panes=s.name==='astra'?['gpt','codex']:[s.name];
+        panes.forEach(n=>body.appendChild(button('Open '+n+' pane',()=>{
+          openAgent(n); $('panePanel').scrollIntoView({block:'center'});
+        },'pane-'+n)));
+        row.appendChild(body); group.appendChild(row);
+      }
+      box.appendChild(group);
+    }
+    section('Manual',work.seats.filter(s=>manual.includes(s.name)),'2 h reminder');
+    section('Automatic',work.seats.filter(s=>!manual.includes(s.name)&&s.name!=='claude'),'30 min reminder');
+    section('Director',work.seats.filter(s=>s.name==='claude'),'2 h reminder');
+    box.appendChild(el('p','hint','Read mail first. Confirm the winning claim in the remote ledger. Backup roles need a handoff.'));
+    $('receiptPanel').hidden=!receipts.length;
+    const history=clear($('receipts'));
+    const entry = r=>r.id+' · '+r.to+' · '+(r.restored?'restored ':'dismissed ')+(r.restored||r.dismissed);
+    $('copyHistory').onclick=function(){copyText(receipts.map(entry).join('\n'),this);};
+    receipts.slice().reverse().forEach(r=>{
+      const line=el('p',null,entry(r));
+      if(dismissed.get(r.id+'>'+r.to)===r && work.seats.some(s=>s.messages.some(m=>m.id===r.id&&m.to===r.to))){
+        line.appendChild(button('Restore', async b=>{
+          b.disabled=true;
+          try {
+            await api('/api/dismiss',{id:r.id,to:r.to,restore:true});
+            $('dismissStatus').textContent=r.id+' restored.';
+            await loadBoard();
+          } catch(e){b.disabled=false;$('dismissStatus').textContent=e.message;}
+        },'restore-'+r.id+'-'+r.to));
+      }
+      history.appendChild(line);
+    });
+    if(focused)Array.from(box.querySelectorAll('[data-focus]')).find(n=>n.dataset.focus===focused)?.focus({preventScroll:true});
   }
+
 
   function renderBoard() {
     var box = clear($('board'));
@@ -575,12 +715,12 @@
 
   function renderHistory() {
     var wrap = clear($('history'));
-    var rows = (state.history || []).slice().sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); }).slice(-80).reverse();
+    var rows = (state.history || []).slice(0,80);
     $('historyMeta').textContent = rows.length ? rows.length + ' rows, newest first' : '';
     if (!rows.length) { wrap.appendChild(el('p', 'empty', 'No ledger rows.')); return; }
     var t = el('table');
     var thead = el('thead'), htr = el('tr');
-    ['time', 'event', 'id', 'from', 'to', 'extra'].forEach(function (h) {
+    ['UTC', 'event', 'id', 'from', 'to', 'extra'].forEach(function (h) {
       var th = el('th', h === 'extra' ? 'extra' : null, h);
       htr.appendChild(th);
     });
@@ -588,7 +728,7 @@
     var tb = el('tbody');
     rows.forEach(function (r) {
       var tr = el('tr');
-      [r.time, r.event, r.id, r.from, r.to].forEach(function (v) { tr.appendChild(el('td', null, v || '')); });
+      [[r.date,r.time].filter(Boolean).join(' '), r.event, r.id, r.from, r.to].forEach(function (v) { tr.appendChild(el('td', null, v || '')); });
       tr.appendChild(el('td', 'wrap extra', r.extra || ''));
       tb.appendChild(tr);
     });
@@ -756,20 +896,19 @@
   function loadBoard() {
     return api(PATHS.board()).then(function (r) {
       state.board = r || {};
+      state.offline=false;setMode();
       renderBoard();
     }).catch(function (e) {
+      state.offline=true;setMode();
       renderWork(null);
       clear($('board')).appendChild(el('p', 'err', 'Board failed: ' + e.message));
     });
   }
 
   function loadHistory() {
-    var after = state.history.length ? state.history[state.history.length - 1].time : '';
-    return api(PATHS.history(after)).then(function (r) {
+    return api(PATHS.history()+'?limit=80').then(function (r) {
       var rows = (r && r.rows) || [];
-      if (!after) state.history = rows;
-      else if (rows.length) state.history = state.history.concat(rows);
-      state.history.sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); });
+      state.history = rows.slice(0,80);
       renderHistory();
     }).catch(function (e) {
       clear($('history')).appendChild(el('p', 'err', 'History failed: ' + e.message));
@@ -778,9 +917,9 @@
   }
 
   function setMode() {
-    $('modeTag').textContent = state.mock ? 'mock data' : (state.offline ? 'no api' : 'live');
+    $('modeTag').textContent = state.mock ? 'mock data' : (state.offline ? 'no api' : state.board?.work && !state.board.work.synced ? 'cached' : 'live');
     var dot = $('modeDot');
-    dot.className = 'dot ' + (state.mock ? 'mock' : (state.offline ? 'off' : 'live'));
+    dot.className = 'dot ' + (state.mock ? 'mock' : (state.offline || (state.board?.work&&!state.board.work.synced) ? 'off' : 'live'));
     $('mockBtn').setAttribute('aria-pressed', state.mock ? 'true' : 'false');
     $('mockBtn').textContent = state.mock ? 'Use live API' : 'Mock data';
   }
@@ -813,12 +952,15 @@
 
   function boot() {
     renderFile();
+    $('copyWake').onclick = function () { copyText($('wakeText').textContent,this); };
     $('refreshBtn').addEventListener('click', loadAll);
     $('relayBtn').addEventListener('click', openRelay);
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !state.mock) loadBanners(); });
     $('relayClose').addEventListener('click', closeRelay);
     $('relayModal').addEventListener('click', function (e) { if (e.target === $('relayModal')) closeRelay(); });
     $('mockBtn').addEventListener('click', function () {
+      if ($('sayText').value || Array.from(drafts.entries()).some(([key,v])=>key!==state.agent&&v)) { $('sayHint').textContent='Clear saved drafts before switching data sources.'; return; }
+      drafts.clear();
       state.mock = !state.mock;
       state.history = [];
       state.agent = null;

@@ -1,0 +1,34 @@
+warning: in the working copy of 'BOARD.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'LEDGER.tsv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'TASKS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/abacus/CLAUDE-R975.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/codex/CLAUDE-R971.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/freebuff/CLAUDE-R972.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/gpt/CLAUDE-R970.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/sentinel/CLAUDE-R973.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inbox/sentinel/CLAUDE-R974.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'relay.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'strata-lint.js', LF will be replaced by CRLF the next time Git touches it
+PASS manual sort, unified Astra
+PASS automatic sort with idle seats
+PASS two alerts above lists at 120 and 30 min
+PASS reduced motion
+PASS exact wake
+PASS manual Freebuff only
+PASS escape restores focus
+PASS separate drafts
+PASS draft recovered
+PASS no page overflow 1280
+PASS no page overflow 1024
+PASS no page overflow 430
+PASS no page overflow 360
+PASS offline snapshot
+PASS offline note includes id recipient and age
+PASS idempotent duplicate
+PASS persistent, no delivery
+PASS director history
+PASS restore and audit trail
+PASS empty alert group removed
+PASS no relay mutation
+PASS no page errors []
+{ passed: 22, failed: 0 }

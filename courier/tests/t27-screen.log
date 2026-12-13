@@ -1,0 +1,21 @@
+queue af7fb97c2a9a72beef80f55573a59fb6f7d3011d
+[]
+PASS live snapshot claim integrity
+[
+  [ 'astra', [ 'T25', 'T26', 'T27' ], 'T03' ],
+  [ 'freebuff', [ 'T01' ], 'T02' ],
+  [ 'duet', [], 'T08' ],
+  [ 'abacus', [], 'T10' ],
+  [ 'sentinel', [], 'T19' ],
+  [ 'claude', [], 'T04' ]
+]
+PASS no freebuff template in modal
+PASS no freebuff template on board
+PASS combined mail 430
+PASS task and role 430
+PASS resume with expiry 430
+PASS combined mail 1400
+PASS task and role 1400
+PASS resume with expiry 1400
+PASS page errors []
+{ passed: 10, failed: 0 }

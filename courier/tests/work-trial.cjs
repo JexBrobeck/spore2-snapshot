@@ -74,6 +74,7 @@ async function run(){
     const page=await browser.newPage();
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(url);await page.waitForSelector('.seatWork');
+    await page.locator('#relayBtn').click();
     await page.locator('#relayClose').click({timeout:5000});
     for(const [width,height] of [[430,932],[1400,850]]){
       await page.setViewportSize({width,height});

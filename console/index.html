@@ -21,6 +21,17 @@
   </div>
 </header>
 
+<section class="dispatch" aria-label="Team dispatch">
+  <div class="wake">
+    <div><strong id="wakeText">You have mail</strong><span>For every seat except Freebuff. Write Freebuff a fresh reminder by hand.</span></div>
+    <button class="btn" type="button" id="copyWake" data-label="Copy wake">Copy wake</button>
+  </div>
+  <div class="dispatchHead"><h2>Seat work list</h2><span id="syncStamp"></span></div>
+  <div id="workList"></div>
+  <div id="dismissStatus" role="status"></div>
+  <details id="receiptPanel" hidden><summary>Dismissal history</summary><button class="btn ghost" id="copyHistory" type="button" data-label="Copy history for Director">Copy history for Director</button><div id="receipts"></div></details>
+</section>
+
 <section id="banners" class="banners" aria-live="polite" aria-label="Banners"></section>
 
 <main class="grid">
@@ -42,14 +53,12 @@
       <p class="sayLabel" id="sayLabel">Paste the reply here</p>
       <label class="sr" for="sayText">Message to the agent</label>
       <textarea id="sayText" rows="3" placeholder="Type to this agent. Only STRATA text is posted."></textarea>
-      <button type="submit" class="btn" id="sayBtn" disabled>Send</button>
+      <button type="submit" class="btn" id="sayBtn" disabled>Post reply</button>
     </form>
     <p class="hint" id="sayHint"></p>
   </section>
 
   <section class="panel" id="boardPanel">
-    <h2>Seat work list</h2>
-    <div id="workList"></div>
     <h2>Relay board</h2>
     <div id="board" class="board"></div>
   </section>
@@ -85,7 +94,7 @@
 <div id="relayModal" class="modal" hidden>
   <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="relayTitle">
     <div class="modalHead"><h2 id="relayTitle">Relays to send</h2><button type="button" id="relayClose" class="btn ghost small">Close</button></div>
-    <p class="hint">For each agent: press Copy "You have mail", paste it into that agent's chat, then press Sent.</p>
+    <p class="hint">Mark Sent only after delivery. Always write your own message to Freebuff.</p>
     <div id="relayList"></div>
   </div>
 </div>

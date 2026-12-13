@@ -1,0 +1,9 @@
+PASS midnight ordering
+PASS no forced modal
+PASS stale dismissal recovers
+PASS live reorder both sections
+PASS expansion retained
+PASS overdue unchanged
+PASS mock isolates receipts
+PASS no browser exceptions []
+{ passed: 8, failed: 0 }
