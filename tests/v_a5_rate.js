@@ -18,13 +18,15 @@
 //   FX=mature SPEEDS=64 SECS=60 CONTROL=stall node tests/serve.js tests/v_a5_rate.js     (must FAIL the rate)
 //   FX=mature SPEEDS=64 SECS=60 CONTROL=edited node tests/serve.js tests/v_a5_rate.js    (must FAIL the step check)
 //
-// Expected values are Part 1 at the frozen pin 21abb50 (duet/m3-fixture-inventory, afbb479; DIR-D399 accepted it in CLAUDE-R378):
-// the fixture's sha256, its step_ at load, and the first new skill after load with its people and the completed steps to it.
+// Expected values are Part 1 at the frozen pin 21abb50, remeasured on the page's own step path (CLAUDE-R417, M1A5-ROAMER-F1):
+// loop.js stepAll for the one claimed world, sliced half steps then Roamer.step(6) per whole step (part1page.js and p1-*.txt in
+// AI-COLLABORATION/duet/m3-fixture-inventory). nodeSteps/nodeSkill/nodeYear keep the first Part 1 (planet.step() alone, afbb479).
+// Each row: the fixture's sha256, its step_ at load, and the first new skill after load with its people and the completed steps to it.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PART1 = {
-  settled: { sha: 'ae9964246946508b2887c4ea8c96cebe589238c083689ef5c70b387d0dfa1961', step0: 2180, year0: 45, sp: 16, skill: 'writing', steps: 12198, year: 299, chain: false },
-  realms: { sha: '43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e', step0: 74036, year0: 1542, sp: 16, skill: 'healers', steps: 5867, year: 1664, chain: true },
-  mature: { sha: 'a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6', step0: 7124, year0: 148, sp: 16, skill: 'healers', steps: 5000, year: 252, chain: true }
+  settled: { sha: 'ae9964246946508b2887c4ea8c96cebe589238c083689ef5c70b387d0dfa1961', step0: 2180, year0: 45, sp: 16, skill: 'healers', steps: 9222, year: 237, chain: true, nodeSkill: 'writing', nodeSteps: 12198, nodeYear: 299 },
+  realms: { sha: '43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e', step0: 74036, year0: 1542, sp: 16, skill: 'healers', steps: 9082, year: 1731, chain: true, nodeSkill: 'healers', nodeSteps: 5867, nodeYear: 1664 },
+  mature: { sha: 'a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6', step0: 7124, year0: 148, sp: 16, skill: 'healers', steps: 9126, year: 338, chain: true, nodeSkill: 'healers', nodeSteps: 5000, nodeYear: 252 }
 };
 const WINDOW_S = 1200;
 module.exports = async (page, log) => {

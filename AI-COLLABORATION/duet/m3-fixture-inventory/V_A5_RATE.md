@@ -29,13 +29,25 @@ So on the page path Part 1's premise (healers at step 5000) does not hold: the e
 
 The edited control advances at step 11 in the emulation, but on the page it did not advance at all. Why is not yet known: something on the page may replace or reset people 16's learning between the plant and the first step. The r2 plant read-back check now reports it.
 
+## Part 1 remeasured on the page path (r3, CLAUDE-R417)
+
+`part1page.js` steps each fixture's one claimed world as `stepAll()` does (sliced half steps, then `Roamer.step(6)` per whole step) and records the first new skill of any people after load. The probe's PART1 table now holds these; the first Part 1 stays in it as nodeSkill, nodeSteps, nodeYear.
+
+| Fixture | Page path (now expected) | Node path (first Part 1) | Evidence |
+|---|---|---|---|
+| mature | healers on 16 (Gripper) at step 9126, year 338 | healers at 5000, year 252 | p1-mature.txt |
+| settled | healers on 16 at step 9222, year 237 | writing at 12198, year 299 | p1-settled.txt |
+| realms | healers on 16 at step 9082, year 1731 | healers at 5867, year 1664 | p1-realms.txt |
+
+All three land near step 9100 on the page path although their node figures differ widely; that is what was measured, not explained. The emulation assumes nothing else on the page draws from the planet's stream while the map view runs; MODE=confirm on a real page is the check.
+
 ## Runs (owner's PC through abacus, pin 21abb50 with this file copied in)
 
 | Run | Command | Expected |
 |---|---|---|
 | stall control | `FX=mature SPEEDS=64 SECS=60 CONTROL=stall node tests/serve.js tests/v_a5_rate.js` | FAIL on "the clock advanced" |
 | edited control | `FX=mature SPEEDS=64 SECS=60 CONTROL=edited node tests/serve.js tests/v_a5_rate.js` | PASS on "the planted learning held", then FAIL on "the advance is Part 1's" (an early advance); a FAIL on "held" names what removed the plant |
-| short real run | `FX=mature SPEEDS=64 SECS=60 node tests/serve.js tests/v_a5_rate.js` | FAIL on "no advance before Part 1's step" (expected now: the page path does not reach healers by step 5000); the any-people log line names what did advance |
-| page confirmation | `FX=mature MODE=confirm SPEED=64 node tests/serve.js tests/v_a5_rate.js` | the any-people log shows healers on people 16 near step 9126 if the emulation matches the page |
+| short real run | `FX=mature SPEEDS=64 SECS=60 node tests/serve.js tests/v_a5_rate.js` | all PASS (about 5960 steps in 60 s, before step 9126, so no advance is expected) |
+| page confirmation | `FX=mature MODE=confirm SPEED=64 node tests/serve.js tests/v_a5_rate.js` | PASS: healers on people 16 between the two frames around step 9126, year 338 |
 
-The qualified Part 2 itself is the director's, on the Linux host. Until Part 1 is measured on the page's step path (with the roamer), the Part 2 judgement against step 5000 will fail on every run, whatever the rate.
+The qualified Part 2 itself is the director's, on the Linux host. Part 2 is now judged against the page-path figures above.

@@ -1,0 +1,1 @@
+{"fx":"mature","claimedWorlds":1,"step0":7124,"year0":148,"path":"stepAll: half steps + Roamer.step(6)","maxSteps":40000,"steps":9126,"ms":76541,"adv":{"sp":16,"name":"Gripper","skill":"healers","steps":9126,"year":338,"step_":16250}}
