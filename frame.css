@@ -637,3 +637,44 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 }
 .st-card h4 { margin: 14px 0 6px; }
 .st-card .st-journal { min-height: 44px; padding: 6px 14px; }
+/* R363 · On phones keep a single direct route to the card beside the world name. */
+.ls-field-button, .ls-field-panel { display: none; }
+#stage.ls-phone:is([data-view="cells"],[data-view="close"]) .ls-topl { right: max(39%, calc(132px + var(--safeR))); width: auto; }
+#stage.ls-phone:is([data-view="cells"],[data-view="close"]) .ls-field-button {
+  display: block; position: absolute; top: var(--safeT); right: var(--safeR); z-index: 8;
+  min-width: 132px; width: calc(39% - var(--safeR)); height: 44px; padding: 0 22px 0 8px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: var(--accent-ink); background: var(--accent); font: 600 14px var(--display);
+}
+.ls-field-button::after { content: '▾'; position: absolute; right: 8px; }
+.ls-field-button[aria-expanded="true"]::after { content: '▴'; }
+#stage.ls-phone:is([data-view="cells"],[data-view="close"]) .ls-field-panel:not([hidden]) {
+  display: block; position: absolute; top: calc(var(--safeT) + 46px); right: calc(var(--safeR) + 6px); z-index: 8;
+  width: min(380px, calc(100% - 12px - var(--safeR) - var(--safeL))); max-height: min(38vh, 310px);
+  overflow: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); box-sizing: border-box;
+}
+#stage.ls-phone .ls-field-panel .fr-legend {
+  display: block !important; position: static !important; width: auto !important; max-height: none !important;
+  overflow: visible; margin: 0; padding: 10px; overflow-wrap: anywhere; font-size: 13px;
+}
+#stage.ls-phone[data-view="close"] .fr-closeplay:not([hidden]) {
+  top: var(--safeT); left: var(--safeL); transform: none; box-sizing: border-box;
+  z-index: 8; height: 44px; border: none;
+  flex-direction: row; align-items: center; padding: 0; width: 84px; max-width: 94vw;
+}
+#stage.ls-phone[data-view="close"] .fr-closeplay :is(span,b) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+#stage.ls-phone[data-view="close"] .ls-field-panel #legend > div:first-child { height: auto !important; overflow: visible !important; }
+#stage.ls-phone .ls-field-panel #agent { min-height: 0 !important; }
+
+.ls-return-details { min-height: 44px; padding: 0 12px; }
+
+#stage.ls-phone[data-view="close"]:has(.fr-closeplay:not([hidden])) .ls-topl { left: calc(84px + var(--safeL)); }
+#stage.ls-phone .fr-closeplay button { width: 100%; height: 44px; padding: 0; }
+#stage.ls-phone[data-view="cells"] .ls-topl { padding-inline: 6px; font-size: 12px; }
+#stage:not(.ls-phone)[data-view="close"] .fr-closeplay:not([hidden]) {
+  top: auto; bottom: 12px; flex-direction: row; align-items: center; padding: 4px 10px; width: fit-content;
+}
+#stage:not(.ls-phone) .fr-closeplay span { display: none; }

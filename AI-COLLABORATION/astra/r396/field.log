@@ -1,0 +1,18 @@
+PASS .fr-closeplay button ""
+PASS 430 resumed ""
+PASS exposed animal 430 {"id":1,"x":88,"y":537}
+PASS selection by id 430 {"id":1,"tray":null,"label":"Stalker"}
+PASS 430 steer 0.36 {"x":0.36046511627906974,"tray":null}
+PASS 430 steer 0.64 {"x":0.6395348837209303,"tray":null}
+PASS .ls-field-button ""
+PASS 430 one tap energy ""
+PASS .fr-closeplay button ""
+PASS 932 resumed ""
+PASS exposed animal 932 {"id":1,"x":513,"y":164}
+PASS selection by id 932 {"id":1,"tray":null,"label":"Krill"}
+PASS 932 steer 0.36 {"x":0.3605150214592275,"tray":null}
+PASS 932 steer 0.64 {"x":0.6394849785407726,"tray":null}
+PASS .ls-field-button ""
+PASS 932 one tap energy ""
+page errors: none
+runner: 16 passed, 0 failed (returned counts) — ok: every check passed
