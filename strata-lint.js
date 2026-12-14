@@ -34,9 +34,50 @@ function replyErrors(text, ledger) {
   }
   return errors;
 }
-module.exports = { replyIds, replyErrors };
+// DIR-D407. The caller fetches origin. Use one snapshot of its tracking refs
+// for the batch, never a local branch, tag, working HEAD or user-supplied revspec.
+function fillPins(text, report = () => {}) {
+  let branches, commits;
+  function git(args, input) {
+    const p = require('child_process').spawnSync('git', ['--no-replace-objects', ...args], {
+      cwd: __dirname, input, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }
+    });
+    if (p.status !== 0) throw Error('PIN lookup failed. Fetch origin or supply a full SHA.');
+    return p.stdout.trim().split(/\r?\n/).filter(Boolean);
+  }
+  // Only the new one-token form. Historical annotated PIN lines retain their meaning.
+  return text.replace(/^PIN[ \t]+(\S+)[ \t]*(?=\r?$)/gm, (line, token) => {
+    if (/^[0-9a-f]{40}$/i.test(token)) return 'PIN ' + token.toLowerCase();
+    if (!branches) {
+      branches = new Map();
+      for (const row of git(['for-each-ref', '--format=%(refname:strip=3) %(objectname) %(symref)', 'refs/remotes/origin/'])) {
+        const [name, sha, symbolic] = row.split(' ');
+        if (name && !symbolic && name !== 'HEAD' && /^[0-9a-f]{40}$/.test(sha)) branches.set(name, sha);
+      }
+    }
+    const hits = new Set();
+    if (branches.has(token)) hits.add(branches.get(token));
+    if (/^[a-f0-9]{7,39}$/i.test(token) && branches.size) {
+      if (!commits) {
+        if (git(['rev-parse', '--is-shallow-repository'])[0] !== 'false')
+          throw Error('PIN prefix requires complete fetched history. Supply a full SHA.');
+        commits = git(['rev-list', '--stdin'], [...new Set(branches.values())].join('\n') + '\n');
+      }
+      for (const sha of commits) if (sha.startsWith(token.toLowerCase())) hits.add(sha);
+    }
+    if (hits.size !== 1) throw Error('PIN ' + token + (hits.size ? ' ambiguous' : ' missing') +
+      ' in fetched origin. Supply a full SHA.');
+    const [sha] = hits;
+    report('PIN ' + sha + ' (' + token + ')');
+    return 'PIN ' + sha;
+  });
+}
+module.exports = { replyIds, replyErrors, fillPins };
 if (require.main === module) {
-const text = require('fs').readFileSync(0, 'utf8').replace(/\r\n/g, '\n');
+let text = fs.readFileSync(0, 'utf8').replace(/\r\n/g, '\n');
+try { text = fillPins(text, line => console.log(line)); }
+catch (err) { console.log(err.message); process.exit(1); }
 const msgs = text.split(/\n(?=TO:)/).map(m => m.trim()).filter(Boolean);
 const ledgerPath = process.argv[2];
 const out = ledgerPath ? replyErrors(text, fs.readFileSync(ledgerPath, 'utf8')) : [];

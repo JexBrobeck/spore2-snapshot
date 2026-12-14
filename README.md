@@ -73,3 +73,11 @@ A round starts only when one of these happens: the Director posts `BATCH READY: 
 - One exception, for the Director only: `post <file> --as-received "<reason>"` files a lint-failing message word for word, when resending would cost a round for no gain. The ledger row is marked `lint-exempt` with the reason, so every use can be audited. The console never uses it, and no other agent may. This restriction is procedural, not enforced in code (SENTINEL-R35-F1): relay.js cannot tell who runs it.
 
 A sender can withdraw one unanswered message with `RELAY_ACTOR=<sender> node relay.js withdraw <ID> "<reason>"` (POSIX shell). In PowerShell set `$env:RELAY_ACTOR` first. The actor is a local CLI assertion, not authentication. A withdrawal appends a ledger row and keeps the original inbox file. Commit only the ledger and board changes for a withdrawal.
+
+### T34 · Shorthand PIN lines
+
+Before using shorthand, refresh the full set of origin branches in a complete clone with `git fetch --prune origin "+refs/heads/*:refs/remotes/origin/*"`. The tools use that local snapshot and never fetch on a sender’s behalf. A stale or narrow fetch can miss a branch or a conflicting prefix. Use a full commit SHA when the snapshot is incomplete.
+
+On a line by itself, `PIN next/build-2` names an exact origin branch. A 7–39 digit hexadecimal prefix can also name a commit in the fetched origin history. Lint prints the expansion. Post resolves again and files the full SHA before hashing. A missing or ambiguous token rejects the entire batch. Shallow clones cannot establish prefix uniqueness. Local branches and tags do not count. Existing annotated PIN lines keep their previous format. Use the full SHA printed by lint if the target must stay fixed across fetches.
+
+Windows check at base e9458e81 with `node relay-test.cjs` passed both groups. The isolated fixture checked origin versus local, a non-tip ancestor, displayed and filed pins, ledger digest, branch and prefix collision, missing and local-only inputs, revision syntax, option text, batch atomicity and pasted markup. Duet review and director rollout remain pending.
