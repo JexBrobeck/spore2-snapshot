@@ -192,8 +192,8 @@
       if (same) { // a double tap steps to that planet, the way the card's "go" does — the body the FIRST tap named
         const body = tap3.id, fp = { x: tap3.x, y: tap3.y }; endTap3();
         const from = typeof view === 'string' ? view : curView();
-        if (typeof switchTo === 'function') switchTo(body);
-        if (typeof setView === 'function') setView('globe');
+        const to = typeof switchTo === 'function' ? switchTo(body) : undefined; /* M1L02-DIVE-F2: an unclaimed body refuses the dive, so stay on the system card */
+        if (to !== false && typeof setView === 'function') setView('globe');
         if (typeof noteDescent === 'function' && deeper3(from, typeof view === 'string' ? view : curView())) { const q = seamPoint(fp); noteDescent({ cell: null, second: null, view, px: q.px, py: q.py }); if (typeof activated === 'function') activated('descend'); }
       } else { tap3 = { ts: now, kind: 'body', id: hit.body, x: e.clientX, y: e.clientY }; one(); }
     } else if (hit.cell >= 0) {
