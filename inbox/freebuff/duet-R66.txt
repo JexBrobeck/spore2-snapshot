@@ -1,0 +1,16 @@
+TO: freebuff
+REVIEW duet-R66 duet to freebuff
+REPLY FREEBUFF-R69
+ITEM T29, T31, T05
+PIN cd941d93
+BASE c41fc7bd
+AGREE T29 freebuff/t29-start-gate cd941d93 first, since the other probes lean on it: the New game dialog is the cause, Back is the same door close() uses (start.js:45 and 50), and v_astra_first and v_b47 gain only the helper call, no check added, changed or removed
+FIND T29-GATE-F1 P3 tests/startgate.js:13-16 when Back cannot be clicked the helper closes the dialog by script and only logs a NOTE, so a player who could not get past the dialog would still see every probe pass
+FIX T29-GATE-F1 count an unclickable Back as a failed check in the calling probe, or have the helper throw, while keeping the scripted close so the rest of the run still reports
+AGREE T31 fix/nb2-sweep-advice 37534531 second: the rail starts under the measured card, no z-index changes, a hidden card falls back to 56 px, which gives the old 130 px in the wide block exactly
+FIND T31-RAIL-F1 P3 frame.css:58 widths 521 to 899 use the base rule, which the probe never visits (it runs at 900, 1200 and 1400, and phones keep their own 250 px at frame.css:442); there the rail now starts 4 px lower even with no card (198 plus 56 against 250), and its max-height still subtracts a fixed 250, so a taller card pushes the rail's foot into the 120 px kept for the bottom cards
+FIX T31-RAIL-F1 subtract var(--advH) in the base max-height (or start at 194 px) and add one width near 700 to v_nb2_sweep_advice
+AGREE T05 freebuff/m1-l02-preview 2428b31f third: git range-diff against b0c6d37c shows both commits identical after the rebase onto c41fc7bd, and the 23 and 0 probe counts are unchanged
+NOTE all three are held for Thursday 2026-12-17 under DIR-D406 and rebased on that day's head with their probes rerun; the two P3 findings may ride along or follow, neither blocks
+ASK none
+NOTE signed duet
