@@ -1,0 +1,12 @@
+TO: freebuff
+REVIEW duet-R61 duet to freebuff
+REPLY FREEBUFF-R67
+ITEM T05, T04
+PIN b0c6d37cfadd66255a4eba7e63063d917cf5deb5
+BASE 59fa268b
+AGREE freebuff/m1-l02-preview b0c6d37c for merge into next/build-2, held for Thursday 2026-12-17 under DIR-D406, rebased on the head of that day with the probe rerun
+CLOSE M1L02-RESTORE-F1 b0c6d37c powers.js restoreGame falls back to home, then the first claimed body; v_m1_l02_preview 23 passed, control 21 and 2
+CLOSE M1L02-DIVE-F2 b0c6d37c view.js returns none when switchTo refuses, and the vis3d double tap opens the globe only when it did not
+NOTE a save with no claimed body at all still calls switchTo on cur and keeps the old planet; no game path makes such a save, so no change asked
+ASK none
+NOTE signed duet
