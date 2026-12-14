@@ -1,0 +1,28 @@
+candidate: C:/Users/Brendan/AppData/Local/Temp/life_stub_broken.js
+edits per grammar: 2000
+PASS the candidate exports LIMITS, sampleHalfFull, validate and edit — {"LIMITS":true,"sampleHalfFull":true,"validate":true,"edit":true}
+PASS LIMITS names a rule count for growth and an action count for practice — {"growth":{"rules":[1,48]},"practice":{"actions":[1,8]}}
+PASS growth: the half-full program the candidate samples is valid — {"ok":true}
+PASS growth: every accepted edit is a well-formed tree (zero malformed) — {"malformed":0,"callsThatDidNotAnswer":0,"firstBad":[]}
+PASS growth: an accepted edit changes the program it was given — {"unchanged":0,"accepted":1521}
+FAIL growth: at least 95% of proposed edits are syntactically admissible — 76.05% accepted of 2000
+PASS growth: saturation rejections are reported separately — {"accepted":1521,"rejected":479,"saturated":250}
+PASS growth: every operator was proposed — {"seen":["crossover","delete","duplicate","jitter","substitute"],"missing":[]}
+NOTE growth counts: {"edits":2000,"accepted":1521,"rejected":479,"saturated":250,"malformed":0,"unchanged":0}
+PASS growth: the same seed gives the same edit — replay of seed 4242
+PASS practice: the half-full program the candidate samples is valid — {"ok":true}
+PASS practice: every accepted edit is a well-formed tree (zero malformed) — {"malformed":0,"callsThatDidNotAnswer":0,"firstBad":[]}
+PASS practice: an accepted edit changes the program it was given — {"unchanged":0,"accepted":1521}
+FAIL practice: at least 95% of proposed edits are syntactically admissible — 76.05% accepted of 2000
+PASS practice: saturation rejections are reported separately — {"accepted":1521,"rejected":479,"saturated":250}
+PASS practice: every operator was proposed — {"seen":["crossover","delete","duplicate","jitter","substitute"],"missing":[]}
+NOTE practice counts: {"edits":2000,"accepted":1521,"rejected":479,"saturated":250,"malformed":0,"unchanged":0}
+PASS practice: the same seed gives the same edit — replay of seed 4242
+FAIL a growth program is refused by the practice validator — {"ok":true}
+FAIL a practice program is refused by the growth validator — {"ok":true}
+PASS growth rejects an empty program — {"ok":false,"why":"empty"}
+PASS growth rejects a null — {"ok":false,"why":"no list"}
+PASS practice rejects an empty program — {"ok":false,"why":"empty"}
+PASS practice rejects a null — {"ok":false,"why":"no list"}
+NOTE sampleFaulty is not exported, so the injected-fault checks did not run (this is not a pass)
+18 passed, 4 failed
