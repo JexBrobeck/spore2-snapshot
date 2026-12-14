@@ -123,6 +123,95 @@ try {
   assert.match(flyers()[0], /PINNED \| second flyer$/);
 
   console.log('PASS T40 cork board: one pin rule, PINNED refused as text, comment-only header');
+  // T34. Local synthetic origin refs only. No remote or developer identity required.
+  function checked(...args) {
+    const p = git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args);
+    assert.equal(p.status, 0, String(p.stderr));
+    return String(p.stdout).trim();
+  }
+  const tree = checked('write-tree');
+  const parent = checked('commit-tree', tree, '-m', 'parent');
+  const tip = checked('commit-tree', tree, '-p', parent, '-m', 'tip');
+  const local = checked('commit-tree', tree, '-m', 'local only');
+  checked('update-ref', 'refs/remotes/origin/demo/path', tip);
+  checked('update-ref', 'refs/heads/demo/path', local);
+  const pin = (n, value) => message('GPT-R' + n, 'gpt', 'claude').replace('RECORD ', 'RUN ').replace('ASK none', 'PIN ' + value + '\nASK none');
+  const prefix = parent.slice(0, 12);
+  const batch = pin(81, 'demo/path') + pin(82, prefix);
+  const lint = run('strata-lint.js', [], batch);
+  assert.equal(lint.status, 0, lint.stdout + lint.stderr);
+  assert(lint.stdout.includes('PIN ' + tip) && lint.stdout.includes('PIN ' + parent));
+  const result = post(batch);
+  assert.equal(result.status, 0, result.stderr);
+  for (const [n, hash] of [[81, tip], [82, parent]]) {
+    const stored = read('inbox/claude/GPT-R' + n + '.txt');
+    assert.equal(String(stored), pin(n, hash));
+    assert(String(read('LEDGER.tsv')).includes(createHash('sha256').update(stored).digest('hex')));
+  }
+  checked('update-ref', 'refs/remotes/origin/' + prefix, tip);
+  const pre = read('LEDGER.tsv'), preBoard = read('BOARD.md');
+  for (const bad of ['absent', prefix, local.slice(0, 12), 'HEAD~1', '--all']) {
+    const r = post(pin(83, 'demo/path') + pin(84, bad));
+    assert.notEqual(r.status, 0);
+    assert(r.stderr.includes(bad === prefix ? 'ambiguous' : 'missing'), r.stderr);
+    assert.deepEqual(read('LEDGER.tsv'), pre);
+    assert.deepEqual(read('BOARD.md'), preBoard);
+    for (const n of [83,84]) assert(!fs.existsSync(path.join(root, 'inbox/claude/GPT-R' + n + '.txt')));
+  }
+  assert.equal(post(pin(85, '**demo/path**')).status, 0);
+  assert.equal(String(read('inbox/claude/GPT-R85.txt')), pin(85, tip));
+  console.log('PASS T34 branch, ancestor, lint, digest, ambiguity, missing, local exclusion, atomic batch and paste');
+
+  // R476. A reused ID is forbidden across seats, after withdrawal and within a paste.
+  const beforeIds = read('LEDGER.tsv'), beforeBoard = read('BOARD.md');
+  const a = message('ABACUS-R92', 'abacus', 'claude');
+  for (const [text, error] of [
+    [a + message('ABACUS-R92', 'abacus', 'duet'), /never repeat/],
+    [a + message('CLAUDE-R465', 'abacus', 'claude'), /prefix/],
+    [message('CLAUDE-R2', 'claude', 'duet'), /never repeat/],
+    [message('gpt-R1', 'gpt', 'abacus'), /never repeat/],
+    [message('GPT-ASTRA-R9', 'codex', 'duet'), /prefix/],
+    [message('ABACUS-ASTRA-R9', 'abacus', 'duet'), /prefix/]
+  ]) {
+    const rejected = post(text);
+    assert.equal(rejected.status, 1);
+    assert.match(rejected.stderr, error);
+    assert.deepEqual(read('LEDGER.tsv'), beforeIds);
+    assert.deepEqual(read('BOARD.md'), beforeBoard);
+    assert(!fs.existsSync(path.join(root, 'inbox/claude/ABACUS-R92.txt')));
+  }
+  assert.equal(post(a).status, 0);
+  assert.match(post(message('ABACUS-R92', 'abacus', 'duet')).stderr, /never repeat/);
+  assert.equal(post(message('duet-R90', 'duet', 'claude') +
+    message('CODEX-ASTRA-R3', 'codex', 'claude')).status, 0);
+  const bypass = run('relay.js', ['post', '-', '--as-received', 'test'], message('CLAUDE-R465', 'abacus', 'claude'));
+  assert.equal(bypass.status, 1);
+  assert.match(bypass.stderr, /prefix/);
+  console.log('PASS R476 global IDs, sender match, aliases, withdrawal, paste and exemption');
+
+  const noticesPath = path.join(root, 'NOTICES.md');
+  const comments = '  # custom  \n\n\n# second block\n\n';
+  const intro = comments + '  prose before flyers  \n\n';
+  const old = '2026-12-01 08:00 UTC | duet | older';
+  const suffix = '\n# inline  \n\n unparsed  \n2026-12-02 09:00 UTC | gpt | last\n\n';
+  for (const head of [comments, intro]) {
+    fs.writeFileSync(noticesPath, head);
+    assert.equal(notice(['opening']).status, 0);
+    assert(NOTICES().startsWith(head));
+    assert.equal(NOTICES().slice(head.length).split('\n').length, 2);
+  }
+  const existing = intro + old + suffix;
+  fs.writeFileSync(noticesPath, existing);
+  assert.equal(notice(['fresh']).status, 0);
+  const inserted = NOTICES().slice(intro.length).split('\n')[0];
+  assert.match(inserted, / UTC \| owner \| fresh$/);
+  const expected = intro + inserted + '\n' + old + suffix;
+  assert.equal(NOTICES(), expected);
+  assert.equal(notice(['--pin', '2']).status, 0);
+  assert.equal(NOTICES(), expected.replace('| older', '| PINNED | older'));
+  assert.equal(notice(['--unpin', 'older']).status, 0);
+  assert.equal(NOTICES(), expected);
+  console.log('PASS R476 prose, blank lines, comment-only board, inline text and pin round trip');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

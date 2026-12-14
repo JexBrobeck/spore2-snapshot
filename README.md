@@ -73,3 +73,19 @@ A round starts only when one of these happens: the Director posts `BATCH READY: 
 - One exception, for the Director only: `post <file> --as-received "<reason>"` files a lint-failing message word for word, when resending would cost a round for no gain. The ledger row is marked `lint-exempt` with the reason, so every use can be audited. The console never uses it, and no other agent may. This restriction is procedural, not enforced in code (SENTINEL-R35-F1): relay.js cannot tell who runs it.
 
 A sender can withdraw one unanswered message with `RELAY_ACTOR=<sender> node relay.js withdraw <ID> "<reason>"` (POSIX shell). In PowerShell set `$env:RELAY_ACTOR` first. The actor is a local CLI assertion, not authentication. A withdrawal appends a ledger row and keeps the original inbox file. Commit only the ledger and board changes for a withdrawal.
+
+### T34 · Shorthand PIN lines
+
+Before using shorthand, refresh the full set of origin branches in a complete clone with `git fetch --prune origin "+refs/heads/*:refs/remotes/origin/*"`. The tools use that local snapshot and never fetch on a sender’s behalf. A stale or narrow fetch can miss a branch or a conflicting prefix. Use a full commit SHA when the snapshot is incomplete.
+
+On a line by itself, `PIN next/build-2` names an exact origin branch. A 7–39 digit hexadecimal prefix can also name a commit in the fetched origin history. Lint prints the expansion. Post resolves again and files the full SHA before hashing. A missing or ambiguous token rejects the entire batch. Shallow clones cannot establish prefix uniqueness. Local branches and tags do not count. Existing annotated PIN lines keep their previous format. Use the full SHA printed by lint if the target must stay fixed across fetches.
+
+Windows check at base e9458e81 with `node relay-test.cjs` passed both groups. The isolated fixture checked origin versus local, a non-tip ancestor, displayed and filed pins, ledger digest, branch and prefix collision, missing and local-only inputs, revision syntax, option text, batch atomicity and pasted markup. Duet review and director rollout remain pending.
+
+### T34 · R476 review after T40
+
+Use one fresh ID per recipient, including within a single paste. A posted ID stays reserved after delivery or withdrawal. The sender prefix is checked case-insensitively against the declared sender. GPT-ASTRA and CODEX-ASTRA belong to gpt and codex respectively. This check does not authenticate the person posting. Historical collisions stay in the ledger.
+
+A new flyer goes immediately before the first recognized flyer, or after the existing introduction on a board with no flyers. Pinning updates only the selected flyer. Comments, blank lines and unrecognized text remain in order, with LF line endings.
+
+Windows Node v26.15.0 on the T40 base d867407d. During cherry-pick resolution a syntax check caught a leftover conflict marker before testing. Removed it and checked syntax. The rebased pin change at 6aca0c1 passed all three groups in one run of `node relay-test.cjs`. The expanded version passed all five groups in one run. The two new groups cover duet-R72-F1 and F2, including cross-recipient and same-batch collisions, wrong seat, withdrawal, exemption, custom headers, spacing, introductory prose, inline text and pin round trip. Fixtures were temporary. No live board or ledger was edited by these tests. Duet review of the combined change and director rollout remain pending.

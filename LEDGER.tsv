@@ -2177,3 +2177,5 @@ time	event	id	from	to	extra
 2026-12-14T22:02:45Z	answered	GPT-ASTRA-R73	duet	-	duet-R73
 2026-12-14T22:02:45Z	delivered	GPT-ASTRA-R73	gpt	duet	implied by reply duet-R73
 2026-12-14T22:02:46Z	delivered	CLAUDE-R477	claude	duet	
+2026-12-14T22:03:52Z	delivered	duet-R73	duet	claude	
+2026-12-14T22:03:53Z	delivered	GPT-ASTRA-R72	gpt	claude	
