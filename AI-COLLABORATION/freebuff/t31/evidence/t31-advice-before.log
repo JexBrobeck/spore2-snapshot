@@ -1,0 +1,13 @@
+NOTE start dialog: was open; Back clicked; closed=true
+FAIL 1400x850: the Next card ends above the tool rail — {"card":[8,146,388,272],"rail":[8,202,56,618]}
+FAIL 1400x850: every line of the Next card is drawn on the card itself — {"bad":["fr-tool fr-add","fr-tools","fr-tool"],"lines":15}
+PASS 1400x850: every tool is still tappable — []
+FAIL 1200x800: the Next card ends above the tool rail — {"card":[8,146,388,272],"rail":[8,202,56,568]}
+FAIL 1200x800: every line of the Next card is drawn on the card itself — {"bad":["fr-tool","fr-tools"],"lines":15}
+PASS 1200x800: every tool is still tappable — []
+FAIL 900x600: the Next card ends above the tool rail — {"card":[8,146,388,272],"rail":[8,202,56,368]}
+FAIL 900x600: every line of the Next card is drawn on the card itself — {"bad":["fr-tool","fr-tools"],"lines":15}
+PASS 900x600: every tool is still tappable — []
+3 passed, 6 failed
+page errors: none
+runner: 3 passed, 6 failed (logged counts) — FAILED: 6 check(s) failed

@@ -137,7 +137,14 @@
     const wa = el('button', 'fr-why fr-advice-why'); wa.type = 'button'; wa.textContent = 'Why?';
     wa.setAttribute('aria-label', 'Why this advice?');
     wa.addEventListener('click', ev => { ev.stopPropagation(); const t = ($('advicetext') || {}).textContent || ''; if (window.Story && t) Story.whyForText(t); });
-    adv.appendChild(wa); }
+    adv.appendChild(wa);
+    /* T31 sweep NB2-SWEEP-1: the Next card carries its whole text (frontdoor.css CL-016 lifts the height clamp), so
+       its height is not the 44 px the stylesheet assumes. The measured height is published as --advH and the tool rail
+       starts where the card ends, so no line of the card is ever drawn under a tool. Hidden or empty, the card reads 0
+       and the rail keeps the offset it always had. */
+    const advH = () => { const h = Math.round(adv.getBoundingClientRect().height); stage.dataset.advH = String(h); stage.style.setProperty('--advH', Math.max(56, h) + 'px'); };
+    try { new ResizeObserver(advH).observe(adv); } catch (e) {}
+    advH(); }
 
   // ---------- VISUAL-005: the atlas rail — who controls time, and why ----------
   /* Read-only. Every fact comes from the controls that already own it: the play button, the deep-time row, the view and
