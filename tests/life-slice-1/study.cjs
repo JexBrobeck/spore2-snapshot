@@ -6,7 +6,7 @@ function checkRelease(baseline,samples){
   assert.equal(samples.length,20);
   assert(samples.slice(-5).every(n=>n<=baseline*1.05),'unreleased geometries');
 }
-const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','life/body.mjs','life-growth.js','vendor/three/three.module.min.js'];
+const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','life/body.mjs','life/crowd.mjs','life-growth.js','vendor/three/three.module.min.js'];
 (async()=>{
   const profile=process.argv[2]==='--edge-profile';
   const browser=await chromium.launch(profile?{channel:'msedge'}:{args:['--enable-unsafe-swiftshader']});
@@ -22,9 +22,20 @@ const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','l
       });
       await page.goto('http://localhost/'+files[0]+(profile?'?profile':''));
       if(profile){
-        const result=await page.evaluate(crowd=>window.profile(120,crowd),process.argv[3]==='--crowd');
+        const crowd=process.argv[3]==='--crowd';
+        const result=await page.evaluate(([crowd,seconds])=>window.profile(seconds,crowd),
+          [crowd,process.argv[4]==='--diagnostic'?3:120]);
         assert.deepEqual(errors,[]);
         console.log(JSON.stringify(result));
+        if(crowd){
+          assert.equal(result.minCalls,42);
+          assert.equal(result.maxCalls,42);
+          assert.equal(result.triangles,30684);
+          assert.equal(result.geometryBytes,263016);
+          assert.deepEqual(result.stages.map(x=>x.bodies),[8,40]);
+          assert.deepEqual(result.stages.map(x=>x.resident),[4,5]);
+          assert.equal(await page.locator('canvas').getAttribute('data-resident'),'3');
+        }
         break;
       }
       assert.deepEqual(errors,[]);

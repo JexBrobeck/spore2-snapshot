@@ -19,6 +19,7 @@ button[aria-pressed=true]{background:#f9eed2;color:#142f30}
 <script src="../../life-growth.js"></script>
 <script type="module">
 import * as T from '../../vendor/three/three.module.min.js';
+import {prepareCrowd} from '../../life/crowd.mjs';
 import {surface} from '../../life/body.mjs';
 import {specimen} from './fixture.mjs';
 const el=id=>document.getElementById(id);
@@ -61,10 +62,15 @@ function resize(){
   Object.assign(camera,{left:-y*w/h,right:y*w/h,top:y,bottom:-y});
   camera.updateProjectionMatrix();draw();
 }
+let snapshot,fixtureMs,focusMs;
 function grow(){
+  const begin=performance.now();
   const b=specimen(LifeGrowth,+age.value),removed=cut.getAttribute('aria-pressed')==='true';
   if(removed)for(const z of b.zones)LifeGrowth.release(b,z,2,z.tissue[2]);
+  snapshot=b;
+  fixtureMs=performance.now()-begin;
   const geo=surface(b);
+  focusMs=performance.now()-begin-fixtureMs;
   animal.geometry.dispose();animal.geometry=geo;
   geo.computeBoundingBox();
   floor.position.y=geo.boundingBox.min.y-.025;
@@ -100,26 +106,44 @@ canvas.onkeydown=e=>{
 if(location.search==='?profile')window.profile=async (seconds,crowd)=>{
   let bytes=animal.geometry.userData.bytes;
   const neighbors=[];
-  const build=performance.now();
+  const stages=[];
+  let pool,coldBuildMs=0;
+  const initial=performance.now();
+  try{
   if(crowd){
-    for(const [num,detail,distance] of [[7,'near',44],[32,'far',90]]){
-      for(let i=0;i<num;i++){
-        const a=2*Math.PI*i/num;
-        const geo=surface(specimen(LifeGrowth,32),detail);
-        bytes+=geo.userData.bytes;
+    const w=canvas.width/canvas.height;
+    Object.assign(camera,{left:-125*w,right:125*w,top:125,bottom:-125,far:700});
+    camera.updateProjectionMatrix();
+    camera.position.set(0,235,185);camera.lookAt(0,0,0);
+    pool=prepareCrowd(Array(40).fill(snapshot),{available:240000-48,focus:animal.geometry});
+    let previous=initial;
+    do{
+      const before=performance.now(),state=pool.advance();
+      bytes=state.bytes;
+      for(const {index,geo} of state.added){
+        if(!index)continue;
+        const close=index<=7,distance=close?44:90;
+        const a=2*Math.PI*(index-(close?1:8))/(close?7:32);
         const mesh=new T.Mesh(geo,animal.material);
-        mesh.scale.setScalar(detail==='near'?.6:.32);
+        mesh.scale.setScalar(close?.6:.32);
         mesh.position.set(Math.sin(a)*distance,-14*(1-mesh.scale.x),Math.cos(a)*distance);
         mesh.rotation.y=-a;
         neighbors.push(mesh);
         scene.add(mesh);
       }
-    }
-    const w=canvas.width/canvas.height;
-    Object.assign(camera,{left:-125*w,right:125*w,top:125,bottom:-125,far:700});
-    camera.updateProjectionMatrix();
+      const built=performance.now();
+      coldBuildMs+=built-previous;
+      renderer.render(scene,camera);
+      const sent=performance.now();
+      await new Promise(requestAnimationFrame);
+      const next=performance.now();
+      stages.push({builds:state.builds,bodies:neighbors.length+1,buildMs:built-before,
+        submitMs:sent-built,submittedMs:sent-initial,followingMs:next-initial,
+        resident:renderer.info.memory.geometries});
+      previous=next;
+      if(state.done)break;
+    }while(true);
   }
-  const coldBuildMs=performance.now()-build;
   let minCalls=Infinity,maxCalls=0;
   const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
   const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'unknown';
@@ -149,10 +173,16 @@ if(location.search==='?profile')window.profile=async (seconds,crowd)=>{
     const q=p=>a[Math.ceil(n*p)-1];
     return {n,p50:q(.5),p95:q(.95),p99:q(.99),max:q(1)};
   }
-  return {gpu,crowd,minCalls,maxCalls,coldBuildMs,geometryBytes:bytes,agent:navigator.userAgent,ms:last-start,frames:stats(elapsed),pose:stats(pose),
+  return {gpu,crowd,fixtureMs,focusMs,stages,minCalls,maxCalls,coldBuildMs,geometryBytes:bytes,agent:navigator.userAgent,ms:last-start,frames:stats(elapsed),pose:stats(pose),
     submit:stats(submit),over33:elapsed.filter(x=>x>1000/30).length,
     pixels:canvas.width*canvas.height,calls:renderer.info.render.calls,
     triangles:renderer.info.render.triangles,resident:renderer.info.memory.geometries};
+  }finally{
+    for(const m of neighbors)scene.remove(m);
+    pool?.dispose();
+    Object.assign(camera,{far:250});
+    resize();
+  }
 };
 grow();resize();new ResizeObserver(resize).observe(canvas);
 </script></html>
