@@ -1,0 +1,50 @@
+{
+  "start": "d8cb02caff1150e03de35b54731f97945cc10f29",
+  "time": "2026-12-14T05:06:54.909Z",
+  "browser": "159.0.8154.6",
+  "label": "cft",
+  "adapterOverride": false,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "report": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "crowd": true,
+    "minCalls": 42,
+    "maxCalls": 42,
+    "coldBuildMs": 63.199999999953434,
+    "geometryBytes": 952128,
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "ms": 120012.30000000009,
+    "frames": {
+      "n": 7194,
+      "p50": 16.69999999999709,
+      "p95": 17,
+      "p99": 17.099999999998545,
+      "max": 18.30000000000291
+    },
+    "pose": {
+      "n": 7195,
+      "p50": 0,
+      "p95": 0.10000000009313226,
+      "p99": 0.19999999995343387,
+      "max": 1
+    },
+    "submit": {
+      "n": 7195,
+      "p50": 0.5,
+      "p95": 1.1000000000931323,
+      "p99": 1.3999999999068677,
+      "max": 2.2999999998137355
+    },
+    "over33": 0,
+    "pixels": 899100,
+    "calls": 42,
+    "triangles": 30684,
+    "resident": 42
+  },
+  "errors": []
+}

@@ -1,0 +1,137 @@
+{
+  "revision": "9931642539ef2d43adc5d063835784d742fc470b",
+  "changes": [],
+  "label": "edge",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "version": "159.0.4402.55",
+  "start": "2026-12-14T05:17:21.894Z",
+  "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "samples": 4,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "crowd": true,
+  "first": {
+    "fixtureMs": 5.100000000093132,
+    "focusMs": 6.399999999906868,
+    "prepareMs": 56.39999999990687,
+    "submitMs": 86.39999999990687,
+    "submittedMs": 142.89999999990687,
+    "uploaded": 212736,
+    "writes": 13,
+    "followingMs": 143.0999999998603
+  },
+  "planMs": 0.9000000001396984,
+  "stages": [
+    {
+      "builds": 1,
+      "bodies": 8,
+      "buildMs": 1.0999999998603016,
+      "submitMs": 0.9000000001396984,
+      "submittedMs": 2.9000000001396984,
+      "followingMs": 4.7000000001862645,
+      "resident": 4,
+      "uploaded": 45288,
+      "writes": 4
+    },
+    {
+      "builds": 1,
+      "bodies": 40,
+      "buildMs": 0.6999999999534339,
+      "submitMs": 1.5,
+      "submittedMs": 7,
+      "followingMs": 15.100000000093132,
+      "resident": 5,
+      "uploaded": 13464,
+      "writes": 4
+    }
+  ],
+  "coldBuildMs": 2.699999999953434,
+  "geometryBytes": 263016,
+  "ms": 120001.89999999995,
+  "frames": {
+    "n": 7192,
+    "p50": 16.7,
+    "p95": 17,
+    "p99": 17.1,
+    "max": 18.2
+  },
+  "callbackIntervals": {
+    "n": 7192,
+    "p50": 16.7,
+    "p95": 17,
+    "p99": 17.2,
+    "max": 23.1
+  },
+  "pose": {
+    "n": 7193,
+    "p50": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 6.6
+  },
+  "submit": {
+    "n": 7193,
+    "p50": 0.5,
+    "p95": 0.8,
+    "p99": 1.1,
+    "max": 2.4
+  },
+  "over33": 0,
+  "minCalls": 42,
+  "maxCalls": 42,
+  "pixels": 899100,
+  "calls": 42,
+  "triangles": 30684,
+  "resident": 5,
+  "gpuMs": {
+    "supported": true,
+    "issued": 7196,
+    "invalid": 0,
+    "skipped": 0,
+    "disjoint": 0,
+    "phases": {
+      "first": {
+        "n": 1,
+        "p50": 6.3479,
+        "p95": 6.3479,
+        "p99": 6.3479,
+        "max": 6.3479
+      },
+      "load": {
+        "n": 2,
+        "p50": 0.7069,
+        "p95": 0.9234,
+        "p99": 0.9234,
+        "max": 0.9234
+      },
+      "rotate": {
+        "n": 7193,
+        "p50": 1.8507,
+        "p95": 1.8771,
+        "p99": 1.8834,
+        "max": 1.8928
+      }
+    }
+  },
+  "buffers": {
+    "bytes": 271488,
+    "buffers": 21,
+    "peak": 271488,
+    "allocations": 21,
+    "releases": 0,
+    "peakUpload": 212736
+  },
+  "teardown": {
+    "ms": 0.5999999998603016,
+    "resident": 3,
+    "bytes": 212736,
+    "buffers": 13,
+    "peak": 271488,
+    "allocations": 21,
+    "releases": 8,
+    "peakUpload": 212736
+  }
+}

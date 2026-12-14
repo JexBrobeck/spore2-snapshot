@@ -1,0 +1,48 @@
+{
+  "start": "d8cb02caff1150e03de35b54731f97945cc10f29",
+  "time": "2026-12-14T05:08:56.650Z",
+  "browser": "158.0.8127.109",
+  "label": "chrome",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "report": {
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "crowd": true,
+    "minCalls": 42,
+    "maxCalls": 42,
+    "coldBuildMs": 57,
+    "geometryBytes": 952128,
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "ms": 120014.49999999991,
+    "frames": {
+      "n": 7194,
+      "p50": 16.69999999999709,
+      "p95": 17,
+      "p99": 17.099999999998545,
+      "max": 18.39999999999418
+    },
+    "pose": {
+      "n": 7195,
+      "p50": 0,
+      "p95": 0.10000000009313226,
+      "p99": 0.19999999995343387,
+      "max": 1.5
+    },
+    "submit": {
+      "n": 7195,
+      "p50": 0.5,
+      "p95": 1,
+      "p99": 1.3000000000465661,
+      "max": 2.5
+    },
+    "over33": 0,
+    "pixels": 899100,
+    "calls": 42,
+    "triangles": 30684,
+    "resident": 42
+  },
+  "errors": []
+}
