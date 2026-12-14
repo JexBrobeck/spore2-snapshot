@@ -1,0 +1,44 @@
+{
+  "mode": "startup",
+  "backend": "worker",
+  "htmlSha256": "e91210a8ccec6afa86ba99d9497fbeb3c8acd9ab8f183293af3d76358b60ff61",
+  "start": "2026-12-14T07:43:10.953Z",
+  "descriptor": {
+    "label": "cft",
+    "adapterOverride": true,
+    "headless": true,
+    "platform": "win32",
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+    "matchesWindowsReference": true
+  },
+  "product": "Chrome/159.0.8154.6",
+  "exceptions": [],
+  "startup": {
+    "backend": "worker",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "contextMs": 663.2000000011176,
+    "firstFrame": {
+      "wallMs": 977.9000000003725,
+      "buildMs": 57.69999999925494,
+      "submitMs": 18,
+      "compileMs": 102.90000000037253
+    },
+    "reading": 1138.9000000003725,
+    "first": 1318.2000000011176,
+    "complete": 1424.5999999996275,
+    "longTasks": [
+      [
+        189.09999999962747,
+        114
+      ]
+    ],
+    "viewport": [
+      1400,
+      850
+    ],
+    "pixels": 899363
+  },
+  "passed": true
+}

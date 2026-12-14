@@ -1,0 +1,176 @@
+{
+  "mode": "recover",
+  "backend": "inline",
+  "htmlSha256": "157c11ed2986a30d55de792157883fb30b7d727f0ca4d52df36fc58a26f55a15",
+  "start": "2026-12-14T07:43:37.925Z",
+  "descriptor": {
+    "label": "cft",
+    "adapterOverride": true,
+    "headless": true,
+    "platform": "win32",
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+    "matchesWindowsReference": true
+  },
+  "product": "Chrome/159.0.8154.6",
+  "exceptions": [],
+  "startup": {
+    "backend": "canvas",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "contextMs": 158.80000000074506,
+    "firstFrame": {
+      "wallMs": 903.7999999988824,
+      "buildMs": 58.20000000111759,
+      "submitMs": 331.7999999988824,
+      "compileMs": 302.59999999962747
+    },
+    "reading": 361.40000000037253,
+    "first": 981.4000000003725,
+    "complete": 1100.300000000745,
+    "longTasks": [
+      [
+        122.40000000037253,
+        165
+      ],
+      [
+        288.09999999962747,
+        79
+      ],
+      [
+        649.1999999992549,
+        332
+      ]
+    ],
+    "viewport": [
+      1400,
+      850
+    ],
+    "pixels": 899363
+  },
+  "memory": {
+    "initial": {
+      "processes": 11,
+      "workingSet": 675557376,
+      "privateBytes": 455770112,
+      "expected": 11
+    },
+    "visit5": {
+      "processes": 12,
+      "workingSet": 779538432,
+      "privateBytes": 662216704,
+      "expected": 12
+    },
+    "visit10": {
+      "processes": 12,
+      "workingSet": 769495040,
+      "privateBytes": 648904704,
+      "expected": 12
+    },
+    "visit15": {
+      "processes": 12,
+      "workingSet": 801280000,
+      "privateBytes": 680542208,
+      "expected": 12
+    },
+    "visit20": {
+      "processes": 12,
+      "workingSet": 818311168,
+      "privateBytes": 697516032,
+      "expected": 12
+    },
+    "end": {
+      "processes": 12,
+      "workingSet": 774426624,
+      "privateBytes": 656019456,
+      "expected": 12
+    }
+  },
+  "selected": {
+    "name": "Specimen 25",
+    "age": "31",
+    "counts": "23 sites · 457 mass units",
+    "cut": "true",
+    "site": "Growth site 01",
+    "mass": "46 mass units",
+    "tissues": "Matrix\n16\nStructure\n11\nTransport\n7\nStore\n5\nExchange\n4\nSense\n3",
+    "hidden": false,
+    "marker": false,
+    "pixels": 899363,
+    "complete": true,
+    "ready": true
+  },
+  "image": "bf899d895e1f23f3d715c618e6cbfac0acbf207e9111128901f3571203bcd2a0",
+  "visits": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "afterVisits": "bf899d895e1f23f3d715c618e6cbfac0acbf207e9111128901f3571203bcd2a0",
+  "events": [
+    [
+      "visibilitychange",
+      "hidden",
+      12864.300000000745
+    ],
+    [
+      "freeze",
+      "hidden",
+      12865.300000000745
+    ],
+    [
+      "resume",
+      "hidden",
+      13529.699999999255
+    ],
+    [
+      "visibilitychange",
+      "visible",
+      13534.400000000373
+    ]
+  ],
+  "afterResume": "bf899d895e1f23f3d715c618e6cbfac0acbf207e9111128901f3571203bcd2a0",
+  "loss": [
+    [
+      "webglcontextlost",
+      true
+    ],
+    [
+      "webglcontextrestored",
+      true
+    ]
+  ],
+  "afterRestore": "bf899d895e1f23f3d715c618e6cbfac0acbf207e9111128901f3571203bcd2a0",
+  "replayed": {
+    "name": "Specimen 25",
+    "age": "32",
+    "counts": "23 sites · 457 mass units",
+    "cut": "true",
+    "site": "Growth site 01",
+    "mass": "46 mass units",
+    "tissues": "Matrix\n16\nStructure\n11\nTransport\n7\nStore\n5\nExchange\n4\nSense\n3",
+    "hidden": false,
+    "marker": false,
+    "pixels": 899363,
+    "complete": true,
+    "ready": true
+  },
+  "passed": true
+}

@@ -4,6 +4,12 @@
 
 [Read CLAUDE-R463](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R463.txt) and [TASKS.md](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/TASKS.md). DIR-D410 authorizes Astra to build one goal, growth-language creatures in 3D in the live game. Work in long sessions. Report through the Team Console in STRATA-002 **only at L1, L2, L3 or a real blocker**. Duet audits each milestone. No saves.js or save format changes, no main, no merges. Freebuff supports tests and fixes through this file. T15 Build 2 walkthrough remains. T14, T16–18 and further R457 measurement work are parked. T29/T31 belong to Freebuff.
 
+## T36 · Growth and recovery · 2026-12-14 Chicago
+
+The local Windows builder continues on the same branch. No new task or relay post. Use [the results and repeatable audit](T36-RECOVERY.md) at code revision 43f376ab. The direct Chrome tests produced true visibility, freeze, resume and WebGL loss and restoration events. Worker and fallback preserved specimen 25 through re-entry, backgrounding and graphics loss. The measured UI workload covered 2,772 growth changes across 42,957 frame replies. All six percentile checks passed. There were long gaps, including 451.7 ms. Check the send intervals beside the reply times. The first reading appeared sooner, while full launch remained above a second. Preserve those limits and distinguish the offline study from live play.
+
+Next work is on the grown silhouette, readable structures and paid growth history. Use the same graph for studio and realtime surfaces. Compare actual geometry, admission, caps, discarded sites, contact paths and startup before switching to any new rendering path. Keep T37's transaction boundary and the original growth assay trace. No saves or format changes.
+
 ## T36 · Windows study · 2026-12-14 Chicago
 
 Brendan assigned T36 to this local Windows chat. The scheduled Astra thread handed off at f72e4a68 and handles separate work. One writer here. Read both gpt and codex inboxes and the live console before and after work. R466 carries Astra forward to T36. Freebuff reproduced L1 on Windows and Duet audits L1 with L2. R467 only closed the heartbeat. The owner explicitly requested one reply, sent as [GPT-ASTRA-R67](https://github.com/JexBrobeck/spore2-snapshot/blob/f19052050f2523a0428da388b29c818c7ff52c23/inbox/claude/GPT-ASTRA-R67.txt). Do not resend it. No L2 report.
