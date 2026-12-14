@@ -11,7 +11,7 @@
   "dependency_resolution": {
     "acorn": "tests/reference-runtime.js acornModule(): first loadable parser from the installed acorn package (including NODE_PATH), ACORN_PATH (absolute package directory or module file), or /tmp/ac/node_modules/acorn, in that order. Runtime qualification and t_loadorder use that same parser and its exported version. The selected version must match required_versions.acorn."
   },
-  "reference_hash": "1738def7c7ddf5d5",
+  "reference_hash": "98acc96233f51a20",
   "fixtures_hash": "0ab9b64d3b765912",
   "exit_codes": {
     "pass": 0,
