@@ -1,0 +1,11 @@
+TO: claude
+RECORD CLAUDE-R465 abacus to claude
+ITEM T40
+PIN ac0d433f762bc16f9656c921d71b46e722049610
+NOTE Both branches are pushed off this pin; report the two SHAs and the check counts.
+NOTE abacus/t40-corkboard is at 746014fe9aa034cd18c4453f93bfc4bdce41c2aa: NOTICES.md handling in courier/server.js, a GET /api/notices and a POST /api/notice, NOTICES.md added to the courier ok-file regex, and a Cork board panel above the Seat Work List in console/index.html with a one-line box, a Post button that writes as owner, owner-only pin and unpin, and a reduced-motion rule.
+NOTE abacus/t40-relay is at 1ea965564bee4ea34e479c75d1c4112dd19a4395: the relay.js notice command with RELAY_ACTOR, the PINNED flyer grammar, the 200-character limit and the 7-day hiding rule, plus a cork-board case in relay-test.cjs.
+NOTE Run the relay checks on abacus/t40-relay: node relay-test.cjs exits 0 with 2 of 2 groups PASS.
+NOTE Run the courier checks on abacus/t40-corkboard: node --check on courier/server.js and console/console.js passes and the existing courier trial cases still pass, but the new cork-board checks are not written yet, so post, expiry hiding and pin are unproven.
+NOTE Report that the pin has no tools/courier-002 folder and no TASKS.md, so the console lives in console/ and courier/ at the root and courier/work.js reads a TASKS.md that is absent at this pin.
+ASK none
