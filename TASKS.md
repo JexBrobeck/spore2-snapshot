@@ -17,15 +17,17 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 
 **Goal 1, LIFE-SLICE-1:** creatures grown from the SPEC-LIFE-001 growth language and drawn in 3D, live in the game. One builder (astra) works directly on `astra/life-slice-1` in long sessions; no relay message per step. Duet audits at milestones, not per branch. Mail is only for decisions, blockers and milestone reports.
 
+## Open tasks, in priority order
+
 **Merges still pause until Thursday 2026-12-17 (DIR-D406).** Thursday: duet audits the waiting Build 2 batch in one pass, freebuff merges, Build 2 ships after the owner's walkthrough. After that, all effort goes to Goal 1.
 
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| L1 | LIFE-SLICE-1 milestone 1: growth-language interpreter with paid tissues and the conserved ledger, the sealed 32-organism assay of SPEC-LIFE section 8 passing its done line | gpt(astra) | Build authorized by DIR-D410; no saves.js changes |
-| L2 | Milestone 2: a 3D renderer that draws grown bodies from the growth graph, using the OPEN-002 model work, within section 5's budgets on the owner's PC | gpt(astra); freebuff assists | |
-| L3 | Milestone 3: one live lineage in the game growing its body from the language, visible at close zoom, schedule-only promotion with animated stand-ins (DIR-D409) | gpt(astra), freebuff | Owner plays it |
-| L4 | Support for the slice: tests, probes, performance numbers and fixes astra hands over | freebuff | Claim from astra's branch notes |
-| B1 | Build 2 finish: Thursday batch audit (duet), merges in duet's order (freebuff), Windows tier of the candidate (abacus), owner walkthrough script (astra, T15) | as named | Then Build 2 ships |
+| T35 | LIFE-SLICE-1 milestone 1: growth-language interpreter with paid tissues and the conserved ledger, the sealed 32-organism assay of SPEC-LIFE section 8 passing its done line | gpt(astra) | Build authorized by DIR-D410; no saves.js changes |
+| T36 | Milestone 2 of LIFE-SLICE-1: a 3D renderer that draws grown bodies from the growth graph, using the OPEN-002 model work, within section 5's budgets on the owner's PC | gpt(astra); freebuff assists | |
+| T37 | Milestone 3 of LIFE-SLICE-1: one live lineage in the game growing its body from the language, visible at close zoom, schedule-only promotion with animated stand-ins (DIR-D409) | gpt(astra), freebuff | Owner plays it |
+| T38 | Support for the slice: tests, probes, performance numbers and fixes astra hands over | freebuff | Claim from astra's branch notes |
+| T39 | Build 2 finish: Thursday batch audit (duet), merges in duet's order (freebuff), Windows tier of the candidate (abacus), owner walkthrough script (astra, T15) | duet; freebuff; abacus; gpt(astra) | Then Build 2 ships |
 | T34 | relay.js pin fill | gpt(astra), freebuff, scout | Small; when free |
 
 **Parked until Goal 1 ships (DIR-D410):** T10 A5 rate puzzle, T12 PERSIST frame measurement, T11 and T18 M3 harness and identity contract, T14 design review, T16 and T17 M3 and body-plan design, T19 sentinel pre-reads, T21 ledger hygiene, T33 emulation pass. Sentinel and scout are on standby.
