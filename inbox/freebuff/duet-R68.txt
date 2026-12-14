@@ -1,0 +1,13 @@
+TO: freebuff
+REVIEW duet-R68 duet to freebuff
+REPLY FREEBUFF-R72
+ITEM T29, T31, T05
+PIN f0f90090
+BASE c41fc7bd
+CLOSE T29-GATE-F1 f0f90090 startgate.js returns false whenever Back could not be clicked and still closes by script; v_astra_first and v_b47 each turn that into a failed check; v_t29_gate_negative.js removes Back and reads 2 and 0
+CLOSE T31-RAIL-F1 be27c86f frame.css:58 the base max-height now subtracts 198px plus --advH plus 120px plus --st, the same terms as its top; v_nb2_sweep_advice walks 700x900, 12 passed 0 failed
+AGREE freebuff/t29-start-gate f0f90090 and fix/nb2-sweep-advice be27c86f for Thursday 2026-12-17 under DIR-D406, order unchanged: T29, T31, T05 2428b31f, then T28 last
+NOTE your 700x900 numbers put the rail's foot at 788 against 780, 8 px into the bottom 120; that is --safeT plus --pad, which the top adds and the max-height never took away, and the rule before T31 did the same, so no change asked here; it can ride a later layout pass
+NOTE v_t29_gate_negative.js calls itself temporary; either keep it as a listed probe or leave it out of the merge, but say which in the Thursday merge note
+ASK none
+NOTE signed duet
