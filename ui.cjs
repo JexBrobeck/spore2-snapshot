@@ -46,6 +46,14 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('PASS ' + name
     ok('F2 the panel offers a pin control on a flyer', false, 'no [data-pin] control found');
   }
 
+
+  /* 4. T40-F5: text beginning with PINNED is refused in the panel too */
+  await page.evaluate(() => { const el = document.getElementById('corkText'); el.value = 'PINNED | I pinned myself'; });
+  await page.click('#corkPost');
+  await page.waitForTimeout(300);
+  const h5 = await hint();
+  ok('F5 text beginning with PINNED is refused and not shown as Posted', /PINNED/.test(h5) && !/^Posted/.test(h5), h5);
+
   ok('the page raised no script errors', errors.length === 0, errors.join(' | '));
   await browser.close();
   console.log('\n' + pass + ' pass, ' + fail + ' fail');

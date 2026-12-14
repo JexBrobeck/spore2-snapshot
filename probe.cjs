@@ -42,7 +42,38 @@ function serverFns(d) {
   const d = scratch(), { notices, flyerLine } = serverFns(d);
   const r = notice(d, ['the door sticks, lift it slightly']);
   ok('F1 relay.js writes a flyer', r.status === 0, r.stderr.trim());
-  if (r.status !== 0) { console.log('\n' + pass + ' pass, ' + fail + ' fail'); process.exit(1); }
+  if (r.status !== 0) { 
+/* ---- F5: flyer text may not begin with PINNED, both sides ---- */
+{
+  const d = scratch(), { checkFlyer } = serverFns(d);
+  ok('F5 the server refuses text beginning with PINNED', !!checkFlyer('PINNED | I pinned myself').why, JSON.stringify(checkFlyer('PINNED | I pinned myself')));
+  ok('F5 the server refuses PINNED followed by a space', !!checkFlyer('PINNED by me').why);
+  const r = notice(d, ['PINNED | I pinned myself']);
+  ok('F5 relay.js refuses text beginning with PINNED', r.status !== 0, r.stdout.trim());
+  ok('F5 nothing was written', !fs.existsSync(path.join(d, 'NOTICES.md')) || !/PINNED \| I pinned myself/.test(fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8')));
+  ok('F5 PINNED later in the text is allowed', notice(d, ['this mentions PINNED later']).status === 0);
+}
+
+/* ---- F6: the whole header is comments, so nothing in it can parse as a flyer ---- */
+{
+  const d = scratch();
+  notice(d, ['a flyer']);
+  const head = fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8').split('\n').filter(l => l.trim() && !/^\d{4}-/.test(l));
+  ok('F6 every header line is a # comment', head.every(l => l.trim().startsWith('#')), JSON.stringify(head));
+}
+
+/* ---- F4: one pin rule, numbers count the whole board newest first ---- */
+{
+  const d = scratch();
+  notice(d, ['one']); notice(d, ['two']); notice(d, ['three']);
+  const L = () => fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8').split('\n').filter(l => /^\d{4}-/.test(l));
+  ok('F4 the newest flyer is 1', notice(d, ['--pin', '1']).status === 0 && /PINNED \| three$/.test(L()[0]), JSON.stringify(L()[0]));
+  ok('F4 3 is the oldest on the board', notice(d, ['--pin', '3']).status === 0 && /PINNED \| one$/.test(L()[2]), JSON.stringify(L()[2]));
+  ok('F4 a number past the end is refused', notice(d, ['--pin', '4']).status !== 0);
+  ok('F4 text pins the matching flyer', notice(d, ['--unpin', 'one']).status === 0 && /\| one$/.test(L()[2]));
+}
+
+console.log('\n' + pass + ' pass, ' + fail + ' fail'); process.exit(1); }
   const written = fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8').split('\n').filter(l => l && !l.startsWith('#') && /^\d{4}-/.test(l));
   ok('F1 the line is "<date> <hh:mm> UTC | seat | text"', /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC \| owner \| the door sticks, lift it slightly$/.test(written[0]), JSON.stringify(written[0]));
   const n = notices();
@@ -111,6 +142,37 @@ function serverFns(d) {
   const txt = fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8');
   ok('F1 a pin keeps an unreadable line', /this line is not a flyer/.test(txt), txt);
   ok('F1 a pin keeps a hidden flyer', r.status === 0);
+}
+
+
+/* ---- F5: flyer text may not begin with PINNED, both sides ---- */
+{
+  const d = scratch(), { checkFlyer } = serverFns(d);
+  ok('F5 the server refuses text beginning with PINNED', !!checkFlyer('PINNED | I pinned myself').why, JSON.stringify(checkFlyer('PINNED | I pinned myself')));
+  ok('F5 the server refuses PINNED followed by a space', !!checkFlyer('PINNED by me').why);
+  const r = notice(d, ['PINNED | I pinned myself']);
+  ok('F5 relay.js refuses text beginning with PINNED', r.status !== 0, r.stdout.trim());
+  ok('F5 nothing was written', !fs.existsSync(path.join(d, 'NOTICES.md')) || !/PINNED \| I pinned myself/.test(fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8')));
+  ok('F5 PINNED later in the text is allowed', notice(d, ['this mentions PINNED later']).status === 0);
+}
+
+/* ---- F6: the whole header is comments, so nothing in it can parse as a flyer ---- */
+{
+  const d = scratch();
+  notice(d, ['a flyer']);
+  const head = fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8').split('\n').filter(l => l.trim() && !/^\d{4}-/.test(l));
+  ok('F6 every header line is a # comment', head.every(l => l.trim().startsWith('#')), JSON.stringify(head));
+}
+
+/* ---- F4: one pin rule, numbers count the whole board newest first ---- */
+{
+  const d = scratch();
+  notice(d, ['one']); notice(d, ['two']); notice(d, ['three']);
+  const L = () => fs.readFileSync(path.join(d, 'NOTICES.md'), 'utf8').split('\n').filter(l => /^\d{4}-/.test(l));
+  ok('F4 the newest flyer is 1', notice(d, ['--pin', '1']).status === 0 && /PINNED \| three$/.test(L()[0]), JSON.stringify(L()[0]));
+  ok('F4 3 is the oldest on the board', notice(d, ['--pin', '3']).status === 0 && /PINNED \| one$/.test(L()[2]), JSON.stringify(L()[2]));
+  ok('F4 a number past the end is refused', notice(d, ['--pin', '4']).status !== 0);
+  ok('F4 text pins the matching flyer', notice(d, ['--unpin', 'one']).status === 0 && /\| one$/.test(L()[2]));
 }
 
 console.log('\n' + pass + ' pass, ' + fail + ' fail');

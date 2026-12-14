@@ -953,6 +953,7 @@
     var input = $('corkText'), text = input.value.trim(), btn = $('corkPost');
     if (!text) { $('corkHint').textContent = 'Write a few words first.'; return; }
     if (text.length > FLYER_MAX) { $('corkHint').textContent = 'Not posted: a flyer is at most ' + FLYER_MAX + ' characters; that one is ' + text.length + '.'; return; }
+    if (/^PINNED(\s|\||$)/i.test(text)) { $('corkHint').textContent = 'Not posted: a flyer cannot begin with PINNED. Only the Owner or the Director pins a flyer.'; return; }   /* T40-F5 */
     btn.disabled = true;
     $('corkHint').textContent = 'Posting…';
     api(PATHS.notice(), { as: 'owner', text: text }).then(function () {

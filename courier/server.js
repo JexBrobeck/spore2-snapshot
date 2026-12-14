@@ -56,6 +56,8 @@ function relayJs(args, input, actor) {
 /* ---------- the cork board (T40) ----------
    NOTICES.md holds one flyer per line, newest first. A flyer is the UTC date and time, the author's seat, the word
    PINNED when the Owner pinned it, then the text. Anything that does not parse is kept but never shown. */
+/* T40-F4: THE PIN RULE, the same one as relay.js: a pin takes a flyer number (1 is the newest flyer on the whole board,
+   hidden ones included), a flyer id, or the flyer's exact text. The panel sends the id; relay.js resolves it. */
 /* T40 F1: exactly the line relay.js writes, read exactly the way relay.js reads it:
    "<YYYY-MM-DD> <hh:mm> UTC | <seat> | [PINNED | ]<text>". One format, both halves. */
 const FLYER = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC \| ([a-z]+) \| (PINNED \| )?(.*)$/;
@@ -91,6 +93,8 @@ function checkFlyer(text) {
   const s = String(text == null ? '' : text).replace(/[\r\n\t]+/g, ' ').trim();
   if (!s) return { why: 'A flyer needs some words.' };
   if (s.length > 200) return { why: 'A flyer is at most 200 characters; that one is ' + s.length + '.' };
+  /* T40-F5: PINNED at the start of the text would read back as a pin, so it is refused rather than stored */
+  if (/^PINNED(\s|\||$)/i.test(s)) return { why: 'A flyer cannot begin with PINNED: only the Owner or the Director pins a flyer.' };
   return { text: s };
 }
 
