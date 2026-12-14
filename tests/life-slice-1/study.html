@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Growth study · Life slice 1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142f30;color:#f9eed2;font:16px system-ui;display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer{display:flex;align-items:center;gap:16px;padding:16px 5vw;flex-wrap:wrap}
+h1{font:normal clamp(24px,4vw,36px) Georgia;margin:0 auto 0 0}
+output{font-variant-numeric:tabular-nums}canvas{width:100%;height:100%;touch-action:none;cursor:grab}
+input{accent-color:#eeaa67;min-width:90px;flex:1}
+button{font:inherit;color:inherit;border:1px solid #8ea596;background:transparent;border-radius:20px;padding:6px 14px}
+button[aria-pressed=true]{background:#f9eed2;color:#142f30}
+@media(max-width:600px){footer{gap:10px}footer label{width:100%}header,footer{padding:12px 5vw}}
+</style>
+<header><h1>Growth study</h1><output id="counts"></output></header>
+<canvas tabindex="0" aria-label="3D growth specimen. Drag or use arrow keys to rotate."></canvas>
+<footer><label for="age">Growth interval <output id="time"></output></label>
+<input type="range" id="age" min="0" max="32" value="32">
+<button aria-pressed="false" id="cut">Remove fibre</button></footer>
+<script src="../../life-growth.js"></script>
+<script type="module">
+import * as T from '../../vendor/three/three.module.min.js';
+import {surface} from '../../life/body.mjs';
+import {specimen} from './fixture.mjs';
+const el=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),age=el('age'),cut=el('cut');
+const renderer=new T.WebGLRenderer({canvas,antialias:true});
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,250);
+// Lighting and matte materials from OPEN-002, with orthographic turntable.
+const sun=new T.DirectionalLight(0xffedc6,2.05);
+sun.position.set(-5,9,4);
+scene.add(new T.HemisphereLight(0xfff7e1,0xc5acac,1.78),sun);
+scene.background=new T.Color(0xffe4b2);
+const floor=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({color:0xd9b784,roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-14.3;scene.add(floor);
+const animal=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({vertexColors:true,roughness:.94}));
+scene.add(animal);
+// One batched, soft contact projection from the actual height of each growth site.
+const tile=document.createElement('canvas');tile.width=tile.height=64;
+const ctx=tile.getContext('2d'),fade=ctx.createRadialGradient(32,32,0,32,32,32);
+fade.addColorStop(0,'#ffffffff');fade.addColorStop(.48,'#ffffff60');fade.addColorStop(1,'#ffffff00');
+ctx.fillStyle=fade;ctx.fillRect(0,0,64,64);
+const shade=new T.MeshBasicMaterial({color:0x4c2421,opacity:.21,map:new T.CanvasTexture(tile),
+  transparent:true,depthWrite:false});
+const shadows=new T.InstancedMesh(new T.PlaneGeometry(2,2),shade,128);
+shadows.frustumCulled=false;scene.add(shadows);
+let yaw=.34,pitch=.27;
+function draw(){
+  camera.position.set(Math.sin(yaw)*90*Math.cos(pitch),90*Math.sin(pitch),Math.cos(yaw)*90*Math.cos(pitch));
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+  canvas.dataset.triangles=renderer.info.render.triangles;
+  canvas.dataset.resident=renderer.info.memory.geometries;
+  canvas.dataset.calls=renderer.info.render.calls;
+}
+function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const scale=Math.min(devicePixelRatio,Math.sqrt((Math.min(innerWidth,innerHeight)<=600?360000:900000)/(w*h)));
+  renderer.setSize(Math.floor(w*scale),Math.floor(h*scale),false);
+  const y=Math.max(20,26*h/w);
+  Object.assign(camera,{left:-y*w/h,right:y*w/h,top:y,bottom:-y});
+  camera.updateProjectionMatrix();draw();
+}
+function grow(){
+  const b=specimen(LifeGrowth,+age.value),removed=cut.getAttribute('aria-pressed')==='true';
+  if(removed)for(const z of b.zones)LifeGrowth.release(b,z,2,z.tissue[2]);
+  const geo=surface(b);
+  animal.geometry.dispose();animal.geometry=geo;
+  geo.computeBoundingBox();
+  floor.position.y=geo.boundingBox.min.y-.025;
+  shadows.count=0;
+  for(const z of b.zones){
+    const size=1.52*Math.cbrt(z.tissue.reduce((a,b)=>a+b,0));
+    if(!size)continue;
+    const h=Math.max(0,z.pos[1]-floor.position.y-size);
+    const m=new T.Matrix4().makeRotationX(-Math.PI/2);
+    m.scale(new T.Vector3(1,1,1).multiplyScalar(size*1.65+h*.19));
+    m.setPosition(z.pos[0]+.18*h,floor.position.y+.018,z.pos[2]-.12*h);
+    const i=shadows.count++;
+    shadows.setMatrixAt(i,m);
+  }
+  shadows.instanceMatrix.needsUpdate=true;
+  el('counts').textContent=geo.userData.zones+(geo.userData.zones===1?' zone · ':' zones · ')+LifeGrowth.contents(b).reduce((a,b)=>a+b,0)+' mass units';
+  el('time').textContent=age.value;
+  cut.textContent=removed?'Restore fibre':'Remove fibre';
+  draw();
+}
+age.oninput=grow;
+cut.onclick=()=>{cut.setAttribute('aria-pressed',cut.getAttribute('aria-pressed')!=='true');grow()};
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{
+  if(!canvas.hasPointerCapture(e.pointerId))return;
+  yaw-=e.movementX*.01;pitch=T.MathUtils.clamp(pitch+e.movementY*.01,.07,1.4);draw();
+};
+canvas.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();yaw+=e.key==='ArrowLeft'?-.2:.2;draw();
+};
+// Fixed subject rotation probe. Render and report only on the test page.
+if(location.search==='?profile')window.profile=async seconds=>{
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'unknown';
+  const elapsed=[],submit=[],pose=[];
+  const start=performance.now();
+  let last=null;
+  do{
+    const now=await new Promise(requestAnimationFrame);
+    if(document.hidden||gl.isContextLost())throw Error('invalid profile');
+    if(last!==null)elapsed.push(now-last);
+    last=now;
+    const t=performance.now();
+    yaw=(now-start)*.0007;
+    camera.position.set(Math.sin(yaw)*90*Math.cos(pitch),90*Math.sin(pitch),Math.cos(yaw)*90*Math.cos(pitch));
+    camera.lookAt(0,0,0);
+    const drawn=performance.now();
+    renderer.render(scene,camera);
+    pose.push(drawn-t);submit.push(performance.now()-drawn);
+  }while(last-start<seconds*1000);
+  function stats(samples){
+    const n=samples.length,a=samples.slice().sort((x,y)=>x-y);
+    const q=p=>a[Math.ceil(n*p)-1];
+    return {n,p50:q(.5),p95:q(.95),p99:q(.99),max:q(1)};
+  }
+  return {gpu,agent:navigator.userAgent,ms:last-start,frames:stats(elapsed),pose:stats(pose),
+    submit:stats(submit),over33:elapsed.filter(x=>x>1000/30).length,
+    pixels:canvas.width*canvas.height,calls:renderer.info.render.calls,
+    triangles:renderer.info.render.triangles,resident:renderer.info.memory.geometries};
+};
+grow();resize();new ResizeObserver(resize).observe(canvas);
+</script></html>
