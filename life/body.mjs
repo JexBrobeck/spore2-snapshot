@@ -2,27 +2,13 @@
 // No viewport, clock, creature names or rendering state enter the interpreter.
 import * as T from '../vendor/three/three.module.min.js';
 
+import {describeBody} from './shape.mjs';
+export {describeBody};
+
 const palette=[0x796155,0x2a9896,0xf9d494,0x184959,0xe97644,0xe7ad60,0x522840,0xc5edd1].map(c=>new T.Color(c));
 const levels={focus:[12,8,9],near:[6,4,0],far:[4,2,0]};
 const provenance=new WeakMap();
 
-// Use complete values rather than a lossy hash or body ID. Capture once per
-// submission. Only shape data crosses the boundary into a delayed build.
-export function describeBody(body){
-  if(!Array.isArray(body?.zones)||body.zones.length>128)throw RangeError('invalid site count');
-  const paths=new Set();
-  const pathOK=p=>typeof p==='string'&&p.length>0&&p.length<=128;
-  const vec=(v,n,min)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isSafeInteger(x)&&x>=min&&x<=2147483647);
-  const zones=body.zones.map(({path,parent,pos,axes,tissue,links})=>{
-    if(!pathOK(path)||paths.has(path)||!(parent===null||pathOK(parent))||
-       !vec(pos,3,-2147483648)||!vec(axes,3,1)||!vec(tissue,8,0)||
-       !Array.isArray(links)||links.length>128||!links.every(pathOK))
-      throw RangeError('invalid growth site');
-    paths.add(path);
-    return {path,parent,pos:pos.slice(),axes:axes.slice(),tissue:tissue.slice(),links:links.slice()};
-  });
-  return {zones,key:JSON.stringify(zones)};
-}
 export function matchesBody(g,shape,tier){
   const source=provenance.get(g);
   return !!source && source.key===shape.key && source.tier===tier;

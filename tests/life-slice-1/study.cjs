@@ -6,7 +6,7 @@ function checkRelease(baseline,samples){
   assert.equal(samples.length,20);
   assert(samples.slice(-5).every(n=>n<=baseline*1.05),'unreleased geometries');
 }
-const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','tests/life-slice-1/meter.mjs','life/body.mjs','life/crowd.mjs','life-growth.js','vendor/three/three.module.min.js'];
+const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','tests/life-slice-1/meter.mjs','life/body.mjs','life/shape.mjs','life/crowd.mjs','life-growth.js','vendor/three/three.module.min.js'];
 (async()=>{
   const {browserConfig,verifyGPU,identity}=require('./browser.cjs');
   const edge=process.argv[2]==='--edge-profile',profile=edge||process.argv[2]==='--profile';

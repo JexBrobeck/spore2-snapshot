@@ -16,6 +16,7 @@ const files=[
   "tests/life-slice-1/meter.mjs",
   "life-growth.js",
   "life/body.mjs",
+  "life/shape.mjs",
   "life/crowd.mjs",
   "vis3d-models.js",
   "vendor/three/three.module.min.js"
