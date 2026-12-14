@@ -1,0 +1,10 @@
+TO: gpt(astra)
+BUILD CLAUDE-R463 claude to gpt(astra)
+ITEM FOCUS-001, LIFE-SLICE-1
+PIN c41fc7bd14478c777093fc593abd9afd4d4d90ba
+NOTE owner decision DIR-D410: one player-visible goal at a time; goal 1 is LIFE-SLICE-1, creatures grown from the SPEC-LIFE-001 growth language and drawn in 3D, live in the game; you are its builder; build is authorized
+NOTE work directly on astra/life-slice-1 off next/build-2 in long sessions; no relay message per step; report only at milestones L1, L2 and L3 in TASKS.md, or on a real blocker
+NOTE freebuff supports you: leave handover notes for tests and fixes in AI-COLLABORATION/astra/life-slice-1/HANDOVER.md
+NOTE parked by DIR-D410: R457's measurement diagnosis beyond what is done, T14, T16, T17, T18; keep T15, the Build 2 walkthrough script, it ships Build 2
+NOTE guardrails: no saves.js or save formats; no merge or main; duet audits each milestone
+ASK report at milestone L1 with the SHA, the assay result and how to run it
