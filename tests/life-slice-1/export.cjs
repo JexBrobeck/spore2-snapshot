@@ -25,26 +25,27 @@ function collect(name){
     source=(source.slice(0,start)+source.slice(end)).replace(worker,"new Worker("+url+")");
   }
   const deps={};
-  for(const m of source.matchAll(/(?:\bfrom\s*|new URL\()(['"])(\.\.?\/[^'"]+\.m?js)\1/g)){
+  for(const m of source.matchAll(/(?:\bfrom\s*|new URL\(|import\()(['"])(\.\.?\/[^'"]+\.m?js)\1/g)){
     const dep=path.posix.normalize(path.posix.join(path.posix.dirname(name),m[2]));
     if(dep.startsWith('../'))throw Error('outside project');
     collect(dep);deps[m[2]]=dep;
   }
-  sources.set(name,[Buffer.from(source).toString('base64'),deps]);
+  sources.set(name,[source,deps]);
 }
 collect(entry);
 if(!sources.has('vendor/three/three.module.min.js')||!sources.has(base+'field-worker.mjs'))throw Error('incomplete export');
+// Store the UTF-8 module sources directly, escaping HTML script delimiters.
+// Avoid decoding and copying every byte twice in JavaScript at startup.
 const boot=`<script type="module">
-const modules=${JSON.stringify([...sources])};
+const modules=${JSON.stringify([...sources]).replaceAll('<','\\u003c')};
 function link(modules,entry,worker){
   const urls=new Map();
-  for(const [id,[encoded,refs]] of modules){
-    let code;
+  for(const [id,[source,refs]] of modules){
+    let code=source;
     if(id===worker){
       const deps=modules.slice(0,modules.findIndex(([name])=>name===worker)+1);
       code='('+link.toString()+')('+JSON.stringify(deps)+','+JSON.stringify(worker)+').catch(e=>{setTimeout(()=>{throw e})});';
     }else{
-      code=new TextDecoder().decode(Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0)));
       for(const [key,file] of Object.entries(refs)){
         const url=urls.get(file);
         if(!url)throw Error('Missing '+file);

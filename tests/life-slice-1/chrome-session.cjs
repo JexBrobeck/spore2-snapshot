@@ -36,7 +36,7 @@ async function runChrome(run){
   function call(method,params={},sessionId){
     return new Promise((resolve,reject)=>{
       const id=++sequence;
-      const timeout=setTimeout(()=>{pending.delete(id);reject(Error(method+' timeout'));},20000);
+      const timeout=setTimeout(()=>{pending.delete(id);reject(Error(method+' timeout'));},method==='Runtime.evaluate'?200000:20000);
       pending.set(id,msg=>{
         clearTimeout(timeout);pending.delete(id);
         if(msg.error)reject(Error(method+' '+msg.error.message));

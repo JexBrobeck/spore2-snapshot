@@ -1,6 +1,4 @@
-import {driver} from './field-driver.mjs';
-import {specimens} from './field.mjs';
-import {specimen} from './fixture.mjs';
+import {specimen,specimens} from './fixture.mjs';
 
 const el=id=>document.getElementById(id),canvas=el('view'),G=globalThis.LifeGrowth;
 const age=el('age'),cut=el('cut'),panel=el('inspect'),marker=el('marker');
@@ -25,6 +23,7 @@ function start(){
   let pending=0,last=0,dirty=true,refresh=true,closed=false;
   let worker,send,size,transferred=false,ready=false,busy=false,complete=false,sent=-1,revision=0;
   const started=performance.now();
+  let roster;
   function receive(data){
     if(closed)return;
     switch(data.type){
@@ -51,7 +50,10 @@ function start(){
       case 'hit':
         if(data.revision===revision)choose(data.hit);
         return;
-      case 'lost':ready=false;busy=false;message('Graphics interrupted. Waiting for recovery…');return;
+      case 'lost':
+        ready=false;busy=false;complete=false;++revision;
+        canvas.dataset.complete='false';
+        message('Graphics interrupted. Waiting for recovery…');return;
       case 'restored':ready=true;complete=false;sent=-1;size.changed=true;refresh=true;redraw();return;
       case 'error':closed=true;failed(Error(data.message));return;
     }
@@ -59,9 +61,13 @@ function start(){
   function fallback(){
     worker?.terminate();worker=null;
     canvas.dataset.backend='canvas';
-    const run=driver(receive);
-    send=packet=>run(packet).catch(e=>{closed=true;failed(e);});
-    send({type:'init',canvas});
+    // Only the fallback needs the rendering stack on the page thread.
+    import('./field-driver.mjs').then(({driver})=>{
+      if(closed)return;
+      const run=driver(receive);
+      send=packet=>run(packet).catch(e=>{closed=true;failed(e);});
+      send({type:'init',canvas});
+    }).catch(failed);
   }
   function connect(){
     if(canvas.transferControlToOffscreen&&typeof Worker==='function'&&!location.search.includes('inline')){
@@ -135,7 +141,11 @@ function start(){
       // The compact layout has fewer slots. Carry the selected resident's
       // original graph and identity across layouts, even for slots 17–40.
       const pinned=base?.[selected];
-      base=specimens(G,phone?16:40).map(row=>({...row,resident:row.id}));
+      // Only completed, read-only graphs are shared. Growth and cuts always
+      // rebuild a private subject. The layout only needs to change its slots.
+      const count=phone?16:40;
+      if(!roster||roster.length<count)roster=specimens(G,count).map(row=>({...row,resident:row.id}));
+      base=roster.slice(0,count);
       selected=pinned?.resident??0;
       if(selected>=base.length){
         selected=base.length-1;
@@ -167,13 +177,19 @@ function start(){
   }
   function frame(t){
     pending=0;
-    if(closed||document.hidden||!ready||!size||busy)return;
+    if(closed||document.hidden||!size||busy)return;
+    if(!ready){
+      // Populate the controls while WebGL starts. Keep the snapshot pending
+      // until the renderer can accept its first packet.
+      if(refresh)rebuild();
+      return;
+    }
     try{
       if(playing&&t-lastStep>=260){
         age.value=+age.value+1;lastStep=t;refresh=true;
         if(+age.value===32)stop();
       }
-      const update=refresh;
+      const update=refresh||sent===-1;
       if(refresh){rebuild();dirty=true;}
       if(dirty||!complete||(normalMotion&&t-last>=32)){
         camera.time=normalMotion?t/1000:0;
@@ -246,7 +262,14 @@ function start(){
     el('play').setAttribute('aria-label','Pause growth');el('play').title='Pause growth';
     el('glyph').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');redraw();
   };
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)redraw();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      cancelAnimationFrame(pending);pending=0;
+    }else{
+      if(playing)lastStep=performance.now();
+      redraw();
+    }
+  });
   const observer=new ResizeObserver(resize);
   addEventListener('pagehide',e=>{
     if(e.persisted)return;

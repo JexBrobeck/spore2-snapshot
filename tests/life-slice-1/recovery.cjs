@@ -12,7 +12,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const log={mode,backend,htmlSha256:hash(fs.readFileSync(file)),start:new Date().toISOString()};
 
 function observe(){
-  const state=globalThis.measurement={events:[],longTasks:[],first:0,complete:0,groups:0};
+  const state=globalThis.measurement={events:[],longTasks:[],reading:0,first:0,complete:0,groups:0};
   for(const event of ['visibilitychange','freeze','resume']){
     document.addEventListener(event,()=>state.events.push([event,document.visibilityState,performance.now()]));
   }
@@ -22,6 +22,7 @@ function observe(){
   const observer=new MutationObserver(list=>{
     for(const m of list){
       const v=m.target;
+      if(!state.reading&&v.id==='counts'&&v.textContent)state.reading=performance.now();
       if(v.id!=='view')continue;
       if(!state.first&&v.dataset.first)state.first=performance.now();
       if(m.attributeName==='data-complete'&&v.dataset.complete==='true'){
@@ -30,7 +31,7 @@ function observe(){
       }
     }
   });
-  observer.observe(document,{subtree:true,attributes:true,attributeFilter:['data-first','data-complete']});
+  observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-first','data-complete']});
 }
 
 function selection(){
@@ -92,7 +93,7 @@ async function test({descriptor,product,send,evaluate,until,viewport,windowState
   log.startup=await evaluate(`(()=>{
     const d=document.getElementById('view').dataset;
     return {backend:d.backend,gpu:d.gpu,contextMs:+d.contextMs,firstFrame:JSON.parse(d.first),
-      first:measurement.first,complete:measurement.complete,longTasks:measurement.longTasks,
+      reading:measurement.reading,first:measurement.first,complete:measurement.complete,longTasks:measurement.longTasks,
       viewport:[innerWidth,innerHeight],pixels:+d.pixels};
   })()`);
   const a=log.startup;
@@ -100,7 +101,7 @@ async function test({descriptor,product,send,evaluate,until,viewport,windowState
   assert.equal(a.backend,backend==='worker'?'worker':'canvas');
   assert.deepEqual(a.viewport,[1400,850]);
   assert.equal(a.pixels,899363);
-  assert(a.first>0&&a.complete>a.first);
+  assert(a.reading>0&&a.first>=a.reading&&a.complete>a.first);
   assert.deepEqual(exceptions,[]);
   if(mode==='startup')return;
   log.memory={initial:await memory()};

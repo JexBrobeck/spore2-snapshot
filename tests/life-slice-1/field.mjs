@@ -1,24 +1,9 @@
 import * as T from '../../vendor/three/three.module.min.js';
 import {bodyLayer,envelope} from '../../life/crowd.mjs';
 import {habitat} from './habitat.mjs';
-import {specimen} from './fixture.mjs';
+export {specimens} from './fixture.mjs';
 
 const {sin,cos,PI,max,min}=Math;
-export function specimens(G,count,{age=32,cut=false,selected=0,independent=false}={}){
-  const forms=new Map();
-  return Array.from({length:count},(_,id)=>{
-    const variant=id===0?0:id%4;
-    const chosen=id===selected;
-    const key=chosen?'subject':independent?id:variant;
-    if(!forms.has(key)){
-      const body=specimen(G,chosen?age:32,variant);
-      if(chosen&&cut)for(const z of body.zones)G.release(body,z,2,z.tissue[2]);
-      forms.set(key,body);
-    }
-    return {id,body:forms.get(key)};
-  });
-}
-
 function layout(rows,phone){
   const near=phone?3:7,n=rows.length;
   return rows.map(({id,body})=>{
