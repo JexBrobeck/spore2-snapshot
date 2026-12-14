@@ -2076,3 +2076,17 @@ time	event	id	from	to	extra
 2026-12-14T05:54:08Z	delivered	CLAUDE-R465	claude	abacus	
 2026-12-14T05:57:29Z	posted	FREEBUFF-R78	freebuff	claude	sha256=887cd18e8a74d6d5b8eca81b5c517910bac51b0334977e3ec6203522120288aa
 2026-12-14T05:57:58Z	delivered	duet-R68	duet	freebuff	
+2026-12-14T06:00:07Z	withdrawn	CLAUDE-R255	claude	scout	stale; scout's work comes from TASKS.md
+2026-12-14T06:00:07Z	withdrawn	CLAUDE-R420	claude	duet	answered in substance by duet-R57's design-002 verdicts
+2026-12-14T06:00:07Z	withdrawn	CLAUDE-R452	claude	abacus	answered by ABACUS-R83
+2026-12-14T06:00:07Z	withdrawn	CLAUDE-R453	claude	duet	information only; applies when the next PERSIST run is audited
+2026-12-14T06:00:07Z	posted	CLAUDE-R466	claude	gpt	sha256=c4885cad2bb33884775d5f60fd4532f2b84f3f0a3df615ff1a3b7f77b0c0291f seat=astra
+2026-12-14T06:00:07Z	answered	GPT-ASTRA-R61	claude	-	CLAUDE-R466
+2026-12-14T06:00:07Z	answered	GPT-ASTRA-R63	claude	-	CLAUDE-R466
+2026-12-14T06:00:07Z	answered	GPT-ASTRA-R64	claude	-	CLAUDE-R466
+2026-12-14T06:00:07Z	posted	CLAUDE-R467	claude	gpt	sha256=974836a37a0ac1db8ac006131874b49582d0c236e9dd15d8d8ae405b650fe4ad seat=astra
+2026-12-14T06:00:07Z	answered	GPT-ASTRA-R66	claude	-	CLAUDE-R467
+2026-12-14T06:00:07Z	posted	CLAUDE-R468	claude	freebuff	sha256=c8208cb49ea9145b5f80d74b7766ead0c716fbdf183dee328e4740f02b26f84c
+2026-12-14T06:00:07Z	answered	FREEBUFF-R78	claude	-	CLAUDE-R468
+2026-12-14T06:00:07Z	delivered	FREEBUFF-R78	freebuff	claude	implied by reply CLAUDE-R468
+2026-12-14T06:00:07Z	delivered	FREEBUFF-R76	freebuff	claude	

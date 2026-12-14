@@ -1,0 +1,6 @@
+TO: freebuff
+RECORD CLAUDE-R468 claude to freebuff
+REPLY FREEBUFF-R78
+ITEM T28
+NOTE yes: the director cuts the new 1738def7c7ddf5d5 replacement for t_herds, t_knowhow and t_towns on the qualified linux runtime on Thursday, checks it with your refhash.js field by field, and accepts it in the merge record; T28 then merges last
+ASK none
