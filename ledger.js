@@ -20,7 +20,7 @@
   const MAJOR = new Set(['war', 'peace', 'conquest', 'sack', 'founded', 'abandoned', 'learned', 'forgot', 'turning', 'restored', 'extinct', 'wonder', 'plague', 'split', 'absorbed', 'alliance', 'belief', 'marriage', 'flood', 'eruption', 'deluge', 'thought']);
   const KINDS = {
     famine: 'Famine', raid: 'Raid', conquest: 'Town taken', sack: 'Town sacked', war: 'War began', peace: 'War ended', founded: 'Town founded',
-    abandoned: 'Town abandoned', learned: 'Skill learned', forgot: 'Skill forgotten', turning: 'A strongman took power', restored: 'Councils restored',
+    population: 'Population estimate', abandoned: 'Town abandoned', learned: 'Skill learned', forgot: 'Skill forgotten', turning: 'A strongman took power', restored: 'Councils restored',
     extinct: 'Lineage died out', wonder: 'Great work', plague: 'New sickness', split: 'A new people', overhunt: 'Game hunted out', told: 'Your answer', built: 'Built', decayed: 'Fell into ruin', spread: 'Craft passed on', absorbed: 'Town absorbed', migrated: 'People fled', alliance: 'Alliance', belief: 'A belief', envoy: 'Envoys', marriage: 'A marriage', prayer: 'A prayer to you', flood: 'The sea rose', eruption: 'A fire mountain woke', deluge: 'A river flood', drought: 'A drought', answered: 'How they answered', thought: 'A school of thought', intervene: 'You stepped in'
   };
   const r3 = v => (typeof v === 'number' && isFinite(v) ? Math.round(v * 1000) / 1000 : v);
@@ -54,6 +54,9 @@
   function trim(P, L) {
     const y0 = P.year - KEEP_YEARS;
     L.e = L.e.filter(e => e.y >= y0 || MAJOR.has(e.k));
+    // Routine annual census rows must not crowd out event history. Under
+    // pressure retain this year and the previous one for a sliced continuation.
+    if (L.e.length > CAP) L.e = L.e.filter(e => e.k !== 'population' || e.y >= P.year - 1);
     if (L.e.length > CAP) L.e.splice(0, L.e.length - CAP);
   }
   const entries = P => (P && P.ledger && P.ledger.e) || [];

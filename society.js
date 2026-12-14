@@ -1757,6 +1757,7 @@
     thought().year(P, S, yrs, byId); // build 94: schools of thought taken up and spread (thought.js)
     calamity().year(P, S, yrs, byId); // build 86: fire mountains, floods and droughts, and how each town answers (calamity.js)
     mark().year(P, S, yrs, byId); // build 85: cleared forest, smoke, and the rising sea answered (mark.js)
+    for (const st of S) wealth().reconcileSize(st);
     if (P.lives && P.lives.length) lives().year(P, S); // build 84: followed lives live the year (they read the world, never change it)
     // ---- local ways: the first time a people has a skill, it settles on a way of doing it that fits its lands ----
     for (const sp of P.animals) {

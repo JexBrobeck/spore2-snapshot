@@ -1,0 +1,12 @@
+--- mature.s2w.txt: 40 years, 9 → 46 towns, 3780 → 57607 people
+PASS mature.s2w.txt: every town carries the households of its people in the year just lived — expected 0 town-years more than 1 household off, measured 0 of 1063 town-years; worst 0.000 households — Sylgal (id 4) at year 169, 299.800 households against 299.800 expected
+FAIL mature.s2w.txt: the planet's people change only with a recorded flow — expected 0 uncontrolled people in every year, measured 40 of 40 years carry 54464 people no birth, death or migration explains; first year 149: +3036 people with no birth, death or migration (towns 9 → 9, people 3780 → 6816)
+   pace: geo 0, year step 1; household mismatches: none
+   the largest single year: 3780 → 6816 people, no founding, no abandonment, year 149 (+3036)
+--- realms.s2w.txt: 40 years, 17 → 86 towns, 7740 → 70679 people
+PASS realms.s2w.txt: every town carries the households of its people in the year just lived — expected 0 town-years more than 1 household off, measured 0 of 2250 town-years; worst 0.000 households — Zelmirholm (id 67) at year 1577, 569.600 households against 569.600 expected
+FAIL realms.s2w.txt: the planet's people change only with a recorded flow — expected 0 uncontrolled people in every year, measured 40 of 40 years carry 62855 people no birth, death or migration explains; first year 1543: +4325 people with no birth, death or migration (towns 17 → 20, people 7740 → 12149)
+   pace: geo 0, year step 1; household mismatches: none
+   the largest single year: 7740 → 12149 people, founded 84, no abandonment, year 1543 (+4325)
+2 passed, 2 failed
+NUMBERS {"settle.mature":{"years":40,"people0":3780,"people1":57607,"towns":46,"founded":38,"foundedPeople":0,"abandoned":1,"abandonedPeople":637,"migrated":1,"migratedPeople":35,"unattributed":54464,"unattributedYears":40,"hhOff":0,"hhWorst":0},"settle.realms":{"years":40,"people0":7740,"people1":70679,"towns":86,"founded":69,"foundedPeople":84,"abandoned":0,"abandonedPeople":0,"migrated":0,"migratedPeople":0,"unattributed":62855,"unattributedYears":40,"hhOff":0,"hhWorst":0}}

@@ -68,6 +68,17 @@
   const MAX_LINES = 40,
     PER_HH = 5 /* people to a household */,
     LINE_K = 8;
+  // Disasters and relocation run after generations. Reweight existing lines
+  // without breeding again or changing the per-household wealth distribution.
+  function reconcileSize(st) {
+    if (!st.hh || !st.hh.length) return;
+    const count = totK(st.hh), target = householdsOf(st);
+    if (Math.abs(count - target) < 1e-9) return;
+    const f = target / count;
+    for (const h of st.hh) h.k = K(h) * f;
+    for (const key of ['bonded', 'bondedNow', 'hungryHH'])
+      if (typeof st[key] === 'number') st[key] *= f;
+  }
   /** How many households a settlement has: its people divided among homes of about five. */
   const householdsOf = st => Math.max(1, (st.size || 5) / PER_HH);
   function ensure(st, H, sp) {
@@ -567,7 +578,7 @@
     lineById,
     deliver,
     linesOf,
-    householdsOf,
+    householdsOf, reconcileSize,
     giniOf,
     wgini,
     MAX_LINES,
