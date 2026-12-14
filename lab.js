@@ -157,7 +157,9 @@
   }
   /** Build 61: the Emergence page. Cause coverage: of the major events the ledger holds, how many have a recorded cause, by kind. */
   function emergence(P) {
-    const L = window.Ledger, E = L && P ? L.entries(P) : [];
+    /* T28-JOURNAL-F1: the yearly census rows are routine and carry no cause, so counting them would report a
+       coverage figure about the census. This page measures the story the world records. */
+    const L = window.Ledger, E = (L && P ? L.entries(P) : []).filter(e => e && e.k !== 'population');
     if (!E.length) return '<p class="note">Nothing recorded yet. The ledger fills as famines, raids, wars, towns, discoveries and great works happen.</p>';
     const by = {};
     for (const e of E) { const b = by[e.k] || (by[e.k] = { n: 0, c: 0, last: 0 }); b.n++; if ((e.c || []).length) b.c++; b.last = Math.max(b.last, e.y); }

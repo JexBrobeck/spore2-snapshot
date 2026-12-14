@@ -568,9 +568,13 @@
        items hold no id, so they are not used here: an entry seeded from one could only be matched back by its words. */
     if (!jSeeded) { jSeeded = true; jWorld = wOf();
       const ev = (window.Ledger && Ledger.entries) ? Ledger.entries(P) : [];
+      /* T28-JOURNAL-F1: the yearly census writes one routine population row per town, so a plain last-twelve seed
+         would show census rows and no story. The seed takes the last twelve story entries; every entry is still
+         marked seen, so the read that follows adds only what is written later. */
+      const story = ev.filter(e => e && e.k !== 'population');
       /* every entry the ledger already holds is marked seen, so the read that follows adds only what is written later */
       for (const e of ev) if (e && e.id !== undefined && e.id !== null) jSeen.add(jKey(e.id));
-      for (const e of ev.slice(-12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.y,
+      for (const e of story.slice(-12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.y,
         lid: e.id, sub: { type: 'event', id: e.id, w: jWorld } }); }
     /* the rows are built as nodes: the entry's own words go in as text and as an attribute value, never parsed as markup */
     jList.textContent = '';
@@ -600,15 +604,21 @@
       fresh.push(e); }
     if (!fresh.length) return 0;
     fresh.reverse();                              /* ascending, so the newest ends up at the top */
+    /* T28-JOURNAL-F1: census rows are routine, not story. The cursor still takes them, so the backward scan never
+       stalls on one, but only story entries are shown and only they set the dot. */
+    let shown = 0;
     for (const e of fresh) {
       jSeen.add(jKey(e.id));
+      if (e.k === 'population') continue;
+      shown++;
       jLog.unshift({ id: 'e' + (++jSeq), text: e.text, kind: '', at: Date.now(), year: e.y, lid: e.id,
         sub: { type: 'event', id: e.id, w: jWorld } });
     }
+    if (!shown) return 0;
     if (jLog.length > 40) jLog.length = 40;
     if (openName() !== 'journal') dockBtns.journal.dataset.dot = '1';
     else paintJournal();
-    return fresh.length;
+    return shown;
   }
   setInterval(() => { if (!fingerBusy() && !document.hidden) jIngest(); }, 900);
   /* a handle for automated tests (as elsewhere in the build): the entries as recorded, with the subject each one kept.
