@@ -1,0 +1,113 @@
+{
+  "revision": "b98691a6a49f05e6e98c5f37ccda5952b47b86e8",
+  "changes": [
+    "?? tests/life-slice-1/first-frame.cjs"
+  ],
+  "label": "cft",
+  "adapterOverride": false,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "viewport": [
+    1400,
+    850
+  ],
+  "cold": [
+    {
+      "run": 1,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 93.1999999997206,
+      "first": {
+        "wallMs": 397.5,
+        "buildMs": 55.89999999990687,
+        "submitMs": 22,
+        "compileMs": 104
+      }
+    },
+    {
+      "run": 2,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 87.29999999981374,
+      "first": {
+        "wallMs": 367.3000000002794,
+        "buildMs": 50,
+        "submitMs": 19.799999999813735,
+        "compileMs": 89.70000000018626
+      }
+    },
+    {
+      "run": 3,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 82.29999999981374,
+      "first": {
+        "wallMs": 356.3000000002794,
+        "buildMs": 48.700000000186265,
+        "submitMs": 20.299999999813735,
+        "compileMs": 98.10000000009313
+      }
+    }
+  ],
+  "warm": [
+    {
+      "run": 1,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 15.299999999813735,
+      "first": {
+        "wallMs": 199.70000000018626,
+        "buildMs": 49.10000000009313,
+        "submitMs": 21.899999999906868,
+        "compileMs": 37
+      }
+    },
+    {
+      "run": 2,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 18.300000000279397,
+      "first": {
+        "wallMs": 190.79999999981374,
+        "buildMs": 48.200000000186265,
+        "submitMs": 20.699999999720603,
+        "compileMs": 33.60000000009313
+      }
+    },
+    {
+      "run": 3,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 18.899999999906868,
+      "first": {
+        "wallMs": 188.20000000018626,
+        "buildMs": 48.60000000009313,
+        "submitMs": 24.399999999906868,
+        "compileMs": 34
+      }
+    }
+  ],
+  "note": "cold is a fresh browser process; warm is a reload in one process after one discarded load",
+  "medians": {
+    "wallMs": {
+      "cold": 367.3000000002794,
+      "warm": 190.79999999981374
+    },
+    "buildMs": {
+      "cold": 50,
+      "warm": 48.60000000009313
+    },
+    "submitMs": {
+      "cold": 20.299999999813735,
+      "warm": 21.899999999906868
+    },
+    "compileMs": {
+      "cold": 98.10000000009313,
+      "warm": 34
+    }
+  }
+}

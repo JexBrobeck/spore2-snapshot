@@ -1,0 +1,23 @@
+== skin (tests/life-slice-1/skin.mjs)
+{"tier":"near","frames":198,"triangles":613460,"largest":5786,"bytes":147994,"cells":35178,"repairs":326,"tufts":0}
+{"tier":"far","frames":198,"triangles":180920,"largest":1696,"bytes":43312,"cells":11664,"repairs":514,"tufts":0}
+PASS all tiers through growth and fibre removal, topology, provenance, isolation and rejection controls
+EXIT=0
+== geometry (tests/life-slice-1/geometry.mjs)
+  { zones: 23, edges: 22, triangles: 360, bytes: 13464 }
+]
+PASS dense crowd with 22000 triangles reserved for other passes 37596
+EXIT=0
+== limits (tests/life-slice-1/limits.cjs)
+PASS saturation at 48 rules and 8 actions, unchanged source, contact 255 fails locally
+EXIT=0
+== reservation (tests/life-slice-1/reservation.mjs)
+PASS 100 projections, 112 paired boundaries, pin, rollback, death, stale key, exactly-once return 7d3aa2971ed459d292e26a7b1646d5049ac4edfc62510befb36315f183686fb4
+EXIT=0
+== controls (tests/life-slice-1/controls.cjs)
+PASS growth operators, scarcity, snapshot order, conservation, death, cap and malformed inputs
+PASS 10000 growth edits, valid by operator [ 2000, 2000, 2000, 2000, 2000 ]
+EXIT=0
+== stream (tests/life-slice-1/stream.mjs)
+PASS one in flight, eviction, queue refusal, stale replies, cancellation, late response, live geometry, 16/40 instance hits, rollback, reuse and release
+EXIT=0
