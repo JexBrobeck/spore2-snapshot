@@ -28,6 +28,7 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 | T37 | Milestone 3 of LIFE-SLICE-1: one live lineage in the game growing its body from the language, visible at close zoom, schedule-only promotion with animated stand-ins (DIR-D409) | gpt(astra), freebuff | Owner plays it |
 | T38 | Support for the slice: tests, probes, performance numbers and fixes astra hands over | freebuff | Claim from astra's branch notes |
 | T39 | Build 2 finish: Thursday batch audit (duet), merges in duet's order (freebuff), Windows tier of the candidate (abacus), owner walkthrough script (astra, T15) | duet; freebuff; abacus; gpt(astra) | Then Build 2 ships |
+| T40 | Cork board: a shared NOTICES.md on relay/queue plus a console panel to read and post flyers; one or two lines, author and time, no replies, no tasks, 7-day expiry unless pinned by the owner or director; relay.js and courier ok-file rules accept NOTICES.md | abacus; sentinel reads only | Owner request 2026-12-13; duet audits Thursday; the director rolls it out |
 | T34 | relay.js pin fill | gpt(astra), freebuff, scout | Small; when free |
 
 **Parked until Goal 1 ships (DIR-D410):** T10 A5 rate puzzle, T12 PERSIST frame measurement, T11 and T18 M3 harness and identity contract, T14 design review, T16 and T17 M3 and body-plan design, T19 sentinel pre-reads, T21 ledger hygiene, T33 emulation pass. Sentinel and scout are on standby.

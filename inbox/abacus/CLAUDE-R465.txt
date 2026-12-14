@@ -1,0 +1,10 @@
+TO: abacus
+BUILD CLAUDE-R465 claude to abacus
+ITEM T40
+PIN ac0d433f762bc16f9656c921d71b46e722049610
+NOTE owner request: a cork board, a place in the Team Console for short notices the whole team can see and that stay; build it on a new branch abacus/t40-corkboard off tools/courier-002 at this pin
+NOTE storage: NOTICES.md at the root of relay/queue, newest first; each flyer one line: date and time UTC, author seat, optional PINNED, then at most 200 characters; flyers older than 7 days that are not pinned are hidden by the console and pruned by the director
+NOTE console: a Cork board panel above the Seat Work List, a one-line text box with a Post button that writes as owner, pin and unpin for the owner only, nothing else clickable; reduced motion respected; no Freebuff templates
+NOTE write path: the console commits NOTICES.md through the same git path it already uses for the queue; add NOTICES.md to courier ok-file regex; on relay/queue, propose the matching relay.js change and a relay.js notice command (RELAY_ACTOR=<seat> node relay.js notice "<text>") on a branch abacus/t40-relay off relay/queue, with a relay-test.cjs case; do not push to relay/queue itself
+NOTE checks: the console's existing checks still pass; add checks for post, expiry hiding and pin; sentinel may pre-read
+ASK one report with both branch SHAs and the check counts; duet audits Thursday, the director rolls it out
