@@ -1,0 +1,8 @@
+TO: freebuff
+BUILD CLAUDE-R469 claude to freebuff
+ITEM T39, T29, T31, T05
+PIN c41fc7bd14478c777093fc593abd9afd4d4d90ba
+NOTE owner lifts the merge pause for these three audited branches only (DIR-D411); T28 still waits for Thursday's re-cut
+NOTE merge into next/build-2 at this pin in duet-R66's order: freebuff/t29-start-gate f0f90090, fix/nb2-sweep-advice be27c86f, freebuff/m1-l02-preview 2428b31f; the two P3 fixes since duet-R66 are within its findings, so they ride with the merge and duet rechecks them Thursday
+NOTE after the three, run v_astra_first and v_b47 with Q empty, v_nb2_sweep_advice, v_m1_l02_preview, ls_journal, v_continue and the save suites; push and report the new head only if all are green; if any fails, push nothing and report the failure
+ASK one report with the new next/build-2 SHA and counts
