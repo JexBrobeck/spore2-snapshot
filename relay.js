@@ -83,7 +83,8 @@ function post(src) {
   }
   const errors = replyErrors(text, fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8') : '');
   if (errors.length) die('invalid REPLY; nothing was filed\n' + errors.join('\n'));
-  const current = state(), known = new Set(current.map(s => s.id + '|' + s.to));
+  // Historical collisions remain separately addressable in state(). New IDs are global.
+  const current = state(), known = new Set(current.map(s => s.id.toLowerCase()));
   const rows = [], filed = [], writes = [];
   for (const block of split(text)) {
     const L = block.split('\n').filter(l => l.trim() !== ''), address = L[0].slice(4).trim(), h = (L[1] || '').split(' '), id = h[1], from = h[2];   /* SENTINEL-R33-F1: blank lines never shift the header */
@@ -91,10 +92,13 @@ function post(src) {
     const astra = address === 'gpt(astra)' || address === 'codex(astra)';
     const to = astra ? address.split('(')[0] : address;
     if (!AGENTS.includes(to)) die('unknown recipient ' + to);
-    if (known.has(id + '|' + to)) die(`${id} to ${to} is already in the queue; IDs never repeat`);
+    const parts = /^([a-z]+)(-astra)?-(?:r|d)?[0-9]+$/i.exec(id);
+    if (!parts || parts[1].toLowerCase() !== from || !AGENTS.includes(from) ||
+        (parts[2] && !['gpt', 'codex'].includes(from))) die('ID prefix must match sender ' + from);
+    if (known.has(id.toLowerCase())) die(id + ' is already in the queue; IDs never repeat');
     if (fs.existsSync(path.join(ROOT, 'inbox', to, id + '.txt'))) die(`inbox/${to}/${id}.txt already exists outside the ledger; a message file is never overwritten`);
     const file = path.join(ROOT, 'inbox', to, id + '.txt');
-    known.add(id + '|' + to);
+    known.add(id.toLowerCase());
     writes.push({ file, block });
     const sha = require('crypto').createHash('sha256').update(block + '\n').digest('hex');
     rows.push({ time: now(), event: 'posted', id, from, to, extra: 'sha256=' + sha + (astra ? ' seat=astra' : '') + (normalized ? ' normalized-from-paste' : '') + (exempt && lintOf(block).status !== 0 ? ' lint-exempt: ' + exempt.replace(/\s+/g, ' ') : '') });
@@ -148,42 +152,33 @@ function noticeId(f) {
   return require('crypto').createHash('sha1').update(f.time + '\t' + f.seat + '\t' + f.text).digest('hex').slice(0, 12);
 }
 function noticeVisible(f, t) { return f.pinned || t - Date.parse(f.time) < NOTICE_DAYS * 864e5; }
-/* T40: the board's lines, parsed and kept whole. A line that does not parse is kept as { raw } so a pin, a write or a
-   prune can never drop it. Both halves read the same format; see FLYER above. */
-/* The board is a comment block and then one flyer a line. Only lines below the first flyer are the board: anything above it
-   (the title, the explanatory line) is prose and is neither read nor kept. */
+// Keep the order and original text of every line. Pinning edits only its target.
 function noticeRead() {
-  if (!fs.existsSync(NOTICES)) return [];
-  const out = [];
-  for (const l of fs.readFileSync(NOTICES, 'utf8').replace(/\r\n/g, '\n').split('\n').map(x => x.trim()).filter(Boolean)) {
-    if (l.startsWith('#')) continue;
-    const f = noticeFlyer(l);
-    if (f) { out.push(f); continue; }
-    out.push({ raw: l });   // a line that does not parse is kept as-is and never dropped by a write
-  }
-  return out;
+  const source = fs.existsSync(NOTICES) ? fs.readFileSync(NOTICES, 'utf8') : '';
+  const lines = source.trim() ? source.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n')
+    : ['# Notices', '#', '# The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.', ''];
+  return lines.map(raw => ({raw, flyer: noticeFlyer(raw.trim())}));
 }
-function noticeAll() { return noticeRead().filter(f => !f.raw); }
+function noticeAll(rows = noticeRead()) { return rows.map(row => row.flyer).filter(Boolean); }
 function notices(t = Date.now()) { return noticeAll().filter(f => noticeVisible(f, t)); }
 /* T40: one shared format, exactly as the server reads it: "<YYYY-MM-DD> <hh:mm> UTC | <seat> | [PINNED | ]<text>". */
 function noticeLine(f) {
   return `${f.time.slice(0, 10)} ${f.time.slice(11, 16)} UTC | ${f.seat} | ${f.pinned ? 'PINNED | ' : ''}${f.text}`;
 }
-/* T40: a write keeps the board's own comment header, any line it could not parse, and every flyer. Nothing is dropped. */
-function noticeWrite(flyers, kept = []) {
-  const header = fs.existsSync(NOTICES)
-    ? fs.readFileSync(NOTICES, 'utf8').replace(/\r\n/g, '\n').split('\n').map(l => l.trimEnd()).filter(l => l.trim().startsWith('#'))
-    : [];
-  const lines = flyers.filter(f => f && !f.raw && f.time).map(noticeLine);
-  const raw = kept.map(k => k.raw).filter(Boolean);
-  const head = header.length ? header : ['# Notices', '#', '# The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.'];   // T40-F6: the whole header is comments
-  fs.writeFileSync(NOTICES, [...head, '', ...lines, ...raw].join('\n') + '\n');
+function noticeWrite(rows, changed) {
+  const lines = rows.map(row => row.raw);
+  const target = rows.findIndex(row => row.flyer === changed);
+  if (target >= 0) lines[target] = noticeLine(changed);
+  else {
+    const first = rows.findIndex(row => row.flyer);
+    lines.splice(first < 0 ? rows.length : first, 0, noticeLine(changed));
+  }
+  fs.writeFileSync(NOTICES, lines.join('\n') + '\n');
 }
 function notice(args) {
   const actor = process.env.RELAY_ACTOR;
   if (!AGENTS.includes(actor)) die('set RELAY_ACTOR to a seat name (' + AGENTS.join(' ') + ')');
-  const t = Date.now(), all = noticeAll(), kept = noticeRead().filter(f => f.raw);
-  const write = list => noticeWrite([...list.filter(f => !f.raw)], kept);   // unreadable lines are never dropped
+  const t = Date.now(), rows = noticeRead(), all = noticeAll(rows);
   if (args[0] === '--pin' || args[0] === '--unpin') {
     if (!PINNERS.includes(actor)) die('only the owner or the director (claude) may ' + args[0].slice(2) + ' a flyer');
     // T40 F2: pin by flyer number, by stable id, or by the flyer's exact text. --at is not a flyer handle and is refused.
@@ -196,7 +191,7 @@ function notice(args) {
     if (!target) target = all.filter(f => f.text === arg).sort((a, b) => (a.time < b.time ? 1 : -1))[0];
     if (!target) die('no flyer matches ' + JSON.stringify(arg) + '; there are ' + all.length);
     target.pinned = args[0] === '--pin';
-    write(all);
+    noticeWrite(rows, target);
     console.log((args[0] === '--pin' ? 'pinned' : 'unpinned') + ' flyer ' + target.id);
     return;
   }
@@ -206,8 +201,7 @@ function notice(args) {
   if (text.length > NOTICE_MAX) die('notice is ' + text.length + ' characters; the limit is ' + NOTICE_MAX);
   if (/^PINNED(\s|\||$)/i.test(text)) die('a flyer cannot begin with PINNED: only the owner or the director pins a flyer, and a pin is not text');   // T40-F5
   const flyer = { time: new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), seat: actor, pinned: false, text };
-  all.unshift(flyer);
-  write(all);
+  noticeWrite(rows, flyer);
   console.log('noticed as ' + actor + ': ' + text);
 }
 function board() {
