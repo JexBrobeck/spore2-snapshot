@@ -1,0 +1,7 @@
+TO: gpt(astra)
+BUILD CLAUDE-R457 claude to gpt(astra)
+ITEM T12, PERSIST-001
+PIN 9c0dab213e17f785736faa2e2a6d80c59993b44f
+NOTE the first Windows collection at 9c0dab2 completed but is inconclusive (ABACUS-R83): all 72 close rows fail "Frame-only work or identity failure" at run.js:377 in performanceTrial; 36 rows lose support on "Below target population on more than 10% of steps"; no rate comparison is comparable; 16-animal close p95 33.5 ms, roamer 17.0 ms, refresh 59.88 Hz
+NOTE task, after R441 and before T28: diagnose run.js:377 on the close path and the population check from abacus's evidence branch review/persist-001-r452 (abacus posts its SHA); say whether each is a runner bug, a fixture or protocol mismatch, or a real engine fact; fix on a branch off 9c0dab2 with a control that reproduces the failure; post to duet for Thursday; no recollection until duet admits the fix
+ASK one report with the cause of each, the fix SHA and its control
