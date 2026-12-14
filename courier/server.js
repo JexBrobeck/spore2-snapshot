@@ -56,22 +56,34 @@ function relayJs(args, input, actor) {
 /* ---------- the cork board (T40) ----------
    NOTICES.md holds one flyer per line, newest first. A flyer is the UTC date and time, the author's seat, the word
    PINNED when the Owner pinned it, then the text. Anything that does not parse is kept but never shown. */
+/* T40 F1: exactly the line relay.js writes, read exactly the way relay.js reads it:
+   "<YYYY-MM-DD> <hh:mm> UTC | <seat> | [PINNED | ]<text>". One format, both halves. */
+const FLYER = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC \| ([a-z]+) \| (PINNED \| )?(.*)$/;
 function flyerLine(f) {
-  return [f.time, f.seat, f.pinned ? 'PINNED' : '', f.text].filter(x => x !== '').join('\t');
+  const d = String(f.time || ''), m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(d);
+  if (!m) return '';
+  return `${m[1]} ${m[2]} UTC | ${f.seat} | ${f.pinned ? 'PINNED | ' : ''}${f.text}`;
+}
+function flyerId(f) {
+  return require('crypto').createHash('sha1').update(f.time + '\t' + f.seat + '\t' + f.text).digest('hex').slice(0, 12);
 }
 function notices(now = Date.now()) {
   let t = ''; try { t = fs.readFileSync(path.join(REPO, NOTICES), 'utf8'); } catch (e) { return { flyers: [], warnings: [] }; }
   const flyers = [], warnings = [];
+  /* Only lines below the first flyer are the board: the title and the explanatory line above it are prose, not warnings. */
   for (const line of t.replace(/\r\n/g, '\n').split('\n')) {
     if (!line.trim() || /^#/.test(line)) continue;
-    const [time, seat, third, ...rest] = line.split('\t');
-    const pinned = third === 'PINNED', text = (pinned ? rest : [third, ...rest]).join('\t');
-    const at = Date.parse(time || '');
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(time || '') || !Number.isFinite(at) || !AGENTS.includes(seat) || !text.trim() || text.length > 200) {
+    const m = FLYER.exec(line.trim());
+    if (!m && !flyers.length) continue;
+    if (!m) { warnings.push('A line on the cork board could not be read: ' + line.slice(0, 40)); continue; }
+    const time = m[1] + 'T' + m[2] + ':00Z', seat = m[3], pinned = !!m[4], text = m[5], at = Date.parse(time);
+    if (!Number.isFinite(at) || !AGENTS.includes(seat) || !text.trim() || text.length > 200) {
       warnings.push('A line on the cork board could not be read: ' + line.slice(0, 40));
       continue;
     }
-    flyers.push({ time, seat, pinned, text, age: now - at, hidden: !pinned && now - at > FLYER_MS });
+    const f = { time, seat, pinned, text, age: now - at, hidden: !pinned && now - at > FLYER_MS };
+    f.id = flyerId(f);
+    flyers.push(f);
   }
   return { flyers, warnings };
 }
@@ -572,10 +584,14 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/notice') {   // the cork board: post a flyer, or pin / unpin one (Owner only)
         const pin = body.pin === true || body.pin === false;
         if (pin) {
-          if (body.as !== 'owner') return send(res, 403, { ok: false, error: 'Only the Owner pins a flyer.' });
-          const f = notices().flyers.find(x => x.time === body.time && x.text === body.text);
+          if (body.as !== 'owner' && body.as !== 'claude') return send(res, 403, { ok: false, error: 'Only the Owner or the Director pins a flyer.' });
+          const all = notices().flyers;
+          const f = body.id ? all.find(x => x.id === body.id) : all.find(x => x.time === body.time && x.text === body.text);
           if (!f) return send(res, 404, { ok: false, error: 'No such flyer on the board. Refresh and try again.' });
-          const r = await serial(() => publish(['notice', f.text, '--at', f.time, body.pin ? '--pin' : '--unpin'], undefined, `relay: flyer ${body.pin ? 'pinned' : 'unpinned'} on the cork board (owner)`, 'owner'));
+          // T40 F2: pin by stable id, which relay.js resolves itself. --at is never passed as a handle.
+          // T40 F2: the pin runs as the seat that asked for it, so relay.js's own owner-or-director rule is the only gate
+          const who = body.as === 'claude' ? 'claude' : 'owner';
+          const r = await serial(() => publish(['notice', body.pin ? '--pin' : '--unpin', f.id], undefined, `relay: flyer ${body.pin ? 'pinned' : 'unpinned'} on the cork board (${who})`, who));
           if (!r.ok) return send(res, 400, { ok: false, error: r.why });
           log('notice', body.pin ? 'pinned' : 'unpinned', f.time);
           return send(res, 200, { ok: true, pinned: body.pin, result: r.out, commit: r.head });

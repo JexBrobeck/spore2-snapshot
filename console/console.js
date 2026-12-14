@@ -162,6 +162,11 @@
     });
   }
 
+  function mockFlyerId(f) {
+    var t = String(f.time || '') + '\t' + String(f.seat || '') + '\t' + String(f.text || ''), h = 5381, i;
+    for (i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return Object.assign({}, f, { id: f.id || ('m' + h.toString(16)).slice(0, 12) });
+  }
   function mockRoute(path, body) {
     var u = new URL(path, 'http://mock.local');
     var p = u.pathname, g = u.searchParams;
@@ -204,7 +209,12 @@
       mockSay.push({ agent: who, dir: 'out', time: 'now', text: text });
       return { posted: true, lint: 'clean (mock)', id: 'MOCK-SAY', mock: true, agent: who };
     }
-    if (p === '/api/notices') return { flyers: (MOCK.notices || CORK_MOCK).slice(), hidden: 0, warnings: [] };
+    if (p === '/api/notices') return { flyers: (MOCK.notices || CORK_MOCK).map(mockFlyerId), hidden: 0, warnings: [] };
+    if (p === '/api/notice' && body && body.pin !== undefined && body.id) {
+      /* mock pins by stable id, like the server does */
+      MOCK.notices = (MOCK.notices || CORK_MOCK).map(function (f) { return mockFlyerId(f).id === body.id ? Object.assign({}, f, { pinned: body.pin === true }) : f; });
+      return { ok: true, pinned: body.pin === true, mock: true };
+    }
     if (p === '/api/notice') {
       if (body && body.pin !== undefined) {
         if (body.as !== 'owner') return { ok: false, error: 'Only the Owner pins a flyer.' };
@@ -918,6 +928,7 @@
       var pin = el('button', 'btn ghost small', f.pinned ? 'Unpin' : 'Pin');
       pin.type = 'button';
       pin.dataset.label = pin.textContent;
+      pin.setAttribute('data-pin', f.id || '');   /* T40 F2: the stable handle the server pins by */
       pin.addEventListener('click', function () { setPin(f, !f.pinned, pin); });
       li.appendChild(pin);
       box.appendChild(li);
@@ -937,9 +948,11 @@
     });
   }
 
+  var FLYER_MAX = 200;   /* T40 F3: the same limit relay.js and the server refuse at */
   function postFlyer() {
     var input = $('corkText'), text = input.value.trim(), btn = $('corkPost');
     if (!text) { $('corkHint').textContent = 'Write a few words first.'; return; }
+    if (text.length > FLYER_MAX) { $('corkHint').textContent = 'Not posted: a flyer is at most ' + FLYER_MAX + ' characters; that one is ' + text.length + '.'; return; }
     btn.disabled = true;
     $('corkHint').textContent = 'Posting…';
     api(PATHS.notice(), { as: 'owner', text: text }).then(function () {
@@ -953,7 +966,7 @@
 
   function setPin(f, pin, btn) {
     btn.disabled = true;
-    api(PATHS.notice(), { as: 'owner', time: f.time, text: f.text, pin: pin }).then(function () {
+    api(PATHS.notice(), { as: 'owner', id: f.id, time: f.time, text: f.text, pin: pin }).then(function () {
       $('corkHint').textContent = pin ? 'Pinned.' : 'Unpinned.';
       return loadNotices();
     }).catch(function (e) {

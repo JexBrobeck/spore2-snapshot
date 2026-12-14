@@ -128,36 +128,74 @@ function withdraw(id, reason) {
 /* A flyer is shown unless it is older than NOTICE_DAYS days and not pinned. Nothing is deleted here: a prune is the Director's. */
 function noticeFlyer(line) {
   const m = FLYER.exec(line);
-  return m ? { time: m[1] + 'T' + m[2] + ':00Z', seat: m[3], pinned: !!m[4], text: m[5] } : null;
+  if (!m) return null;
+  const f = { time: m[1] + 'T' + m[2] + ':00Z', seat: m[3], pinned: !!m[4], text: m[5] };
+  f.id = noticeId(f);   // T40 F2: a stable handle that does not move when the board does
+  return f;
+}
+function noticeId(f) {
+  return require('crypto').createHash('sha1').update(f.time + '\t' + f.seat + '\t' + f.text).digest('hex').slice(0, 12);
 }
 function noticeVisible(f, t) { return f.pinned || t - Date.parse(f.time) < NOTICE_DAYS * 864e5; }
-function notices(t = Date.now()) {
+/* T40: the board's lines, parsed and kept whole. A line that does not parse is kept as { raw } so a pin, a write or a
+   prune can never drop it. Both halves read the same format; see FLYER above. */
+/* The board is a comment block and then one flyer a line. Only lines below the first flyer are the board: anything above it
+   (the title, the explanatory line) is prose and is neither read nor kept. */
+function noticeRead() {
   if (!fs.existsSync(NOTICES)) return [];
-  return fs.readFileSync(NOTICES, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(noticeFlyer).filter(Boolean).filter(f => noticeVisible(f, t));
+  const out = [];
+  for (const l of fs.readFileSync(NOTICES, 'utf8').replace(/\r\n/g, '\n').split('\n').map(x => x.trim()).filter(Boolean)) {
+    if (l.startsWith('#')) continue;
+    const f = noticeFlyer(l);
+    if (f) { out.push(f); continue; }
+    out.push({ raw: l });   // a line that does not parse is kept as-is and never dropped by a write
+  }
+  return out;
 }
-function noticeWrite(flyers) {
-  const body = ['# Notices', '', 'The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.', '',
-    ...flyers.map(f => `${f.time.slice(0, 10)} ${f.time.slice(11, 16)} UTC | ${f.seat} | ${f.pinned ? 'PINNED | ' : ''}${f.text}`)];
-  fs.writeFileSync(NOTICES, body.join('\n') + '\n');
+function noticeAll() { return noticeRead().filter(f => !f.raw); }
+function notices(t = Date.now()) { return noticeAll().filter(f => noticeVisible(f, t)); }
+/* T40: one shared format, exactly as the server reads it: "<YYYY-MM-DD> <hh:mm> UTC | <seat> | [PINNED | ]<text>". */
+function noticeLine(f) {
+  return `${f.time.slice(0, 10)} ${f.time.slice(11, 16)} UTC | ${f.seat} | ${f.pinned ? 'PINNED | ' : ''}${f.text}`;
+}
+/* T40: a write keeps the board's own comment header, any line it could not parse, and every flyer. Nothing is dropped. */
+function noticeWrite(flyers, kept = []) {
+  const header = fs.existsSync(NOTICES)
+    ? fs.readFileSync(NOTICES, 'utf8').replace(/\r\n/g, '\n').split('\n').map(l => l.trimEnd()).filter(l => l.trim().startsWith('#'))
+    : [];
+  const lines = flyers.filter(f => f && !f.raw && f.time).map(noticeLine);
+  const raw = kept.map(k => k.raw).filter(Boolean);
+  const head = header.length ? header : ['# Notices', '', 'The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.'];
+  fs.writeFileSync(NOTICES, [...head, '', ...lines, ...raw].join('\n') + '\n');
 }
 function notice(args) {
   const actor = process.env.RELAY_ACTOR;
   if (!AGENTS.includes(actor)) die('set RELAY_ACTOR to a seat name (' + AGENTS.join(' ') + ')');
-  const t = Date.now(), all = notices(t);
+  const t = Date.now(), all = noticeAll(), kept = noticeRead().filter(f => f.raw);
+  const write = list => noticeWrite([...list.filter(f => !f.raw)], kept);   // unreadable lines are never dropped
   if (args[0] === '--pin' || args[0] === '--unpin') {
     if (!PINNERS.includes(actor)) die('only the owner or the director (claude) may ' + args[0].slice(2) + ' a flyer');
-    const n = Number(args[1]);
-    if (!Number.isInteger(n) || n < 1 || n > all.length) die('no flyer number ' + args[1] + '; there are ' + all.length);
-    all[n - 1].pinned = args[0] === '--pin';
-    noticeWrite(all);
-    console.log((args[0] === '--pin' ? 'pinned' : 'unpinned') + ' flyer ' + n);
+    // T40 F2: pin by flyer number, by stable id, or by the flyer's exact text. --at is not a flyer handle and is refused.
+    if (args[1] === '--at' || args[1] === undefined) die(args[0] + ' takes a flyer number, a flyer id, or the flyer text, not ' + (args[1] === undefined ? 'nothing' : '--at'));
+    if (args.length > 2) die(args[0] + ' takes one flyer handle; got ' + args.length + ' arguments: ' + args.slice(1).join(' '));
+    const arg = args[1].trim();
+    let target = null;
+    if (/^\d+$/.test(arg)) { const n = Number(arg); if (n >= 1 && n <= all.length) target = all[n - 1]; }
+    if (!target) target = all.find(f => f.id === arg);
+    if (!target) target = all.filter(f => f.text === arg).sort((a, b) => (a.time < b.time ? 1 : -1))[0];
+    if (!target) die('no flyer matches ' + JSON.stringify(arg) + '; there are ' + all.length);
+    target.pinned = args[0] === '--pin';
+    write(all);
+    console.log((args[0] === '--pin' ? 'pinned' : 'unpinned') + ' flyer ' + target.id);
     return;
   }
+  if (args.includes('--at') || args.includes('--pin') || args.includes('--unpin')) die('--at, --pin and --unpin are not flyer text; a new flyer takes its own time and a pin takes a flyer handle');
   const text = args.join(' ').replace(/\s+/g, ' ').trim();
   if (!text) die('notice needs text');
   if (text.length > NOTICE_MAX) die('notice is ' + text.length + ' characters; the limit is ' + NOTICE_MAX);
-  all.unshift({ time: new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), seat: actor, pinned: false, text });
-  noticeWrite(all);
+  const flyer = { time: new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), seat: actor, pinned: false, text };
+  all.unshift(flyer);
+  write(all);
   console.log('noticed as ' + actor + ': ' + text);
 }
 function board() {
