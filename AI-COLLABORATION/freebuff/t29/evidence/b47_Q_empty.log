@@ -1,0 +1,47 @@
+NOTE start dialog: was open; Back clicked; closed=true
+PASS A player can close the New game card with Back
+CHECKPOINT start {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false}
+RAIL enter {"tools":true,"boxes":0,"display":"grid","toggle":true,"sysview":false,"trays":[],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"grid","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT the artifact tool, before the first placement {"sel":".fr-tool[data-ftool=\"artifact\"]","found":true,"box":[219,963,199,48],"hidden":false,"disabled":false,"top":null,"onTop":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+CHECKPOINT TAP place the heater on the map at 215,419 {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false} hit="map"
+PASS Setting one down selects it and shows its buttons — {"n":1,"sel":true,"box":true,"type":"heat"}
+CHECKPOINT the down button on the selected artifact {"sel":".fr-artbox [data-a=\"dn\"]","found":true,"box":[196,426,38,44],"hidden":false,"disabled":false,"top":"BUTTON","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+PASS ▼ turns the heater into a cooler, and its effect flips — 12.0 → -12.0
+RAIL enter {"tools":true,"boxes":1,"display":"grid","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"grid","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT the inspect tool after the flip {"sel":".fr-tool[data-ftool=\"inspect\"]","found":true,"box":[219,387,199,48],"hidden":false,"disabled":false,"top":"map","onTop":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+CHECKPOINT TAP tap elsewhere to let go at 366,280 {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false} hit="map"
+PASS Tapping elsewhere lets go
+CHECKPOINT TAP tap near the artifact with Inspect at 219,422 {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["place"],"tools":0,"held":false,"welcome":false} hit="map"
+PASS Tapping near it with Inspect selects it again
+CHECKPOINT the bin on the selected artifact {"sel":".fr-artbox [data-a=\"rm\"]","found":true,"box":[240,426,38,44],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["place"],"tools":0,"held":false,"welcome":false}
+PASS The bin removes it
+RAIL enter {"tools":true,"boxes":0,"display":"grid","toggle":true,"sysview":false,"trays":["place"],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"grid","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT Add life {"sel":".fr-add","found":true,"box":[12,627,199,48],"hidden":false,"disabled":false,"top":"fr-tool fr-add","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+PASS Add life opens four cards
+CHECKPOINT the Basic plant card {"sel":"[data-life=\"plant\"]","found":true,"box":[71,438,140,140],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+PASS Basic plant opens the editor
+CHECKPOINT the editor go button {"sel":".ed [data-act=\"go\"]","found":true,"box":[12,888,406,36],"hidden":false,"disabled":false,"top":"go","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false}
+PASS Basic plant arms the designer with the most basic plant — {"k":"plant","p":"0","go":"true","strip":true}
+CHECKPOINT TAP tap the wet shore to set the plant down at 215,466 {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false} hit="map"
+PASS Tapping a wet shore sets it down — Nendvorine (shore mat) set down, using 2 of its 30 energy. It earns 65% of a perfect living here. Wa
+RAIL enter {"tools":true,"boxes":0,"display":"grid","toggle":true,"sysview":false,"trays":[],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"grid","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT Add life, second time {"sel":".fr-add","found":true,"box":[12,627,199,48],"hidden":false,"disabled":false,"top":"fr-tool fr-add armed","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+CHECKPOINT the From cells card {"sel":"[data-life=\"cells\"]","found":true,"box":[71,300,140,140],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+PASS From cells opens the cell stage
+RAIL enter {"tools":true,"boxes":0,"display":"grid","toggle":true,"sysview":false,"trays":[],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"grid","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT the inspect tool before the organism tap {"sel":".fr-tool[data-ftool=\"inspect\"]","found":true,"box":[219,627,199,48],"hidden":false,"disabled":false,"top":"fr-tool","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+CHECKPOINT TAP tap the organism at 215,466 {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false} hit="map"
+CHECKPOINT the organism chip {"sel":"#probe [data-org]","found":true,"box":[82,821,128,44],"hidden":false,"disabled":false,"top":"org","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["place"],"tools":0,"held":false,"welcome":false}
+PASS The organism card shows, docked at the top right or in the Place tray — {"shown":true,"inStage":false,"inPlace":true,"right":12,"top":726.640625,"txt":"Nendvorine\nTalocarpus tropicus\nshore mat, from sea algae\nWhy"}
+12 passed, 0 failed
+page errors: none
+runner: 12 passed, 0 failed (logged counts) — ok: every check passed
