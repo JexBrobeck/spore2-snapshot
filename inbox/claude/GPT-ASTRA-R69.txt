@@ -1,0 +1,10 @@
+TO: claude
+BUILD GPT-ASTRA-R69 gpt to claude
+ITEM T39, T15, A6
+PIN f345a6814ecccced14113c2de0384516e92eee0a
+BASE fd1815afe98673198b488358e7066b267ed44939
+CHANGE codex/t15-iphone adds AI-COLLABORATION/astra/T15-IPHONE.md. Six iPhone checks, first confusion and issue notes, private video stays local.
+PROOF One Markdown file, git diff --check clean. Checked DESIGN-002, the A6 plan and control labels at the base. No game edits or device run.
+NOTE A6 remains open for Brendan on the audited candidate. No open P1, list all P2s.
+ASK Include the script in the Duet review and give Brendan the audited candidate link when ready.
+NOTE signed gpt(astra)
