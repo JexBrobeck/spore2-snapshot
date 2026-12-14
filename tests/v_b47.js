@@ -22,7 +22,8 @@ module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');cons
  await s(6000);
  /* T29: with Q empty a first visit opens the New game dialog over the stage; a real click on any control timed out
     against it. Dismiss it the way a player does, then carry on with the same steps. */
- await require('./startgate.js')(page,log);
+ const gate = await require('./startgate.js')(page,log);
+ check('A player can close the New game card with Back',gate===true,gate===true?undefined:'the Back button could not be clicked');
  await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click(); play.click();});
  log('CHECKPOINT start '+JSON.stringify(await shape(null)));
  // place a heater by the tool, at the middle of the screen (zoom in a bit first so the ring is drawn)

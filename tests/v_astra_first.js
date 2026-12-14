@@ -5,7 +5,9 @@ module.exports=async(page,log)=>{
   await page.waitForFunction(()=>window.__lsShell&&window.__planet);
   /* T29: with Q empty a first visit opens the New game dialog over the stage, so every click landed on the dialog.
      Dismiss it the way a player does, then run the same checks on the same world. */
-  await require('./startgate.js')(page,log);
+  const gate=await require('./startgate.js')(page,log);
+  /* duet-R66 finding T29-GATE-F1: the helper must earn its result, never hide a door a player could not use */
+  check('A player can close the New game dialog with Back',gate===true,gate===true?undefined:String(gate));
   const click=async (sel,trial=false)=>{
     try{await page.locator(sel).first().click({trial,timeout:1800});check(sel,true);await wait(220);}
     catch(e){check(sel,false,e.message.slice(0,140));}

@@ -1,4 +1,5 @@
 NOTE start dialog: was open; Back clicked; closed=true
+PASS A player can close the New game card with Back
 CHECKPOINT start {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false}
 RAIL enter {"tools":true,"boxes":0,"display":"grid","toggle":true,"sysview":false,"trays":[],"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0}}
 RAIL the tool column is not shown; opening the experiment tray
@@ -41,6 +42,6 @@ CHECKPOINT the inspect tool before the organism tap {"sel":".fr-tool[data-ftool=
 CHECKPOINT TAP tap the organism at 215,466 {"sel":null,"found":false,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false} hit="map"
 CHECKPOINT the organism chip {"sel":"#probe [data-org]","found":true,"box":[82,821,128,44],"hidden":false,"disabled":false,"top":"org","onTop":true,"w":430,"h":932,"dpr":2,"vv":{"w":430,"h":932,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["place"],"tools":0,"held":false,"welcome":false}
 PASS The organism card shows, docked at the top right or in the Place tray — {"shown":true,"inStage":false,"inPlace":true,"right":12,"top":726.640625,"txt":"Nendvorine\nTalocarpus tropicus\nshore mat, from sea algae\nWhy"}
-11 passed, 0 failed
+12 passed, 0 failed
 page errors: none
-runner: 11 passed, 0 failed (logged counts) — ok: every check passed
+runner: 12 passed, 0 failed (logged counts) — ok: every check passed

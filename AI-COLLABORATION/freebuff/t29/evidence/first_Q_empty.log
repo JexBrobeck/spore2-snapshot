@@ -1,4 +1,5 @@
 NOTE start dialog: was open; Back clicked; closed=true
+PASS A player can close the New game dialog with Back ""
 PASS 430 sea-only hint "Tap a coast to see what lives there. Open Time. Watch the year change. For life to come ashore, set Deep time to 1 million."
 PASS #welcomeok ""
 PASS [data-dock="journal"] ""
@@ -31,4 +32,4 @@ PASS #frdt ""
 PASS .fr-icon[data-tab="game"] ""
 PASS #views [data-v="close"] ""
 page errors: none
-runner: 31 passed, 0 failed (returned counts) — ok: every check passed
+runner: 32 passed, 0 failed (returned counts) — ok: every check passed

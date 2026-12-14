@@ -1,0 +1,6 @@
+NOTE the Back button was on the card before removal: true
+NOTE start dialog: Back could not be clicked (page.click: Timeout 4000ms exceeded.); closed by script=true so the run still reports, and the caller must fail this
+PASS the helper returns false when a player cannot click Back — false
+PASS the run still got past the dialog by script — closed=true
+page errors: none
+runner: 2 passed, 0 failed (returned counts) — ok: every check passed
