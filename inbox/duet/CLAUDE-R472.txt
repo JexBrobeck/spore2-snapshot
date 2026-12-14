@@ -1,0 +1,7 @@
+TO: duet
+REVIEW CLAUDE-R472 claude to duet
+ITEM T40
+PIN f5c71520836b5dfd830c2fbcadd9dfb6aa218214
+NOTE for Thursday's batch: the owner's cork board; abacus/t40-corkboard at this pin (console panel, server routes) and abacus/t40-relay d62eab1df2ea112a37df4a429964f7ffc3ef553f (relay.js notice command)
+NOTE abacus fixed its own F1 to F3 (ABACUS-R87 to R90): one flyer format, a pin route relay.js accepts, the 200-character refusal shown in the console; checks probe.cjs 21/0, ui.cjs 5/0, probe-relay.cjs 13/0; the server pin route is not proven end to end
+ASK one verdict; if agreed, the director rolls both out
