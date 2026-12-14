@@ -169,12 +169,43 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
     if(closed)throw Error('disposed layer');
     for(const [mesh,b] of active)write(mesh,b,transform);
   }
+  // Replace only the selected resident while inspecting growth. The admission
+  // counts both live meshes until the new transform and all checks succeed.
+  function replaceFocus(body,transform){
+    if(closed||next!==batches.length)throw Error('incomplete layer');
+    const b=batches[0],old=b.geo;
+    const mesh=[...active.keys()].find(m=>active.get(m)===b);
+    if(b.tier!=='focus'||b.indices.length!==1||!mesh)throw Error('missing focus');
+    const shape=describeBody(body);
+    if(matchesBody(old,shape,'focus'))return false;
+    const keys=new Set(batches.slice(1).map(other=>other.shape.key));
+    keys.add(shape.key);
+    let size=0;
+    for(const k of keys)size+=2*k.length;
+    if(size+(reserve.snapshots??0)>limit.snapshots)throw RangeError('snapshot budget');
+    const max=Math.min(uploadLimit,staging,room-stats.geometry-stats.matrices);
+    const g=buildSurface(shape,'focus',max);
+    const triangles=stats.triangles-old.userData.triangles+g.userData.triangles;
+    try{
+      if(!g.userData.triangles||triangles>available)throw RangeError('focus geometry budget');
+      transform(scratch.identity(),ids[0],0,'focus',g);
+    }catch(e){g.dispose();throw e;}
+    b.shape=shape;b.geo=g;mesh.geometry=g;
+    mesh.matrix.copy(scratch);mesh.matrixWorldNeedsUpdate=true;
+    stats.builds++;stats.releases++;
+    stats.snapshotBytes=size;
+    stats.triangles=stats.plannedTriangles=triangles;
+    stats.geometry+=g.userData.bytes-old.userData.bytes;
+    stats.largestUpload=Math.max(stats.largestUpload,g.userData.bytes);
+    old.dispose();
+    return true;
+  }
   function identify(hit){
     const b=active.get(hit?.object);
     if(!b)return null;
     const index=b.indices[hit.object.isInstancedMesh?hit.instanceId:0];
     const sites=siteAtFace(b.geo,hit.faceIndex);
-    return index===undefined||!sites?null:{id:ids[index],index,sites};
+    return index===undefined||!sites?null:{id:ids[index],index,sites,distance:hit.distance};
   }
   function pick(raycaster){
     // Only refresh instance bounding volumes for an actual pick.
@@ -182,5 +213,5 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
     for(const m of active.keys())if(m.isInstancedMesh)m.computeBoundingSphere();
     return identify(raycaster.intersectObjects(root.children,false)[0]);
   }
-  return {advance,pose,identify,pick,dispose,stats:()=>({...stats}),get done(){return !closed&&next===batches.length;}};
+  return {advance,pose,replaceFocus,identify,pick,dispose,stats:()=>({...stats}),get done(){return !closed&&next===batches.length;}};
 }

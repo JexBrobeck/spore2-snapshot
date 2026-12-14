@@ -1,5 +1,5 @@
 // An illustrative genome for T36. The renderer never receives these rules.
-export function specimen(G,age=32){
+export function specimen(G,age=32,variant=0){
   const rules=[];
   function add(t,depth,f,effect,pattern=['single']){
     rules.push({age:[t,t],depth,field:[f,f],effect,pattern,spacing:2});
@@ -26,7 +26,20 @@ export function specimen(G,age=32){
   bud(22,2,3,[-5,3,0],3,fan);
   emit(23,0,1,1);
   bud(24,0,1,[0,6,0],3,fan);
-  const g=G.compile({seed:{field:1,mix:[9,14,8,5,2,3,0,1]},rules});
+  // Siblings in the mixed fixture vary the rules before any debit. They do
+  // not rescale a finished skeleton or paint a phenotype onto the mesh.
+  const mix=[9,14,8,5,2,3,0,1];
+  if(variant===1){
+    joint[1]=7;coat[2]=1;coat[4]=4;fan[4]=1;fan[6]=3;mix[1]=26;
+    bud(25,0,1,[0,5,7],3,coat,pair);
+  }else if(variant===2){
+    coat[1]=12;fan[2]=5;fan[4]=1;mix[6]=12;
+    bud(25,0,1,[-5,9,0],3,fan);
+  }else if(variant===3){
+    joint[6]=5;tip[6]=1;tip[2]=3;mix[4]=8;
+    bud(26,0,1,[0,1,8],2,fan,pair);
+  }
+  const g=G.compile({seed:{field:1,mix},rules});
   const b=G.create(g,1,2048,30000*G.Q,10*G.Q);
   for(let i=0;i<age;i++)G.step(b,g,5);
   return b;

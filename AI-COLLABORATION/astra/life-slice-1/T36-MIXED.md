@@ -1,0 +1,20 @@
+# T36 · Tidal shallows
+
+This isolated field study uses the paid growth interpreter. Four illustrative genomes give the residents different tissue mixes and branching rules. Their arrangement, sand, plants, water and rock fragments are a deterministic rendering fixture. The scene makes no claim about habitat selection, behavior or population dynamics. The live scheduler, frame recorder, simulation rules, saves and main branch are outside this change.
+
+Serve the repository locally and open `tests/life-slice-1/field.html`. Drag or use the arrows to orbit. Pinch, scroll or use + and − to zoom. Enter reads the selected root. Select a visible site to inspect its tissue counts. Growth replays the selected fixture from its starting program. Remove fibre transfers it to debris in a private copy. Group lets you pick another resident. The selected body retains full detail. Shared batches retain per-instance identity and transforms.
+
+## Developer collection plan
+
+Use a clean branch pin on Brendan's Windows PC. Run the full project Chrome for Testing binary, SHA-256 9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e, headless and offline. Windows 11 Pro build 26300, i5-9500, 16 GB, Balanced power, primary display reported at 1920 × 1080 and 59 Hz. The RX 550 uses driver 31.0.21927.6001. Verify the WebGL adapter inside each run. No temperature lock or exclusive host window. These are development measurements.
+
+From the repository root use Node 26.15.0, Playwright 1.65.2 and the Windows setup in [T36-WINDOWS](T36-WINDOWS.md). Use `T36_BROWSER=cft`, `T36_GPU=RX550` and the current Radeon LUID in `T36_ADAPTER`. Run the following with `node tests/life-slice-1/field.cjs`.
+
+- `worker 40 120 2` in each of three independent launches. Each launch includes empty render caches, timed context and fixture creation, first build, asynchronous shader compilation, uploads, first submission, next callbacks, a 120-second route and a second warm route of 120 seconds. Keep all results. Camera yaw starts at 0.35 radians and moves at 0.7 radians per second. The worker probe exercises the renderer without the UI. It includes every scene pass. Record timer validity, frame spacing, late frames, CPU submissions, GPU time and buffer releases.
+- `cycles 40`, `cycles 16`, `cycles 50`, `cycles 75` and `leak 40` once each. The independent ID pass preserves solid depth, excludes transparent water and shadows, and requires at least one pixel per resident from four angles. A retained mesh per visit must trip the same 20-visit test. Check post-disposal counts and the final five against the first empty warmed state. Leaked controls release their objects after rejection.
+- Separate 15-second worker diagnostics at 1, 16, 50 and 75 residents. One and 40 are distinct workloads. The 16-resident trial uses the phone pixel envelope on this PC. Treat 50 and 75 as independent scale probes. No simulated-year or D1 throughput claim.
+- Run `smoke` and `inline` to exercise the worker and fallback UI at four sizes. Use the Node layer, geometry, crowd, growth and reservation controls alongside these.
+
+Compare intervals with the proposed 35 / 50 ms p95 / p99 limits, pose and submission with 4 ms each and GPU with 20 ms. Report startup separately even when expensive. The desktop limits are 900,000 internal pixels, 120 calls and 240,000 triangles. Count vertex, index and instance buffers from WebGL calls, with the field sharing the land and water tile. Texture and target estimates include the contact map and sampled framebuffer storage. Snapshot bytes are a UTF-16 estimate for the unique serialized render descriptions. CPU geometry and upload bytes count payloads. These figures exclude runtime object overhead, JIT, browser and driver memory.
+
+The study has no simulation speed, work queue or year debt. A hardware phone run, live game feedback, foreground presentation, thermal control and normal / fast play still need independent evidence. A callback is not proof of physical display.

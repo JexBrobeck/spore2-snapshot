@@ -109,5 +109,28 @@ focus.dispose();
 assert.equal(focusReleases,1);
 assert.throws(()=>prepareCrowd([body],prebuilt),/match/);
 assert.deepEqual(body,original);
+
+// A focus-only replacement must retain neighbor identities and buffers.
+const edited=bodyLayer(scene,mat,rows,{reserve});
+while(!edited.done)edited.advance(place);
+const [subject,...neighbors]=scene.children[0].children;
+const keep=neighbors.map(m=>m.geometry);
+const first=subject.geometry;
+assert.equal(edited.replaceFocus(structuredClone(body),place),false);
+assert.equal(edited.replaceFocus(specimen(G,1),place),true);
+assert.equal(edited.stats().bodies,40);
+assert.equal(edited.stats().builds,4);
+assert.equal(edited.stats().releases,1);
+assert.equal(siteAtFace(first,0),null);
+const juvenile=subject.geometry;
+assert.throws(()=>edited.replaceFocus(body,()=>{throw Error('bad pose');}),/bad pose/);
+assert.equal(subject.geometry,juvenile);
+assert.equal(edited.replaceFocus(body,place),true);
+assert.equal(edited.stats().triangles,30636);
+assert(neighbors.every((m,i)=>m.geometry===keep[i]));
+edited.dispose();
+assert.equal(edited.stats().builds,edited.stats().releases);
+assert.deepEqual(body,original);
+console.log('PASS focus replacement, rollback and retained neighbors');
 mat.dispose();
 console.log('PASS reservations, selected identity, ray hits after motion, immutable staging, mismatched focus, cancellation, failed pose and disposal');
