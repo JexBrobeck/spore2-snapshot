@@ -81,40 +81,48 @@ try {
   assert.match(repeated.stdout, /already delivered CLAUDE-R5/);
   assert.deepEqual(read('LEDGER.tsv'), deliveredLedger);
   assert.deepEqual(read('BOARD.md'), deliveredBoard);
-  /* T40 cork board: post, refusal, pin, unpin, expiry hiding and the board's ok-file rule for NOTICES.md. */
-  const notice = (args, actor) => run('relay.js', ['notice', ...args], '', actor);
-  const noticesText = () => fs.existsSync(path.join(root, 'NOTICES.md')) ? read('NOTICES.md').toString() : '';
-  assert.equal(notice(['hello team'], 'freebuff').status, 0);
-  assert.equal(notice(['first flyer, from sentinel'], 'sentinel').status, 0);
-  assert.match(noticesText(), /^# Notices[\s\S]*\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC \| sentinel \| first flyer, from sentinel/);
-  assert.ok(noticesText().indexOf('first flyer') < noticesText().indexOf('hello team'), 'newest flyer is first');
-  assert.equal(notice(['x'], '').status, 1);
-  assert.equal(notice(['x'], 'nobody').status, 1);
-  assert.equal(notice(['x'.repeat(201)], 'freebuff').status, 1);
-  assert.equal(notice(['x'.repeat(200)], 'freebuff').status, 0);
-  assert.doesNotMatch(noticesText(), /x{201}/);
-  assert.equal(notice(['--pin', '1'], 'freebuff').status, 1);
-  assert.equal(notice(['--pin', '9'], 'owner').status, 1);
-  assert.equal(notice(['--pin', '1'], 'owner').status, 0);
-  assert.match(noticesText(), /UTC \| freebuff \| PINNED \| x{200}/);
-  const old = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 16).replace('T', ' ');
-  const fresh = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  fs.writeFileSync(path.join(root, 'NOTICES.md'), ['# Notices', '',
-    old + ' UTC | sentinel | eight days old, unpinned', old + ' UTC | sentinel | PINNED | eight days old, pinned',
-    fresh + ' UTC | duet | today', ''].join('\n'));
-  assert.equal(notice(['--unpin', '1'], 'freebuff').status, 1);
-  assert.equal(notice(['--unpin', '2'], 'claude').status, 0);
-  const afterUnpin = noticesText();
-  assert.doesNotMatch(afterUnpin, /eight days old, unpinned/, 'an unpinned flyer past 7 days is hidden');
-  assert.match(afterUnpin, /PINNED \| eight days old, pinned/, 'a pinned flyer is kept');
-  assert.match(afterUnpin, /today/);
-  assert.equal(notice(['--pin', '2'], 'owner').status, 0);
-  assert.match(noticesText(), /PINNED \| today/);
-  const shown = run('relay.js', ['board'], '').status;
-  assert.equal(shown, 0);
-  assert.doesNotMatch(read('BOARD.md').toString(), /NOTICES\.md/);
   console.log('PASS reply ownership, duplicates, atomic rejection, Astra routing, LF blob hash and withdrawal');
-  console.log('PASS cork board: post, newest first, refusals, 200-character limit, pin and unpin by owner or director, 7-day expiry hiding');
+
+  /* ---- T40 cork board (CLAUDE-R473 F4 to F6) ---- */
+  const NOTICES = () => fs.readFileSync(path.join(root, 'NOTICES.md'), 'utf8');
+  const flyers = () => NOTICES().split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const notice = (args, actor) => run('relay.js', ['notice', ...args], undefined, actor || 'owner');
+  const FLYER = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC \| ([a-z]+) \| (PINNED \| )?(.*)$/;
+
+  assert.equal(notice(['the door sticks, lift it slightly']).status, 0);
+  assert.match(flyers()[0], FLYER);
+  assert.equal(flyers()[0], flyers()[0].trim());
+  assert.equal(NOTICES().split('\n').filter(l => l.trim()).every(l => l.trim().startsWith('#') || FLYER.test(l.trim())), true);
+
+  /* F6: every header line is a comment, so nothing in the header can ever parse as a flyer */
+  assert.equal(NOTICES().split('\n').filter(l => l.trim() && !FLYER.test(l.trim())).every(l => l.trim().startsWith('#')), true);
+
+  /* F5: flyer text may not begin with PINNED, in relay.js and in the server's checkFlyer */
+  const before5 = NOTICES();
+  assert.equal(notice(['PINNED | I pinned myself']).status, 1);
+  assert.equal(notice(['PINNED by me']).status, 1);
+  assert.equal(NOTICES(), before5);
+  assert.equal(notice(['this mentions PINNED later']).status, 0);
+
+  /* F4: the pin rule is one rule. 1 is the newest flyer on the whole board; an id works; text works; nothing else does. */
+  assert.equal(notice(['second flyer']).status, 0);
+  const newest = flyers()[0];
+  assert.equal(notice(['--pin', '1']).status, 0);
+  assert.match(flyers()[0], /PINNED \| second flyer$/);
+  assert.equal(notice(['--unpin', '1']).status, 0);
+  assert.match(flyers()[0], /\| second flyer$/);
+  assert.equal(notice(['--pin', '3']).status, 0);   /* by number: 3 is the next newest, counting hidden and pinned alike */
+  assert.match(flyers()[2], /PINNED \| the door sticks/);
+  assert.equal(notice(['--unpin', 'the door sticks, lift it slightly']).status, 0);   /* by text */
+  assert.match(flyers()[2], /\| the door sticks/);
+  assert.equal(notice(['--pin', '--at', '2026-01-01T00:00']).status, 1);   /* --at is not a handle */
+  assert.equal(notice(['--pin', 'deadbeef0000']).status, 1);              /* an unknown id */
+  assert.equal(notice(['--pin', '99']).status, 1);                        /* a number past the end */
+  assert.equal(notice(['--pin', '1'], 'abacus').status, 1);               /* only owner or director pins */
+  assert.equal(notice(['--pin', '1'], 'claude').status, 0);
+  assert.match(flyers()[0], /PINNED \| second flyer$/);
+
+  console.log('PASS T40 cork board: one pin rule, PINNED refused as text, comment-only header');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

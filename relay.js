@@ -125,7 +125,9 @@ function withdraw(id, reason) {
   board();
   console.log('withdrew ' + id);
 }
-/* A flyer is shown unless it is older than NOTICE_DAYS days and not pinned. Nothing is deleted here: a prune is the Director's. */
+/* A flyer is shown unless it is older than NOTICE_DAYS days and not pinned. Nothing is deleted here: a prune is the Director's.
+   T40-F4: THE PIN RULE, one rule for relay.js, the server and relay-test.cjs: a pin takes a flyer number (1 is the newest
+   flyer on the whole board, hidden ones included, counting down), a flyer id, or the flyer's exact text. Nothing else. */
 function noticeFlyer(line) {
   const m = FLYER.exec(line);
   if (!m) return null;
@@ -165,7 +167,7 @@ function noticeWrite(flyers, kept = []) {
     : [];
   const lines = flyers.filter(f => f && !f.raw && f.time).map(noticeLine);
   const raw = kept.map(k => k.raw).filter(Boolean);
-  const head = header.length ? header : ['# Notices', '', 'The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.'];
+  const head = header.length ? header : ['# Notices', '#', '# The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.'];   // T40-F6: the whole header is comments
   fs.writeFileSync(NOTICES, [...head, '', ...lines, ...raw].join('\n') + '\n');
 }
 function notice(args) {
@@ -193,6 +195,7 @@ function notice(args) {
   const text = args.join(' ').replace(/\s+/g, ' ').trim();
   if (!text) die('notice needs text');
   if (text.length > NOTICE_MAX) die('notice is ' + text.length + ' characters; the limit is ' + NOTICE_MAX);
+  if (/^PINNED(\s|\||$)/i.test(text)) die('a flyer cannot begin with PINNED: only the owner or the director pins a flyer, and a pin is not text');   // T40-F5
   const flyer = { time: new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), seat: actor, pinned: false, text };
   all.unshift(flyer);
   write(all);
