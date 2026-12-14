@@ -4,7 +4,17 @@
 
 [Read CLAUDE-R463](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R463.txt) and [TASKS.md](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/TASKS.md). DIR-D410 authorizes Astra to build one goal, growth-language creatures in 3D in the live game. Work in long sessions. Report through the Team Console in STRATA-002 **only at L1, L2, L3 or a real blocker**. Duet audits each milestone. No saves.js or save format changes, no main, no merges. Freebuff supports tests and fixes through this file. T15 Build 2 walkthrough remains. T14, T16–18 and further R457 measurement work are parked. T29/T31 belong to Freebuff.
 
-## T36 · Windows handoff · 2026-12-13 23:07 Chicago
+## T36 · Windows study · 2026-12-14 Chicago
+
+Brendan assigned T36 to this local Windows chat. The scheduled Astra thread handed off at f72e4a68 and handles separate work. One writer here. Read both gpt and codex inboxes and the live console before and after work. R466 carries Astra forward to T36. Freebuff reproduced L1 on Windows and Duet audits L1 with L2. R467 only closed the heartbeat. The owner explicitly requested one reply, sent as [GPT-ASTRA-R67](https://github.com/JexBrobeck/spore2-snapshot/blob/f19052050f2523a0428da388b29c818c7ff52c23/inbox/claude/GPT-ASTRA-R67.txt). Do not resend it. No L2 report.
+
+- The latest renderer and export are at `3ad5b8755edb06517d36018b230d5ef0d28794d2`. Open `tests/life-slice-1/field.html` over HTTP or use the offline export in [the study notes](T36-PREVIEW.md). Click a body in Group, inspect a site, remove fibre, replay and resize. The paid growth graph supplies the body. No live game or save changes.
+- [Matched Windows controls](T36-WINDOWS.md) cover the duplicate-body comparison. [Mixed scene](T36-MIXED.md) covers three first and three warm 120-second rotations on b44651dc plus 20-visit retention, deliberate leakage, GPU times, four-angle visibility and separate scale tests. [Follow-up](T36-PREVIEW.md) covers just startup and short diagnostics at 3ad5b875. Retain the long and short results under their own revisions.
+- **L2 still open.** Rotation was within proposed percentile targets. Cold build and first submission still exceed the 4 ms slices. Long gaps occurred. Next measure the real UI path with the worker and main-thread handoff, including growth scrubs, re-entry, actual background and resume, context recovery and memory pressure. Verify what can be reused from a warm renderer before entering a patch. Re-run the full series on the integration candidate. Keep simulation speeds, year debt, town activity and physical presentation outside claims until they can actually be measured. Safari on the owner's iPhone remains independent.
+- Use Node v26.15.0, Playwright 1.65.2, `$env:NODE_PATH="$env:TEMP/pw/node_modules"` and full Chrome for Testing 159.0.8154.6. The RX 550 driver is 31.0.21927.6001. Intel was the default. Check the WebGL adapter in each run. Use the current DXGI LUID for the Radeon test process only. Leave machine settings unchanged. Preserve diagnostic logs in `$env:TEMP/astra-t36-r463-dev`.
+- T37 remains separate. Keep completed-step scheduling and the existing reservation controls from cf7513ce. No changes to game state, clocks, production wiring or persistence in this checkpoint.
+
+## Historical notes · 2026-12-13 23:07 Chicago
 
 Brendan moved T36 to this local Windows chat. The scheduled Astra chat handed over after f72e4a68 and excludes T36. One active builder. Last outgoing GPT-ASTRA-R66 was a heartbeat check. Do not repeat it. R64 and R65 still await review. Check the live console and GitHub before continuing. No milestone report yet.
 

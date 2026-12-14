@@ -1,0 +1,287 @@
+{
+  "revision": "3ad5b8755edb06517d36018b230d5ef0d28794d2",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "start": "2026-12-14T07:22:30.080Z",
+  "mode": "worker",
+  "errors": [],
+  "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "samples": 4,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "count": 40,
+  "seconds": 15,
+  "phone": false,
+  "speed": 1,
+  "contextMs": 383.7999999988824,
+  "load": [
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 204264,
+      "buildAndPoseMs": 5.5,
+      "bodies": 1,
+      "compileRequestMs": 11.900000000372529,
+      "compileElapsedMs": 102.80000000074506,
+      "submitMs": 17,
+      "submittedMs": 558.5999999996275,
+      "uploaded": 988220,
+      "writes": 24,
+      "buffers": 988220,
+      "followingMs": 559.2999999988824
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 45288,
+      "buildAndPoseMs": 1.5,
+      "bodies": 2,
+      "submitMs": 1.199999999254942,
+      "submittedMs": 565.0999999996275,
+      "uploaded": 72680,
+      "writes": 5,
+      "buffers": 1033508,
+      "followingMs": 565.4000000003725
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 49448,
+      "buildAndPoseMs": 1,
+      "bodies": 4,
+      "submitMs": 10.200000001117587,
+      "submittedMs": 592,
+      "uploaded": 76840,
+      "writes": 6,
+      "buffers": 1082956,
+      "followingMs": 592.2999999988824
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 47432,
+      "buildAndPoseMs": 1.800000000745058,
+      "bodies": 6,
+      "submitMs": 0.6999999992549419,
+      "submittedMs": 595.1999999992549,
+      "uploaded": 74824,
+      "writes": 6,
+      "buffers": 1130388,
+      "followingMs": 610.2999999988824
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 49448,
+      "buildAndPoseMs": 0.8000000007450581,
+      "bodies": 8,
+      "submitMs": 0.599999999627471,
+      "submittedMs": 612.1999999992549,
+      "uploaded": 76840,
+      "writes": 6,
+      "buffers": 1179836,
+      "followingMs": 627.9000000003725
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 14576,
+      "buildAndPoseMs": 0.6000000014901161,
+      "bodies": 16,
+      "submitMs": 0.5,
+      "submittedMs": 629.4000000003725,
+      "uploaded": 41968,
+      "writes": 6,
+      "buffers": 1194412,
+      "followingMs": 643.7999999988824
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 13976,
+      "buildAndPoseMs": 0.7000000011175871,
+      "bodies": 24,
+      "submitMs": 0.6999999992549419,
+      "submittedMs": 645.5999999996275,
+      "uploaded": 41368,
+      "writes": 6,
+      "buffers": 1208388,
+      "followingMs": 660.5999999996275
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 15176,
+      "buildAndPoseMs": 0.5,
+      "bodies": 32,
+      "submitMs": 0.6000000014901161,
+      "submittedMs": 661.9000000003725,
+      "uploaded": 42568,
+      "writes": 6,
+      "buffers": 1223564,
+      "followingMs": 677.4000000003725
+    },
+    {
+      "done": true,
+      "builds": 1,
+      "uploadBytes": 15176,
+      "buildAndPoseMs": 0.5,
+      "bodies": 40,
+      "submitMs": 0.6999999992549419,
+      "submittedMs": 679.6999999992549,
+      "uploaded": 42568,
+      "writes": 6,
+      "buffers": 1238740,
+      "followingMs": 694
+    }
+  ],
+  "routes": [
+    {
+      "label": "firstRoute",
+      "ms": 15014.799999998882,
+      "frames": 900,
+      "interval": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 17,
+        "p99": 17.1,
+        "max": 17.1,
+        "late": 0
+      },
+      "callback": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 17.1,
+        "p99": 17.4,
+        "max": 17.7,
+        "late": 0
+      },
+      "pose": {
+        "n": 900,
+        "p50": 0,
+        "p95": 0.1,
+        "p99": 0.2,
+        "max": 0.5
+      },
+      "submit": {
+        "n": 900,
+        "p50": 0.4,
+        "p95": 0.7,
+        "p99": 0.8,
+        "max": 1.2
+      },
+      "frameWork": {
+        "n": 900,
+        "p50": 0.5,
+        "p95": 0.8,
+        "p99": 1,
+        "max": 1.3
+      },
+      "maxCalls": 14,
+      "maxTriangles": 105521,
+      "buffers": {
+        "bytes": 1238740,
+        "buffers": 63,
+        "peak": 1238740,
+        "allocations": 63,
+        "releases": 0,
+        "peakUpload": 988220
+      },
+      "geometries": 13,
+      "textures": 1,
+      "programs": 7
+    }
+  ],
+  "fixtureMs": 12.5,
+  "preparation": {
+    "terrainMs": 34.70000000111759,
+    "planMs": 1.299999998882413
+  },
+  "support": {
+    "bodies": 40,
+    "draws": 9,
+    "triangles": 31996,
+    "geometry": 452352,
+    "matrices": 2432,
+    "largestUpload": 204264,
+    "snapshotBytes": 21906,
+    "plannedTriangles": 31996,
+    "builds": 9,
+    "releases": 0,
+    "sceneTriangles": 105521,
+    "sceneCalls": 14,
+    "sceneBytes": 1238740,
+    "reserve": {
+      "triangles": 73737,
+      "calls": 5,
+      "geometry": 783956,
+      "textures": 16384,
+      "cache": 783956,
+      "staging": 783956
+    },
+    "tracked": {
+      "pixels": 899363,
+      "geometry": 1238740,
+      "cache": 1238740,
+      "textures": 16384,
+      "targets": 32377068,
+      "snapshots": 21906,
+      "staging": 988220,
+      "total": 35881058
+    },
+    "geometries": 13,
+    "textures": 1,
+    "programs": 7
+  },
+  "gpuMs": {
+    "supported": true,
+    "issued": 909,
+    "invalid": 0,
+    "skipped": 0,
+    "disjoint": 0,
+    "phases": {
+      "subject": {
+        "n": 1,
+        "p50": 5.6035,
+        "p95": 5.6035,
+        "p99": 5.6035,
+        "max": 5.6035
+      },
+      "load": {
+        "n": 8,
+        "p50": 7.0667,
+        "p95": 9.211,
+        "p99": 9.211,
+        "max": 9.211
+      },
+      "firstRoute": {
+        "n": 900,
+        "p50": 7.1192,
+        "p95": 15.3965,
+        "p99": 19.4158,
+        "max": 20.6197
+      }
+    }
+  },
+  "teardown": {
+    "bytes": 0,
+    "buffers": 0,
+    "peak": 1238740,
+    "allocations": 63,
+    "releases": 63,
+    "peakUpload": 988220,
+    "geometries": 0,
+    "textures": 0,
+    "programs": 0,
+    "ms": 1.200000001117587
+  },
+  "worker": true,
+  "wallMs": 15872.599999999627
+}

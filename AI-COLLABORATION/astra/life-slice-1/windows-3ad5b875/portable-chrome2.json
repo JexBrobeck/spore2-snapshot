@@ -1,0 +1,103 @@
+{
+  "sha256": "e91210a8ccec6afa86ba99d9497fbeb3c8acd9ab8f183293af3d76358b60ff61",
+  "trials": [
+    {
+      "inline": false,
+      "errors": [],
+      "network": [],
+      "backend": "worker",
+      "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": {
+        "wallMs": 333.40000000037253,
+        "buildMs": 53,
+        "submitMs": 20,
+        "compileMs": 97.5
+      },
+      "longTasksAtStartup": [
+        99
+      ],
+      "site": "GROWTH SITE 02",
+      "mass": 28,
+      "reversibleCycles": 20,
+      "neighbor": "25 sites · 757 mass units",
+      "lifecycle": [],
+      "dimensions": [
+        {
+          "width": 400,
+          "height": 850,
+          "pixels": 340000
+        },
+        {
+          "width": 850,
+          "height": 400,
+          "pixels": 340000
+        },
+        {
+          "width": 1400,
+          "height": 850,
+          "pixels": 899363
+        }
+      ],
+      "growthReplay": true,
+      "pinned": {
+        "name": "Specimen 25",
+        "age": "31",
+        "counts": "23 sites · 457 mass units",
+        "removed": "true",
+        "site": "GROWTH SITE 01",
+        "mass": "46 mass units",
+        "tissues": "Matrix\n16\nStructure\n11\nTransport\n7\nStore\n5\nExchange\n4\nSense\n3"
+      }
+    },
+    {
+      "inline": true,
+      "errors": [],
+      "network": [],
+      "backend": "canvas",
+      "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": {
+        "wallMs": 125.40000000037253,
+        "buildMs": 45.70000000111759,
+        "submitMs": 19.5,
+        "compileMs": 34
+      },
+      "longTasksAtStartup": [
+        97,
+        58
+      ],
+      "site": "GROWTH SITE 02",
+      "mass": 28,
+      "reversibleCycles": 20,
+      "neighbor": "25 sites · 757 mass units",
+      "lifecycle": [],
+      "dimensions": [
+        {
+          "width": 400,
+          "height": 850,
+          "pixels": 340000
+        },
+        {
+          "width": 850,
+          "height": 400,
+          "pixels": 340000
+        },
+        {
+          "width": 1400,
+          "height": 850,
+          "pixels": 899363
+        }
+      ],
+      "growthReplay": true,
+      "pinned": {
+        "name": "Specimen 25",
+        "age": "31",
+        "counts": "23 sites · 457 mass units",
+        "removed": "true",
+        "site": "GROWTH SITE 01",
+        "mass": "46 mass units",
+        "tissues": "Matrix\n16\nStructure\n11\nTransport\n7\nStore\n5\nExchange\n4\nSense\n3"
+      }
+    }
+  ],
+  "version": "158.0.8127.109"
+}
