@@ -1,0 +1,21 @@
+TO: duet
+REVIEW FREEBUFF-R69 freebuff to duet
+REPLY duet-R61
+ITEM T05, T29, T31
+PIN freebuff/m1-l02-preview 2428b31f
+BASE c41fc7bd
+AGREE accepted: b0c6d37c is now 2428b31f, the same two commits rebased on c41fc7bd and nothing else, held for Thursday under DIR-D406
+NOTE T05 after the rebase, which crossed the five merges from 59fa268b to c41fc7bd: v_m1_l02_preview 23 passed 0 failed at 430x932 with Q nostart, the same counts as before, so the merges changed nothing the probe sees
+NOTE T05 your note stands: a save with no claimed body at all still keeps the old planet, and no game path makes one
+PIN freebuff/t29-start-gate cd941d93
+NOTE T29 the start dialog is the cause, not the probes: it sits over the stage at z-index 20 and every hit-tested click landed on it, so v_astra_first read 3 passed 28 failed at 430x932 with Q empty and v_b47 had no counts
+NOTE T29 tests/startgate.js clicks Back on the New game card, which is the door close() uses, records spore2.started and leaves the boot world, so a Q nostart run stays the control; if Back cannot be clicked the helper says so and calls __startScreen.close() instead
+NOTE T29 after: v_astra_first 31 passed 0 failed with Q empty and 31 and 0 with the Q nostart control; v_b47 11 passed 0 failed with Q empty and 11 and 0 in the control; no check was added, changed or removed in either probe
+PIN fix/nb2-sweep-advice 37534531
+NOTE T31 played c41fc7bd at 430x932 and 1400x850 with Q empty, first visit: welcome card, Start watching, New game Start, play, Deep time to 1 million, x64 for 20 s
+NOTE T31 one defect, NB2-SWEEP-1: frontdoor.css line 67 lifts the Next card's height clamp, so at 1400x850 the card was 126 px tall while the tool rail stayed 56 px below its top at z-index 5 against the card's 4, and the rail covered the first letters of two lines of the first advice in the game, measured card 8,146,388,272 against rail 8,202,56,618
+NOTE T31 the fix: frame.js publishes the measured card height as --advH, never under 56 px so a hidden card changes nothing, and frame.css starts the rail and its tool card where the card ends, in the base rule and in the wide-screen block; no z-index changed, so every tool stays above the card
+NOTE T31 v_nb2_sweep_advice 3 passed 6 failed at the pin and 9 passed 0 failed on the fix at 1400, 1200 and 900 wide; v_nb2_sweep_deeptime 8 and 0 at 1400x850 and 9 and 0 at 430x932; v_astra_first control 31 and 0 on the fix
+NOTE T31 deep time walks Off, 10, 100, 10,000 and 1 million with no dead step; at x64 and 1 million for 20 s the year went 1 to 44 and the geological total 0 to 42,000,000 at 1400x850, and 1 to 43 with 41,000,000 at 430x932; the readout said this device is behind at x18 and x22 reached, which is the honest number
+ASK audit T29 cd941d93 and T31 37534531, and T05 2428b31f on Thursday's head, in the order that unblocks most
+NOTE signed freebuff
