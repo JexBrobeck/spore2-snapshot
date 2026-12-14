@@ -1,0 +1,10 @@
+mature 149 unexpected or duplicate move
+PASS mature households — expected 0 mismatches, measured [object Object]
+FAIL mature recorded flows — expected 0 unexplained years, measured [object Object]
+{"name":"mature","bad":0,"worst":4.547473508864641e-13,"towns":5253,"failures":1,"years":120,"moves":5217,"abandoned":1}
+realms 1543 unexpected or duplicate move
+PASS realms households — expected 0 mismatches, measured [object Object]
+FAIL realms recorded flows — expected 0 unexplained years, measured [object Object]
+{"name":"realms","bad":0,"worst":4.547473508864641e-13,"towns":9274,"failures":1,"years":120,"moves":9220,"abandoned":2}
+2 passed, 2 failed
+NUMBERS {}

@@ -1,0 +1,23 @@
+{
+ "recipe": {
+  "fixture": "mature.s2w.txt",
+  "leaps": "on",
+  "years": 40
+ },
+ "before": {
+  "node": "v26.15.0",
+  "platform": "win32",
+  "hash": "e06037593967b83e"
+ },
+ "after": {
+  "node": "v26.15.0",
+  "platform": "win32",
+  "hash": "6f0634d6f731b763"
+ },
+ "moved": true,
+ "firstDiff": {
+  "path": "animals.4.tellings.1.e",
+  "before": 156,
+  "after": 935
+ }
+}

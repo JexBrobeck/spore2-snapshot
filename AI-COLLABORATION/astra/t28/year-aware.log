@@ -1,0 +1,8 @@
+PASS mature households — expected 0 mismatches, measured [object Object]
+PASS mature recorded flows — expected 0 unexplained years, measured [object Object]
+{"name":"mature","bad":0,"worst":4.547473508864641e-13,"towns":5253,"failures":0,"years":120,"moves":5217,"abandoned":1}
+PASS realms households — expected 0 mismatches, measured [object Object]
+PASS realms recorded flows — expected 0 unexplained years, measured [object Object]
+{"name":"realms","bad":0,"worst":4.547473508864641e-13,"towns":9274,"failures":0,"years":120,"moves":9220,"abandoned":2}
+4 passed, 0 failed
+NUMBERS {}
