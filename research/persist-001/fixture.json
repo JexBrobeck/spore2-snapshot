@@ -7,7 +7,7 @@
   "seeds": [17011, 17029, 17041],
   "population": [16, 32, 64, 128],
   "paths": ["close", "roamer"],
-  "speeds": [1, 16],
+  "speeds": { "close": [1, 16], "roamer": [1, 4] },
   "repeats": 3,
   "warmupMs": 2000,
   "sampleMs": 3000,

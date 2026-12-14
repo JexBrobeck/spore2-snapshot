@@ -312,6 +312,7 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     check(species.nh === widths.native, 'Width changed during spawn');
     setupClock.beforeSpeed = clockState();
     __setSpeed(1);
+    if (spec.speed === 4) __setSpeed(4);
     if (spec.speed === 16) document.querySelector('#fast').click();
     setupClock.afterSpeed = clockState();
     const failures = [];

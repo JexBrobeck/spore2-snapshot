@@ -98,7 +98,7 @@ function schedule(cells) {
 }
 function repertoire() {
   const cells = [];
-  for (const count of fixture.population) for (const mode of fixture.paths) for (const speed of fixture.speeds)
+  for (const count of fixture.population) for (const mode of fixture.paths) for (const speed of fixture.speeds[mode])
     for (const seed of fixture.seeds) cells.push({ ...fixture, count, path: mode, speed, seed });
   // Fixed permutation of the 48 seed/cell combinations.
   return cells.map((_, i) => cells[(i * 17 + 19) % cells.length]);
@@ -354,6 +354,14 @@ function phaseAccounting({ sensing, neighbour, cognition, inclusive, wrapped, ev
   return { residual: inclusive - exclusive, tolerance };
 }
 
+function frameWork(path, before, after) {
+  assert(before.same && after.same && Number.isFinite(before.time) && Number.isFinite(after.time)
+    && after.time > before.time, 'Frame-only patch inactive or replaced');
+  assert(Number.isSafeInteger(before.steps) && Number.isSafeInteger(after.steps) &&
+    (path === 'close' ? before.steps === after.steps : path === 'roamer' && after.steps > before.steps),
+    'Frame-only system clock inconsistent with path');
+}
+
 async function performanceTrial(page, spec, startupMs, open, desktop, variant, partial, inactive = false) {
   const passive = variant === 'passive', instrumented = variant === 'instrumented';
   partial.preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
@@ -374,8 +382,7 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
   const trace = partial.trace = await page.evaluate(() => __persist.result());
   if (variant === 'frame-only') {
     partial.after=await page.evaluate(()=>__persist.boundary());
-    assert(partial.before.same && partial.after.same && partial.after.steps>partial.before.steps &&
-      partial.after.time>partial.before.time, 'Frame-only work or identity failure');
+    frameWork(spec.path, partial.before, partial.after);
     partial.summary = { ...frameSummary([...trace.passiveIntervals]), visible: !trace.hidden, evaluations: null };
     return partial;
   }
@@ -424,7 +431,7 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
   const delivered = spec.path === 'close' ? patchSeconds : completed;
   const throughput = requested > 0 && Math.abs(requested - delivered) <= .05 * requested + (spec.path === 'roamer' ? 1 : 0)
     && (spec.path === 'close' || (debtChange <= 1 && droppedSeconds === 0));
-  partial.summary = { support, invalidReasons, throughput, ...frameStats, totalPatchMs, sensingMs, neighbourMs, cognitionMs,
+  partial.summary = { speed:spec.speed, path:spec.path, support, invalidReasons, throughput, ...frameStats, totalPatchMs, sensingMs, neighbourMs, cognitionMs,
     evaluations: instrumented ? evaluations : null, residualMs: instrumented ? residualMs : null,
     inclusiveProbeMs: instrumented ? inclusiveProbeMs : null,
     deliveredPerWallSecond: delivered / wallSeconds, deliveredOverClampedTarget: delivered / requested,
@@ -551,7 +558,8 @@ async function developerSmoke({ chromium, config, url, order, write, archive, ev
     }
   }
 
-  for (const [index, spec] of order.entries()) {
+  const smokeStress = order.find(s => s.path === 'roamer' && s.speed === 4);
+  for (const [index, spec] of [...order, {...smokeStress,speed:16}].entries()) {
     const prefix = 'smoke-' + index;
     const control = spec.path === 'roamer' && spec.speed === 16;
     const runs = {};
@@ -566,6 +574,7 @@ async function developerSmoke({ chromium, config, url, order, write, archive, ev
       return checkPurityPair(evidencePath, spec, control, runs);
     });
 
+    if (control) continue; // extra x16 correctness-only pair
     for (const variant of ['frame-only', 'passive', 'original', 'instrumented']) {
       const name = prefix + '-running-' + variant;
       await attempt(name, spec, variant, () =>
@@ -610,6 +619,36 @@ async function developerSmoke({ chromium, config, url, order, write, archive, ev
 
 async function main() {
   const [action, configPath, pinPath, runOutput] = process.argv.slice(2);
+  if (action === 'check-r452') {
+    const root = configPath;
+    const receipts = fs.readFileSync(path.join(root,'SHA256SUMS'),'utf8').trim().split(/\r?\n/);
+    for(const line of receipts) {
+      const [digest,file]=line.split(/\s+/);
+      assert.equal(hash(fs.readFileSync(path.join(root,file))),digest,file);
+    }
+    const failed=fs.readdirSync(root).filter(f=>f.endsWith('-frame-only-invalid.json'));
+    assert.equal(failed.length,72);
+    for(const file of failed){
+      const {partial:{before,after}}=JSON.parse(fs.readFileSync(path.join(root,file)));
+      assert(!(before.same && after.same && after.time>before.time && after.steps>before.steps));
+      frameWork('close',before,after);
+      assert.throws(()=>frameWork('roamer',before,after));
+      assert.throws(()=>frameWork('close',before,before));
+      assert.throws(()=>frameWork('close',before,{...after,same:false}));
+      assert.throws(()=>frameWork('close',before,{...after,steps:before.steps+1}));
+      frameWork('roamer',before,{...after,steps:before.steps+1});
+    }
+    const rows=JSON.parse(fs.readFileSync(path.join(root,'desktop-verdicts.json'))).summaries;
+    const group=(p,s)=>rows.filter(x=>x.path===p&&x.speed===s);
+    assert.equal(rows.length,144);
+    for(const speed of [1,16]){
+      assert.equal(group('close',speed).length,36);
+      assert(group('close',speed).every(x=>x.completed===0&&x.patchSeconds>0&&x.retained===x.patchSteps));
+    }
+    assert.equal(group('roamer',1).filter(x=>x.support&&x.completed===12).length,36);
+    assert.equal(group('roamer',16).filter(x=>!x.support&&x.retained<.9*x.patchSteps&&x.passive.eligible<.9*x.passive.steps).length,36);
+    return console.log('PASS',receipts.length,'digests, 72 old rejections, path controls and 144 row classifications');
+  }
   if (action === 'verify-controls') {
     checkRate(58.8,59.3);checkRate(60.6,60.1);
     for(const [n,p] of [[58.79],[60.61],[60,59.49]])assert.throws(()=>checkRate(n,p));
@@ -662,7 +701,11 @@ async function main() {
   const initialFixtures = [];
   try {
     if (smoke) return await developerSmoke({ chromium, config, url, order, write, archive, evidencePath, manifest });
-    for (const [index, spec] of order.entries()) {
+    // Preserve the old high-debt and planted mutation control, outside timed cells.
+    const stress = order.find(s=>s.path==='roamer' && s.count===16 && s.seed===fixture.seeds[0]);
+    const purityOrder = [...order, {...stress,speed:16}];
+    write('purity-order',purityOrder);
+    for (const [index, spec] of purityOrder.entries()) {
       const control = spec.path === 'roamer' && spec.speed === 16 && spec.count === 16 && spec.seed === fixture.seeds[0];
       const runs = {};
       try {
@@ -742,7 +785,7 @@ async function main() {
     if (desktop) {
       const verdicts = [];
       const rateComparisons = [];
-      for (const fast of summaries.filter(sample => sample.speed === 16)) {
+      for (const fast of summaries.filter(sample => sample.speed === fixture.speeds[sample.path][1])) {
         const normal = summaries.find(sample => sample.speed === 1 && sample.path === fast.path &&
           sample.count === fast.count && sample.seed === fast.seed && sample.repeat === fast.repeat);
         const comparable = Boolean(fast.support && normal?.support);
@@ -750,12 +793,12 @@ async function main() {
           (fast.path === 'close' || fast.transactionsPerWallSecond > normal.transactionsPerWallSecond) &&
           fast.passive.patchSecondsPerWallSecond > normal.passive.patchSecondsPerWallSecond &&
           (fast.path === 'close' || fast.passive.transactionsPerWallSecond > normal.passive.transactionsPerWallSecond);
-        rateComparisons.push({ path: fast.path, count: fast.count, seed: fast.seed, repeat: fast.repeat,
+        rateComparisons.push({ path: fast.path, fastSpeed: fast.speed, count: fast.count, seed: fast.seed, repeat: fast.repeat,
           comparable, faster, normal: normal?.deliveredPerWallSecond ?? null, fast: fast.deliveredPerWallSecond ?? null });
         for (const sample of [fast, normal]) if (sample) sample.matchedSpeed = comparable ? faster : null;
       }
       const limits = fixture.thresholds;
-      for (const mode of fixture.paths) for (const speed of fixture.speeds) {
+      for (const mode of fixture.paths) for (const speed of fixture.speeds[mode]) {
         const group = summaries.filter(sample => sample.path === mode && sample.speed === speed && sample.count === 16);
         assert.equal(group.length, 9);
         const p95s = group.map(sample => sample.p95 ?? Infinity).sort((a, b) => a - b);
