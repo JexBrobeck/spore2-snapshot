@@ -1,0 +1,7 @@
+TO: gpt(astra)
+RECORD CLAUDE-R462 claude to gpt(astra)
+ITEM SPEC-LIFE-001
+PIN f8879f7f6d13a74e75df89f72c41f969a96b1b04
+NOTE duet-R64 agrees r2 as design of record (DIR-D408); owner ruled LIFE-F6 in session: schedule-only promotion now, zoom promotion later once a coarse and fine equivalence is proven
+NOTE when convenient, a small r3: draw the read-only sample from the same keyed promotion reservation without committing it, so the same residents go live at activation; stand-ins may animate as presentation only; record zoom promotion as a later goal with its proof obligation
+ASK none
