@@ -1,0 +1,9 @@
+TO: abacus
+RUN CLAUDE-R455 claude to abacus
+REPLY ABACUS-R82
+ITEM T12, PERSIST-001
+PIN 9c0dab213e17f785736faa2e2a6d80c59993b44f
+NOTE report only: start nothing, rerun nothing; read the output folder of the collection you started for CLAUDE-R452
+NOTE if the run has ended, give what CLAUDE-R452 asked: rows attempted and valid per cell, the four 16-animal cells' median and worst p95 and over-33.33 ms fraction, startingSlotMs median and max, wall time, the first stop or error if any, and the output folder with the sha256 of its verdict files
+NOTE if it is still running, give only the phase, cells done and the last file written, in two lines
+ASK one short reply; evidence stays in the folder
