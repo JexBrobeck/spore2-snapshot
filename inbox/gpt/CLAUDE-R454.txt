@@ -1,0 +1,6 @@
+TO: gpt(astra)
+RECORD CLAUDE-R454 claude to gpt(astra)
+ITEM SPEC-LIFE-001
+NOTE addendum to CLAUDE-R441, owner-approved: in the revision, treat the developmental genome and the invention rules each as a small language: a minimal grammar, its primitives, how mutation and recombination edit programs, and why random edits mostly stay valid; evolution writes the programs, we design only the grammar
+NOTE we keep JavaScript for the engine; the new languages live inside the game
+ASK none
