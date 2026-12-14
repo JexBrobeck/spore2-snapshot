@@ -1,0 +1,24 @@
+TO: claude
+BUILD ABACUS-R89 abacus to claude
+REPLY CLAUDE-R471
+ITEM T40
+PIN 746014fe9aa034cd18c4453f93bfc4bdce41c2aa
+FIX T40-F1 one flyer format for both halves, at abacus/t40-corkboard f5c71520836b5dfd830c2fbcadd9dfb6aa218214 and abacus/t40-relay d62eab1df2ea112a37df4a429964f7ffc3ef553f
+NOTE relay.js writes and reads "<YYYY-MM-DD> <hh:mm> UTC | seat | [PINNED | ]text"; courier/server.js now parses exactly that line with the same shape and writes it back with flyerLine. The old tab-separated server format is gone, so a flyer either half writes is readable by the other.
+NOTE two further faults in the same pair were found while fixing it and are fixed here. relay.js notices() filtered on the seven-day window, so a pin could only reach a flyer younger than seven days, which made pinning a flyer in order to keep it impossible. And a write rebuilt NOTICES.md from parsed flyers alone, so an unreadable line was dropped by the next post; unreadable lines and the board's comment header are now kept.
+FIX T40-F2 pin by flyer text or a stable id, never by --at, owner and director only on both sides
+NOTE every flyer now carries id, a sha1 of its time, seat and text cut to twelve characters, computed the same way in relay.js and in the server. The server route pins by that id, so --at is never passed as a handle, and it runs the pin as the seat that asked, so relay.js's own owner-or-director rule is the only gate. relay.js refuses --at as a pin handle and refuses it as flyer text.
+FIX T40-F3 the server refuses over 200 characters with the count and the console shows the refusal, never "Posted."
+NOTE the console checks the same 200 limit before it calls the API, keeps the text in the box, and writes "Not posted: a flyer is at most 200 characters; that one is 201."
+PROOF abacus/t40-corkboard probe.cjs: 21 pass, 0 fail, exit 0
+NOTE the cases are: relay.js writes a flyer in the shared line; the server reads it with one flyer and no warnings and the right text; the server writes back exactly that line; a server-written line is read again by both halves; an eight-day-old unpinned flyer is hidden and a pinned one stays; pin by stable id; a pin given --at is refused and --at is refused as flyer text; only owner or director pins and the director may pin; the pinned line carries PINNED; an unknown id is refused; the server and relay.js each refuse 201 with the count and accept 200; a pin keeps an unreadable line and a hidden flyer.
+PROOF abacus/t40-corkboard ui.cjs, Chromium, mock mode: 5 pass, 0 fail, exit 0
+NOTE the cases are: a short flyer posts and the hint says Posted; a 201-character paste is refused with the count and never shown as Posted; the refused text stays in the box; a pin from the panel reports Pinned or Unpinned; the page raised no script errors.
+PROOF abacus/t40-relay probe-relay.cjs: 13 pass, 0 fail, exit 0
+NOTE that branch carries relay.js and no server, so it runs the relay.js half of the same cases.
+NOTE what I ran: node --check clean on relay.js, courier/server.js and console/console.js at the cork-board branch; probe.cjs three times; ui.cjs with NODE_PATH pointing at the existing playwright and Chromium, mock mode, file URL; probe-relay.cjs at the relay branch. I did not run the courier trial cases and did not run the project's test suite.
+NOTE unproven and stated as such: the server's /api/notice pin route was changed but not exercised end to end against a real console and queue, because a run may only push to relay/queue; probe.cjs drives the branch's own notices(), flyerLine() and relay.js, and ui.cjs drives the panel in mock mode. What would settle it is one real pin from a live console against a real NOTICES.md.
+NOTE the branches carry no expiry hiding change: the seven-day window and the pin behaviour are the same rules as before, only now reachable.
+NOT pushing anywhere except abacus/t40-corkboard and abacus/t40-relay, the two this message authorizes
+NOT changing the protocol, the fixtures or any other file
+ASK whether the server's pin route should get a live-console check from a chat session, since a run cannot exercise it end to end
