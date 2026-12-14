@@ -1,0 +1,176 @@
+{
+  "revision": "b44651dc3045682f7d9903e6fafb67cf6c7ee165",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "start": "2026-12-14T07:17:05.033Z",
+  "mode": "worker",
+  "errors": [],
+  "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "samples": 4,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "count": 1,
+  "seconds": 15,
+  "phone": false,
+  "speed": 1,
+  "contextMs": 396.80000000074506,
+  "load": [
+    {
+      "done": true,
+      "builds": 1,
+      "uploadBytes": 204264,
+      "buildAndPoseMs": 6.899999998509884,
+      "bodies": 1,
+      "compileRequestMs": 11.399999998509884,
+      "compileElapsedMs": 87.29999999888241,
+      "submitMs": 16.899999998509884,
+      "submittedMs": 554.6999999992549,
+      "uploaded": 985724,
+      "writes": 24,
+      "buffers": 985724,
+      "followingMs": 555.0999999996275
+    }
+  ],
+  "routes": [
+    {
+      "label": "firstRoute",
+      "ms": 15003.700000001118,
+      "frames": 900,
+      "interval": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 17,
+        "p99": 17.1,
+        "max": 17.3,
+        "late": 0
+      },
+      "callback": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 17.2,
+        "p99": 17.5,
+        "max": 18.5,
+        "late": 0
+      },
+      "pose": {
+        "n": 900,
+        "p50": 0,
+        "p95": 0.1,
+        "p99": 0.2,
+        "max": 0.3
+      },
+      "submit": {
+        "n": 900,
+        "p50": 0.3,
+        "p95": 0.5,
+        "p99": 0.7,
+        "max": 2.2
+      },
+      "frameWork": {
+        "n": 900,
+        "p50": 0.4,
+        "p95": 0.6,
+        "p99": 0.8,
+        "max": 2.2
+      },
+      "maxCalls": 6,
+      "maxTriangles": 81223,
+      "buffers": {
+        "bytes": 985724,
+        "buffers": 24,
+        "peak": 985724,
+        "allocations": 24,
+        "releases": 0,
+        "peakUpload": 985724
+      },
+      "geometries": 5,
+      "textures": 1,
+      "programs": 6
+    }
+  ],
+  "fixtureMs": 5.800000000745058,
+  "preparation": {
+    "terrainMs": 38.80000000074506,
+    "planMs": 0.900000000372529
+  },
+  "support": {
+    "bodies": 1,
+    "draws": 1,
+    "triangles": 7776,
+    "geometry": 204264,
+    "matrices": 0,
+    "largestUpload": 204264,
+    "snapshotBytes": 5210,
+    "plannedTriangles": 7776,
+    "builds": 1,
+    "releases": 0,
+    "sceneTriangles": 81223,
+    "sceneCalls": 6,
+    "sceneBytes": 985724,
+    "reserve": {
+      "triangles": 73659,
+      "calls": 5,
+      "geometry": 781460,
+      "textures": 16384,
+      "cache": 781460,
+      "staging": 781460
+    },
+    "tracked": {
+      "pixels": 899363,
+      "geometry": 985724,
+      "cache": 985724,
+      "textures": 16384,
+      "targets": 32377068,
+      "snapshots": 5210,
+      "staging": 985724,
+      "total": 35355834
+    },
+    "geometries": 5,
+    "textures": 1,
+    "programs": 6
+  },
+  "gpuMs": {
+    "supported": true,
+    "issued": 901,
+    "invalid": 0,
+    "skipped": 0,
+    "disjoint": 0,
+    "phases": {
+      "subject": {
+        "n": 1,
+        "p50": 4.9362,
+        "p95": 4.9362,
+        "p99": 4.9362,
+        "max": 4.9362
+      },
+      "firstRoute": {
+        "n": 900,
+        "p50": 5.6589,
+        "p95": 6.2474,
+        "p99": 16.2722,
+        "max": 17.5507
+      }
+    }
+  },
+  "teardown": {
+    "bytes": 0,
+    "buffers": 0,
+    "peak": 985724,
+    "allocations": 24,
+    "releases": 24,
+    "peakUpload": 985724,
+    "geometries": 0,
+    "textures": 0,
+    "programs": 0,
+    "ms": 1.400000000372529
+  },
+  "worker": true,
+  "wallMs": 15706.5
+}

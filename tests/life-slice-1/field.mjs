@@ -158,6 +158,18 @@ export function field(renderer,phone){
       camera.updateProjectionMatrix();
     }
   }
+  async function prepare(){
+    // The first streamed body is a single mesh. Request the instanced
+    // shader too, before the first shared batch would block a later draw.
+    let shape;
+    if(entries.length>1)scene.traverse(o=>{if(o.material===material&&!o.isInstancedMesh)shape??=o.geometry;});
+    if(!shape)return renderer.compileAsync(scene,camera);
+    const batch=new T.InstancedMesh(shape,material,1);
+    batch.visible=false;
+    scene.add(batch);
+    try{await renderer.compileAsync(scene,camera);}
+    finally{batch.removeFromParent();batch.dispose();}
+  }
   function draw(){renderer.render(scene,camera);}
   function counts(){
     const s=layer.stats();
@@ -182,6 +194,6 @@ export function field(renderer,phone){
     if(closed)return;
     release();material.dispose();scene.clear();closed=true;
   }
-  return {scene,camera,resize,load,advance,grow,pose,draw,counts,pick,project,release,dispose,
+  return {scene,camera,prepare,resize,load,advance,grow,pose,draw,counts,pick,project,release,dispose,
     get complete(){return !!layer?.done;},get focus(){return focus;},get parts(){return env?.parts;}};
 }

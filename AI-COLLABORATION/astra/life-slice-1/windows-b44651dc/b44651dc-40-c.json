@@ -1,0 +1,349 @@
+{
+  "revision": "b44651dc3045682f7d9903e6fafb67cf6c7ee165",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "start": "2026-12-14T07:12:28.876Z",
+  "mode": "worker",
+  "errors": [],
+  "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "samples": 4,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "count": 40,
+  "seconds": 120,
+  "phone": false,
+  "speed": 1,
+  "contextMs": 432.59999999962747,
+  "load": [
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 204264,
+      "buildAndPoseMs": 5.400000000372529,
+      "bodies": 1,
+      "compileRequestMs": 12.299999998882413,
+      "compileElapsedMs": 91.5,
+      "submitMs": 18.199999999254942,
+      "submittedMs": 605.1999999992549,
+      "uploaded": 988220,
+      "writes": 24,
+      "buffers": 988220,
+      "followingMs": 605.7999999988824
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 45288,
+      "buildAndPoseMs": 1.199999999254942,
+      "bodies": 2,
+      "submitMs": 1.099999999627471,
+      "submittedMs": 610.6999999992549,
+      "uploaded": 72680,
+      "writes": 5,
+      "buffers": 1033508,
+      "followingMs": 614.1999999992549
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 49448,
+      "buildAndPoseMs": 1,
+      "bodies": 4,
+      "submitMs": 56.40000000037253,
+      "submittedMs": 685.6999999992549,
+      "uploaded": 76840,
+      "writes": 6,
+      "buffers": 1082956,
+      "followingMs": 686.1999999992549
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 47432,
+      "buildAndPoseMs": 0.6999999992549419,
+      "bodies": 6,
+      "submitMs": 0.6999999992549419,
+      "submittedMs": 687.7999999988824,
+      "uploaded": 74824,
+      "writes": 6,
+      "buffers": 1130388,
+      "followingMs": 697.9000000003725
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 49448,
+      "buildAndPoseMs": 1,
+      "bodies": 8,
+      "submitMs": 0.6999999992549419,
+      "submittedMs": 702.7999999988824,
+      "uploaded": 76840,
+      "writes": 6,
+      "buffers": 1179836,
+      "followingMs": 714.1999999992549
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 14576,
+      "buildAndPoseMs": 0.599999999627471,
+      "bodies": 16,
+      "submitMs": 0.7999999988824129,
+      "submittedMs": 717.2999999988824,
+      "uploaded": 41968,
+      "writes": 6,
+      "buffers": 1194412,
+      "followingMs": 731.5999999996275
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 13976,
+      "buildAndPoseMs": 0.30000000074505806,
+      "bodies": 24,
+      "submitMs": 0.5,
+      "submittedMs": 735.9000000003725,
+      "uploaded": 41368,
+      "writes": 6,
+      "buffers": 1208388,
+      "followingMs": 749.9000000003725
+    },
+    {
+      "done": false,
+      "builds": 1,
+      "uploadBytes": 15176,
+      "buildAndPoseMs": 0.5,
+      "bodies": 32,
+      "submitMs": 1.099999999627471,
+      "submittedMs": 752.0999999996275,
+      "uploaded": 42568,
+      "writes": 6,
+      "buffers": 1223564,
+      "followingMs": 764.1999999992549
+    },
+    {
+      "done": true,
+      "builds": 1,
+      "uploadBytes": 15176,
+      "buildAndPoseMs": 0.8999999985098839,
+      "bodies": 40,
+      "submitMs": 0.7000000011175871,
+      "submittedMs": 766.5,
+      "uploaded": 42568,
+      "writes": 6,
+      "buffers": 1238740,
+      "followingMs": 781.1999999992549
+    }
+  ],
+  "routes": [
+    {
+      "label": "firstRoute",
+      "ms": 120001.40000000037,
+      "frames": 7186,
+      "interval": {
+        "n": 7185,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 17,
+        "max": 100,
+        "late": 2
+      },
+      "callback": {
+        "n": 7185,
+        "p50": 16.7,
+        "p95": 17.3,
+        "p99": 17.6,
+        "max": 99.9,
+        "late": 2
+      },
+      "pose": {
+        "n": 7186,
+        "p50": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.6
+      },
+      "submit": {
+        "n": 7186,
+        "p50": 0.4,
+        "p95": 0.8,
+        "p99": 1,
+        "max": 1.8
+      },
+      "frameWork": {
+        "n": 7186,
+        "p50": 0.5,
+        "p95": 0.9,
+        "p99": 1.1,
+        "max": 1.8
+      },
+      "maxCalls": 14,
+      "maxTriangles": 105521,
+      "buffers": {
+        "bytes": 1238740,
+        "buffers": 63,
+        "peak": 1238740,
+        "allocations": 63,
+        "releases": 0,
+        "peakUpload": 988220
+      },
+      "geometries": 13,
+      "textures": 1,
+      "programs": 7
+    },
+    {
+      "label": "warm1",
+      "ms": 120011.30000000075,
+      "frames": 7188,
+      "interval": {
+        "n": 7187,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 17,
+        "max": 116.8,
+        "late": 1
+      },
+      "callback": {
+        "n": 7187,
+        "p50": 16.7,
+        "p95": 17.4,
+        "p99": 17.6,
+        "max": 116,
+        "late": 1
+      },
+      "pose": {
+        "n": 7188,
+        "p50": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.9
+      },
+      "submit": {
+        "n": 7188,
+        "p50": 0.4,
+        "p95": 0.7,
+        "p99": 1,
+        "max": 1.8
+      },
+      "frameWork": {
+        "n": 7188,
+        "p50": 0.5,
+        "p95": 0.8,
+        "p99": 1.1,
+        "max": 1.8
+      },
+      "maxCalls": 14,
+      "maxTriangles": 105521,
+      "buffers": {
+        "bytes": 1238740,
+        "buffers": 63,
+        "peak": 1238740,
+        "allocations": 63,
+        "releases": 0,
+        "peakUpload": 988220
+      },
+      "geometries": 13,
+      "textures": 1,
+      "programs": 7
+    }
+  ],
+  "fixtureMs": 14.699999999254942,
+  "preparation": {
+    "terrainMs": 40.29999999888241,
+    "planMs": 1.200000001117587
+  },
+  "support": {
+    "bodies": 40,
+    "draws": 9,
+    "triangles": 31996,
+    "geometry": 452352,
+    "matrices": 2432,
+    "largestUpload": 204264,
+    "snapshotBytes": 21906,
+    "plannedTriangles": 31996,
+    "builds": 9,
+    "releases": 0,
+    "sceneTriangles": 105521,
+    "sceneCalls": 14,
+    "sceneBytes": 1238740,
+    "reserve": {
+      "triangles": 73737,
+      "calls": 5,
+      "geometry": 783956,
+      "textures": 16384,
+      "cache": 783956,
+      "staging": 783956
+    },
+    "tracked": {
+      "pixels": 899363,
+      "geometry": 1238740,
+      "cache": 1238740,
+      "textures": 16384,
+      "targets": 32377068,
+      "snapshots": 21906,
+      "staging": 988220,
+      "total": 35881058
+    },
+    "geometries": 13,
+    "textures": 1,
+    "programs": 7
+  },
+  "gpuMs": {
+    "supported": true,
+    "issued": 14383,
+    "invalid": 0,
+    "skipped": 0,
+    "disjoint": 0,
+    "phases": {
+      "subject": {
+        "n": 1,
+        "p50": 5.6082,
+        "p95": 5.6082,
+        "p99": 5.6082,
+        "max": 5.6082
+      },
+      "load": {
+        "n": 8,
+        "p50": 7.0203,
+        "p95": 13.6753,
+        "p99": 13.6753,
+        "max": 13.6753
+      },
+      "firstRoute": {
+        "n": 7186,
+        "p50": 7.1077,
+        "p95": 7.5037,
+        "p99": 16.0421,
+        "max": 28.2011
+      },
+      "warm1": {
+        "n": 7188,
+        "p50": 7.105,
+        "p95": 7.372,
+        "p99": 7.8102,
+        "max": 21.1309
+      }
+    }
+  },
+  "teardown": {
+    "bytes": 0,
+    "buffers": 0,
+    "peak": 1238740,
+    "allocations": 63,
+    "releases": 63,
+    "peakUpload": 988220,
+    "geometries": 0,
+    "textures": 0,
+    "programs": 0,
+    "ms": 1.300000000745058
+  },
+  "worker": true,
+  "wallMs": 241002.30000000075
+}

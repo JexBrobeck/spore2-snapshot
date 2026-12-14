@@ -1,0 +1,81 @@
+{
+  "revision": "b44651dc3045682f7d9903e6fafb67cf6c7ee165",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "start": "2026-12-14T07:18:15.219Z",
+  "mode": "smoke",
+  "views": [
+    {
+      "width": 1400,
+      "height": 850,
+      "pixels": 899363,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 567.0999999996275,
+      "first": {
+        "wallMs": 807.5,
+        "buildMs": 48.70000000111759,
+        "submitMs": 14.699999999254942,
+        "compileMs": 76.09999999962747
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 400,
+      "height": 850,
+      "pixels": 359214,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 118.59999999962747,
+      "first": {
+        "wallMs": 271.19999999925494,
+        "buildMs": 41.30000000074506,
+        "submitMs": 13.900000000372529,
+        "compileMs": 21.799999998882413
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 850,
+      "height": 400,
+      "pixels": 359214,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 13.599999999627471,
+      "first": {
+        "wallMs": 172.09999999962747,
+        "buildMs": 43.90000000037253,
+        "submitMs": 12.800000000745058,
+        "compileMs": 22.59999999962747
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "pixels": 359480,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 16,
+      "first": {
+        "wallMs": 153,
+        "buildMs": 37.80000000074506,
+        "submitMs": 13.5,
+        "compileMs": 20.799999998882413
+      },
+      "overflow": 0,
+      "clipped": []
+    }
+  ]
+}

@@ -132,23 +132,31 @@ function start(){
     if(narrow!==phone){
       phone=narrow;
       complete=false;sent=-1;
-      base=specimens(G,phone?16:40);
-      if(selected>=base.length){selected=0;site=null;removed=false;age.value=32;}
+      // The compact layout has fewer slots. Carry the selected resident's
+      // original graph and identity across layouts, even for slots 17–40.
+      const pinned=base?.[selected];
+      base=specimens(G,phone?16:40).map(row=>({...row,resident:row.id}));
+      selected=pinned?.resident??0;
+      if(selected>=base.length){
+        selected=base.length-1;
+        base[selected]={...pinned,id:selected};
+      }
+      ++revision;
       refresh=true;
     }
     size={w,h,phone,dpr:devicePixelRatio,changed:true};redraw();
   }
   function rebuild(){
-    const a=+age.value;
+    const a=+age.value,resident=base[selected].resident;
     rows=base.slice();
     if(a!==32||removed){
-      const b=specimen(G,a,selected%4);
+      const b=specimen(G,a,resident%4);
       if(removed)for(const z of b.zones)G.release(b,z,2,z.tissue[2]);
-      rows[selected]={id:selected,body:b};
+      rows[selected]={...base[selected],body:b};
     }
     const b=rows[selected].body;
     const n=b.zones.filter(z=>z.tissue.some(Boolean)).length;
-    el('name').textContent='Specimen '+num(selected+1);
+    el('name').textContent='Specimen '+num(resident+1);
     el('counts').textContent=n+(n===1?' site':' sites')+' · '+G.contents(b).reduce((x,y)=>x+y,0)+' mass units';
     el('time').textContent=a;
     age.style.setProperty('--value',100*a/32+'%');

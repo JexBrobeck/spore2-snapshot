@@ -45,7 +45,7 @@ export function driver(send){
     view.pose(camera);
     const ready=clock(),cold=!started;
     if(cold){
-      await renderer.compileAsync(view.scene,view.camera);
+      await view.prepare();
       if(invalid||!view)return;
       started=true;
     }

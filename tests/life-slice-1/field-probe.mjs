@@ -72,7 +72,7 @@ export async function measure(canvas,{count=40,seconds=120,phone=false,passes=2,
       const stage={...frame,buildAndPoseMs:now()-t,bodies:view.counts().bodies};
       if(compile&&first){
         const c=now();
-        const p=renderer.compileAsync(view.scene,view.camera);
+        const p=view.prepare();
         stage.compileRequestMs=now()-c;
         await p;
         stage.compileElapsedMs=now()-c;
