@@ -19,7 +19,11 @@ module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');cons
  /* coordinate clicks have no selector to inspect, so the checkpoint reports the viewport, the scroll offset and the element the
     point actually answers with: a tap that lands on an overlay is named by what it hit, not by what was meant. */
  const tap=async(x,y,why)=>{log('CHECKPOINT TAP '+(why||'')+' at '+Math.round(x)+','+Math.round(y)+' '+JSON.stringify(await shape(null))+' hit='+JSON.stringify(await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.id||String(e.className)||e.tagName):null;},[x,y])));await page.mouse.click(x,y);};
- await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click(); play.click();});
+ await s(6000);
+ /* T29: with Q empty a first visit opens the New game dialog over the stage; a real click on any control timed out
+    against it. Dismiss it the way a player does, then carry on with the same steps. */
+ await require('./startgate.js')(page,log);
+ await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click(); play.click();});
  log('CHECKPOINT start '+JSON.stringify(await shape(null)));
  // place a heater by the tool, at the middle of the screen (zoom in a bit first so the ring is drawn)
  await page.evaluate(()=>{__zoomStep(2.2);}); await s(900);
