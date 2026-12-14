@@ -1,0 +1,16 @@
+NOTE start dialog was open: true, closed so the card and the rail can be measured
+PASS 1400x850: the Next card ends above the tool rail — {"card":[8,146,388,272],"rail":[8,272,56,614]}
+PASS 1400x850: every line of the Next card is drawn on the card itself — {"bad":[],"lines":15}
+PASS 1400x850: every tool is still tappable — []
+PASS 1200x800: the Next card ends above the tool rail — {"card":[8,146,388,272],"rail":[8,272,56,564]}
+PASS 1200x800: every line of the Next card is drawn on the card itself — {"bad":[],"lines":15}
+PASS 1200x800: every tool is still tappable — []
+PASS 900x600: the Next card ends above the tool rail — {"card":[8,146,388,272],"rail":[8,272,56,364]}
+PASS 900x600: every line of the Next card is drawn on the card itself — {"bad":[],"lines":15}
+PASS 900x600: every tool is still tappable — []
+PASS 700x900: the Next card ends above the tool rail — {"card":[8,269,328,321],"rail":[8,325,56,788]}
+PASS 700x900: every line of the Next card is drawn on the card itself — {"bad":[],"lines":6}
+PASS 700x900: every tool is still tappable — []
+12 passed, 0 failed
+page errors: none
+runner: 12 passed, 0 failed (logged counts) — ok: every check passed

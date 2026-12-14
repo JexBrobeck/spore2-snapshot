@@ -39,9 +39,24 @@ tappable.
 
 | | at the pin c41fc7bd | on the fix |
 |---|---|---|
-| `v_nb2_sweep_advice` at 1400x850 (it walks all three widths) | **3 passed, 6 failed** | **9 passed, 0 failed** |
+| `v_nb2_sweep_advice` at 1400x850 (it now walks four widths) | **3 passed, 6 failed** | **12 passed, 0 failed** |
 
 The fixed card box at 1400x850 is `[8,159,380,126]` and the rail `[8,285,48,403]`: 0 px of overlap.
+
+### T31-RAIL-F1: the base rule kept a fixed 250 px (found by Duet in duet-R66, P3, fixed)
+
+Duet found that widths 521 to 899 use the base rule at `frame.css:58`, which my probe did not visit (it ran 900, 1200 and
+1400; phones keep their own rules). There the rail started 4 px lower even with no card, and its `max-height` still
+subtracted a fixed 250 px, so a taller card pushed the rail's foot into the 120 px kept for the bottom cards.
+
+Fix: the base `max-height` now subtracts `198px + var(--advH, 56px) + 120px`, the same numbers its `top` uses, and
+`v_nb2_sweep_advice` walks a fourth width, 700x900, where the base rule applies.
+
+| | after both fixes |
+|---|---|
+| `v_nb2_sweep_advice` at 1400x850, walking 1400, 1200, 900 and 700 wide | **12 passed, 0 failed** |
+
+At 700x900 the card is `[8,269,328,321]` and the rail `[8,325,56,788]`: 4 px apart, and every tool is still tappable.
 
 ## Checked and found in order: no defect
 

@@ -55,7 +55,7 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .sheet-open .fr-mini { display: none; }
 
 /* ----- left: tools ----- */
-.fr-tools { position: absolute; z-index: 5; left: calc(var(--safeL) + var(--pad)); top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px) + var(--advH, 56px)); display: flex; flex-direction: column; gap: 4px; padding: 4px; max-height: calc(100% - 250px - 120px - var(--st, 0px)); overflow-y: auto; scrollbar-width: none; }
+.fr-tools { position: absolute; z-index: 5; left: calc(var(--safeL) + var(--pad)); top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px) + var(--advH, 56px)); display: flex; flex-direction: column; gap: 4px; padding: 4px; max-height: calc(100% - 198px - var(--advH, 56px) - 120px - var(--st, 0px)); overflow-y: auto; scrollbar-width: none; }
 .fr-tools::-webkit-scrollbar { display: none; }
 .fr-tool { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border-radius: 8px; background: #2f7a4c; color: #fff; border-color: rgba(255,255,255,.2); flex: 0 0 auto; }
 .fr-tool[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 2px #fff; }

@@ -17,7 +17,8 @@ module.exports=async(page,log)=>{
   log('NOTE start dialog was open: '+hadStart+', closed so the card and the rail can be measured');
   const box=sel=>page.evaluate(sel=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();
     if(r.width===0||r.height===0)return null;return [Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)];},sel);
-  for(const [w,h] of [[1400,850],[1200,800],[900,600]]){
+  /* 700 wide and 900 wide use the base rule (the wide block starts at 900); phones below 521 use their own band rules. */
+  for(const [w,h] of [[1400,850],[1200,800],[900,600],[700,900]]){
     await page.setViewportSize({width:w,height:h}); await s(700);
     const card=await box('.fr-advice'), rail=await box('.fr-tools');
     if(!card||!rail){ log('NOTE '+w+'x'+h+': card '+JSON.stringify(card)+', rail '+JSON.stringify(rail)+' — not both on screen, no check'); continue; }
