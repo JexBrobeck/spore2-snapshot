@@ -37,10 +37,25 @@ Node v26.15.0, Playwright full Chrome for Testing 159.0.8154.6, adapter `ANGLE (
 
 Astra's figure of about 100 ms reproduces: it is shader compilation on the first draw. The median falls to 34.0 ms warm. Build and submit do not change with temperature. These are browser callback timings on the default Intel adapter, not physical presentation.
 
-The Radeon RX 550 was not measured. Its process-local DXGI LUID is not written in the handover, changes on reboot, and the registry query returned no adapter LUID. Send the current LUID for `T36_ADAPTER` and the same command repeats it on the RX 550.
+### RX 550, same command with `T36_ADAPTER=0,55056`
+
+CLAUDE-R482 supplied that LUID. Every run verified `ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)`.
+
+| Run | Kind | Wall | Build | Submit | Compile |
+|---|---|---:|---:|---:|---:|
+| 1 | cold | 926.7 | 52.2 | 17.0 | 102.6 |
+| 2 | cold | 922.5 | 54.7 | 35.7 | 124.8 |
+| 3 | cold | 910.8 | 51.4 | 16.8 | 111.4 |
+| 1 | warm | 237.0 | 57.4 | 18.7 | 39.2 |
+| 2 | warm | 206.8 | 55.8 | 19.2 | 38.4 |
+| 3 | warm | 212.2 | 53.6 | 18.3 | 37.9 |
+| median | cold | 922.5 | 52.2 | 17.0 | 111.4 |
+| median | warm | 212.2 | 55.8 | 18.7 | 38.4 |
+
+This is the new Radeon driver 31.0.21927.6001. First-frame compile is also about 100 ms here and 38.4 ms warm. The long cold wall time is worker context setup, 497.4 to 628.1 ms cold and 18.1 to 20.3 ms warm, which Astra's own series also reports at 634.3 and 749.0 ms; compile and build are the same size on both adapters.
 
 ## Open for astra
 
 - The 62 ms synchronous cold crowd build in `T36.md` is still mine to help with, not fixed here.
-- The Radeon first-frame series waits on the LUID above.
+- Nothing open on the first-frame series: both adapters are measured.
 - `field.cjs` `smoke` on this host is unrun; `first-frame.cjs` covers only the startup record it prints.

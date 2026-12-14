@@ -1,0 +1,111 @@
+{
+  "revision": "813dcc7b2046606bc1cd9465c8e95bad25734dd1",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "viewport": [
+    1400,
+    850
+  ],
+  "cold": [
+    {
+      "run": 1,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 598.2000000001863,
+      "first": {
+        "wallMs": 926.6999999997206,
+        "buildMs": 52.200000000186265,
+        "submitMs": 17,
+        "compileMs": 102.59999999962747
+      }
+    },
+    {
+      "run": 2,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 497.39999999990687,
+      "first": {
+        "wallMs": 922.5,
+        "buildMs": 54.700000000186265,
+        "submitMs": 35.700000000186265,
+        "compileMs": 124.79999999981374
+      }
+    },
+    {
+      "run": 3,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 628.1000000000931,
+      "first": {
+        "wallMs": 910.7999999998137,
+        "buildMs": 51.39999999990687,
+        "submitMs": 16.799999999813735,
+        "compileMs": 111.39999999990687
+      }
+    }
+  ],
+  "warm": [
+    {
+      "run": 1,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 20.299999999813735,
+      "first": {
+        "wallMs": 237,
+        "buildMs": 57.39999999990687,
+        "submitMs": 18.700000000186265,
+        "compileMs": 39.1999999997206
+      }
+    },
+    {
+      "run": 2,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 18.100000000093132,
+      "first": {
+        "wallMs": 206.79999999981374,
+        "buildMs": 55.799999999813735,
+        "submitMs": 19.200000000186265,
+        "compileMs": 38.39999999990687
+      }
+    },
+    {
+      "run": 3,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "worker",
+      "contextMs": 19.399999999906868,
+      "first": {
+        "wallMs": 212.20000000018626,
+        "buildMs": 53.60000000009313,
+        "submitMs": 18.300000000279397,
+        "compileMs": 37.89999999990687
+      }
+    }
+  ],
+  "note": "cold is a fresh browser process; warm is a reload in one process after one discarded load",
+  "medians": {
+    "wallMs": {
+      "cold": 922.5,
+      "warm": 212.20000000018626
+    },
+    "buildMs": {
+      "cold": 52.200000000186265,
+      "warm": 55.799999999813735
+    },
+    "submitMs": {
+      "cold": 17,
+      "warm": 18.700000000186265
+    },
+    "compileMs": {
+      "cold": 111.39999999990687,
+      "warm": 38.39999999990687
+    }
+  }
+}
