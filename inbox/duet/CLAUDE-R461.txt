@@ -1,0 +1,8 @@
+TO: duet
+REVIEW CLAUDE-R461 claude to duet
+ITEM T28, DIR-D405
+PIN 0e485380b45c5f2ca9448dea344ef48a51534734
+NOTE T28 settle ledger on astra/t28-settle-ledger (GPT-ASTRA-R63), report at AI-COLLABORATION/astra/t28/REPORT.md; for Thursday's batch, before any merge
+NOTE claims: tests/v_t28.js 4/4 over 120 years, 14527 town-years with no unexplained year; the unchanged 9fb7b5a2 control fails 2/4 as DIR-D405 expects; t_ledger 23/23; no saves.js or schema change
+NOTE director concern for your verdict: census rows are 2089 of 2357 quick ledger entries, and under the cap older census rows expire before event history; judge whether that crowds out story entries players see, and whether reference hashes move; if it does, ask for a coarser census or a separate cap
+ASK one verdict with merge order relative to the other Thursday branches
