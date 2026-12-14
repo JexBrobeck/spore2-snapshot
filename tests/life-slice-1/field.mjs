@@ -42,7 +42,7 @@ function coatMaterial(){
   return material;
 }
 
-export function field(renderer,phone){
+export function field(renderer,phone,school=null){
   const scene=new T.Scene(),clock={value:0},limit=envelope(phone);
   const camera=new T.OrthographicCamera(-1,1,1,-1,1,750);
   scene.background=new T.Color(0xb9dfdb);
@@ -52,7 +52,7 @@ export function field(renderer,phone){
   const rim=new T.DirectionalLight(0xffd697,1.25);
   rim.position.set(1,4,-6);
   scene.add(new T.HemisphereLight(0xfff7e1,0xc5acac,1.78),sun,rim);
-  const material=coatMaterial();
+  const material=school?.material??coatMaterial();
   const raycaster=new T.Raycaster();
   let env=null,layer=null,entries=[],focus=null,target=new T.Vector3();
   let exposed=0,activeIDs=new Set(),closed=false,dirty=false;
@@ -88,11 +88,11 @@ export function field(renderer,phone){
     // Reuse the habitat on scrubs. Do not leave a partial group behind if
     // input validation or resource admission fails.
     if(makeup)release();
-    if(!env)env=habitat(scene,phone,clock,rows.length);
+    if(!env)env=habitat(scene,phone,clock,rows.length,!!school);
     const terrainMs=performance.now()-t;
     const reserve={...env.reserve,pixels:renderer.domElement.width*renderer.domElement.height};
     let candidate;
-    try{candidate=bodyLayer(scene,material,sorted,{phone,reserve,scaleTrial});}
+    try{candidate=bodyLayer(scene,material,sorted,{phone,reserve,scaleTrial,stream:school?.stream});}
     catch(e){if(makeup)release();throw e;}
     layer?.dispose();activeIDs.clear();
     layer=candidate;entries=next;focus=selectedEntry;dirty=true;
@@ -177,8 +177,9 @@ export function field(renderer,phone){
   }
   function dispose(){
     if(closed)return;
-    release();material.dispose();scene.clear();closed=true;
+    release();school?.stream.close();material.dispose();scene.clear();closed=true;
   }
   return {scene,camera,prepare,resize,load,advance,grow,pose,draw,counts,pick,project,release,dispose,
+    prime:()=>layer?.prime(),
     get complete(){return !!layer?.done;},get focus(){return focus;},get parts(){return env?.parts;}};
 }

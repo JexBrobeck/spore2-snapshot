@@ -1,3 +1,6 @@
+// Upper bounds apply even when the requested tier takes a fallback.
+export const skinLimits=Object.freeze({focus:24000,near:6800,far:2050});
+
 // Use complete values rather than a lossy hash or body ID. Capture once per
 // submission. Only shape data crosses the boundary into a delayed build.
 export function describeBody(body){

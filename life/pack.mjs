@@ -1,7 +1,7 @@
 // The worker can construct this packet without importing a renderer.
 // Exact shape keys keep a stale packet from replacing a newer body.
 import {sculpt} from './skin.mjs';
-import {describeBody} from './shape.mjs';
+import {describeBody,skinLimits} from './shape.mjs';
 
 export function boundsOf(position){
   const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
@@ -45,13 +45,17 @@ function ambient(mesh,body){
 
 export function pack(body,tier='focus',budgets={}){
   const attempts=[],key=describeBody(body).key;
-  if(!['focus','near','far'].includes(tier))throw RangeError('unknown skin tier');
+  const order=Object.keys(skinLimits);
+  if(!order.includes(tier))throw RangeError('unknown skin tier');
+  const maxTriangles=budgets.triangles??skinLimits[tier],maxBytes=budgets.bytes??2097152;
+  if(!Number.isSafeInteger(maxTriangles)||maxTriangles<1||maxTriangles>skinLimits[tier]||
+     !Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>2097152)throw RangeError('invalid upload budget');
   // Never substitute a neighbor, edit a site, or reroll an offspring after
   // a visual rejection. Fall back only to the same graph at lower detail.
-  for(const level of ['focus','near','far'].slice(['focus','near','far'].indexOf(tier))){
+  for(const level of order.slice(order.indexOf(tier))){
     let mesh;
     try{
-      mesh=sculpt(body,level,budgets);
+      mesh=sculpt(body,level,{triangles:Math.min(maxTriangles,skinLimits[level]),bytes:maxBytes});
     }catch(e){
       if(!(e instanceof RangeError)||![
         'triangle budget','skin index budget','skin byte budget','unresolved growth site',
@@ -64,12 +68,13 @@ export function pack(body,tier='focus',budgets={}){
     }
     if(mesh.key!==key)throw Error('growth changed during build');
     const bytes=mesh.bytes+mesh.site.length;
-    if(bytes>(budgets.bytes??2097152)){
+    // The dynamic mark byte is allocated on the receiving side.
+    if(bytes+mesh.site.length>maxBytes){
       attempts.push({tier:level,reason:'ambient byte budget'});continue;
     }
-    return {...mesh,bytes,ao:ambient(mesh,body),bounds:boundsOf(mesh.position),attempts};
+    return {...mesh,bytes,ao:ambient(mesh,body),bounds:boundsOf(mesh.position),attempts,maxTriangles,maxBytes};
   }
-  return {key,tier:'branches',attempts};
+  return {key,tier:'branches',attempts,maxTriangles,maxBytes};
 }
 
 export function buffers(packet){

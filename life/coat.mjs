@@ -3,19 +3,31 @@
 import * as T from '../vendor/three/three.module.min.js';
 import {describeBody,buildSurface,branchSites} from './body.mjs';
 
-export function coatGeometry(packet,body){
+export function coatGeometry(packet,body,uploadLimit=2097152){
   const shape=describeBody(body);
   if(shape.key!==packet.key)throw RangeError('stale skin');
+  const max=Math.min(uploadLimit,packet.maxBytes);
+  if(!Number.isSafeInteger(max)||max<1||!Number.isSafeInteger(packet.maxTriangles)||packet.maxTriangles<1)
+    throw RangeError('invalid upload budget');
   let g,site,finish,ao;
   if(packet.tier==='branches'){
     // Preserve disconnected branches as individual closed site surfaces
     // with only the graph's own joins. A failure never inserts a stand-in.
-    g=buildSurface(shape,'near',1800000);
+    // Include the four additional bytes per vertex in the reservation.
+    const cap=Math.floor(max*36/40);
+    for(const tier of ['near','far']){
+      try{g=buildSurface(shape,tier,cap);}
+      catch(e){if(e instanceof RangeError&&e.message==='geometry budget'&&tier==='near')continue;throw e;}
+      if(g.index.count/3<=packet.maxTriangles)break;
+      g.dispose();g=null;
+    }
+    if(!g)throw RangeError('branch triangle budget');
     site=branchSites(g,shape);
     finish=new Uint8Array(site.length);
     ao=new Uint8Array(site.length).fill(255);
   }else{
     ({site,finish,ao}=packet);
+    if(packet.bytes+site.length>max||packet.triangles>packet.maxTriangles)throw RangeError('skin upload budget');
     if(packet.position.length!==site.length*3||packet.normal.length!==packet.position.length||
        packet.color.length!==packet.position.length||packet.index.length!==packet.triangles*3||
        finish.length!==site.length||ao.length!==site.length)throw RangeError('incomplete skin');
@@ -32,6 +44,9 @@ export function coatGeometry(packet,body){
   g.setAttribute('marked',new T.BufferAttribute(new Uint8Array(site.length),1));
   g.userData={tier:packet.tier,attempts:packet.attempts,triangles:g.index.count/3,
     bytes:g.index.array.byteLength+Object.values(g.attributes).reduce((s,a)=>s+a.array.byteLength,0)};
+  if(g.userData.bytes>max||g.userData.triangles>packet.maxTriangles){
+    g.dispose();throw RangeError('geometry budget');
+  }
   return g;
 }
 
@@ -49,6 +64,10 @@ export function mark(g,selected,shared=[],injured=false){
 export function pickSite(hit){
   if(!hit?.face)return null;
   const p=hit.object.worldToLocal(hit.point.clone());
+  if(hit.object.isInstancedMesh){
+    const m=new T.Matrix4();hit.object.getMatrixAt(hit.instanceId,m);
+    p.applyMatrix4(m.invert());
+  }
   const {position,site}=hit.object.geometry.attributes;
   const {a,b,c}=hit.face;
   const point=i=>new T.Vector3().fromBufferAttribute(position,i);

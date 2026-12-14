@@ -11,7 +11,7 @@ const now=()=>performance.now();
 const samples=xs=>({...stats(xs),late:xs.filter(x=>x>1000/30).length});
 const memory=r=>({geometries:r.info.memory.geometries,textures:r.info.memory.textures,programs:r.info.programs.length});
 const turn=(time,wide=true,speed=1)=>({yaw:.35+time*speed*.7,pitch:wide?1.14:.32,wide,time});
-function support(renderer,view,buffers,limit){
+function support(renderer,view,buffers,limit,skin=null){
   const a=view.counts(),b=renderer.info.render;
   check(a.sceneCalls===b.calls,'calls '+b.calls+' vs '+a.sceneCalls);
   check(a.sceneTriangles===b.triangles,'triangles '+b.triangles+' vs '+a.sceneTriangles);
@@ -22,17 +22,24 @@ function support(renderer,view,buffers,limit){
   const targets=pixels*(maxSamples(msaa)*8+(msaa>1?4:0));
   const tracked={pixels,geometry:buffers.bytes,cache:a.sceneBytes,textures:a.reserve.textures,
     targets,snapshots:a.snapshotBytes,staging:buffers.peakUpload};
+  // Count the bank in full even though current draws may share its CPU
+  // arrays. Sampling costs include the field, tag and contour-index grid.
+  // Dynamic JS arrays and process pressure require separate measurements.
+  if(skin){
+    tracked.cache+=skin.bytes;
+    tracked.staging+=skin.peakTransfer+skin.peakGridCells*9;
+  }
   tracked.total=Object.values(tracked).reduce((s,v)=>s+v,0)-pixels;
   for(const [k,v] of Object.entries(tracked))check(v<=limit[k],k+' envelope');
-  return {...a,tracked,...memory(renderer)};
+  return {...a,tracked,skin,...memory(renderer)};
 }
 const maxSamples=n=>Math.max(1,n);
-function session(canvas,phone,size){
+function session(canvas,phone,size,bank){
   const {width,height,dpr}=size??{width:innerWidth,height:innerHeight,dpr:devicePixelRatio};
   const start=now();
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const gl=renderer.getContext(),meter=bufferMeter(gl);
-  const view=field(renderer,phone);
+  const view=field(renderer,phone,bank);
   view.resize(width,height,dpr);
   const setup=now()-start,identity=device(gl);
   function verify(){
@@ -41,18 +48,19 @@ function session(canvas,phone,size){
   }
   function close(){
     view.dispose();disposeCache();
-    const end={...meter.state(),...memory(renderer)};
+    const end={...meter.state(),...memory(renderer),bank:bank?.stream.stats()};
     renderer.dispose();meter.restore();
     return end;
   }
   return {renderer,view,gl,meter,setup,identity,verify,close};
 }
 
-export async function measure(canvas,{count=40,seconds=120,phone=false,passes=2,speed=1,compile=true,size}){
+export async function measure(canvas,{count=40,seconds=120,phone=false,passes=2,speed=1,compile=true,size,profile}){
   const initial=now();
-  const s=session(canvas,phone,size),{renderer,view,gl,meter}=s;
+  const bank=profile?(await import('./school.mjs')).school(profile,phone):null;
+  const s=session(canvas,phone,size,bank),{renderer,view,gl,meter}=s;
   const timer=gpuTimer(gl);
-  const out={...s.identity,count,seconds,phone,speed,contextMs:s.setup,load:[],routes:[]};
+  const out={...s.identity,count,seconds,phone,speed,profile,contextMs:s.setup,load:[],routes:[]};
   const send=label=>{
     timer.begin(label);
     const t=now();
@@ -61,15 +69,16 @@ export async function measure(canvas,{count=40,seconds=120,phone=false,passes=2,
   };
   try{
     const t=now();
-    const rows=specimens(globalThis.LifeGrowth,count);
+    const rows=(bank?.residents??specimens)(globalThis.LifeGrowth,count);
     out.fixtureMs=now()-t;
     out.preparation=view.load(rows,0,{scaleTrial:count>40});
     let first=true;
     do{
+      const offThread=bank?await view.prime():null;
       const t=now();
       const frame=view.advance();
       view.pose(turn(0,count>1));
-      const stage={...frame,buildAndPoseMs:now()-t,bodies:view.counts().bodies};
+      const stage={...frame,offThread,buildAndPoseMs:now()-t,bodies:view.counts().bodies};
       if(compile&&first){
         const c=now();
         const p=view.prepare();
@@ -87,7 +96,7 @@ export async function measure(canvas,{count=40,seconds=120,phone=false,passes=2,
       out.load.push(stage);
       first=false;
     }while(!view.complete);
-    out.support=support(renderer,view,meter.state(),envelope(phone));
+    out.support=support(renderer,view,meter.state(),envelope(phone),bank?.stream.stats());
     check(out.support.bodies===count,'resident coverage');
     for(let pass=0;pass<passes;pass++){
       const label=pass?'warm'+pass:'firstRoute';
@@ -179,14 +188,16 @@ function retention(baseline,visits){
     check(v[k]<=baseline[k]*1.05,'retained '+k);
 }
 
-async function cycles(canvas,{count=40,phone=false,leak=false}){
-  const s=session(canvas,phone),{renderer,view,meter}=s;
-  const rows=specimens(globalThis.LifeGrowth,count);
+async function cycles(canvas,{count=40,phone=false,leak=false,profile}){
+  const bank=profile?(await import('./school.mjs')).school(profile,phone):null;
+  const s=session(canvas,phone,undefined,bank),{renderer,view,meter}=s;
+  const rows=(bank?.residents??specimens)(globalThis.LifeGrowth,count);
   const retained=[],visits=[];
-  const snapshot=()=>({...memory(renderer),...meter.state()});
+  const snapshot=()=>({...memory(renderer),...meter.state(),bank:bank?.stream.stats()});
   async function enter(){
     view.load(rows,0,{scaleTrial:count>40});
     while(!view.complete){
+      if(bank)await view.prime();
       view.advance();view.pose(turn(0));view.draw();meter.frame();
       await raf();s.verify();
     }
@@ -201,10 +212,10 @@ async function cycles(canvas,{count=40,phone=false,leak=false}){
     view.release();
     renderer.renderLists.dispose();
   }
-  const out={...s.identity,count,phone,leak};
+  const out={...s.identity,count,phone,leak,profile};
   try{
     await enter();
-    out.active=support(renderer,view,meter.state(),envelope(phone));
+    out.active=support(renderer,view,meter.state(),envelope(phone),bank?.stream.stats());
     const views=[];
     for(const t of [0,2,4,6]){
       view.pose(turn(t));view.draw();
@@ -219,6 +230,9 @@ async function cycles(canvas,{count=40,phone=false,leak=false}){
       visits.push(snapshot());
     }
     out.visits=visits;
+    if(bank)for(const v of visits){
+      check(v.bank.bytes===out.baseline.bank.bytes&&v.bank.queued===0,'bank changed after warmup');
+    }
     try{retention(out.baseline,visits);}
     catch(e){if(!leak)throw e;out.rejected=e.message;}
     if(leak)check(out.rejected&&visits.at(-1).geometries===20,'leak control missed');

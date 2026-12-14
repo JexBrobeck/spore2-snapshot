@@ -1,6 +1,6 @@
 // Disposable T36 skin. The growth graph supplies all material and branch
 // connections. The sampling grid has no role in collision or simulation.
-import {describeBody} from './shape.mjs';
+import {describeBody,skinLimits} from './shape.mjs';
 
 const {min,max,abs,sqrt,cbrt,floor,ceil,round,sin,cos,PI}=Math;
 const clamp=x=>min(1,max(0,x));
@@ -368,13 +368,13 @@ function decorate(data,points,tier){
   }
 }
 
-const tiers={focus:[.72,24000],near:[1.46,6800],far:[2.37,2050]};
+const tiers={focus:.72,near:1.46,far:2.37};
 
 // Build once from a complete growth snapshot. Return transferable arrays.
 // A failed admission leaves the current displayed mesh and the graph intact.
 export function sculpt(snapshot,tier='focus',budgets={}){
   if(!Object.hasOwn(tiers,tier))throw RangeError('unknown skin tier');
-  const [step,cap]=tiers[tier],limit=budgets.triangles??cap;
+  const step=tiers[tier],cap=skinLimits[tier],limit=budgets.triangles??cap;
   const bytes=budgets.bytes??2*1024*1024;
   if(!Number.isSafeInteger(limit)||limit<1||limit>cap||
     !Number.isSafeInteger(bytes)||bytes<1||bytes>2*1024*1024)

@@ -25,8 +25,10 @@ function pose(x,y,z,yaw,rx,ry,rz){
   rot.setFromEuler(angles.set(0,yaw,0));
   return matrix.compose(point.set(x,y,z),rot,size.set(rx,ry,rz));
 }
-function tile(phone){
-  const n=phone?76:112;
+function tile(phone,skin){
+  // The detailed bodies reserve up to 69k triangles in a narrow view.
+  // Both ground and water consume this grid. Keep all residents visible.
+  const n=phone?(skin?44:76):112;
   const g=new T.PlaneGeometry(344,344,n,n).rotateX(-PI/2);
   const p=g.attributes.position,colors=new T.BufferAttribute(new Float32Array(3*p.count),3);
   const shallow=new T.Color(0x509a91),sand=new T.Color(0xe9c191),pale=new T.Color(0xffebbc);
@@ -90,10 +92,10 @@ function shadowTexture(){
 export function geometryBytes(g){
   return Object.values(g.attributes).reduce((sum,a)=>sum+a.array.byteLength,g.index?.array.byteLength??0);
 }
-export function habitat(scene,phone,clock,bodyCount){
+export function habitat(scene,phone,clock,bodyCount,skin=false){
   const parts=[],rand=generator(7172),owned=new Set();
   const track=m=>{parts.push(m);scene.add(m);owned.add(m.geometry);owned.add(m.material);return m;};
-  const band=tile(phone);
+  const band=tile(phone,skin);
   const land=track(new T.Mesh(band,new T.MeshStandardMaterial({vertexColors:true,roughness:1})));
   land.name='terrain';
   const water=track(new T.Mesh(band,waterMaterial(clock)));

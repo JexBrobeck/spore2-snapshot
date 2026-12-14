@@ -83,7 +83,12 @@ const data={index:g.index.array,position:g.attributes.position.array,bounds:boun
 assert(shadowMap(data).data.some(Boolean));
 g.dispose();
 assert.throws(()=>pack(a,'not-a-tier'),/unknown/);
-assert.equal(pack(a,'focus',{bytes:512}).tier,'branches');
+const tiny=pack(a,'focus',{bytes:512});
+assert.equal(tiny.tier,'branches');
+assert.throws(()=>coatGeometry(tiny,a),/budget/);
+assert.throws(()=>coatGeometry(m,a,m.bytes),/budget/);
+assert.equal(pack(a,'focus',{triangles:7000}).tier,'near');
+assert.throws(()=>coatGeometry(pack(a,'focus',{triangles:3}),a),/budget/);
 assert.equal(build({variant:1,seed:1,gap:9,generation:3,slot:3}).mesh.tier,'near');
 console.log(JSON.stringify(stats));
 console.log('PASS age sequence, every adult site intervention and 288 offspring with parent replays, exact transfer, shadows, explicit branch fallback');

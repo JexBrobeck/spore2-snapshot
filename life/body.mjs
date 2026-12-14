@@ -2,7 +2,7 @@
 // No viewport, clock, creature names or rendering state enter the interpreter.
 import * as T from '../vendor/three/three.module.min.js';
 
-import {describeBody} from './shape.mjs';
+import {describeBody,skinLimits} from './shape.mjs';
 export {describeBody};
 
 const palette=[0x796155,0x2a9896,0xf9d494,0x184959,0xe97644,0xe7ad60,0x522840,0xc5edd1].map(c=>new T.Color(c));
@@ -197,7 +197,7 @@ export function buildSurface(shape,detail='focus',limit=Infinity){
 
 // Input ordered by visual priority. Reserve terrain and other passes before calling.
 // Upper bounds include all sites, even depleted ones, and count links before deduplication.
-export function planDetail(bodies,phone,available,{scaleTrial=false,keepFocus=false}={}){
+export function planDetail(bodies,phone,available,{scaleTrial=false,keepFocus=false,skin=false}={}){
   if(scaleTrial && phone)throw RangeError('desktop scale trial only');
   const max=phone?16:scaleTrial?75:40,near=phone?3:7;
   if(bodies.length>max)throw RangeError('visible pool exceeded');
@@ -205,6 +205,7 @@ export function planDetail(bodies,phone,available,{scaleTrial=false,keepFocus=fa
   const cap=Math.min(available,phone?90000:240000);
   const ranks=Object.keys(levels);
   const bounds=bodies.map(({zones})=>{
+    if(skin)return ranks.map(name=>skinLimits[name]);
     const edges=zones.reduce((n,z)=>n+Number(z.parent!==null)+z.links.length,0);
     const coated=zones.filter(z=>z.tissue[2]>0).length;
     return ranks.map(name=>{

@@ -12,7 +12,7 @@ export function envelope(phone=false){
 
 // A plan owns exactly the inputs for this view. Capture the render fields once,
 // before staging. A later step or an edit to the caller's array cannot tear it.
-function layout(bodies,{phone=false,available,scaleTrial=false,keepFocus=false,focus=null}){
+function layout(bodies,{phone=false,available,scaleTrial=false,keepFocus=false,focus=null,skin=false}){
   const max=phone?16:scaleTrial?75:40;
   if(!Array.isArray(bodies)||bodies.length>max)throw RangeError('visible pool exceeded');
   const same=new Map(),unique=new Map();
@@ -29,7 +29,7 @@ function layout(bodies,{phone=false,available,scaleTrial=false,keepFocus=false,f
     same.set(body,shape);
     return shape;
   });
-  const plan=planDetail(shapes,phone,available,{scaleTrial,keepFocus:keepFocus||!!focus});
+  const plan=planDetail(shapes,phone,available,{scaleTrial,keepFocus:keepFocus||!!focus,skin});
   if(focus&&(!shapes.length||!matchesBody(focus,shapes[0],'focus')))
     throw RangeError('prebuilt focus does not match the selected snapshot');
   const groups=new Map(),order=[];
@@ -89,7 +89,7 @@ export function prepareCrowd(bodies,options){
 // The world owns the material, render passes and transforms. The layer owns
 // its instanced draws and has no route to the simulation. The first ID is
 // always the selected body, even when a neighbor shares its shape.
-export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,reserve={},uploadLimit=2*MiB}={}){
+export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,reserve={},uploadLimit=2*MiB,stream=null}={}){
   const limit=envelope(phone);
   for(const [key,value] of Object.entries(reserve)){
     if(!Object.hasOwn(limit,key)||!Number.isSafeInteger(value)||value<0||value>limit[key])
@@ -102,7 +102,7 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
   if(ids.some(id=>!(Number.isSafeInteger(id)||typeof id==='string'&&id.length))||new Set(ids).size!==ids.length)
     throw RangeError('missing or duplicate resident');
   const available=limit.triangles-(reserve.triangles??0);
-  const {batches,plan,snapshotBytes}=layout(rows.map(r=>r.body),{phone,scaleTrial,available,keepFocus:true});
+  const {batches,plan,snapshotBytes}=layout(rows.map(r=>r.body),{phone,scaleTrial,available,keepFocus:true,skin:!!stream});
   if(batches.length+(reserve.calls??0)>limit.calls)throw RangeError('draw budget');
   if(snapshotBytes+(reserve.snapshots??0)>limit.snapshots)throw RangeError('snapshot budget');
   const room=Math.min(limit.geometry-(reserve.geometry??0),limit.cache-(reserve.cache??0));
@@ -135,6 +135,12 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
     }
     if(mesh.isInstancedMesh)mesh.instanceMatrix.needsUpdate=true;
   }
+  function prime(){
+    if(closed)throw Error('disposed layer');
+    const b=batches[next];
+    if(!stream||!b)return null;
+    return stream.prepare(b.shape,b.tier);
+  }
   function advance(transform){
     if(closed)throw Error('disposed layer');
     if(next===batches.length)return {done:true,builds:0,uploadBytes:0};
@@ -144,7 +150,7 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
       // Include CPU staging and the new GPU buffers in the same admission.
       const left=room-stats.geometry-stats.matrices;
       const max=Math.min(uploadLimit,staging,left)-matrices;
-      b.geo=buildSurface(b.shape,b.tier,max);
+      b.geo=stream?stream.install(b.shape,b.tier,max):buildSurface(b.shape,b.tier,max);
       if(!b.geo.userData.triangles){b.geo.dispose();throw RangeError('empty visible body');}
       const mesh=n>1?new T.InstancedMesh(b.geo,material,n):new T.Mesh(b.geo,material);
       active.set(mesh,b);
@@ -177,14 +183,14 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
     const mesh=[...active.keys()].find(m=>active.get(m)===b);
     if(b.tier!=='focus'||b.indices.length!==1||!mesh)throw Error('missing focus');
     const shape=describeBody(body);
-    if(matchesBody(old,shape,'focus'))return false;
+    if(stream?b.shape.key===shape.key:matchesBody(old,shape,'focus'))return false;
     const keys=new Set(batches.slice(1).map(other=>other.shape.key));
     keys.add(shape.key);
     let size=0;
     for(const k of keys)size+=2*k.length;
     if(size+(reserve.snapshots??0)>limit.snapshots)throw RangeError('snapshot budget');
     const max=Math.min(uploadLimit,staging,room-stats.geometry-stats.matrices);
-    const g=buildSurface(shape,'focus',max);
+    const g=stream?stream.install(shape,'focus',max):buildSurface(shape,'focus',max);
     const triangles=stats.triangles-old.userData.triangles+g.userData.triangles;
     try{
       if(!g.userData.triangles||triangles>available)throw RangeError('focus geometry budget');
@@ -204,7 +210,7 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
     const b=active.get(hit?.object);
     if(!b)return null;
     const index=b.indices[hit.object.isInstancedMesh?hit.instanceId:0];
-    const sites=siteAtFace(b.geo,hit.faceIndex);
+    const sites=stream?stream.identify(hit,b.shape):siteAtFace(b.geo,hit.faceIndex);
     return index===undefined||!sites?null:{id:ids[index],index,sites,distance:hit.distance};
   }
   function pick(raycaster){
@@ -213,5 +219,5 @@ export function bodyLayer(parent,material,rows,{phone=false,scaleTrial=false,res
     for(const m of active.keys())if(m.isInstancedMesh)m.computeBoundingSphere();
     return identify(raycaster.intersectObjects(root.children,false)[0]);
   }
-  return {advance,pose,replaceFocus,identify,pick,dispose,stats:()=>({...stats}),get done(){return !closed&&next===batches.length;}};
+  return {prime,advance,pose,replaceFocus,identify,pick,dispose,stats:()=>({...stats}),get done(){return !closed&&next===batches.length;}};
 }

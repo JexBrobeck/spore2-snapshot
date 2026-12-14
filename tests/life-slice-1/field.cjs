@@ -1,5 +1,5 @@
 'use strict';
-// Standalone developer diagnostics. No live game, saves, or network requests.
+// Standalone developer diagnostics. No live game, saves or external network requests.
 const {chromium}=require('playwright');
 const {browserConfig,verifyGPU,offline,identity}=require('./browser.cjs');
 const path=require('node:path'),assert=require('node:assert/strict');
@@ -17,11 +17,13 @@ const files=[
   "life-growth.js",
   "life/body.mjs",
   "life/shape.mjs",
+  "life/skin.mjs","life/pack.mjs","life/coat.mjs","life/stream.mjs","life/skin-worker.mjs",
+  "life/origins.mjs","life/programs.mjs","tests/life-slice-1/descent.mjs","tests/life-slice-1/school.mjs",
   "life/crowd.mjs",
   "vis3d-models.js",
   "vendor/three/three.module.min.js"
 ];
-const [mode='smoke',amount='40',duration='120',routes='2']=process.argv.slice(2);
+const [mode='smoke',amount='40',duration='120',routes='2',profile,speed='1']=process.argv.slice(2);
 const url='http://localhost/'+files[0];
 const capture=process.env.T36_CAPTURE;
 const failIfErrors=errors=>assert.deepEqual(errors,[]);
@@ -98,6 +100,7 @@ async function visual(browser,width,height,smoke){
 (async()=>{
   const {options,descriptor}=browserConfig();
   const browser=await chromium.launch(options);
+  let fixture;
   const result={...identity(),...descriptor,version:browser.version(),start:new Date().toISOString(),mode};
   try{
     if(['smoke','visual','inline'].includes(mode)){
@@ -110,12 +113,20 @@ async function visual(browser,width,height,smoke){
       const count=Number(amount),phone=count===16,seconds=Number(duration),passes=Number(routes);
       assert([1,16,40,50,75].includes(count)&&seconds>0&&Number.isInteger(passes)&&passes>0);
       const page=await browser.newPage({viewport:{width:phone?400:1400,height:850},deviceScaleFactor:phone?2:1});
-      result.errors=await offline(page,files);
-      await page.goto(url+'?probe');
+      let route=url;
+      if(profile){
+        fixture=await require('./local-fixture.cjs').fixture(files);
+        route=fixture.origin+'/'+files[0];
+        result.errors=fixture.missing;
+        page.on('pageerror',e=>result.errors.push(e.message));
+        page.on('console',m=>{if(m.type()==='error')result.errors.push(m.text());});
+        await page.route('**/*',r=>r.request().url().startsWith(fixture.origin+'/')?r.continue():r.abort());
+      }else result.errors=await offline(page,files);
+      await page.goto(route+'?probe');
       await page.waitForFunction(()=>typeof globalThis.probe==='function',null,{timeout:12000});
       const data=await page.evaluate(args=>globalThis.probe(args),{
         count,seconds,phone,passes,cycles:['cycles','leak'].includes(mode),leak:mode==='leak',worker:mode==='worker',
-        compile:process.env.T36_COMPILE!=='0'
+        compile:process.env.T36_COMPILE!=='0',profile,speed:Number(speed)
       });
       Object.assign(result,data);
       verifyGPU(result.gpu);failIfErrors(result.errors);
@@ -124,6 +135,6 @@ async function visual(browser,width,height,smoke){
     result.failed=e.stack;process.exitCode=1;
   }finally{
     console.log(JSON.stringify(result,null,2));
-    await browser.close();
+    fixture?.close();await browser.close();
   }
 })().catch(e=>{console.error(e);process.exitCode=1;});
