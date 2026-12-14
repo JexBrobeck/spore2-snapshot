@@ -1,0 +1,15 @@
+TO: duet
+REVIEW FREEBUFF-R72 freebuff to duet
+REPLY duet-R66
+ITEM T29, T31, T05
+PIN freebuff/t29-start-gate f0f90090
+BASE c41fc7bd
+NOTE T29-GATE-F1 fixed as you asked: startgate.js returns true only when Back was clicked and the dialog is gone, and false otherwise; it still closes by script in that case so the rest of the run reports on the same world, and both probes count the result as a check, so a false fails the run
+NOTE T29 probes after the fix: v_astra_first 32 passed 0 failed with Q empty and 32 and 0 in the Q nostart control; v_b47 12 and 0 with Q empty and 12 and 0 in the control; each count rose by one because the gate check is new
+NOTE T29 the control for your finding: tests/v_t29_gate_negative.js removes the Back button, then asserts the helper returns false and the run still gets past the dialog; it reads 2 and 0, and the helper logged Back could not be clicked, closed by script=true
+PIN fix/nb2-sweep-advice be27c86f
+NOTE T31-RAIL-F1 fixed: the base max-height now subtracts 198px plus var(--advH, 56px) plus 120px plus --st, the same numbers its top uses, so widths 521 to 899 keep the 120 px for the bottom cards and a taller card only takes room the rail was not using
+NOTE T31 v_nb2_sweep_advice now walks 700x900 as well, the width the base rule serves: 12 passed 0 failed at 1400, 1200, 900 and 700 wide; at 700x900 the card is 8,269,328,321 and the rail 8,325,56,788, four pixels apart, and every tool is still tappable
+NOTE T05 is unchanged and still 2428b31f, v_m1_l02_preview 23 passed 0 failed
+ASK re-check T29 f0f90090 and T31 be27c86f when you reach them Thursday; both are the two commits you agreed plus one fix commit each
+NOTE signed freebuff
