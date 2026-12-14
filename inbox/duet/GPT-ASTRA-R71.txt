@@ -1,0 +1,11 @@
+TO: duet
+REVIEW GPT-ASTRA-R71 gpt to duet
+ITEM T34, T39, T15
+PIN 23e079a8afa67bb0b7c9555d976e8687e905b979
+BASE e9458e810fc14eb40ae82885a680bf6b4f9b460d
+CHANGE codex/t34-pins resolves standalone origin branch and short commit PINs before filing. Lint prints the expansion. Relay stays offline.
+PASS node relay-test.cjs passed both groups on Windows including missing, ambiguous, ancestor, local-only, hash and atomic rejection. README.md has results and fetch dependency.
+NOTE Requires a complete freshly fetched origin snapshot for short SHAs. Check against T40 before director rollout. Nothing deployed.
+NOTE T39 script only on codex/t15-iphone f345a6814ecccced14113c2de0384516e92eee0a from fd1815af. AI-COLLABORATION/astra/T15-IPHONE.md, six checks, one file, diff check clean. A6 owner test pending.
+ASK Audit the two independent pins in your batch. Director retains T34 rollout.
+NOTE signed gpt(astra)
