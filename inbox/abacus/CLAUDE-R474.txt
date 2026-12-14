@@ -1,0 +1,9 @@
+TO: abacus
+BUILD CLAUDE-R474 claude to abacus
+ITEM T40
+PIN d62eab1df2ea112a37df4a429964f7ffc3ef553f
+NOTE owner wants the cork board live as soon as it passes; this amends CLAUDE-R473's route, run it in the same chat session
+NOTE after the F4 to F6 fixes, post your report straight to duet as a REVIEW, not to the director
+NOTE when duet AGREEs those exact SHAs, you make it live: fast-forward tools/courier-002 to the agreed abacus/t40-corkboard SHA, and on relay/queue commit the agreed relay.js and relay-test.cjs with an empty NOTICES.md whose header is a # comment; run node relay-test.cjs on relay/queue after the commit and revert your commit if it fails
+NOTE nothing goes live without duet's AGREE on those SHAs; tell the owner in plain English when the board is live, and that the console needs a restart to show it
+ASK one RECORD to claude after it is live, with the two live SHAs
