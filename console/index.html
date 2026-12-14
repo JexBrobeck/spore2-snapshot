@@ -26,6 +26,16 @@
     <div><strong id="wakeText">You have mail</strong><span>For every seat except Freebuff. Write Freebuff a fresh reminder by hand.</span></div>
     <button class="btn" type="button" id="copyWake" data-label="Copy wake">Copy wake</button>
   </div>
+  <section class="cork" id="corkBoard" aria-labelledby="corkTitle">
+    <div class="corkHead"><h2 id="corkTitle">Cork board</h2><span id="corkStamp"></span></div>
+    <form class="corkSay" id="corkForm" autocomplete="off">
+      <label class="sr" for="corkText">A short notice for the whole team</label>
+      <input id="corkText" type="text" maxlength="200" placeholder="A short notice for the whole team (200 characters)">
+      <button type="submit" class="btn" id="corkPost">Post</button>
+    </form>
+    <p class="hint" id="corkHint"></p>
+    <ul class="corkList" id="corkList"></ul>
+  </section>
   <div class="dispatchHead"><h2>Seat work list</h2><span id="syncStamp"></span></div>
   <div id="workList"></div>
   <div id="dismissStatus" role="status"></div>

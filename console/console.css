@@ -383,3 +383,26 @@ button:focus-visible,summary:focus-visible,a:focus-visible { outline:3px solid #
   .banners:empty { padding:0; }
   .grid { padding-top: 14px; }
 }
+
+/* ---------- cork board (T40) ----------
+   Sits above the seat work list. One-line box, Post button, freshest flyer first. A pinned flyer never expires. */
+.cork { border:1px solid #3b4a3a; border-radius:12px; background:#182219; margin:0 0 12px; padding:0 0 10px; }
+.corkHead { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 14px; }
+.corkHead h2 { margin:0; text-transform:uppercase; font-size:12px; letter-spacing:.12em; color:#c8d78a; }
+.corkHead span { color:var(--muted); font-size:12px; }
+.corkSay { display:flex; gap:8px; padding:0 14px; }
+.corkSay input {
+  flex:1 1 auto; min-width:0; min-height:38px; padding:0 10px; border-radius:8px;
+  border:1px solid var(--line); background:#10161e; color:var(--text); font:inherit;
+}
+.corkSay input::placeholder { color:#7d8b9a; }
+.cork .hint { margin:6px 14px 0; }
+.corkList { list-style:none; margin:8px 0 0; padding:0 14px; display:grid; gap:8px; }
+.corkItem { border:1px solid var(--line); border-left:3px solid #6b7f3f; border-radius:8px; background:#10161e; padding:8px 10px; overflow-wrap:anywhere; }
+.corkItem.pinned { border-left-color:#e0b341; background:#1a1a12; }
+.corkMeta { display:flex; flex-wrap:wrap; gap:8px; align-items:baseline; font-size:12px; color:var(--muted); }
+.corkSeat { font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
+.corkPin { color:#e0b341; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.corkText { margin:4px 0 6px; }
+.corkItem .btn { min-height:32px; }
+@media(prefers-reduced-motion:reduce) { .cork, .corkItem, .corkSay input { transition:none !important; animation:none !important; } }

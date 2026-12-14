@@ -21,7 +21,9 @@
     log: [],
     timer: null,
     showAllBanners: false,
-    offline: false
+    offline: false,
+    notices: [],
+    noticesHidden: 0
   };
   var BANNER_LIMIT = 5;
 
@@ -56,7 +58,9 @@
     branches: function () { return '/api/repo/branches'; },
     tree: function (ref, path) { return '/api/repo/tree' + q({ ref: ref || '', path: path || '' }); },
     file: function (ref, path) { return '/api/repo/file' + q({ ref: ref || '', path: path || '' }); },
-    log: function (ref) { return '/api/repo/log' + q({ ref: ref || '' }); }
+    log: function (ref) { return '/api/repo/log' + q({ ref: ref || '' }); },
+    notices: function () { return '/api/notices'; },
+    notice: function () { return '/api/notice'; }
   };
 
   function api(path, body) {
@@ -199,6 +203,19 @@
       if (hdr[3] !== who) return { posted: false, error: 'this pane is ' + who + ', but the message says it is from ' + hdr[3] + '.' };
       mockSay.push({ agent: who, dir: 'out', time: 'now', text: text });
       return { posted: true, lint: 'clean (mock)', id: 'MOCK-SAY', mock: true, agent: who };
+    }
+    if (p === '/api/notices') return { flyers: (MOCK.notices || CORK_MOCK).slice(), hidden: 0, warnings: [] };
+    if (p === '/api/notice') {
+      if (body && body.pin !== undefined) {
+        if (body.as !== 'owner') return { ok: false, error: 'Only the Owner pins a flyer.' };
+        MOCK.notices = (MOCK.notices || CORK_MOCK).map(function (f) { return f.time === body.time && f.text === body.text ? Object.assign({}, f, { pinned: body.pin === true }) : f; });
+        return { ok: true, pinned: body.pin === true, mock: true };
+      }
+      var ft = String((body && body.text) || '').replace(/[\r\n\t]+/g, ' ').trim();
+      if (!ft) return { ok: false, error: 'A flyer needs some words.' };
+      if (ft.length > 200) return { ok: false, error: 'A flyer is at most 200 characters; that one is ' + ft.length + '.' };
+      MOCK.notices = [{ time: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), seat: (body && body.as) || 'owner', pinned: false, text: ft }].concat(MOCK.notices || CORK_MOCK);
+      return { ok: true, mock: true };
     }
     if (p === '/api/repo/branches') return { branches: MOCK.branches.map(function (b) { return { name: b, current: b === 'main' }; }), head: 'main' };
     if (p === '/api/repo/tree') {
@@ -866,6 +883,85 @@
     });
   }
 
+  /* ---------- the cork board (T40) ----------
+     A flyer is one line: UTC date and time, the author's seat, PINNED when the Owner pinned it, then the text.
+     The console only offers a one-line box and a Post button; pin and unpin appear for the Owner alone. */
+  var CORK_MOCK = [
+    { time: '2026-12-13T18:20:00Z', seat: 'owner', pinned: true, text: 'Sample: the audit is Thursday. Pinned flyers never expire.' },
+    { time: '2026-12-13T17:05:00Z', seat: 'claude', pinned: false, text: 'Sample: T40 is on abacus/t40-corkboard.' }
+  ];
+
+  function flyerTime(t) {
+    var d = new Date(t);
+    if (isNaN(d.getTime())) return t;
+    return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderCork() {
+    var box = clear($('corkList'));
+    var stamp = $('corkStamp');
+    var list = state.notices || [];
+    stamp.textContent = state.mock ? 'Preview' : (state.noticesHidden ? state.noticesHidden + ' older hidden' : 'Freshest first');
+    if (!list.length) {
+      box.appendChild(el('li', 'empty', state.mock ? 'Sample data.' : 'No flyers on the board. Post the first one above.'));
+      return;
+    }
+    list.forEach(function (f) {
+      var li = el('li', 'corkItem');
+      if (f.pinned) li.className += ' pinned';
+      var head = el('div', 'corkMeta');
+      head.appendChild(el('span', 'corkSeat', f.seat));
+      head.appendChild(el('span', 'corkWhen', flyerTime(f.time)));
+      if (f.pinned) head.appendChild(el('span', 'corkPin', 'Pinned'));
+      li.appendChild(head);
+      li.appendChild(el('p', 'corkText', f.text));
+      var pin = el('button', 'btn ghost small', f.pinned ? 'Unpin' : 'Pin');
+      pin.type = 'button';
+      pin.dataset.label = pin.textContent;
+      pin.addEventListener('click', function () { setPin(f, !f.pinned, pin); });
+      li.appendChild(pin);
+      box.appendChild(li);
+    });
+  }
+
+  function loadNotices() {
+    return api(PATHS.notices()).then(function (r) {
+      state.notices = (r && r.flyers) || [];
+      state.noticesHidden = (r && r.hidden) || 0;
+      renderCork();
+      if (r && r.warnings && r.warnings.length) $('corkHint').textContent = r.warnings[0];
+    }).catch(function (e) {
+      state.notices = [];
+      renderCork();
+      $('corkHint').textContent = 'Cork board failed: ' + e.message;
+    });
+  }
+
+  function postFlyer() {
+    var input = $('corkText'), text = input.value.trim(), btn = $('corkPost');
+    if (!text) { $('corkHint').textContent = 'Write a few words first.'; return; }
+    btn.disabled = true;
+    $('corkHint').textContent = 'Posting…';
+    api(PATHS.notice(), { as: 'owner', text: text }).then(function () {
+      input.value = '';
+      $('corkHint').textContent = 'Posted.';
+      return loadNotices();
+    }).catch(function (e) {
+      $('corkHint').textContent = 'Not posted: ' + e.message;
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function setPin(f, pin, btn) {
+    btn.disabled = true;
+    api(PATHS.notice(), { as: 'owner', time: f.time, text: f.text, pin: pin }).then(function () {
+      $('corkHint').textContent = pin ? 'Pinned.' : 'Unpinned.';
+      return loadNotices();
+    }).catch(function (e) {
+      btn.disabled = false;
+      $('corkHint').textContent = (pin ? 'Pin' : 'Unpin') + ' failed: ' + e.message;
+    });
+  }
+
   /* ---------- loaders ---------- */
 
   function loadBanners() {
@@ -929,6 +1025,7 @@
     loadBanners();
     loadAgents();
     loadBoard();
+    loadNotices();
     loadHistory();
     loadRepo();
     var next = state.mock ? 0 : 10000;
@@ -938,7 +1035,7 @@
       state.timer = setInterval(function () {
         loadBanners();
         if (document.hidden) return;
-        loadBoard(); loadHistory();
+        loadBoard(); loadHistory(); loadNotices();
       }, next);
     }
   }
@@ -969,6 +1066,7 @@
       loadAll();
     });
     $('sayForm').addEventListener('submit', function (e) { e.preventDefault(); send(); });
+    $('corkForm').addEventListener('submit', function (e) { e.preventDefault(); postFlyer(); });
     $('sayText').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
     });

@@ -20,6 +20,8 @@ const STATE = path.join(DATA, 'state.json');      // banners and carry bookkeepi
 const CONSOLE = path.join(__dirname, '..', 'console');
 const BRANCH = 'relay/queue';
 const RAW = 'https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/';
+const NOTICES = 'NOTICES.md';        // the cork board: one flyer per line, newest first (T40)
+const FLYER_MS = 7 * 24 * 3600000;   // a flyer older than this is hidden unless it is pinned
 const AGENTS = ['claude', 'gpt', 'codex', 'freebuff', 'abacus', 'sentinel', 'duet', 'scout', 'sage', 'clerk', 'spark'];
 const ADAPTER = {   // v1: everyone is carried by hand; "self" = the agent can push its own replies
   claude: 'manual', gpt: 'manual', sentinel: 'manual', duet: 'manual', scout: 'manual', sage: 'manual', clerk: 'manual', spark: 'manual',
@@ -46,8 +48,38 @@ function ensureClone() {
     git(['clone', '-q', '--filter=blob:none', '--no-single-branch', '-b', BRANCH, REMOTE, REPO], { cwd: DATA });   // blobs load on demand; the archive branches are large
   }
 }
-function relayJs(args, input) {
-  return cp.spawnSync(process.execPath, [path.join(REPO, 'relay.js'), ...args], { cwd: REPO, encoding: 'utf8', input });
+function relayJs(args, input, actor) {
+  const env = actor ? Object.assign({}, process.env, { RELAY_ACTOR: actor }) : process.env;
+  return cp.spawnSync(process.execPath, [path.join(REPO, 'relay.js'), ...args], { cwd: REPO, encoding: 'utf8', input, env });
+}
+
+/* ---------- the cork board (T40) ----------
+   NOTICES.md holds one flyer per line, newest first. A flyer is the UTC date and time, the author's seat, the word
+   PINNED when the Owner pinned it, then the text. Anything that does not parse is kept but never shown. */
+function flyerLine(f) {
+  return [f.time, f.seat, f.pinned ? 'PINNED' : '', f.text].filter(x => x !== '').join('\t');
+}
+function notices(now = Date.now()) {
+  let t = ''; try { t = fs.readFileSync(path.join(REPO, NOTICES), 'utf8'); } catch (e) { return { flyers: [], warnings: [] }; }
+  const flyers = [], warnings = [];
+  for (const line of t.replace(/\r\n/g, '\n').split('\n')) {
+    if (!line.trim() || /^#/.test(line)) continue;
+    const [time, seat, third, ...rest] = line.split('\t');
+    const pinned = third === 'PINNED', text = (pinned ? rest : [third, ...rest]).join('\t');
+    const at = Date.parse(time || '');
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(time || '') || !Number.isFinite(at) || !AGENTS.includes(seat) || !text.trim() || text.length > 200) {
+      warnings.push('A line on the cork board could not be read: ' + line.slice(0, 40));
+      continue;
+    }
+    flyers.push({ time, seat, pinned, text, age: now - at, hidden: !pinned && now - at > FLYER_MS });
+  }
+  return { flyers, warnings };
+}
+function checkFlyer(text) {
+  const s = String(text == null ? '' : text).replace(/[\r\n\t]+/g, ' ').trim();
+  if (!s) return { why: 'A flyer needs some words.' };
+  if (s.length > 200) return { why: 'A flyer is at most 200 characters; that one is ' + s.length + '.' };
+  return { text: s };
 }
 
 /* ---------- state (private) ---------- */
@@ -375,7 +407,7 @@ function sync() {
 }
 /* The queue should hold only the tools, the ledger, the board and message files. Anything else was added outside relay.js. */
 function treeCheck() {
-  const ok = f => /^(\.gitattributes|README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|TASKS\.md|ROSTER\.md|relay-test\.cjs|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
+  const ok = f => /^(\.gitattributes|README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|NOTICES\.md|TASKS\.md|ROSTER\.md|relay-test\.cjs|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
   const posted = new Set(ledger().filter(r => r.event === 'posted').map(r => 'inbox/' + r.to + '/' + r.id + '.txt'));
   const files = git(['ls-files', '-z']).split('\0').filter(Boolean);
   const stray = files.filter(f => !ok(f));
@@ -389,17 +421,17 @@ function treeCheck() {
 
 /* Publish: run relay.js on top of the current remote, commit, push, verify with ls-remote.
    If someone pushed in between, start again from the new remote once (never rebase, never force). */
-function publish(argv, input, msg) {
+function publish(argv, input, msg, actor) {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!sync()) return { ok: false, why: 'sync failed' };
     git(['reset', '-q', '--hard', 'origin/' + BRANCH]); git(['clean', '-qfdx']);   // start from exactly the remote: no leftovers can ride along (SENTINEL-R36-F1)
-    const r = relayJs(argv, input);
+    const r = relayJs(argv, input, actor);
     if (r.status !== 0) { git(['checkout', '-q', '--', '.'], { ok: true }); git(['clean', '-qfd', 'inbox'], { ok: true }); return { ok: false, why: (r.stdout + r.stderr).trim() }; }
     git(['add', '-A']);
     const staged = git(['diff', '--cached', '--name-only', '-z']).split('\0').filter(Boolean);
     if (!staged.length) { carryBanners(); return { ok: true, out: r.stdout.trim() + ' (nothing new to record)', head: git(['rev-parse', 'HEAD']).trim() }; }   // e.g. already delivered
     const wrote = new Set([...r.stdout.matchAll(/-> (inbox\/\S+\.txt)/g)].map(m => m[1]));   // SENTINEL-R38-F2: one rule, taken from relay.js itself
-    const okFile = f => f === 'LEDGER.tsv' || f === 'BOARD.md' || wrote.has(f) || wrote.has(f.replace(/\.as-pasted\.txt$/, '.txt'));
+    const okFile = f => f === 'LEDGER.tsv' || f === 'BOARD.md' || f === NOTICES || wrote.has(f) || wrote.has(f.replace(/\.as-pasted\.txt$/, '.txt'));
     const stray = staged.filter(f => !okFile(f));
     const added = git(['diff', '--cached', '-U0', '--no-color']).split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++')).join('\n');
     if (stray.length || SECRET.some(re => re.test(added))) {   // staged-inventory gate before any push (SENTINEL-R32-F3, R36-F1)
@@ -497,6 +529,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET') {
       if (p === '/api/board') return send(res, 200, board());
+      if (p === '/api/notices') { const n = notices(); return send(res, 200, { flyers: n.flyers.filter(f => !f.hidden), hidden: n.flyers.filter(f => f.hidden).length, warnings: n.warnings }); }
       if (p === '/api/history') { const after = q('after'); return send(res, 200, { rows: ledger().filter(r => !after || r.time > after).reverse().slice(0,q('limit')==='80'?80:undefined).map(r => Object.assign({}, r, { time: r.time.slice(11, 19), date: r.time.slice(0, 10) })), messages: {} }); }
       if (p === '/api/agents') {
         const last = {}; for (const r of ledger()) { if (r.from) last[r.from] = r.time; if (r.to && r.to !== '-') last[r.to] = r.time; }
@@ -536,6 +569,26 @@ const server = http.createServer(async (req, res) => {
         return receipt ? send(res,200,receipt) : send(res,404,{error:'Message no longer waiting. Refresh the board.'});
       }
       if (p === '/api/quit') { send(res, 200, { ok: true }); log('closing: a newer copy of the console is starting'); return setTimeout(() => process.exit(0), 200); }
+      if (p === '/api/notice') {   // the cork board: post a flyer, or pin / unpin one (Owner only)
+        const pin = body.pin === true || body.pin === false;
+        if (pin) {
+          if (body.as !== 'owner') return send(res, 403, { ok: false, error: 'Only the Owner pins a flyer.' });
+          const f = notices().flyers.find(x => x.time === body.time && x.text === body.text);
+          if (!f) return send(res, 404, { ok: false, error: 'No such flyer on the board. Refresh and try again.' });
+          const r = await serial(() => publish(['notice', f.text, '--at', f.time, body.pin ? '--pin' : '--unpin'], undefined, `relay: flyer ${body.pin ? 'pinned' : 'unpinned'} on the cork board (owner)`, 'owner'));
+          if (!r.ok) return send(res, 400, { ok: false, error: r.why });
+          log('notice', body.pin ? 'pinned' : 'unpinned', f.time);
+          return send(res, 200, { ok: true, pinned: body.pin, result: r.out, commit: r.head });
+        }
+        const as = String(body.as || 'owner');
+        if (!AGENTS.concat('owner').includes(as)) return send(res, 400, { ok: false, error: 'No such seat: ' + as });
+        const chk = checkFlyer(body.text);
+        if (chk.why) return send(res, 400, { ok: false, error: chk.why });
+        const r = await serial(() => publish(['notice', chk.text], undefined, `relay: flyer from ${as} on the cork board`, as));
+        if (!r.ok) return send(res, 400, { ok: false, error: r.why });
+        log('notice', as, chk.text.slice(0, 40));
+        return send(res, 200, { ok: true, result: r.out, commit: r.head, as });
+      }
       if ((m = /^\/api\/banner\/([a-z0-9]+)\/ack$/.exec(p))) {
         const b = S.banners.find(x => x.id === m[1]);
         if (!b) return send(res, 404, { error: 'no such banner' });
