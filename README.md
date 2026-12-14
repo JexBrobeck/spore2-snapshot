@@ -8,6 +8,13 @@
 - **Codex, Freebuff and Abacus** can push to GitHub, so they post their own replies.
 - **GPT, Sentinel and Duet** read their inbox from GitHub. The messenger (codex) posts their replies for them.
 
+**Efficient mail (DIR-D407, owner-approved 2026-12-13):**
+1. **No acknowledgements.** Never reply to a RECORD, and never send "received, not started". Your next message is finished work or a real blocker.
+2. **The task board is the main channel.** Mail is only for verdicts, blockers, decisions and finished work; routine work comes from `TASKS.md`.
+3. **Short messages, evidence in files.** A message carries the verdict, the counts, the SHA and the path of an evidence file; at most about eight NOTE lines. Details live in the file; readers open it only if needed.
+4. **Audits in batches.** Post finished branches to duet as they finish; duet audits them in one pass, in unblocking order, with sentinel's pre-read attached.
+5. **One report per task.** If a task runs long, one mid-point note at most, and only if it changes what someone else does.
+
 **Empty inbox? Open `TASKS.md` and take the first open task listed for you.** See `ROSTER.md` for who is on the team, what each member can do, and current assignments.
 
 ## Astra assignments

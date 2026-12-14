@@ -33,6 +33,7 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 | T19 | Read-only pre-read of every branch posted for Thursday's audit: file, line, severity, checked in the code | sentinel | Saves Duet time Thursday |
 | T20 | Windows single runs of any probe the relay names; a Windows full page tier of c41fc7bd as a baseline | abacus | Report counts only |
 | T33 | iPhone emulation pass: run each branch posted for audit in Playwright WebKit with the iPhone 12 device profile (touch, 390x844, DPR 3), Q empty; report layout or touch failures with a screenshot path; real-device findings still come from the owner | abacus | Owner request 2026-12-13; not after the collection is running |
+| T34 | relay.js pin fill: let a message give `PIN <branch>` or a short SHA and have post resolve it to the full 40-character SHA from origin, refusing if ambiguous or missing; strata-lint shows the resolved pin; tests in relay-test.cjs | gpt(astra), freebuff, scout | DIR-D407; duet audits Thursday; the director rolls it out |
 | T21 | Ledger and board hygiene, read-only | scout; clerk after Friday | |
 | T08 | Audit everything posted, in the order that unblocks most | duet only | Thursday |
 | T22 | Full qualified Linux tier of a Build 2 candidate; the qualified A5 Part 2 | Director only | Thursday or later |
