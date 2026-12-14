@@ -37,3 +37,22 @@ for(const z of cut.zones)G.release(cut,z,2,z.tissue[2]);
 assert(surface(cut).userData.triangles<focus.triangles);
 assert(surface(cut).boundingSphere.radius!==surface(before).boundingSphere.radius);
 console.log('PASS deterministic read-only geometry, fusion, ablation, missing and empty zones',stats);
+
+const {planDetail}=await import('../../life/body.mjs');
+const heavy=G.compile({seed:{field:1,mix:[1,0,0,0,1,0,0,1]},
+  rules:Array.from({length:18},(_,i)=>({depth:0,age:[0,0],field:[0,255],spacing:1,
+    pattern:['radial',8,0],effect:['bud',[4*(i+1),0,0],1,[1,0,1,0,0,0,0,0]]}))});
+const dense=G.create(heavy,2,1000,10000*G.Q,G.Q);
+G.step(dense,heavy,1);
+assert.equal(dense.zones.length,121);
+const crowd=Array(16).fill(dense);
+const phone=planDetail(crowd,true,68000);
+assert.equal(phone.tiers.length,16);
+// The first probe expected focus at 68k, but even with every neighbor at far
+// the focused mesh requires 72,648 triangles including neighbors.
+assert.equal(phone.tiers[0],'near');
+assert.equal(planDetail(crowd,true,75000).tiers[0],'focus');
+assert(phone.triangles<=68000);
+assert.throws(()=>planDetail(crowd,true,500),/insufficient/);
+assert.throws(()=>planDetail([...crowd,dense],true,90000),/visible pool/);
+console.log('PASS dense crowd with 22000 triangles reserved for other passes',phone.triangles);

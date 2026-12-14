@@ -98,3 +98,31 @@ export function surface(snapshot,detail='focus'){
   g.userData={zones:cells.size,edges:edges.length,triangles,bytes:3*xyz.byteLength+index.byteLength};
   return g;
 }
+
+// Input ordered by visual priority. Reserve terrain and other passes before calling.
+// Upper bounds include all sites, even depleted ones, and count links before deduplication.
+export function planDetail(bodies,phone,available){
+  const max=phone?16:40,near=phone?3:7;
+  if(bodies.length>max)throw RangeError('visible pool exceeded');
+  const cap=Math.min(available,phone?90000:240000);
+  if(!Number.isSafeInteger(cap)||cap<0)throw RangeError('invalid triangle budget');
+  const ranks=Object.keys(levels);
+  const bounds=bodies.map(({zones})=>{
+    const edges=zones.reduce((n,z)=>n+Number(z.parent!==null)+z.links.length,0);
+    const coated=zones.filter(z=>z.tissue[2]>0).length;
+    return ranks.map(name=>{
+      const [s,b,h]=levels[name];
+      return (zones.length+edges)*2*s*(b-1)+coated*3*h;
+    });
+  });
+  const selected=bodies.map((_,i)=>i===0?0:i<=near?1:2);
+  let triangles=selected.reduce((n,k,i)=>n+bounds[i][k],0);
+  for(let i=selected.length-1;i>=0&&triangles>cap;i--){
+    while(triangles>cap&&selected[i]<2){
+      const k=selected[i]++;
+      triangles-=bounds[i][k]-bounds[i][k+1];
+    }
+  }
+  if(triangles>cap)throw RangeError('insufficient geometry budget');
+  return {tiers:selected.map(k=>ranks[k]),triangles};
+}

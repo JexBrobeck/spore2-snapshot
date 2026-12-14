@@ -22,7 +22,7 @@ const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','l
       });
       await page.goto('http://localhost/'+files[0]+(profile?'?profile':''));
       if(profile){
-        const result=await page.evaluate(()=>window.profile(120));
+        const result=await page.evaluate(crowd=>window.profile(120,crowd),process.argv[3]==='--crowd');
         assert.deepEqual(errors,[]);
         console.log(JSON.stringify(result));
         break;

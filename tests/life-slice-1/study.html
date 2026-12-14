@@ -97,7 +97,30 @@ canvas.onkeydown=e=>{
   e.preventDefault();yaw+=e.key==='ArrowLeft'?-.2:.2;draw();
 };
 // Fixed subject rotation probe. Render and report only on the test page.
-if(location.search==='?profile')window.profile=async seconds=>{
+if(location.search==='?profile')window.profile=async (seconds,crowd)=>{
+  let bytes=animal.geometry.userData.bytes;
+  const neighbors=[];
+  const build=performance.now();
+  if(crowd){
+    for(const [num,detail,distance] of [[7,'near',44],[32,'far',90]]){
+      for(let i=0;i<num;i++){
+        const a=2*Math.PI*i/num;
+        const geo=surface(specimen(LifeGrowth,32),detail);
+        bytes+=geo.userData.bytes;
+        const mesh=new T.Mesh(geo,animal.material);
+        mesh.scale.setScalar(detail==='near'?.6:.32);
+        mesh.position.set(Math.sin(a)*distance,-14*(1-mesh.scale.x),Math.cos(a)*distance);
+        mesh.rotation.y=-a;
+        neighbors.push(mesh);
+        scene.add(mesh);
+      }
+    }
+    const w=canvas.width/canvas.height;
+    Object.assign(camera,{left:-125*w,right:125*w,top:125,bottom:-125,far:700});
+    camera.updateProjectionMatrix();
+  }
+  const coldBuildMs=performance.now()-build;
+  let minCalls=Infinity,maxCalls=0;
   const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
   const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'unknown';
   const elapsed=[],submit=[],pose=[];
@@ -110,10 +133,15 @@ if(location.search==='?profile')window.profile=async seconds=>{
     last=now;
     const t=performance.now();
     yaw=(now-start)*.0007;
-    camera.position.set(Math.sin(yaw)*90*Math.cos(pitch),90*Math.sin(pitch),Math.cos(yaw)*90*Math.cos(pitch));
+    if(crowd){
+      camera.position.set(185*Math.sin(yaw),235,185*Math.cos(yaw));
+      for(const m of neighbors)m.rotation.y+=.003;
+    }else camera.position.set(Math.sin(yaw)*90*Math.cos(pitch),90*Math.sin(pitch),Math.cos(yaw)*90*Math.cos(pitch));
     camera.lookAt(0,0,0);
     const drawn=performance.now();
     renderer.render(scene,camera);
+    minCalls=Math.min(minCalls,renderer.info.render.calls);
+    maxCalls=Math.max(maxCalls,renderer.info.render.calls);
     pose.push(drawn-t);submit.push(performance.now()-drawn);
   }while(last-start<seconds*1000);
   function stats(samples){
@@ -121,7 +149,7 @@ if(location.search==='?profile')window.profile=async seconds=>{
     const q=p=>a[Math.ceil(n*p)-1];
     return {n,p50:q(.5),p95:q(.95),p99:q(.99),max:q(1)};
   }
-  return {gpu,agent:navigator.userAgent,ms:last-start,frames:stats(elapsed),pose:stats(pose),
+  return {gpu,crowd,minCalls,maxCalls,coldBuildMs,geometryBytes:bytes,agent:navigator.userAgent,ms:last-start,frames:stats(elapsed),pose:stats(pose),
     submit:stats(submit),over33:elapsed.filter(x=>x>1000/30).length,
     pixels:canvas.width*canvas.height,calls:renderer.info.render.calls,
     triangles:renderer.info.render.triangles,resident:renderer.info.memory.geometries};
