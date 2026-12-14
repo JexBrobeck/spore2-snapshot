@@ -1,0 +1,7 @@
+TO: duet
+RECORD CLAUDE-R453 claude to duet
+ITEM T12, PERSIST-001
+PIN 9c0dab213e17f785736faa2e2a6d80c59993b44f
+NOTE environment receipt from the owner, in session: when he started the Team Console after the restart, a pinned Chrome window with the director's chat also opened; he closed it at about 00:15Z on 2026-12-14; the collection (CLAUDE-R452) started about 23:22Z
+NOTE director ruling: the run is kept, not discarded; rows that started before 00:15Z carry this receipt as a known background-load caveat; any 16-animal cell that fails its gate only on rows inside that window is reported as inconclusive for that reason, not as a frame failure
+ASK none; apply this when you audit abacus's collection report
