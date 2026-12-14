@@ -21,6 +21,29 @@ export function siteAtFace(geometry,face){
   return source?.spans.find(s=>face<s.end)?.paths.slice()??null;
 }
 
+// Attribute an explicit connection to the endpoint on its side of the
+// midpoint. Retain both paths for exact joined-face inspection.
+export function branchSites(g,shape){
+  const source=provenance.get(g);
+  if(!source||source.key!==shape.key)throw RangeError('stale surface');
+  const ids=new Map(shape.zones.map((z,i)=>[z.path,i]));
+  const tag=new Uint8Array(g.attributes.position.count);
+  const p=g.attributes.position.array,index=g.index.array;
+  let start=0;
+  for(const {end,paths} of source.spans){
+    const a=ids.get(paths[0]),b=ids.get(paths[1]);
+    const [x,y,z]=shape.zones[a].pos;
+    const [u,v,w]=b===undefined?[x,y,z]:shape.zones[b].pos;
+    for(let j=start;j<end*3;j++){
+      const i=index[j],k=i*3;
+      const side=(p[k]-.5*(u+x))*(u-x)+(p[k+1]-.5*(v+y))*(v-y)+(p[k+2]-.5*(w+z))*(w-z);
+      tag[i]=side>0?b:a;
+    }
+    start=end*3;
+  }
+  return tag;
+}
+
 // Templates contain angular samples only, never a body. Avoid a Vector3, Color
 // and several trig calls per vertex on first presentation.
 const patterns={};

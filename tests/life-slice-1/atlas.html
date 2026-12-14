@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f1">
+<title>Growth atlas · Second Spore</title>
+<style>
+:root{
+  --paper:#faf9f2;--ink:#173c35;--muted:#526b63;--pine:#155949;--deep:#123d35;
+  --line:#dce2d7;--action:#d65f42;--tint:#e4efe4;--sand:#f0eee1;--warn:#a34830;
+  --side:clamp(365px,29vw,438px);--serif:Georgia,"Times New Roman",serif;
+  font:15px/1.48 "Segoe UI",system-ui,sans-serif;font-synthesis:none;color:var(--ink);
+  background:var(--paper);color-scheme:light;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}body{min-width:300px}
+button,select,input{font:inherit;color:inherit;accent-color:var(--pine)}
+button,select{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:0;background:none;padding:0;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.22;font-size:14px;font-weight:600;border-radius:12px;transition:background .15s,color .15s}
+button:not(:disabled):hover{background:#deebe1}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #db653a;outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;height:80px;padding:0 30px;border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:13px}
+.seal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#164d40;color:#f5f5d9}
+.seal svg{width:30px;height:30px;stroke-width:1.4}
+.micro{font-size:10px;line-height:1.28;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1.72px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.038em;line-height:1.12}
+h1{font-size:28px;margin-top:1px}
+h2{font-size:38px}
+h3{font-size:23px}
+.pills{display:flex;gap:4px;padding:4px;background:#e9ece2;border-radius:99px;width:max-content}
+.pills button{padding:0 17px;border-radius:99px;min-height:37px;color:#446359}
+.pills [aria-pressed="true"],.pills [aria-pressed="true"]:not(:disabled):hover,button.main,button.main:not(:disabled):hover{background:var(--pine);color:white}
+button.main:not(:disabled):hover{background:var(--deep)}
+#help{justify-self:end;padding:0 12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--side);height:calc(100dvh - 80px);min-height:486px}
+.viewer{min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+figure{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 66%,#f6edcf 15%,#d4ddba 60%,#98d5cc 100%)}
+#view,#links,.veil{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view{touch-action:none;cursor:grab;outline-offset:-4px}
+#view:active{cursor:grabbing}
+.veil,#links{pointer-events:none}
+.veil{background:linear-gradient(180deg,#e3f4ed66,transparent 24%,transparent 77%,#18423510)}
+.floating{position:absolute;display:flex;align-items:center;gap:9px}
+#founders{top:21px;left:24px;background:#fffff4ed;box-shadow:0 3px 15px #3f5c5015}
+#founders button{padding:0 14px;font-size:13px}
+.swatch{border-radius:50%;width:10px;height:10px;background:var(--color);box-shadow:0 0 0 1px #00000014}
+#founders button[aria-pressed=true] .swatch{box-shadow:0 0 0 1px #fffff4cb}
+.round{border-radius:50%;width:40px;height:40px}
+.ghost{border:1px solid #ccd8cd;padding:0 13px}
+#tools{top:21px;right:23px}
+#tools button,#zoom{background:#fffff4ed;box-shadow:0 3px 15px #3f5c5018}
+#tools button[aria-pressed=true]{background:#174e44;color:#fff}
+#tools button:hover{background:#eef9ea}
+#tools button[aria-pressed=true]:hover{background:#12362e}
+#trace{border-radius:22px;padding:0 15px}
+#zoom{right:23px;bottom:22px;border-radius:23px;gap:0}
+#zoom i{height:15px;border-left:1px solid var(--line)}
+#tip{left:24px;bottom:24px;line-height:1.3;font-size:12px;font-weight:600;color:#22453e;border-radius:24px;background:#fffff0cf;padding:9px 14px}
+#tip svg{width:16px;height:16px}
+#quality{position:absolute;right:24px;bottom:74px;max-width:190px;background:#fef8e5f2;color:#645036;border-radius:10px;padding:8px 12px;font-size:12px}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:13px 19px;border-radius:14px;text-align:center;background:var(--paper);box-shadow:0 5px 24px #23483d1f;color:var(--ink);max-width:90%;width:max-content;font-size:14px}
+#busy{position:absolute;top:0;left:0;width:100%;height:3px;background:#21624a;transform-origin:left;animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scaleX(.08)}55%{transform:scaleX(.76)}}
+footer{min-height:107px;padding:22px clamp(22px,3.2vw,54px);display:flex;gap:24px;align-items:center;border-top:1px solid var(--line)}
+#play{width:52px;height:52px;flex:none;border-radius:50%}
+#play svg{width:22px;height:22px;fill:currentColor}
+.rail{flex:1;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row.start{justify-content:flex-start}
+#clock{font-weight:600;line-height:1.28;font-variant-numeric:tabular-nums}
+#clock b{font-size:19px}#clock span{color:var(--muted);font-weight:400}
+input[type=range]{display:block;width:100%;padding:0;margin:4px 0 0;cursor:pointer;height:26px;background:transparent}
+#counts{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+#compare{width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px}
+#compare strong{display:block;font-size:17px;margin-top:2px}
+.sheet{overflow:auto;scrollbar-width:thin;border-left:1px solid var(--line);padding:clamp(22px,2.25vw,36px);background:var(--paper);scrollbar-color:#cbdacb transparent}
+.sheet p{color:var(--muted);font-size:14px}
+.sheet .micro{color:var(--pine)}
+.heading{margin-top:7px}
+.changer{display:flex;gap:7px}
+.changer button{border:1px solid #cedbcf}
+.sub{margin:9px 0 0;max-width:42ch}
+.rule{margin-top:19px;background:var(--tint);padding:16px 17px;border-radius:16px}
+.rule p{color:#34584d;margin:7px 0 11px;font-size:13px}
+.rule b{font-size:16px}
+.count-badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#fffff2b8;color:var(--pine)}
+#peers{display:flex;gap:6px;flex-wrap:wrap}
+#peers button,.knob{min-height:32px;min-width:36px;background:#ffffffb8;font-size:12px;border-radius:9px;padding:0 11px;border:1px solid #c5d8ca}
+#peers .here{background:var(--pine);color:white;border-color:var(--pine)}
+.block{margin-top:21px}
+.block + .block{border-top:1px solid var(--line);padding-top:18px}
+.minor{font-size:12px;color:var(--muted)}
+.bar{display:flex;overflow:hidden;border-radius:5px;height:10px;gap:2px;margin:14px 0 10px}
+.bar i{background:var(--color);border-radius:2px}
+#tissues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+.tissue{display:flex;gap:8px;align-items:center;font-size:13px;text-transform:capitalize;color:var(--muted)}
+.tissue b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink)}
+#actions{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin:13px 0}
+#actions button{font-size:13px;min-height:47px;padding:5px 10px;border:1px solid #c2d1c6}
+#actions button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pine);background:var(--tint);color:var(--pine)}
+#actions #cut[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--warn);background:#f8ece0;color:#873821}
+#explain{font-size:13px;line-height:1.5}
+#restore,#restart{color:var(--pine);font-size:13px;min-height:30px;gap:6px}
+#restart svg,#restore svg{width:15px;height:15px}
+#trial h2{font-size:33px}
+.field{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+label.small, .field label{font-size:12px;color:var(--muted);font-weight:600}
+.field select{display:block;margin-top:5px;border:1px solid #c6d6ca;background:#fffffaf5;padding:0 9px;width:100%;height:39px;border-radius:9px;font-size:13px;font-weight:500;color:var(--ink)}
+#next{width:100%;margin-top:14px;min-height:45px}
+#brood{display:grid;gap:5px;grid-template-columns:repeat(8,1fr);margin:13px 0 9px}
+#brood button{background:#e0edde;border:1px solid #c3d8ca;border-radius:9px;font-size:13px;position:relative;padding-bottom:6px}
+#brood button::after{content:'';position:absolute;width:5px;bottom:6px;height:5px;background:currentColor;border-radius:50%}
+#brood .dead{background:#f5e6db;color:#974228;border-color:#e9c5ae}
+#brood .dead::after{width:9px;height:2px;border-radius:0;bottom:7px}
+#brood button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+#brood + p{font-size:12px}
+#mutation{margin-top:17px}
+#mutation p{margin:7px 0}
+#result{width:100%;border-spacing:0;font-size:12px;margin:9px 0 0;border-top:1px solid #ccdbcd;font-variant-numeric:tabular-nums}
+#result th,#result td{font-weight:400;padding:2px 5px;text-align:right}
+#result th{color:#446157}
+#result th:first-child{text-align:left;padding-left:0}
+#result tr:first-child th{padding-top:6px}
+#result .active{font-weight:700;color:var(--deep)}
+#chance.failed{color:#883721;background:#fbe1ce}
+#focus-rule{margin:9px 0 0;min-height:32px;font-size:12px;gap:6px;background:#fbfff6;border:1px solid #bbd3bd;padding:0 10px;border-radius:9px}
+#focus-rule svg{width:15px;height:15px}
+#focus-rule[aria-pressed=true]{color:#f5fff5;background:#1b5043}
+#label-hover{pointer-events:none;position:absolute;padding:5px 10px;background:#123d35eb;color:#fff;border-radius:9px;font-size:12px;white-space:nowrap;box-shadow:0 3px 12px #203e3928}
+details{margin-top:14px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;font-weight:600;color:var(--pine);padding:7px 0}
+#chain button{min-height:34px;width:100%;font-size:12px;text-align:left;justify-content:flex-start;padding:0 9px}
+dialog{border:0;color:var(--ink);background:var(--paper);padding:26px 29px;max-width:min(500px,90vw);border-radius:21px;box-shadow:0 16px 50px #12362e36}
+dialog::backdrop{background:#082d2ac4}
+dialog p{margin-top:14px;color:#38564d;line-height:1.52;font-size:14px}
+dialog h2{font-size:30px}
+dialog .main{margin-top:20px;padding:0 22px}
+@media(max-height:770px) and (min-width:851px){
+  .top{height:66px}main{height:calc(100dvh - 66px)}
+  footer{padding:14px 30px;min-height:86px}.sheet{padding:19px 24px}
+  .block{margin-top:15px}.block + .block{padding-top:14px}
+  .heading{margin-top:4px}.rule{margin-top:12px;padding:12px 14px}h2{font-size:32px}
+  .sub{margin-top:5px}#actions{margin:9px 0}
+}
+@media(max-width:1050px){
+  .top{padding:0 19px}.pills button{padding:0 12px;font-size:13px}
+  #founders{left:15px}#tools,#zoom{right:15px}#tip{left:15px}
+  #founders button{padding:0 10px}#trace span{display:none}#trace{padding:0;width:40px}
+}
+@media(max-width:850px){
+  .top{padding:12px 16px;grid-template-columns:1fr auto;gap:10px;height:auto}
+  .wordmark{gap:10px}.seal{width:37px;height:37px}.seal svg{width:25px;height:25px}
+  h1{font-size:24px}.micro{font-size:9px}
+  .top .pills{grid-row:2;grid-column:1/-1;width:100%;padding:3px}
+  .top .pills button{flex:1;min-height:34px;padding:0 6px;font-size:13px}
+  main{display:block;height:auto;min-height:0}
+  .viewer{grid-template-rows:clamp(310px,min(44dvh,88vw),530px) auto}
+  #tools,#founders{top:12px}#tools{right:12px;gap:6px}
+  #founders{left:12px;padding:3px;gap:0}
+  #founders button{min-height:34px;padding:0 10px;font-size:12px;gap:6px}
+  .swatch{width:8px;height:8px}
+  #tip{left:12px;bottom:12px;padding:7px 10px;font-size:11px}
+  #zoom{bottom:12px;right:12px}
+  #quality{right:12px;bottom:60px}
+  .sheet{overflow:visible;border-left:0;border-top:1px solid var(--line);padding:22px max(20px,5vw) max(30px,env(safe-area-inset-bottom))}
+  footer{min-height:80px;padding:13px 18px;gap:15px}
+  #play{width:45px;height:45px}#clock b{font-size:16px}#clock{font-size:14px}
+  #counts{font-size:12px}#compare strong{font-size:14px}
+  #compare{gap:5px}#compare .pills{padding:3px}#compare .pills button{font-size:12px;min-height:34px;padding:0 10px}
+  h2{font-size:32px}
+  #trial h2{font-size:29px}
+  .block{margin-top:17px}.rule{margin-top:14px}
+}
+@media(max-width:374px){
+  #founders .swatch,#tip svg,#help span{display:none}
+  #founders button{padding:0 8px}#tools .round,#trace{width:36px;min-height:36px;height:36px}
+  #tip{font-size:10px}#actions{grid-template-columns:1fr}
+  #counts{font-size:11px}#compare strong{font-size:13px}
+  .sheet{padding:18px 15px}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:660px){
+  .top{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto;padding:7px 12px;height:57px}
+  .top .pills{grid-area:auto;justify-self:center;width:max-content}
+  .top .pills button{flex:none;padding:0 12px}
+  #help span,.seal,.top .micro,#trace span,.swatch,#tip{display:none}
+  main{height:calc(100dvh - 57px);min-height:300px;display:grid;grid-template-columns:1fr min(40vw,320px)}
+  .viewer{grid-template-rows:1fr auto}
+  .sheet{overflow:auto;padding:14px;border-left:1px solid var(--line)}
+  .viewer footer{padding:8px 12px;min-height:65px}
+  #founders button{font-size:11px;padding:0 8px;min-height:30px}
+  #tools,#founders{top:8px}
+  #compare .micro,#counts{display:none}
+  #help{padding:0;width:34px}
+  #zoom{bottom:8px}#zoom button{width:32px;height:34px;min-height:34px}
+  .viewer #play{width:40px;height:40px}
+}
+@media(max-width:850px) and (orientation:portrait) and (min-height:670px){
+  .viewer{position:sticky;top:0;z-index:2;background:var(--paper);box-shadow:0 4px 12px #1f483509}
+  .sheet{padding-bottom:34px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <defs>
+    <symbol id="left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.5 7M4 4v6h6"/></symbol>
+    <symbol id="site-icon" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7 15.5l3-2m4-3 2.5-3m-2.5 6.5 3 2.5"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+  <div class="wordmark"><div class="seal"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27V14c0-7 5-10 10-10 0 6-3 11-10 11M16 21C9 21 5 17 5 11c7 0 11 4 11 10m0 4c5-1 8-3 10-7"/><circle cx="26.4" cy="17" r="1.9"/><circle cx="10" cy="6" r="1"/></svg></div>
+    <div><div class="micro">Second Spore</div><h1>Growth atlas</h1></div>
+  </div>
+  <nav class="pills" aria-label="Study"><button id="development" aria-pressed="true">Development</button><button id="inheritance" aria-pressed="false">Inheritance trial</button></nav>
+  <button id="help" aria-label="How it works"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><span>How it works</span></button>
+</header>
+<main>
+<section class="viewer" aria-label="3D growth study">
+  <figure>
+    <canvas id="view" tabindex="0" aria-label="Drag or use the arrow keys to orbit. Pinch, scroll or use plus and minus to zoom. Select a site on the surface to inspect it."></canvas>
+    <div class="veil"></div>
+    <svg id="links" aria-hidden="true"></svg>
+    <div id="founders" class="pills floating" role="group" aria-label="Founder">
+      <button data-variant="0" aria-pressed="true"><i class="swatch" style="--color:#25ac97"></i>Shore</button>
+      <button data-variant="1" aria-pressed="false"><i class="swatch" style="--color:#7093e1"></i>Current</button>
+      <button data-variant="2" aria-pressed="false"><i class="swatch" style="--color:#e88056"></i>Reef</button>
+    </div>
+    <div id="tools" class="floating">
+      <button id="trace" aria-pressed="false" title="Trace growth sites" aria-label="Trace growth sites"><svg><use href="#site-icon"/></svg><span>Trace</span></button>
+      <button id="reset" class="round" title="Reset view" aria-label="Reset view"><svg><use href="#reset-icon"/></svg></button>
+    </div>
+    <div id="tip" class="floating"><svg viewBox="0 0 24 24"><path d="M7 7C4 8 2 10 2 12c0 3 5 6 11 6s9-3 9-6c0-2-2-4-5-5M9 14l4 4-4 4"/></svg><span>Drag to turn · Tap a site</span></div>
+    <div id="zoom" class="floating">
+      <button class="round" id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><i></i>
+      <button class="round" id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+    <div id="label-hover" hidden></div>
+    <div id="quality" hidden></div>
+    <div id="busy" hidden></div>
+    <div id="message" role="status">Growing the first specimen…</div>
+  </figure>
+  <footer>
+    <button class="main" id="play" aria-label="Replay growth" title="Replay growth">
+      <svg id="play-icon" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>
+      <svg id="pause-icon" viewBox="0 0 24 24" hidden><path d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg>
+    </button>
+    <div class="rail" id="timeline">
+      <div class="row">
+        <label id="clock" for="age">Step <b id="step">32</b><span> / 32</span></label>
+        <span id="counts"></span>
+      </div>
+      <input type="range" id="age" min="0" max="32" value="32" step="1" aria-label="Growth step">
+    </div>
+    <div id="compare" hidden>
+      <div><div class="micro">At growth step 32</div><strong id="which"></strong></div>
+      <div class="pills" role="group" aria-label="Compare bodies">
+        <button id="parent" aria-pressed="false">Parent</button><button id="child" aria-pressed="true">Offspring</button>
+      </div>
+    </div>
+  </footer>
+</section>
+<aside class="sheet" aria-label="Study notes">
+  <section id="anatomy" hidden>
+    <div class="micro" id="source"></div>
+    <div class="row heading">
+      <h2 id="title" aria-live="polite">Site 18</h2>
+      <div class="changer"><button class="round" id="prev-site" aria-label="Previous site"><svg><use href="#left"/></svg></button>
+        <button class="round" id="next-site" aria-label="Next site"><svg><use href="#right"/></svg></button></div>
+    </div>
+    <p class="sub" id="birth"></p>
+    <div class="rule">
+      <div class="row"><b id="rule"></b><span class="count-badge" id="copies"></span></div>
+      <p id="origin"></p>
+      <div id="peers" aria-label="Related sites"></div>
+    </div>
+    <div class="block">
+      <div class="row"><h3>Local tissue</h3><span class="minor" id="units"></span></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div id="tissues"></div>
+    </div>
+    <div class="block">
+      <div class="row"><h3>Change a site</h3><button id="restore" hidden><svg><use href="#reset-icon"/></svg>Restore</button></div>
+      <div id="actions">
+        <button id="extend" class="main" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20v-5L5 8m7 7 7-7M5 14V8h6m8 6V8h-6"/></svg><span>Vary rule</span></button>
+        <button id="cut" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l12 12M8 16 20 4"/></svg>Local cut</button>
+      </div>
+      <p id="explain" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="trial" hidden>
+    <div class="row"><div class="micro" id="trial-name"></div><button id="restart"><svg><use href="#reset-icon"/></svg>Restart</button></div>
+    <div class="row heading">
+      <h2 id="generation">Generation 1</h2>
+      <button id="back" class="round ghost" title="Previous generation" aria-label="Previous generation"><svg><use href="#left"/></svg></button>
+    </div>
+    <div class="field">
+      <label>Temperature gap<select id="gap" title="Temperature gap"></select></label>
+      <label>Random seed<select id="seed"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    </div>
+    <div class="block">
+      <div class="row"><h3 id="survived"></h3><span class="minor">Step 64</span></div>
+      <div id="brood" role="group" aria-label="Choose an offspring"></div>
+      <p>Dot for survived, dash for died. Only survivors can be parents.</p>
+    </div>
+    <div class="rule" id="mutation">
+      <div class="row"><b id="locus"></b><span id="chance" class="count-badge"></span></div>
+      <p id="delta"></p>
+      <p id="effect"></p>
+      <table id="result" aria-label="End of exposure comparison"></table>
+      <button id="focus-rule" aria-pressed="false"><svg><use href="#site-icon"/></svg><span>Show affected sites</span></button>
+    </div>
+    <button class="main" id="next" aria-label="Next generation"><span>Next generation</span><svg><use href="#right"/></svg></button>
+    <p id="stop" class="sub" aria-live="polite"></p>
+    <details id="pedigree"><summary>Trace this family</summary><div id="chain"></div></details>
+  </section>
+</aside>
+</main>
+<dialog id="notes" aria-labelledby="dialog-title">
+  <div class="row"><h2 id="dialog-title">How it works</h2><button id="close" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+  <p><b>Three authored founders.</b> Each starts as one site. Growth rules spend material and energy to add and thicken branches. A glossy spot marks dense sensory tissue. Sight isn’t tested here.</p>
+  <p><b>Development.</b> Trace the graph through the skin. Gold marks the selected site and blue marks others grown by its rule. “Vary rule” regrows the body. “Local cut” moves tissue into debris and marks the site red. Changing the step or site clears the experiment.</p>
+  <p><b>Inheritance trial.</b> Each of eight offspring copies one parent’s program with one random numerical change. The first brood shares a founder. Later parents are drawn uniformly from the previous survivors. Each newborn starts with equal fresh supplies.</p>
+  <p>After 32 growth steps, a temperature gap tests heat loss for 32 more. “Edge” is the highest whole-number gap this founder can survive. A dead offspring stays visible at its earlier growth step. Exchange tissue increases heat loss. Fibre slows it. Surviving to step 64 makes a parent eligible. Changing the exposure or seed restarts the trial. It ends at extinction or generation 12.</p>
+  <p>This separate experiment uses simulation units and never reads or changes your world or saves.</p>
+  <button class="main" id="got-it">Back to the atlas</button>
+</dialog>
+<script src="../../life-growth.js"></script>
+<script type="module" src="./atlas-ui.mjs"></script>
+</body>
+</html>
