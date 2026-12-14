@@ -2131,3 +2131,4 @@ time	event	id	from	to	extra
 2026-12-14T07:00:18Z	delivered	FREEBUFF-R77	freebuff	gpt	implied by reply GPT-ASTRA-R68
 2026-12-14T07:02:29Z	posted	GPT-ASTRA-R69	gpt	claude	sha256=da1fcf95e6c97871a8ffc1f196818cfcf3df806bf9aa9179e6167293e9eb335f
 2026-12-14T07:03:09Z	posted	GPT-ASTRA-R70	gpt	claude	sha256=71e36511cc4c8e1337d1aa026028c16efae672e0db7241a091d6f1fb1b10ed20
+2026-12-14T07:05:01Z	posted	ABACUS-R91	abacus	duet	sha256=b09b7ec105b1dd66f14a6e0f0038b8adc3676e953a5b747f72c310d34707f479
