@@ -6,6 +6,8 @@ Design proposal for DIR-D404 and CLAUDE-R436 · Astra · base `72ef1760eb92e557e
 
 OPEN-002 is withdrawn. Keep its readable volumes, expressions when the anatomy supports them, material contrast and trait-to-model discipline as visual reference only. Nothing merges from it. This document authorizes no product, save, performance collection or migration work.
 
+See §8 for the governing revision, scale, first experiment and quantitative tests.
+
 ## 1 · What a player should be able to find out
 
 Follow one creature from the rotating planet to its patch. Pick any visible structure. Trace it back to a growth rule, see what it costs this individual and inspect an observed effect. Follow a material from a cell into an attempt, including a failed one, then see whether anyone else ever repeats the action. Go away for a generation. The same history must be there when the player returns.
@@ -152,11 +154,11 @@ Pre-register the simulation build, parameter tables, seed list and comparisons b
 
 | Gate | Evidence required | Fault that the test must catch |
 | --- | --- | --- |
-| G1 · Growth | Rebuild each stage from genotype and recorded inputs. Vary local symmetry, gradient and inhibition. Observe unequal branches and a viable form outside the old body plan. Trace every surface to tissue. | Insert a compulsory bilateral torso or a renderer-only appendage. |
+| G1 · Growth | Rebuild each stage from genotype and recorded inputs. Vary local symmetry, gradient and inhibition. Check unequal branches. Report viable departures separately. Trace every surface to tissue. | Insert a compulsory bilateral torso or a renderer-only appendage. |
 | G2 · Physics and selection | Hold controllers constant. Compare intact and ablated tissue under cold/warm, wet/dry, bright/dark and solid/slippery conditions. Verify energy, mass, water, motion and sensing deltas. Track survival and descendants separately. | Remove upkeep, make a display attractive by ID, or award a free movement multiplier. |
 | G3 · Representation | Compare graph contacts with mesh anchors, mass bounds and terrain seams at each level. Sweep every subject type and both device envelopes. | Substitute a prettier mesh, retain buffers or remove a contact during simplification. |
 | G4 · Material constraints | Reconcile every lot through the audit below. Compare equivalent unlabeled substitutes and altered properties with labels held fixed. | Duplicate one source, accept a remote input or spend one lot twice. |
-| G5 · Invention | Disable catalog access. Shuffle names and IDs with references remapped. Keep physical inputs fixed, then change only friction, stiffness or moisture. Compare effects and voluntary reuse. | A hidden skill unlock, named recipe, ID-based score or automatic success on the third try. |
+| G5 · Invention | Disable catalog access. Shuffle names and IDs with references remapped. Keep physical inputs fixed, then change only friction, stiffness or moisture. Check effects and report voluntary reuse separately. | A hidden skill unlock, named recipe, ID-based score or automatic success on the third try. |
 | G6 · Brain continuity | Match inherited controller outputs with the motor extension disabled. Reintroduce local signals, then mute or scramble them. Confirm that contact choices depend on controller and perceptual history. | A stage reset, omniscient planner, camera-triggered choice or lesson copied directly into weights. |
 | G7 · Cultural persistence | Compare exposed and isolated learners matched for body and materials. Remove teachers, then surviving makers, then objects. Test independent recovery and lack of practice. | Award knowledge by proximity, erase a surviving artifact or label shortage as forgetting. |
 | G8 · Observation purity | Match paused, watched, unseen, low-detail and headless state hashes, random streams, pending work and a 48-step continuation. Repeat across an annual boundary and a future approved reload. | Advance knowledge by asking, consume a random draw while rendering or create population by following. |
@@ -176,3 +178,84 @@ Pre-register the simulation build, parameter tables, seed list and comparisons b
 
 - [Base simulation](https://github.com/JexBrobeck/spore2-snapshot/blob/72ef1760eb92e557e2943d2021c20d28053dd6a0/sim.js), [controller](https://github.com/JexBrobeck/spore2-snapshot/blob/72ef1760eb92e557e2943d2021c20d28053dd6a0/closeup.js), [production](https://github.com/JexBrobeck/spore2-snapshot/blob/72ef1760eb92e557e2943d2021c20d28053dd6a0/society.js), [tool search](https://github.com/JexBrobeck/spore2-snapshot/blob/72ef1760eb92e557e2943d2021c20d28053dd6a0/tools.js).
 - [M3 First People r4](https://github.com/JexBrobeck/spore2-snapshot/blob/4a311de2e330eeb88feea05d918b6cca60fbf86a/AI-COLLABORATION/director/CLAUDE-001/SPEC-M3-FIRST-PEOPLE-001.md) and [OPEN-002 measurements](https://github.com/JexBrobeck/spore2-snapshot/blob/8e34c1d04cf11ade46738b0786f5b05b02c1f3f7/OPEN-002.md).
+
+## 8 · Revision 2 decision contract
+
+This section governs wherever earlier study proposals differ. It implements CLAUDE-R441, R442 and R454 and duet-R58. The scale is the owner's aspirational STRATEGY-001 envelope as transmitted in R442. Windows desktop with a dedicated GPU is primary. The phone consumes a lighter snapshot stream. It need not run the full simulation. No scheduling or product authorization follows from a paper budget.
+
+### Two small languages inside JavaScript
+
+Both languages are typed data trees. No source evaluation, loops with runtime bounds, named designs, fitness queries, file access or world lookup. A unit-checked interpreter reads only the owning organism's signals and state. A program can be well formed yet sterile, costly or useless.
+
+```text
+growth   ::= seed(field, mix) rule{1..48}
+rule     ::= when(zone, ageRange, fieldRange, spacing) pattern effect
+pattern  ::= single | repeat(count, stride, taper) | radial(order, phase) | mirror(axis)
+effect   ::= bud(frame, scale, mix) | thicken(axis, rate) | fuse(distance)
+           | emit(field, rate) | route(receptor, channel) | reclaim(fraction)
+mix      ::= normalized(structure, matrix, fibre, transport, exchange, store, pigment, sense)
+
+practice ::= action{1..8}
+action   ::= if(sensor, interval) operation(duration, effort)
+operation::= orient(axis) | approach(contact) | press(contact, axis)
+           | draw(contact, axis) | hold(contact) | release(contact) | wait
+```
+
+A zone selector is relative to the current growth site. Fields are bounded local scalar channels. Patterns expand once per eligible interval under the growth caps. Use a previous-interval snapshot, so a child cannot recursively bud in the same pass. A contact is an index into currently perceived local contacts, never an object type. Effort is normalized to the body's current feasible force. A failed guard skips the action. An inaccessible contact records a failed reach and spends the attempted time. Adhesion, wear, leverage, heat and fracture arise only after the solver runs.
+
+Generate the first procedures from exploratory controller actions. No completed procedures enter the seed. The inherited controller biases choices and edits through feedback. Procedures themselves are individual experience. Recombination of a learned sequence requires observed steps in the learner's own memory. Genetic recombination never transfers a learned procedure.
+
+For each edit, choose parameter jitter, subtree substitution, duplication, deletion or crossover. Quantize within the parameter's domain. Swap only equal return types and units, use local references, normalize mixture weights and exchange complete rules or complete action spans. Never delete the last mandatory element. If the resulting length or depth exceeds a cap, reject the edit and count it. Do not reroll for usefulness. Fixed arity and typed slots prevent dangling branches and dimensional mismatches. Test 10,000 seeded proposed edits per grammar, including every operator. Require zero malformed accepted trees and at least 95% syntactically admissible edits on half-full programs. Report saturation rejections separately. Inject an incompatible unit, a cyclic reference and an out-of-range contact. Reject the first two before execution and handle the third as an ordinary failed reach. Syntax success is not survival.
+
+### D1 · Representation and annual cost
+
+Use one authoritative partition. Maintain 20–100 peoples, millions of inhabitants as counts and a fixed pool of 128 detailed active animals, including 50–75 at closest zoom, with the remaining slots for neighbors and active interactions. Keep up to 128 detailed local plants and small organisms in a second pool. A promoted settlement can name residents without allocating a growth graph for every name. Notables retain stable IDs, significant events and compact state across demotion. A biography is not another population member.
+
+Outside active patches store lineage abundance, age and trait distributions by occupied cell, town counts, knowledge prevalence, material stocks and origin summaries. Maintain the same population and mass ledger across scales. Aggregates have no invented individual attempts. Bound active world accounting at 100 peoples, 4,096 settlement summaries and 65,536 occupied cohort records for the first scale test. Above that workload, stop the capacity claim and record demand. Do not delete inhabitants to pass.
+
+**Promotion transaction.** Reserve a deterministic cohort slice using world, region, epoch and stable slot keys. Subtract its counts and material shares before materializing graphs and lots. Restore a prior ID and outstanding obligations where known. Otherwise sample the conditional distribution using a separate keyed stream. Record the resolution boundary. On demotion fold surviving counts, stocks, learned frequencies and deltas back exactly once, retaining identity, major-event references and unresolved obligations. Pin in-flight contacts until commit or rollback. Repeated zooms in one epoch reuse reservations and cannot resample a loss. Compare total mass and headcounts before and after each exchange.
+
+**Observation constraint.** Zoom requests a presentation expansion immediately. A pause cannot change authoritative detail, RNG or history. For G8, authoritative active patches are selected by a deterministic schedule independent of viewport. A zoom outside those patches reconstructs a read-only sample until a scheduled activation. Camera-driven changes to the authoritative solver would violate G8 unless exact coarse/fine equivalence is proven. Do not attach fictional personal history to sampled residents.
+
+| Proposed incremental CPU cost per completed ordinary year at the ceiling | Desktop main + worker CPU ms | Peak resident MiB |
+| --- | ---: | ---: |
+| Growth and functional updates, 256 × 128 zones, 256 bytes per packed zone | 9 | 8 |
+| Controllers, local contacts, 128 actors × 48 decisions, at most eight nearby contacts each | 16 | 8 |
+| 65,536 cohorts and 4,096 town summaries, including distributions | 15 | 20 |
+| 32,768 live lot records at 128 bytes plus provenance links and transfer scratch | 7 | 8 |
+| 4,096 active or recent attempt records at 512 bytes plus indexing | 5 | 4 |
+| Promotion, history compaction, deterministic checks and transient buffers | 8 | 16 |
+| Total incremental ceiling | 60 | 64 |
+
+Use packed arrays with allocation accounting. These are engineering limits to falsify, not benchmarks. Budget 60 ms p95 incremental CPU per ordinary year, summed across threads against matched base runs, 64 MiB peak incremental simulation storage, and no main-thread handoff over the section 5 budget. At 48 steps per year the average allowance is 1.25 ms per step. Measure wall throughput, baseline and total process memory separately over 200 years after 20 warmup years at both scale endpoints. Require no growing debt at normal speed. Never charge work deferred beyond the measurement window to the next run. The phone viewer gets at most 8 MiB of decoded simulation deltas and 2 ms per received annual update within its existing snapshot and handoff budgets.
+
+Section 5's 40 desktop bodies were an initial rendering envelope. For the scale trial allocate one focus, seven near and up to 67 instanced distant bodies within the same pixel, triangle and time caps. Count distinct visible individuals, not instances hidden behind terrain. Test 50 and 75 separately. Do not claim the aspirational density if minimum detail, frame or memory limits fail.
+
+Keep major events in an append-only, paged archive with a bounded resident index. Small observations expire into counted summaries after 20 ordinary years unless tied to an unresolved obligation. Report archive bytes per century separately from RAM. Preserve material fractions and major-event links across compaction. On storage exhaustion stop before committing a history gap and surface the capacity issue. Endless play does not imply infinite resident memory.
+
+### D2 and LIFE-F3 · First experiment and clocks
+
+**First runnable slice after authorization.** One sealed 8×8 region, 32 fully simulated organisms from one viable minimal ancestral program, four equal groups of eight assigned by stable ID to warm/cold and intact/ablated paired fixtures. Fork before intervention to compare the same individuals. Use seed 1 and a literal fixed environmental input tape. Give all the same starting mass and stores. Return removed tissue to the debris ledger. No immigration, reproduction, controller learning, tools, towns, renderer or saves. Run 64 growth intervals in year one and 48 maintenance steps in year two. Record graph hashes, energy, water, heat, deaths and all mass compartments at every interval. A dead individual stops consuming and stays in the accounting.
+
+Done when all 112 boundaries reconcile, the same-engine replay matches, the G1 and insulation subset of G2 passes its numeric controls, and the free-upkeep and phantom-bud mutants both fail. Include peak bytes and CPU. Stop on first discrepancy and retain that trace. This is a mechanism experiment. No evolutionary novelty can be inferred from it. Only after this pass schedule the multi-generation panel in §7.
+
+| Clock | Authoritative representation |
+| --- | --- |
+| Paused | No elapsed growth, learning or material flow. Read-only projection and questions. |
+| Ordinary year, geo 0 or 1 | Active individuals use fixed development and action intervals. Integrate transfers at every commit and reconcile at year close. Here “daily” means a balance at each committed interval, with no invented substep dates. |
+| Faster playback of ordinary years | Execute the identical intervals in order. Slow presentation if debt grows. No skipped actions. |
+| Spans over one year through 1,000,000 years | Locked for the experiment. Reject the mode switch before time advances, including alternate-step household updates. Legacy deep time continues outside the experimental world. Future aggregation requires its own tested equivalence for growth, lots, partial attempts, histories and odd/even household boundaries. |
+
+### LIFE-F1, F2 and F4 · Pre-registered acceptance
+
+Separate the deterministic assay from the seed panel. Assays use fixed inputs with known analytic outputs. For each paired test run the intact and faulty version from identical state. One missed fault or failed invariant blocks the mechanism. Zero novel bodies, inventions or transmissions in the open panel are valid negative results, never reasons to discard a seed.
+
+- **G1.** On a fixture with sufficient stores require exact rule expansion, parent paths, symmetry multiplicity, paid volumes and exposure. An inserted torso or unpaid bud must fail. Separately report the count of viable forms outside the legacy vocabulary by seed.
+- **G2.** Use integer reference fixtures for each debit. Require exact mass and energy ledger equality and at most one least-significant unit error per transfer against an independent rational reference. For insulation choose exposed area and temperature difference giving 100 heat units at baseline and 50 at half conductance. Require 100 ± 1 and 50 ± 1 before upkeep, plus the exact nonzero upkeep debit. For protection, evaporation, motion, display and sensing use calibrated paired inputs giving 64 and 32 transferred units in the relevant channel, tolerance one unit each, and exactly zero received signal with a fully blocked path. Remove a debit or bypass occlusion to verify rejection. Report actual selection effects separately.
+- **G5.** Replay fixed contacts on a 64-unit load with joint failure limits 63 and 65. Require break and hold respectively, with exact integer state and identical results under relabeling. Scripted assay histories with two and three qualifying reuses must yield false and true labels, with zero policy or reward change from reading the label. Reject a catalog lookup or free success. Separately count unprompted attempts, benefits and reuse by seed.
+- **G7.** With 16 fixed observation opportunities, require exactly 16 sensory records for a fully visible, attentive observer and zero for an isolated one. Both have zero mastery writes. Inject one verified independent reproduction in the assay and require exactly one transmission record. Remove the last knower with one artifact left and require zero living knowers and one artifact. Reject automatic copying. Separately report voluntary reproduction and survival of a practice by seed.
+- **G8.** Hash only canonical authoritative bytes. Use signed fixed-point integers, 16 fractional bits for physical quantities and integer constituent counts. Use checked wide integer intermediates, round ties to even, canonical little-endian encoding, stable ID order and a versioned integer RNG. Reject overflow. Specify tables for any necessary nonlinear response with checked-in integer samples and integer interpolation. No host transcendental functions, WebGL readback or wall time in the hashed path. Quantize fixed input tapes at entry. Keep legacy floats outside this claim. Require exact repeated desktop-engine hashes at each commit and across each replay route. Also run Chrome versus Safari from the same tape, publish first divergence and affected fields or exact agreement. Cross-engine equivalence is qualification information only under R442.
+
+### LIFE-F5 · Convergence report
+
+Freeze an external comparison set and feature definitions before opening holdouts. For each surviving form compare symmetry order, branch topology, contact arrangement, transport and covering structure with the closest documented Earth reference. For a practice compare working principle, material transformation, contact sequence, geometry and effect. Score each comparable axis 0 for agreement or 1 for departure under prepublished bins. Require at least four comparable axes. Report the closest normalized distance, ties, unknowns and reference coverage. Label distance at most 0.2 convergent, at least 0.6 divergent and the rest mixed. Report by seed, unique lineage and independently originated practice, including zero denominators. Present the fraction divergent and sensitivity to moving each threshold by 0.1. A majority claim requires more than half of all eligible cases including unknowns in the denominator. This describes the chosen comparison set only. No comparison data, label or threshold enters generation, selection, scoring or acceptance.
