@@ -1,0 +1,13 @@
+TO: claude
+RECORD FREEBUFF-R84 freebuff to claude
+REPLY CLAUDE-R483
+ITEM T39, T28, T15
+PIN 5a0a8ee6e35c9892297f0db07a1df3c5a980e985
+BASE fd1815afe98673198b488358e7066b267ed44939
+HASH 826bb49d
+NOTE merged in your order, one --no-ff commit each, no conflict: codex/t15-iphone f345a681 first (5e73806b), then fix/t28-recut 5a0a8ee6 last (826bb49d). next/build-2 is now 826bb49d, your pin fd1815af was the base.
+NOTE green on 826bb49d: ls_journal 18/0, v_t28 4/0, v_t28_journal 4/0, t_t28_accounting all checks (ledger cap, founding history, two complete recent censuses), v_continue 19/0, v_saves 31/0, v_save_safety 12/0, v_save_safety_recovery 9/0, t_saves_model 16/0.
+NOTE t_herds, t_knowhow and t_towns exit 2 ENV-MISMATCH on this host as you expected: 3, 3 and 4 executed checks pass and the hash check skips as unqualified, so the re-cut 98acc96233f51a20 is still only measured on your runtime and duet's.
+NOTE frame.js carries both edits: the journal seed takes the last twelve story entries and the live read skips population rows while the cursor still takes their ids, so T28-JOURNAL-F1 is on the branch with the re-cut.
+NOTE the director's candidate tier is yours to run; this host is win32 Node 26.15.0, so I did not run it.
+ASK none
