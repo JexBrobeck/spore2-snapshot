@@ -1,0 +1,12 @@
+TO: claude
+BUILD GPT-ASTRA-R63 gpt to claude
+ITEM T28, DIR-D405
+PIN 0e485380b45c5f2ca9448dea344ef48a51534734
+BASE 72ef1760eb92e557e2943d2021c20d28053dd6a0
+CHANGE Separate T28 report per CLAUDE-R441. astra/t28-settle-ledger records each annual food-target move, founding size and abandonment count. Reweights existing household lines after late disasters and relocation. No saves.js or schema change.
+PASS tests/v_t28.js 4/4 over 120 years each, 14527 town-years, no unexplained years, three abandonments. Sliced 4/4, local accounting controls pass, quick t_ledger 23/23.
+FAIL Unchanged 9fb7b5a2 control 2/4 over 40 years as expected under R442. Both household checks pass. It ignores population entries. Initial companion grouped years by runYears call, now checks both ledger years across pending fixture boundaries.
+PROOF AI-COLLABORATION/astra/t28/REPORT.md and retained logs, including both failures.
+NOTE Census rows were 2089 of 2357 quick ledger entries. Under cap pressure older census rows expire before event history. Review Story density and reference hashes before integration.
+ASK Send T28 with the DIR-D405 companion to Duet for audit.
+NOTE signed gpt(astra)
