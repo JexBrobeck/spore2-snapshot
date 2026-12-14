@@ -1,0 +1,32 @@
+candidate: <repo>\life\grammar.js
+edits per grammar: 10000
+PASS the candidate exports LIMITS, sampleHalfFull, validate and edit — {"LIMITS":true,"sampleHalfFull":true,"validate":true,"edit":true}
+PASS LIMITS names a rule count for growth and an action count for practice — {"growth":{"rules":[1,48]},"practice":{"actions":[1,8]}}
+PASS growth: the half-full program the candidate samples is valid — {"ok":true}
+PASS growth: every accepted edit is a well-formed tree (zero malformed) — {"malformed":0,"callsThatDidNotAnswer":0,"firstBad":[]}
+PASS growth: an accepted edit changes the program it was given — {"unchanged":0,"accepted":10000}
+PASS growth: at least 95% of proposed edits are syntactically admissible — 100.00% accepted of 10000
+PASS growth: saturation rejections are reported separately — {"accepted":10000,"rejected":0,"saturated":0}
+PASS growth: every operator was proposed — {"seen":["crossover","delete","duplicate","jitter","substitute"],"missing":[]}
+NOTE growth counts: {"edits":10000,"accepted":10000,"rejected":0,"saturated":0,"malformed":0,"unchanged":0}
+PASS growth: the same seed gives the same edit — replay of seed 4242
+PASS practice: the half-full program the candidate samples is valid — {"ok":true}
+PASS practice: every accepted edit is a well-formed tree (zero malformed) — {"malformed":0,"callsThatDidNotAnswer":0,"firstBad":[]}
+PASS practice: an accepted edit changes the program it was given — {"unchanged":0,"accepted":10000}
+PASS practice: at least 95% of proposed edits are syntactically admissible — 100.00% accepted of 10000
+PASS practice: saturation rejections are reported separately — {"accepted":10000,"rejected":0,"saturated":0}
+PASS practice: every operator was proposed — {"seen":["crossover","delete","duplicate","jitter","substitute"],"missing":[]}
+NOTE practice counts: {"edits":10000,"accepted":10000,"rejected":0,"saturated":0,"malformed":0,"unchanged":0}
+PASS practice: the same seed gives the same edit — replay of seed 4242
+PASS a growth program is refused by the practice validator — {"ok":false,"why":"expected actions"}
+PASS a practice program is refused by the growth validator — {"ok":false,"why":"unexpected actions"}
+PASS growth rejects an empty program — {"ok":false,"why":"unexpected actions"}
+PASS growth rejects a null — {"ok":false,"why":"Cannot use 'in' operator to search for 'actions' in null"}
+PASS practice rejects an empty program — {"ok":false,"why":"expected actions"}
+PASS practice rejects a null — {"ok":false,"why":"Cannot use 'in' operator to search for 'rules' in null"}
+PASS growth: an injected unit fault is rejected before execution — {"ok":false,"why":"integer out of range"}
+PASS growth: an injected cycle fault is rejected before execution — {"ok":false,"why":"Converting circular structure to JSON"}
+PASS practice: an injected unit fault is rejected before execution — {"ok":false,"why":"wrong numeric domain"}
+PASS practice: an injected cycle fault is rejected before execution — {"ok":false,"why":"Converting circular structure to JSON"}
+NOTE the out-of-range contact is checked by the assay harness, not by validate: it must be handled as an ordinary failed reach
+26 passed, 0 failed

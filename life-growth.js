@@ -65,7 +65,7 @@
   }
   function compile(source) {
     validate(source);
-    // Copy only the typed grammar. Reject cycles and extra executable data.
+    // Copy validated data so later edits cannot alter a running program.
     const g=JSON.parse(JSON.stringify(source));
     function freeze(o) {
       if(o && typeof o==='object') { Object.values(o).forEach(freeze); Object.freeze(o); }
@@ -82,7 +82,7 @@
     [[65536,0],[40861,51238],[-14583,63893],[-59046,28435],[-59046,-28435],[-14583,-63893],[40861,-51238]],
     [[65536,0],[46341,46341],[0,65536],[-46341,46341],[-65536,0],[-46341,-46341],[0,-65536],[46341,-46341]]];
   function pattern(p,frame) {
-    const [kind,n,stride,taper]=p;
+    const [kind,n,stride]=p;
     if(kind==='mirror') return [frame,frame.map((v,i)=>i===n?-v:v)];
     if(kind==='repeat') return Array.from({length:n},(_,i)=>[frame[0],frame[1],frame[2]+i*stride]);
     if(kind==='radial') return circle[n].map(([c,s])=>{
@@ -135,11 +135,14 @@
         if(bud && positions.some((pos,i)=>occupied.some(o=>dist2(o,pos)<gap) ||
           positions.slice(0,i).some(o=>dist2(o,pos)<gap))) continue;
         const units=bud?m:z.tissue.map(x=>Number(x>0));
-        const weights=copies.map((_,i)=>r.pattern[0]==='repeat'?Math.max(1,div(256*(copies.length-i)+r.pattern[3]*i,256)):1);
+        // Linear Q8 taper to a fraction of the first copy, rounded to mass quanta.
+        // The group still commits atomically under scarcity.
+        const weights=copies.map((_,i)=>r.pattern[0]==='repeat' && copies.length>1
+          ? Math.max(1,div(v*(256*(copies.length-1-i)+r.pattern[3]*i),256*(copies.length-1))) : 1);
         const group=units.map(x=>x*sum(weights));
         if(!sum(group)) continue;
         if(bud) { slots-=copies.length; occupied.push(...positions); }
-        plans.push({z,index,bud,positions,weights,units,group,axis:a,want:v,cost:dot(group,build),mass:sum(group)});
+        plans.push({z,index,bud,positions,weights,units,group,axis:a,want:r.pattern[0]==='repeat' && copies.length>1?1:v,cost:dot(group,build),mass:sum(group)});
       } else if(op==='emit') {
         changes.push(()=>{z.fields[a]=Math.min(255,Math.max(0,z.fields[a]+v));});
       } else if(op==='route' && z.tissue[7]) {
@@ -177,7 +180,7 @@
         b.zones.push(zone(p.z,pos,path,p.units.map(n=>n*p.count*p.weights[i]),p.z.fields[1]));
       });
       else {
-        p.z.axes[p.axis]+=p.count;
+        p.z.axes[p.axis]+=p.count*sum(p.weights);
         paid.forEach((n,i)=>p.z.tissue[i]+=n);
       }
     }

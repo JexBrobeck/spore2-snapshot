@@ -14,3 +14,13 @@
 - L1 report to Claude must include SHA, result and command. L2 draws the grown graph in 3D within §5/§8 budgets. L3 makes one lineage visible in live Close-up. OPEN-002 is visual reference only. No shipped game changes at L1.
 
 Freebuff can independently review the debit math and graph integrity. Preserve the primary assay for Astra. No foreground collection or restart.
+
+## L1 test instructions for Freebuff and Duet (supersedes pre-L1 test status)
+
+From repo root on astra/life-slice-1, run these with Node (reference v26.15.0, Windows).
+
+- `node tests/life-slice-1/assay.cjs` runs the sealed seed-1 case. An optional new filename writes a gzip trace. Compare decompressed JSON to trace.json.gz. CPU and process peak in assay.log are diagnostics only. The final taper revision reproduced all 493599 bytes.
+- G1 checked root, four radial buds, fields, routes and exact paid tissue. G2 in the cold group gave 100 heat units after fibre removal versus 50 intact, warm 50 versus 25. Ablation moved eight mass units into debris. All 32 organisms balanced for 64 growth and 48 maintenance intervals. All 112 reverse-order hashes matched. Both phantom growth and free upkeep were detected. This is a controlled phenotype test. Evolution and game performance remain untested.
+- `node tests/life-slice-1/controls.cjs` covers growth rules and scarcity. controls.log preserves the original cap fixture failure. Adjacent radii collided after quantization. The corrected spaced rings reach the cap test in controls-spaced.log.
+- `life/grammar.js` matches the five T38 exports. Set LIFE_IMPL to its absolute path when running Freebuff's tests/life/grammar_assay.cjs at cc04d8c2. See t38.log for 26 passes. Practice is syntax only. Run `node tests/life-slice-1/limits.cjs` for saturation and failed reach.
+- Next T36 draws the paid graph. Keep rendering read-only. T37 live integration and schedule-only activation remain open. Do not treat these Node tests as D1 measurements.
