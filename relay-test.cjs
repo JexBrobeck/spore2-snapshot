@@ -82,6 +82,44 @@ try {
   assert.deepEqual(read('LEDGER.tsv'), deliveredLedger);
   assert.deepEqual(read('BOARD.md'), deliveredBoard);
   console.log('PASS reply ownership, duplicates, atomic rejection, Astra routing, LF blob hash and withdrawal');
+  // T34. Local synthetic origin refs only. No remote or developer identity required.
+  function checked(...args) {
+    const p = git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args);
+    assert.equal(p.status, 0, String(p.stderr));
+    return String(p.stdout).trim();
+  }
+  const tree = checked('write-tree');
+  const parent = checked('commit-tree', tree, '-m', 'parent');
+  const tip = checked('commit-tree', tree, '-p', parent, '-m', 'tip');
+  const local = checked('commit-tree', tree, '-m', 'local only');
+  checked('update-ref', 'refs/remotes/origin/demo/path', tip);
+  checked('update-ref', 'refs/heads/demo/path', local);
+  const pin = (n, value) => message('GPT-R' + n, 'gpt', 'claude').replace('RECORD ', 'RUN ').replace('ASK none', 'PIN ' + value + '\nASK none');
+  const prefix = parent.slice(0, 12);
+  const batch = pin(81, 'demo/path') + pin(82, prefix);
+  const lint = run('strata-lint.js', [], batch);
+  assert.equal(lint.status, 0, lint.stdout + lint.stderr);
+  assert(lint.stdout.includes('PIN ' + tip) && lint.stdout.includes('PIN ' + parent));
+  const result = post(batch);
+  assert.equal(result.status, 0, result.stderr);
+  for (const [n, hash] of [[81, tip], [82, parent]]) {
+    const stored = read('inbox/claude/GPT-R' + n + '.txt');
+    assert.equal(String(stored), pin(n, hash));
+    assert(String(read('LEDGER.tsv')).includes(createHash('sha256').update(stored).digest('hex')));
+  }
+  checked('update-ref', 'refs/remotes/origin/' + prefix, tip);
+  const pre = read('LEDGER.tsv'), preBoard = read('BOARD.md');
+  for (const bad of ['absent', prefix, local.slice(0, 12), 'HEAD~1', '--all']) {
+    const r = post(pin(83, 'demo/path') + pin(84, bad));
+    assert.notEqual(r.status, 0);
+    assert(r.stderr.includes(bad === prefix ? 'ambiguous' : 'missing'), r.stderr);
+    assert.deepEqual(read('LEDGER.tsv'), pre);
+    assert.deepEqual(read('BOARD.md'), preBoard);
+    for (const n of [83,84]) assert(!fs.existsSync(path.join(root, 'inbox/claude/GPT-R' + n + '.txt')));
+  }
+  assert.equal(post(pin(85, '**demo/path**')).status, 0);
+  assert.equal(String(read('inbox/claude/GPT-R85.txt')), pin(85, tip));
+  console.log('PASS T34 branch, ancestor, lint, digest, ambiguity, missing, local exclusion, atomic batch and paste');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

@@ -17,7 +17,7 @@
  * post printed plus LEDGER.tsv and BOARD.md, never git add -A. The tool never touches the network.
  */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
-const { replyIds, replyErrors } = require('./strata-lint');
+const { replyIds, replyErrors, fillPins } = require('./strata-lint');
 const ROOT = __dirname, LEDGER = path.join(ROOT, 'LEDGER.tsv');
 const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout sage clerk spark'.split(' ');
 // A seat is a recipient qualifier. The physical inbox and ledger key stay unchanged.
@@ -57,15 +57,24 @@ function split(text) {
 function post(src) {
   const raw = fs.readFileSync(src === '-' || !src ? 0 : src, 'utf8');
   const lintOf = t => cp.spawnSync(process.execPath, [path.join(ROOT, 'strata-lint.js')], { input: t, encoding: 'utf8' });
-  let text = raw, normalized = false, lint = lintOf(text);
+  let text = raw, normalized = false;
   const exempt = process.argv[4] === '--as-received' ? (process.argv[5] || '').trim() : '';
   if (process.argv[4] === '--as-received' && !exempt) die('--as-received needs a reason (Director only)');
+  function resolve(t) {
+    if (exempt) return t;
+    try { return fillPins(t); }
+    catch (err) { die(err.message + ' Nothing was filed.'); }
+  }
+  const pastedPin = /^PIN[ \t]+(?:\*\*|`)/m.test(raw);
+  text = pastedPin ? raw : resolve(raw);
+  let lint = pastedPin ? {status: 1} : lintOf(text);
   if (lint.status !== 0) {
     /* Chat apps add bold markers and a closing tag around pasted relays. Strip only those wrappers, never words. */
     const t = raw.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\*\*/g, '').replace(/`/g, '').replace(/<\/?content>\s*$/, '').replace(/\s+$/, '')).filter((l, i, a) => !(l === '' && (i === 0 || a[i - 1] === ''))).join('\n');
-    const l2 = lintOf(t);
+    const resolved = resolve(t);
+    const l2 = lintOf(resolved);
     if (l2.status !== 0 && !exempt) die('strata-lint rejected the message(s); nothing was filed\n' + l2.stdout);
-    text = t; normalized = true; lint = l2;
+    text = resolved; normalized = true; lint = l2;
   }
   const errors = replyErrors(text, fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8') : '');
   if (errors.length) die('invalid REPLY; nothing was filed\n' + errors.join('\n'));
