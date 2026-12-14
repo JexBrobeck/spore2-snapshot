@@ -22,9 +22,13 @@ import * as T from '../../vendor/three/three.module.min.js';
 import {prepareCrowd} from '../../life/crowd.mjs';
 import {surface} from '../../life/body.mjs';
 import {specimen} from './fixture.mjs';
+import {device,gpuTimer,bufferMeter,stats,raf} from './meter.mjs';
+const profiling=location.search==='?profile';
 const el=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas'),age=el('age'),cut=el('cut');
 const renderer=new T.WebGLRenderer({canvas,antialias:true});
+const gl=renderer.getContext();
+const meter=profiling?bufferMeter(gl):null,timer=profiling?gpuTimer(gl):null;
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,250);
 // Lighting and matte materials from OPEN-002, with orthographic turntable.
 const sun=new T.DirectionalLight(0xffedc6,2.05);
@@ -53,17 +57,17 @@ function draw(){
   canvas.dataset.resident=renderer.info.memory.geometries;
   canvas.dataset.calls=renderer.info.render.calls;
 }
-function resize(){
+function resize(redraw=true){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
   const scale=Math.min(devicePixelRatio,Math.sqrt((Math.min(innerWidth,innerHeight)<=600?360000:900000)/(w*h)));
   renderer.setSize(Math.floor(w*scale),Math.floor(h*scale),false);
   const y=Math.max(20,26*h/w);
   Object.assign(camera,{left:-y*w/h,right:y*w/h,top:y,bottom:-y});
-  camera.updateProjectionMatrix();draw();
+  camera.updateProjectionMatrix();if(redraw)draw();
 }
 let snapshot,fixtureMs,focusMs;
-function grow(){
+function grow(redraw=true){
   const begin=performance.now();
   const b=specimen(LifeGrowth,+age.value),removed=cut.getAttribute('aria-pressed')==='true';
   if(removed)for(const z of b.zones)LifeGrowth.release(b,z,2,z.tissue[2]);
@@ -72,7 +76,6 @@ function grow(){
   const geo=surface(b);
   focusMs=performance.now()-begin-fixtureMs;
   animal.geometry.dispose();animal.geometry=geo;
-  geo.computeBoundingBox();
   floor.position.y=geo.boundingBox.min.y-.025;
   shadows.count=0;
   for(const z of b.zones){
@@ -89,9 +92,9 @@ function grow(){
   el('counts').textContent=geo.userData.zones+(geo.userData.zones===1?' zone · ':' zones · ')+LifeGrowth.contents(b).reduce((a,b)=>a+b,0)+' mass units';
   el('time').textContent=age.value;
   cut.textContent=removed?'Restore fibre':'Remove fibre';
-  draw();
+  if(redraw)draw();
 }
-age.oninput=grow;
+age.oninput=()=>grow();
 cut.onclick=()=>{cut.setAttribute('aria-pressed',cut.getAttribute('aria-pressed')!=='true');grow()};
 canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove=e=>{
@@ -102,87 +105,105 @@ canvas.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();yaw+=e.key==='ArrowLeft'?-.2:.2;draw();
 };
-// Fixed subject rotation probe. Render and report only on the test page.
-if(location.search==='?profile')window.profile=async (seconds,crowd)=>{
-  let bytes=animal.geometry.userData.bytes;
-  const neighbors=[];
-  const stages=[];
-  let pool,coldBuildMs=0;
-  const initial=performance.now();
+// Same camera, rings, light, triangles and draw count as the historical study.
+// Include the first submission at full resolution, without a hidden warm-up.
+if(profiling)window.profile=async (seconds,crowd)=>{
+  let bytes,planMs=0,pool,report;
+  const neighbors=[],stages=[];
+  const check=()=>{if(document.hidden||gl.isContextLost())throw Error('invalid profile');};
+  const submit=(phase,render)=>{
+    timer.begin(phase);
+    const before=performance.now();
+    try{render();}finally{timer.end();}
+    return performance.now()-before;
+  };
   try{
-  if(crowd){
-    const w=canvas.width/canvas.height;
-    Object.assign(camera,{left:-125*w,right:125*w,top:125,bottom:-125,far:700});
-    camera.updateProjectionMatrix();
-    camera.position.set(0,235,185);camera.lookAt(0,0,0);
-    pool=prepareCrowd(Array(40).fill(snapshot),{available:240000-48,focus:animal.geometry});
-    let previous=initial;
-    do{
-      const before=performance.now(),state=pool.advance();
-      bytes=state.bytes;
-      for(const {index,geo} of state.added){
-        if(!index)continue;
-        const close=index<=7,distance=close?44:90;
-        const a=2*Math.PI*(index-(close?1:8))/(close?7:32);
-        const mesh=new T.Mesh(geo,animal.material);
-        mesh.scale.setScalar(close?.6:.32);
-        mesh.position.set(Math.sin(a)*distance,-14*(1-mesh.scale.x),Math.cos(a)*distance);
-        mesh.rotation.y=-a;
-        neighbors.push(mesh);
-        scene.add(mesh);
-      }
-      const built=performance.now();
-      coldBuildMs+=built-previous;
-      renderer.render(scene,camera);
-      const sent=performance.now();
-      await new Promise(requestAnimationFrame);
-      const next=performance.now();
-      stages.push({builds:state.builds,bodies:neighbors.length+1,buildMs:built-before,
-        submitMs:sent-built,submittedMs:sent-initial,followingMs:next-initial,
-        resident:renderer.info.memory.geometries});
-      previous=next;
-      if(state.done)break;
-    }while(true);
-  }
-  let minCalls=Infinity,maxCalls=0;
-  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
-  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'unknown';
-  const elapsed=[],submit=[],pose=[];
-  const start=performance.now();
-  let last=null;
-  do{
-    const now=await new Promise(requestAnimationFrame);
-    if(document.hidden||gl.isContextLost())throw Error('invalid profile');
-    if(last!==null)elapsed.push(now-last);
-    last=now;
-    const t=performance.now();
-    yaw=(now-start)*.0007;
+    const initial=performance.now();
+    resize(false);grow(false);
+    bytes=animal.geometry.userData.bytes;
+    const ready=performance.now();
+    const focusSubmit=submit('first',draw);
+    const first={fixtureMs,focusMs,prepareMs:ready-initial,submitMs:focusSubmit,
+      submittedMs:performance.now()-initial,...meter.frame()};
+    await raf();check();
+    first.followingMs=performance.now()-initial;
+    timer.poll();
+    const begin=performance.now();
     if(crowd){
-      camera.position.set(185*Math.sin(yaw),235,185*Math.cos(yaw));
-      for(const m of neighbors)m.rotation.y+=.003;
-    }else camera.position.set(Math.sin(yaw)*90*Math.cos(pitch),90*Math.sin(pitch),Math.cos(yaw)*90*Math.cos(pitch));
-    camera.lookAt(0,0,0);
-    const drawn=performance.now();
-    renderer.render(scene,camera);
-    minCalls=Math.min(minCalls,renderer.info.render.calls);
-    maxCalls=Math.max(maxCalls,renderer.info.render.calls);
-    pose.push(drawn-t);submit.push(performance.now()-drawn);
-  }while(last-start<seconds*1000);
-  function stats(samples){
-    const n=samples.length,a=samples.slice().sort((x,y)=>x-y);
-    const q=p=>a[Math.ceil(n*p)-1];
-    return {n,p50:q(.5),p95:q(.95),p99:q(.99),max:q(1)};
-  }
-  return {gpu,crowd,fixtureMs,focusMs,stages,minCalls,maxCalls,coldBuildMs,geometryBytes:bytes,agent:navigator.userAgent,ms:last-start,frames:stats(elapsed),pose:stats(pose),
-    submit:stats(submit),over33:elapsed.filter(x=>x>1000/30).length,
-    pixels:canvas.width*canvas.height,calls:renderer.info.render.calls,
-    triangles:renderer.info.render.triangles,resident:renderer.info.memory.geometries};
+      const w=canvas.width/canvas.height;
+      Object.assign(camera,{left:-125*w,right:125*w,top:125,bottom:-125,far:700});
+      camera.updateProjectionMatrix();
+      camera.position.set(0,235,185);camera.lookAt(0,0,0);
+      const reserve=2+2*shadows.count;
+      pool=prepareCrowd(Array(40).fill(snapshot),{available:240000-reserve,focus:animal.geometry});
+      planMs=performance.now()-begin;
+      for(;;){
+        const before=performance.now(),state=pool.advance();
+        bytes=state.bytes;
+        for(const {index,geo} of state.added){
+          if(!index)continue;
+          const close=index<=7,distance=close?44:90;
+          const a=2*Math.PI*(index-(close?1:8))/(close?7:32);
+          const mesh=new T.Mesh(geo,animal.material);
+          mesh.scale.setScalar(close?.6:.32);
+          mesh.position.set(Math.sin(a)*distance,-14*(1-mesh.scale.x),Math.cos(a)*distance);
+          mesh.rotation.y=-a;neighbors.push(mesh);scene.add(mesh);
+        }
+        const buildMs=performance.now()-before;
+        const submitMs=submit('load',()=>renderer.render(scene,camera));
+        const submittedMs=performance.now()-begin;
+        const buffers=meter.frame();
+        if(buffers.uploaded!==state.uploadBytes)throw Error('unexpected staged buffer upload');
+        await raf();check();
+        stages.push({builds:state.builds,bodies:neighbors.length+1,buildMs,submitMs,
+          submittedMs,followingMs:performance.now()-begin,resident:renderer.info.memory.geometries,...buffers});
+        timer.poll();
+        if(state.done)break;
+      }
+    }
+    const coldBuildMs=stages.reduce((n,s)=>n+s.buildMs,planMs);
+    let minCalls=Infinity,maxCalls=0;
+    const elapsed=[],intervals=[],submitTimes=[],pose=[];
+    const start=performance.now();
+    let last=null,previous=null;
+    do{
+      const now=await raf(),t=performance.now();
+      check();
+      if(last!==null){elapsed.push(now-last);intervals.push(t-previous);}
+      last=now;previous=t;
+      timer.poll();
+      const poseStart=performance.now();
+      yaw=(now-start)*.0007;
+      if(crowd){
+        camera.position.set(185*Math.sin(yaw),235,185*Math.cos(yaw));
+        for(const m of neighbors)m.rotation.y+=.003;
+      }else camera.position.set(Math.sin(yaw)*90*Math.cos(pitch),90*Math.sin(pitch),Math.cos(yaw)*90*Math.cos(pitch));
+      camera.lookAt(0,0,0);
+      pose.push(performance.now()-poseStart);
+      submitTimes.push(submit('rotate',()=>renderer.render(scene,camera)));
+      minCalls=Math.min(minCalls,renderer.info.render.calls);
+      maxCalls=Math.max(maxCalls,renderer.info.render.calls);
+      if(meter.frame().uploaded)throw Error('unexpected geometry upload during rotation');
+    }while(last-start<seconds*1000);
+    report={...device(gl),crowd,first,planMs,stages,coldBuildMs,geometryBytes:bytes,
+      ms:last-start,frames:stats(elapsed),callbackIntervals:stats(intervals),pose:stats(pose),
+      submit:stats(submitTimes),over33:elapsed.filter(x=>x>1000/30).length,minCalls,maxCalls,
+      pixels:canvas.width*canvas.height,calls:renderer.info.render.calls,
+      triangles:renderer.info.render.triangles,resident:renderer.info.memory.geometries,
+      gpuMs:await timer.report(),buffers:meter.state()};
   }finally{
+    const t=performance.now();
     for(const m of neighbors)scene.remove(m);
     pool?.dispose();
-    Object.assign(camera,{far:250});
+    camera.far=250;
     resize();
+    if(report)report.teardown={ms:performance.now()-t,resident:renderer.info.memory.geometries,...meter.state()};
+    meter.restore();
   }
+  return report;
 };
-grow();resize();new ResizeObserver(resize).observe(canvas);
+if(!profiling){
+  resize(false);grow();
+  new ResizeObserver(()=>resize()).observe(canvas);
+}
 </script></html>

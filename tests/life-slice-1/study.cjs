@@ -6,10 +6,12 @@ function checkRelease(baseline,samples){
   assert.equal(samples.length,20);
   assert(samples.slice(-5).every(n=>n<=baseline*1.05),'unreleased geometries');
 }
-const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','life/body.mjs','life/crowd.mjs','life-growth.js','vendor/three/three.module.min.js'];
+const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','tests/life-slice-1/meter.mjs','life/body.mjs','life/crowd.mjs','life-growth.js','vendor/three/three.module.min.js'];
 (async()=>{
-  const profile=process.argv[2]==='--edge-profile';
-  const browser=await chromium.launch(profile?{channel:'msedge'}:{args:['--enable-unsafe-swiftshader']});
+  const {browserConfig,verifyGPU,identity}=require('./browser.cjs');
+  const edge=process.argv[2]==='--edge-profile',profile=edge||process.argv[2]==='--profile';
+  const {options,descriptor}=profile?browserConfig(edge?'edge':undefined):{};
+  const browser=await chromium.launch(profile?options:{args:['--enable-unsafe-swiftshader']});
   try{
     for(const [width,height] of [[1400,850],[400,800],[800,400]]){
       const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:width===1400?1:2});
@@ -23,10 +25,15 @@ const files=['tests/life-slice-1/study.html','tests/life-slice-1/fixture.mjs','l
       await page.goto('http://localhost/'+files[0]+(profile?'?profile':''));
       if(profile){
         const crowd=process.argv[3]==='--crowd';
+        const context={...identity(),...descriptor,version:browser.version(),start:new Date().toISOString()};
         const result=await page.evaluate(([crowd,seconds])=>window.profile(seconds,crowd),
           [crowd,process.argv[4]==='--diagnostic'?3:120]);
         assert.deepEqual(errors,[]);
-        console.log(JSON.stringify(result));
+        console.log(JSON.stringify({...context,...result},null,2));
+        verifyGPU(result.gpu);
+        assert.equal(result.teardown.resident,3);
+        assert.equal(result.buffers.bytes-result.teardown.bytes,result.geometryBytes-204264);
+        assert(result.pixels<=900000);
         if(crowd){
           assert.equal(result.minCalls,42);
           assert.equal(result.maxCalls,42);

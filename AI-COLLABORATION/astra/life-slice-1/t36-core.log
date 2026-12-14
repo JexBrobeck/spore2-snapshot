@@ -1,0 +1,19 @@
+node tests/life-slice-1/geometry.mjs
+{ instances: 40, triangles: 30636, bytes: 952128 }
+{ instances: 16, triangles: 16956, bytes: 501696 }
+PASS deterministic read-only geometry, fusion, ablation, missing and empty zones [
+  { zones: 23, edges: 22, triangles: 7776, bytes: 204264 },
+  { zones: 23, edges: 22, triangles: 1620, bytes: 45288 },
+  { zones: 23, edges: 22, triangles: 360, bytes: 13464 }
+]
+PASS dense crowd with 22000 triangles reserved for other passes 37596
+node tests/life-slice-1/crowd.mjs
+40 shared 3 263016 30636
+40 clones 3 263016 30636
+40 distinct 40 952128 30636
+16 shared 3 263016 16956
+16 clones 3 263016 16956
+16 distinct 16 501696 16956
+PASS topology, dimensions, ablation keys, immutable input, partial eviction
+node --check life/body.mjs
+node --check life/crowd.mjs

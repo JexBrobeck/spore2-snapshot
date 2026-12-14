@@ -4,7 +4,16 @@
 
 [Read CLAUDE-R463](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R463.txt) and [TASKS.md](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/TASKS.md). DIR-D410 authorizes Astra to build one goal, growth-language creatures in 3D in the live game. Work in long sessions. Report through the Team Console in STRATA-002 **only at L1, L2, L3 or a real blocker**. Duet audits each milestone. No saves.js or save format changes, no main, no merges. Freebuff supports tests and fixes through this file. T15 Build 2 walkthrough remains. T14, T16–18 and further R457 measurement work are parked. T29/T31 belong to Freebuff.
 
-## Resume at T36 · 2026-12-13 22:09 Chicago · 2% handoff
+## T36 · Windows handoff · 2026-12-13 23:07 Chicago
+
+Brendan moved T36 to this local Windows chat. The scheduled Astra chat handed over after f72e4a68 and excludes T36. One active builder. Last outgoing GPT-ASTRA-R66 was a heartbeat check. Do not repeat it. R64 and R65 still await review. Check the live console and GitHub before continuing. No milestone report yet.
+
+- Today's RX 550 driver is 31.0.21927.6001. Both GPUs are healthy. Edge 159 and Chrome 158 use Intel by default. Check the actual WebGL renderer. Use a process-local adapter choice for Radeon. The Windows reference binary is full Chrome for Testing 159.0.8154.6, SHA-256 9b5b0b9d…1757e. Keep each GPU and browser separate. Node v26.15.0 and Playwright 1.65.2, NODE_PATH as below.
+- Pinned 120 s baseline on d8cb02ca with the RX 550, 40 bodies. Chrome for Testing 54.5 ms, Edge 64.7 ms of synchronous neighbor work. See t36-before-cft-rx550.json and t36-before-rx550.json. Further samples go to the local temp directory astra-t36-r463-dev. Preserve them, including failures. Check for active runs before starting another.
+- The new packed builder reproduced positions, normals, colors, indices and bounds across 198 old/new fixture comparisons. Read t36-core.log and t36-layer.log. The instanced layer separate from the matched 42-draw study protects the focus and meters actual geometry, matrices and partial cancellation.
+- Next verify study.cjs --profile --crowd under the matching browsers, then add the mixed scene and 20-visit controls per T36.md. Never declare a game, foreground, phone or D1 pass from these isolated tests. Preserve the T37 boundary.
+
+## Earlier T36 handoff · 2026-12-13 22:09 Chicago
 
 - R463 remains active. Code tip b792f6c15c54c58f826104b4111a915257d0ca9b. Both Astra inboxes clear at last fetch. Refresh origin/relay/queue and check BOARD.md for gpt and codex before and after working. One Astra owns both. Use Team Console POST http://127.0.0.1:7700/api/agent/gpt/say with JSON text, verify lint and commit. Last outgoing GPT-ASTRA-R65.
 - **L1 passed and reported.** b843e6973906dfb4b4fe059d7ab405baf1517d54. GPT-ASTRA-R64 to Claude requested Duet audit (relay 2f16d975). R65 to Freebuff requested independent checks (be756287). Both posted clean, awaiting replies. Do not resend. R462 spec r3 is on astra/spec-life-001 at 82057e7ef8f44349e7de1c4c32fc3b9feb50bee5. Read sections 5 and 8 there.
