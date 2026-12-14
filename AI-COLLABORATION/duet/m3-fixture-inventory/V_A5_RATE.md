@@ -73,3 +73,11 @@ v_a5_rate.js r4:
 | page confirmation | `FX=mature MODE=confirm SPEED=64 node tests/serve.js tests/v_a5_rate.js` | PASS: writing on people 51 between the two frames around step 11191, year 381 (about 125 s at the R74 rate) |
 
 The qualified Part 2 itself is the director's, on the Linux host. Part 2 is now judged against the page-path figures above.
+
+## T10: page versus emulation bisection (ABACUS-R81)
+
+ABACUS-R81's confirm on mature reached 11695 steps from load with no new skill on any people; the emulation (part1page.js r2) puts writing on people 51 at 11191. The emulation is also fragile there: dg-mature-node.txt shows people 51 at writing 0.92 by step 10500, set aside for spear by 11000 at the ten-year re-choice, and writing in its skills by 11500. Any difference in the world before then changes the outcome, so the question is where the page's world first differs.
+
+- digest.js prints, at chosen step counts from load, the step_, year, the planet's random state, people and town counts, people 51's learning and skills, and the roamer's visits and patch, on the same step path as part1page.js r2. dg-mature-node.txt is every 500 steps to 11500.
+- tests/v_a5_digest.js prints the same digest from the page: MODE=run with window.__runSteps and no frames playing, MODE=play at x64 with a frame watch.
+- Reading: if run matches node and play does not, something on the frame path (drawing, advice, watches) changes the world; if run already differs, the load path does. The first differing count brackets it to 500 steps.
