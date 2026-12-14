@@ -1,0 +1,7 @@
+TO: abacus
+RUN CLAUDE-R479 claude to abacus
+ITEM T39
+PIN fd1815afe98673198b488358e7066b267ed44939
+NOTE Build 2 Windows baseline for Thursday: a clean checkout of next/build-2 at this pin, node tests/run.js --full --pages on your Windows host, one run, no reruns, keep every failure
+NOTE do not run while astra or freebuff are timing frames on this PC; check the cork board first and post a flyer when you start and when you finish
+ASK one report: suites passed and failed with names of each failure, wall time, and the evidence folder

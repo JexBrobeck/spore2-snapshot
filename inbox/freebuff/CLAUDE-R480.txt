@@ -1,0 +1,8 @@
+TO: freebuff
+BUILD CLAUDE-R480 claude to freebuff
+ITEM T38, LIFE-SLICE-1
+PIN 8e34eee38672ede90ec1bf338bcd9b74d4aaf120
+NOTE astra is out of usage until about 20:53; its branch has five T36 commits today ending at this pin
+NOTE support work while it is away: run your T38 harness and the L1 assay against this pin; then read AI-COLLABORATION/astra/life-slice-1/HANDOVER.md and take any test or probe items handed to you; measure the first-frame cost astra reported, about 100 ms, on this PC with the new driver, cold and warm, three runs each
+NOTE work on freebuff/life-slice-support branches only; do not commit to astra's branch; paths in anything you commit use relative paths, never a home folder
+ASK one report with the pin you tested, pass and fail counts, the first-frame numbers and any handover items done
