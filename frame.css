@@ -55,12 +55,12 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .sheet-open .fr-mini { display: none; }
 
 /* ----- left: tools ----- */
-.fr-tools { position: absolute; z-index: 5; left: calc(var(--safeL) + var(--pad)); top: calc(var(--safeT) + var(--pad) + 250px + var(--st, 0px)); display: flex; flex-direction: column; gap: 4px; padding: 4px; max-height: calc(100% - 250px - 120px - var(--st, 0px)); overflow-y: auto; scrollbar-width: none; }
+.fr-tools { position: absolute; z-index: 5; left: calc(var(--safeL) + var(--pad)); top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px) + var(--advH, 56px)); display: flex; flex-direction: column; gap: 4px; padding: 4px; max-height: calc(100% - 250px - 120px - var(--st, 0px)); overflow-y: auto; scrollbar-width: none; }
 .fr-tools::-webkit-scrollbar { display: none; }
 .fr-tool { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border-radius: 8px; background: #2f7a4c; color: #fff; border-color: rgba(255,255,255,.2); flex: 0 0 auto; }
 .fr-tool[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 2px #fff; }
 .fr-tool.locked { background: #59606b; opacity: .7; }
-.fr-toolcard { position: absolute; z-index: 8; left: calc(var(--safeL) + var(--pad) + 54px); top: calc(var(--safeT) + var(--pad) + 250px + var(--st, 0px)); max-width: min(64vw, 280px); padding: 8px 11px; font-size: 12.5px; line-height: 1.4; }
+.fr-toolcard { position: absolute; z-index: 8; left: calc(var(--safeL) + var(--pad) + 54px); top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px) + var(--advH, 56px)); max-width: min(64vw, 280px); padding: 8px 11px; font-size: 12.5px; line-height: 1.4; }
 .fr-toolcard .tag { display: inline-block; font: 700 10px var(--display); text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 4px; margin-left: 4px; color: #fff; background: #c4543f; }
 .fr-toolcard .tag-artifact { background: #7b4fb8; } .fr-toolcard .tag-power { background: #2f6fb3; }
 .sysview .fr-tools, .sysview .fr-right .fr-laybtn, .sysview .fr-layers { display: none; }
@@ -101,8 +101,10 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
   .fr-status { max-width: 340px; }
   .fr-crumbs { top: calc(var(--safeT) + var(--pad) + 56px + var(--st, 0px)); }
   .fr-advice { top: calc(var(--safeT) + var(--pad) + 74px + var(--st, 0px)); }
-  .fr-tools { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }
-  .fr-toolcard { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }
+  /* T31 sweep NB2-SWEEP-1: 74 px is where the card starts and 56 px is the least it can be, so the rail starts under
+     the card's measured height and never on top of its text. */
+  .fr-tools { top: calc(var(--safeT) + var(--pad) + 74px + var(--st, 0px) + var(--advH, 56px)); }
+  .fr-toolcard { top: calc(var(--safeT) + var(--pad) + 74px + var(--st, 0px) + var(--advH, 56px)); }
   .fr-right { top: calc(var(--safeT) + var(--pad) + 66px + var(--st, 0px)); }
   /* VISUAL-001 (BASELINE-001): the card used the same right edge and the same top as the camera column. Its right edge now
      clears that column (40px buttons plus the "Solar system" scale reading, and the gap), so the two never share a pixel

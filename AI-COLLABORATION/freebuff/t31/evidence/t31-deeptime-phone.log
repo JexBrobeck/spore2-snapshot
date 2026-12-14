@@ -1,0 +1,24 @@
+PASS The New game dialog is gone and the game is up
+STATE at the start {"year":1,"geo":0,"playing":"true","dt":"Deep timeOff","rate":"4.2 years a minute · ×1 asked, ×0.8 reached: this device is behind","totals":"World year 1 Geological time elapsed 0 years"}
+NOTE the clock is folded and Deep time is not on screen; opening the Time tray
+NOTE deep-time tap 1 {"sel":"#frdt","found":true,"ok":true,"top":"SMALL"}
+NOTE deep time now: Deep time10 yr per step
+NOTE deep-time tap 2 {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+NOTE deep time now: Deep time100 yr per step
+NOTE deep-time tap 3 {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+NOTE deep time now: Deep time10,000 yr per step
+NOTE deep-time tap 4 {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+NOTE deep time now: Deep time1 million yr per step
+PASS Deep time walks four settings with no dead step — ["Deep time10 yr per step","Deep time100 yr per step","Deep time10,000 yr per step","Deep time1 million yr per step"]
+PASS Deep time reaches 1 million years a step — Deep time1 million yr per step
+NOTE speed set to x64 with __setSpeed (the menu is behind the tray)
+STATE after 20 s at 1 million, x64 {"year":43,"geo":41000000,"playing":"true","dt":"Deep time1 million yr per step","rate":"110,460,851 years a minute · ×64 asked, ×22 reached: this device is behind","totals":"World year 43 Geological time elapsed 41,000,000 years"}
+PASS The world year moves under deep time — 1 → 43
+PASS The geological total climbs under deep time — 0 → 41000000
+PASS The clock readout shows the rate reached — 110,460,851 years a minute · ×64 asked, ×22 reached: this device is behind
+PASS The clock totals line shows the elapsed geological time — World year 43 Geological time elapsed 41,000,000 years
+PASS #play stays on screen and uncovered — {"sel":"#play","found":true,"ok":true,"top":"play"}
+PASS #frdt stays on screen and uncovered — {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+9 passed, 0 failed
+page errors: none
+runner: 9 passed, 0 failed (logged counts) — ok: every check passed
