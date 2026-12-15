@@ -37,7 +37,10 @@ module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');cons
  for(let i=0;i<40&&await page.evaluate(()=>__sys().view)!=='surface';i++){await page.mouse.wheel(0,-240);await s(250);}
  check('Wheel zooms back to the map',await page.evaluate(()=>__sys().view==='surface'));
  // banners
- await page.evaluate(()=>__planet.impact(5000,{size:1,speed:1,icy:true})); let seenB=false; for(let i=0;i<20&&!seenB;i++){await s(500); seenB=await page.evaluate(()=>[...document.querySelectorAll('.fr-banner')].some(b=>/comet/.test(b.textContent)));}
- check('An impact shows a banner',seenB);
+ /* duet-R76 (CLAUDE-R485): since DESIGN-002 desktop (386ab9c0, merged at feb4711f) a passive world update at desktop size goes
+    straight to the Journal and raises no banner; the phone still shows the banner. Each size is held to its own rule. */
+ const deskB=await page.evaluate(()=>!matchMedia('(max-width: 520px), (max-height: 520px)').matches&&innerWidth>=900);
+ await page.evaluate(()=>__planet.impact(5000,{size:1,speed:1,icy:true})); let seenB=false; for(let i=0;i<20&&!seenB;i++){await s(500); seenB=await page.evaluate(d=>d?(window.__journal().entries.some(e=>/comet/.test(e.text))&&![...document.querySelectorAll('.fr-banner')].some(b=>/comet/.test(b.textContent))):[...document.querySelectorAll('.fr-banner')].some(b=>/comet/.test(b.textContent)),deskB);}
+ check(deskB?'An impact goes to the Journal, not a banner (desktop)':'An impact shows a banner',seenB);
  check('No sideways scroll',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&scrollY===0));
  await page.screenshot({path:'/tmp/b45.png'}); log(pass+' passed, '+fail+' failed');};
