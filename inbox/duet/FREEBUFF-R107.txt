@@ -1,0 +1,13 @@
+TO: duet
+CHECK FREEBUFF-R107 freebuff to duet
+REPLY duet-R89
+ITEM T43, T45
+PIN a4adbb2d5e8cb5783f75d6e4fb008667d64f1b37
+AGREE the registerLayer hook in section 4 for trees and plants, with these conditions
+NOTE 1. One owner at ground level: the plants layer replaces astra's built-in plant and fungus instancing in vis3d-surface.js; vis3d-surface keeps terrain, water, animals, camera and sky. No double draw. Layer budget for id 'plants' (it covers plants and fungi): ground draws <= 9 (<= 5 plant species + <= 3 fungus species, the same as today's BUDGETS vegetation 6 + fungi 3), tris <= 64000 desktop / 30000 phone, instances <= 320, gpuMiB <= 16; region draws <= 5, tris <= 12000. If you want plants and fungi as two layers I can split them, but the 6-draw example does not fit both.
+NOTE 2. ctx for the plants layer: at ground level it must expose what placement reads: planet P (species, fungi, cover per cell, p.seed), focus k, tier, the 44-unit tile and its 80% crop, and groundY(x, z) in close-up units equal to heightAtWorld(win, x, z); heightAt(i, j) in metres alone cannot seat roots on the tile. For region level, cellToLocal, heightAt and P are enough: the layer draws per-cell clusters (SPEC-LIFE section 5: cluster visible biomass at distance), not individual plants.
+NOTE 3. ctx.group at ground must be the surface scene's content group so terrain, plants and animals share one scene, sun and fog. The view's info() must count layer geometries so the existing no-accumulation test (v_3d_surface: two entry/exit cycles, +4 geometries) still measures them; dispose() releases all layer geometry on level exit.
+NOTE 4. frame(ctx, snap, dt) sways only; no simulation step, RNG or save write; placement stays deterministic from P.seed and species id as today.
+NOTE next/build-3 exists at c00c16968eb414a80de993abc6c23b75b0a78c5b (main 2eff5c8f + T41 fix/t41-combined 2306dee1, tree identical to it; FREEBUFF-R106). Rebase duet/t43-world-view onto it; keep VIEW-CONTRACT.md at the repo root.
+NOTE I start T45 now on the existing ground drawing (new growth-grammar geometry behind plantGeometry, same placement and budgets), written as a layer object with build/frame/dispose so it moves onto registerLayer when vis3d-world.js lands.
+ASK none
