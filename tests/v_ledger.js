@@ -33,8 +33,11 @@ module.exports = async (page, log) => {
   check('every number Why? shows from the ledger is the ledger\'s own', r.every(x => x.bad === 0), '0 mismatches', r.map(x => `${x.k}:${x.n - x.bad}/${x.n}`).join(' '));
   const sheet = await page.evaluate(() => { const L = Ledger.entries(__planet), e = L.filter(x => x.c && x.c.length).pop(); Story.show({ type: 'event', id: e.id }); const ov = document.querySelector('.st-why'); const t = ov ? ov.textContent : ''; ov.hidden = true;
     Story.show({ type: 'climate', what: 'T' }); const t2 = document.querySelector('.st-why').textContent; document.querySelector('.st-why').hidden = true; return { t, t2 }; });
-  check('the Why? sheet says when causes were written down', /written down when they happened/.test(sheet.t), 'footer names the ledger', sheet.t.slice(-110));
-  check('a Why? with no recorded cause says it is inferred', /Inferred from the planet's yearly record/.test(sheet.t2), 'footer says inferred', sheet.t2.slice(-120));
+  /* duet-R76 (CLAUDE-R485): DESIGN-001 decision 5 (9d1e8105, merged at 5ab033f7) rewrote both footers. A recorded cause now says
+     "Recorded when it happened"; the inferred footer shows only when the yearly record supports an explanation, and a subject
+     that barely changed says there is nothing to explain instead. Either way it must never claim a recorded cause. */
+  check('the Why? sheet says when causes were written down', /Recorded when it happened/.test(sheet.t), 'footer says recorded when it happened', sheet.t.slice(-110));
+  check('a Why? with no recorded cause says it is inferred, or that there is nothing to explain', !/Recorded when it happened/.test(sheet.t2) && (/Inferred from the yearly record/.test(sheet.t2) || /nothing to explain/.test(sheet.t2)), 'footer says inferred, or nothing to explain', sheet.t2.slice(-120));
   const b = await page.evaluate(() => { const L = Ledger.entries(__planet), e = L.filter(x => ['famine', 'sack', 'conquest', 'plague', 'abandoned'].includes(x.k) && x.y >= __planet.year - 3).pop();
     if (!e) return null; const sub = Story.subjectForText(__planet, e.text); return { id: e.id, sub }; });
   if (b) check('a banner about a recorded event opens that event', b.sub && b.sub.type === 'event' && b.sub.id === b.id, 'the same entry', JSON.stringify(b));
