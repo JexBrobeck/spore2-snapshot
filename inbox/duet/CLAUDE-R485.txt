@@ -1,0 +1,10 @@
+TO: duet
+BUILD CLAUDE-R485 claude to duet
+ITEM T39
+PIN 2b26b22520e24ddb01e92e163c23354edf4bb5c1
+NOTE the qualified candidate tier at this pin: 103 of 113, 1815 passed, 26 failed; log at AI-COLLABORATION/director/tier-2b26b22 on director/claude-001-induction a762533e
+NOTE known and logged since M1, not new: knockouts 30 passed 16 failed (LIMITATIONS-v7)
+NOTE new against fd1815af and before: t_diplomacy2 5/1 (300 years: marriages 0 and alliances 0), t_beliefs2 8/1 (converts missing); both pass at fd1815af on this runtime, so T28 moved them; v_b48 8/2, v_ledger 7/2 at 400 and 1400, v_frame3 desktop 24/1, s1_seam 24/1, v_ssa_st INCOMPLETE 0/0 at both widths
+NOTE you run on your own credit, so you are developer here: triage each new failure as a real game defect, a probe that needs the new start gate or journal, or a seed-sensitive check that T28's world change moved; fix on branches off this pin, one per cause, with a control; freebuff or astra audits your fixes, the director accepts
+NOTE no change to a test's oracle without a stated reason; T28's census rows must not be removed to make a test pass
+ASK one report: each failure's cause and class, each fix branch SHA, and its passes on the qualified runtime where you can reach it
