@@ -1,0 +1,256 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok model t_loadorder                  5 passed  0 failed  0.5 s
+ok model t_runner_gate               16 passed  0 failed  0.0 s
+ok model t_gate_record                5 passed  0 failed  1.0 s
+ok model t_gate_runtime               9 passed  0 failed  204.2 s
+ok model t_gate_runtime_controls     22 passed  0 failed  1.1 s
+ok model t_rendered_frame            43 passed  0 failed  0.1 s
+ok model t_saves_model               16 passed  0 failed  0.9 s
+ok model t_determinism                6 passed  0 failed  67.5 s
+ok model t_health                    50 passed  0 failed  20.3 s
+ok model t_climate                    5 passed  0 failed  6.1 s
+ok model t_icesea                    16 passed  0 failed  56.9 s
+ok model ref_planets                 62 passed  0 failed  370.7 s
+FAIL model knockouts                   30 passed 16 failed  1162.4 s
+       FAIL K2 Predators off (living, 40 y) — intermediate: then overgraze: plant cover falls — expected down in at least 4 of 5 seeds, measured baseline 0.438 → 0.436 (-0.0024, -1%); median 0.435 → 0.436; change per seed 0.00346, -0.0169, 0.000801, -0.00164, 0.00228; 2 of 5 seeds
+       FAIL K3 Fungi off (living, 40 y) — intermediate: dead matter builds up (measured as standing plant mass: the model keeps no separate dead-matter pool) — expected up in at least 4 of 5 seeds, measured baseline 4.71 → 4.64 (-0.0702, -1%); median 4.7 → 4.63; change per seed -0.12, -0.0311, 0.00301, -0.0401, -0.163; 1 of 5 seeds
+       FAIL K4 Disease off (wartorn, 80 y) — direct: larger towns — expected up in at least 4 of 5 seeds, measured baseline 69,754 → 68,948 (-806, -1%); median 70,040 → 69,632; change per seed 570, 2,939, -6,505, -408, -627; 2 of 5 seeds
+       FAIL K4 Disease off (wartorn, 80 y) — long-term: healing skills learned later or never — expected down in at least 4 of 5 seeds, measured baseline 0.2 → 0 (-0.2, -100%); median 0 → 0; change per seed -1, 0, 0, 0, 0; 1 of 5 seeds, 4 with no difference at all
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — direct: fewer towns conquered or sacked — expected down in at least 4 of 5 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0, 0, 0; 0 of 5 seeds, 5 with no difference at all
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — intermediate: realms larger — expected up in at least 4 of 5 seeds, measured baseline 1.46 → 1.35 (-0.11, -8%); median 1.5 → 1.27; change per seed -0.389, -0.299, -0.1, 0.444, -0.206; 1 of 5 seeds
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — long-term: fewer walls — expected down in at least 4 of 5 seeds, measured baseline 6 → 6.4 (+0.4, +7%); median 6 → 6; change per seed 0, 0, 0, 2, 0; 0 of 5 seeds, 4 with no difference at all
+       FAIL K6 Trade routes off (wartorn, 80 y) — intermediate: slower spread of skills — expected down in at least 4 of 5 seeds, measured baseline 39.6 → 37.2 (-2.4, -6%); median 36 → 36; change per seed 6, 0, -9, 0, -9; 2 of 5 seeds, 2 with no difference at all
+ok model t_slices                     6 passed  0 failed  173.6 s
+ok model t_ledger                    23 passed  0 failed  75.3 s
+ok model t_peoples                    6 passed  0 failed  94.5 s
+ok model t_herds                      4 passed  0 failed  78.3 s
+ok model t_knowhow                    4 passed  0 failed  33.8 s
+ok model t_succession                10 passed  0 failed  63.8 s
+ok model t_towns                      5 passed  0 failed  13.8 s
+ok model t_shape                     13 passed  0 failed  40.5 s
+ok model t_spread                    10 passed  0 failed  12.9 s
+ok model t_wars                      15 passed  0 failed  63.1 s
+ok model t_tellings                  14 passed  0 failed  63.9 s
+ok model t_tongues                   17 passed  0 failed  60.3 s
+ok model t_folk                      12 passed  0 failed  0.3 s
+FAIL model t_diplomacy2                 5 passed  1 failed  63.2 s
+       FAIL Over 300 years: declared wars, envoys, marriages and alliances — expected all four, measured wars 10 (4 declared), envoys 8, marriages 0, alliances 0, conquests 1
+ok model t_names                      7 passed  0 failed  3.5 s
+FAIL model t_beliefs2                   8 passed  1 failed  62.9 s
+       FAIL Over 300 years (settled, seed 4): beliefs of the land, and converts — expected both, measured 326 The Zelverholmi came to believe that the mountain is holy | 208 The Zelverholmi came to believe that the sea gives and takes | 191 The Vercori came to believe that the sea gives and takes | 159 The Gripper came to believe that the gods are angry and must be fed | 148 The Korkorfordi came to believe that the gods are angry and must be fed | 142 The Korkorfordi came to believe that the sea gives and takes | 101 The Zelverholmi came to believe that the gods are angry and must be fed | 48 The Gripper came to believe that the river gives life
+ok model t_halfsteps                  5 passed  0 failed  2.4 s
+ok model t_victory                    3 passed  0 failed  63.3 s
+ok model t_talk                       6 passed  0 failed  1.4 s
+ok model t_teach_progress            12 passed  0 failed  1.7 s
+ok model t_watch_purity              41 passed  0 failed  42.0 s
+ok model t_pace_wars                  4 passed  0 failed  31.1 s
+ok model t_mind                       4 passed  0 failed  3.1 s
+ok model t_lineage                   19 passed  0 failed  0.1 s
+ok model t_lineage_fate              33 passed  0 failed  1.4 s
+ok model t_lost_lines                26 passed  0 failed  0.2 s
+ok model t_extinct_cause             79 passed  0 failed  2.1 s
+ok model t_tomb                      43 passed  0 failed  17.7 s
+ok model t_env                        4 passed  0 failed  124.4 s
+ok model t_vis3d                     36 passed  0 failed  0.1 s
+ok model t_vis3d_surface             54 passed  0 failed  0.1 s
+ok model t_vis3d_surface_render      10 passed  0 failed  0.1 s
+ok page  v_smoke                      1 passed  0 failed  8.4 s
+ok page  v_clock                     10 passed  0 failed  56.4 s
+ok page  v_watch                      2 passed  0 failed  21.6 s
+ok page  v_watch_purity               6 passed  0 failed  5.6 s
+ok page  v_saves                     31 passed  0 failed  33.1 s
+ok page  v_save_safety               12 passed  0 failed  10.9 s
+ok page  v_save_safety_recovery       9 passed  0 failed  6.1 s
+ok page  v_recovery_stale            31 passed  0 failed  32.6 s
+ok page  v_gate53                     2 passed  0 failed  18.6 s
+ok page  v_edio                      22 passed  0 failed  10.6 s
+ok page  v_editor                    12 passed  0 failed  13.0 s
+ok page  v_frame3                    25 passed  0 failed  20.3 s
+ok page  v_panel                     13 passed  0 failed  64.5 s
+ok page  v_b47                       12 passed  0 failed  16.3 s
+FAIL page  v_b48                        8 passed  2 failed  15.5 s
+       FAIL Next planet: Not owned, Unbalanced box, claim price under the button — Junka 3rd planetNot ownedSizeSmallAxial tilt23.4°Sunlight48% of EarthMoons0TemperatureNot surveyedCoverage of waterNot surveyedAirNot surveyedLifeNot surveyedTh
+       FAIL Orbit 4 (water, unbalanced) starts with some sea
+ok page  v_ground                     7 passed  0 failed  17.1 s
+ok page  v_startload                  1 passed  0 failed  7.9 s
+ok page  v_minimap                    2 passed  0 failed  12.1 s
+ok page  v_fixtures                  30 passed  0 failed  16.5 s
+ok page  v_lab                        6 passed  0 failed  14.5 s
+ok page  v_story                     17 passed  0 failed  29.0 s
+ok page  v_goals                     16 passed  0 failed  16.6 s
+FAIL page  v_ledger                     7 passed  2 failed  10.1 s
+       FAIL the Why? sheet says when causes were written down — expected footer names the ledger, measured s: to keep the surplusRecorded when it happened. The yearly record adds context.What to check nextOpen Journal
+       FAIL a Why? with no recorded cause says it is inferred — expected footer says inferred, measured 537 → 16 °C in year 1546What we knowIt has barely changed, so there is nothing to explain.What to check nextOpen Journal
+ok page  v_shape                      5 passed  0 failed  9.1 s
+ok page  v_tellings                   5 passed  0 failed  9.0 s
+ok page  v_advice                     2 passed  0 failed  6.6 s
+ok page  v_folk                       3 passed  0 failed  7.6 s
+ok page  v_know                       3 passed  0 failed  9.3 s
+ok page  v_market                     2 passed  0 failed  9.0 s
+ok page  v_units                      4 passed  0 failed  9.7 s
+FAIL page  v_frame3 (desktop)          24 passed  1 failed  28.2 s
+       FAIL An impact shows a banner
+ok page  v_saves (desktop)           31 passed  0 failed  29.3 s
+ok page  v_save_safety (desktop)     12 passed  0 failed  8.8 s
+ok page  v_save_safety_recovery (desktop)   9 passed  0 failed  4.7 s
+ok page  v_recovery_stale (desktop)  31 passed  0 failed  32.6 s
+ok page  v_continue                  19 passed  0 failed  35.4 s
+ok page  v_continue (desktop)        19 passed  0 failed  35.6 s
+ok page  v_edio (desktop)            22 passed  0 failed  10.8 s
+ok page  v_lab (desktop)              6 passed  0 failed  14.6 s
+ok page  v_story (desktop)           17 passed  0 failed  23.7 s
+ok page  v_goals (desktop)           16 passed  0 failed  17.0 s
+FAIL page  v_ledger (desktop)           7 passed  2 failed  10.0 s
+       FAIL the Why? sheet says when causes were written down — expected footer names the ledger, measured useNorrosa built a storage pits: to keep the surplusRecorded when it happened. The yearly record adds context.
+       FAIL a Why? with no recorded cause says it is inferred — expected footer says inferred, measured n temperature: 16 °C in year 1537 → 16 °C in year 1546What we knowIt has barely changed, so there is nothing to explain.
+ok page  v_shape (desktop)            5 passed  0 failed  9.1 s
+ok page  v_tellings (desktop)         5 passed  0 failed  8.9 s
+ok page  v_xss                        7 passed  0 failed  10.6 s
+ok page  v_danger_guard              14 passed  0 failed  18.4 s
+ok page  v_danger_guard (desktop)    14 passed  0 failed  18.3 s
+ok page  v_battle_watch              16 passed  0 failed  292.6 s
+ok page  v_battle_watch (desktop)    16 passed  0 failed  307.3 s
+ok page  v_stepclock                 12 passed  0 failed  8.2 s
+ok page  v_3d                        19 passed  0 failed  24.0 s
+ok page  v_3d_loss                   11 passed  0 failed  16.0 s
+ok page  v_3d (desktop)              19 passed  0 failed  23.7 s
+ok page  v_3d_surface                26 passed  0 failed  27.9 s
+ok page  v_3d_surface (desktop)      26 passed  0 failed  28.0 s
+FAIL page  s1_seam                     24 passed  1 failed  109.4 s
+       FAIL S1-19 (A03) a world replacement ends the pending 3D pair — {"err":null,"view":"system","on3d":true,"desc":0,"acts":1}
+ok page  v_l09                        7 passed  0 failed  9.5 s
+ok page  v_ssa_guard                 31 passed  0 failed  27.6 s
+ok page  v_ssa_guard (desktop)       31 passed  0 failed  27.5 s
+INCOMPLETE page  v_ssa_st                     0 passed  0 failed  3.1 s
+       FAIL Setup: a claimed home world with no animals, a second claimed world, and an unclaimed sentinel with a display planet — {"home":2,"second":3,"sentinel":4,"animals":0,"sentinelHasPlanet":false,"sentinelClaimed":false,"claimed":2}
+       TEST ERROR page.evaluate: TypeError: Cannot read properties of null (reading 'snapshot')
+       INCOMPLETE: child exit 1
+INCOMPLETE page  v_ssa_st (desktop)           0 passed  0 failed  2.9 s
+       FAIL Setup: a claimed home world with no animals, a second claimed world, and an unclaimed sentinel with a display planet — {"home":2,"second":3,"sentinel":4,"animals":0,"sentinelHasPlanet":false,"sentinelClaimed":false,"claimed":2}
+       TEST ERROR page.evaluate: TypeError: Cannot read properties of null (reading 'snapshot')
+       INCOMPLETE: child exit 1
+ok page  v_visual005_r3              62 passed  0 failed  48.6 s
+ok page  v_visual005_r3 (desktop)    62 passed  0 failed  48.5 s
+ok page  v_t28_journal                4 passed  0 failed  13.9 s
+ok page  ls_journal                  18 passed  0 failed  32.3 s
+ok page  ls_journal (desktop)        18 passed  0 failed  32.2 s
+ok page  ls_authority_scope          13 passed  0 failed  3.2 s
+ok page  ls_authority_scope (desktop)  13 passed  0 failed  3.2 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok               5      0  0.5 s
+model t_runner_gate               ok              16      0  0.0 s
+model t_gate_record               ok               5      0  1.0 s
+model t_gate_runtime              ok               9      0  204.2 s
+model t_gate_runtime_controls     ok              22      0  1.1 s
+model t_rendered_frame            ok              43      0  0.1 s
+model t_saves_model               ok              16      0  0.9 s
+model t_determinism               ok               6      0  67.5 s
+model t_health                    ok              50      0  20.3 s
+model t_climate                   ok               5      0  6.1 s
+model t_icesea                    ok              16      0  56.9 s
+model ref_planets                 ok              62      0  370.7 s
+model knockouts                   FAIL            30     16  1162.4 s
+model t_slices                    ok               6      0  173.6 s
+model t_ledger                    ok              23      0  75.3 s
+model t_peoples                   ok               6      0  94.5 s
+model t_herds                     ok               4      0  78.3 s
+model t_knowhow                   ok               4      0  33.8 s
+model t_succession                ok              10      0  63.8 s
+model t_towns                     ok               5      0  13.8 s
+model t_shape                     ok              13      0  40.5 s
+model t_spread                    ok              10      0  12.9 s
+model t_wars                      ok              15      0  63.1 s
+model t_tellings                  ok              14      0  63.9 s
+model t_tongues                   ok              17      0  60.3 s
+model t_folk                      ok              12      0  0.3 s
+model t_diplomacy2                FAIL             5      1  63.2 s
+model t_names                     ok               7      0  3.5 s
+model t_beliefs2                  FAIL             8      1  62.9 s
+model t_halfsteps                 ok               5      0  2.4 s
+model t_victory                   ok               3      0  63.3 s
+model t_talk                      ok               6      0  1.4 s
+model t_teach_progress            ok              12      0  1.7 s
+model t_watch_purity              ok              41      0  42.0 s
+model t_pace_wars                 ok               4      0  31.1 s
+model t_mind                      ok               4      0  3.1 s
+model t_lineage                   ok              19      0  0.1 s
+model t_lineage_fate              ok              33      0  1.4 s
+model t_lost_lines                ok              26      0  0.2 s
+model t_extinct_cause             ok              79      0  2.1 s
+model t_tomb                      ok              43      0  17.7 s
+model t_env                       ok               4      0  124.4 s
+model t_vis3d                     ok              36      0  0.1 s
+model t_vis3d_surface             ok              54      0  0.1 s
+model t_vis3d_surface_render      ok              10      0  0.1 s
+page v_smoke                      ok               1      0  8.4 s
+page v_clock                      ok              10      0  56.4 s
+page v_watch                      ok               2      0  21.6 s
+page v_watch_purity               ok               6      0  5.6 s
+page v_saves                      ok              31      0  33.1 s
+page v_save_safety                ok              12      0  10.9 s
+page v_save_safety_recovery       ok               9      0  6.1 s
+page v_recovery_stale             ok              31      0  32.6 s
+page v_gate53                     ok               2      0  18.6 s
+page v_edio                       ok              22      0  10.6 s
+page v_editor                     ok              12      0  13.0 s
+page v_frame3                     ok              25      0  20.3 s
+page v_panel                      ok              13      0  64.5 s
+page v_b47                        ok              12      0  16.3 s
+page v_b48                        FAIL             8      2  15.5 s
+page v_ground                     ok               7      0  17.1 s
+page v_startload                  ok               1      0  7.9 s
+page v_minimap                    ok               2      0  12.1 s
+page v_fixtures                   ok              30      0  16.5 s
+page v_lab                        ok               6      0  14.5 s
+page v_story                      ok              17      0  29.0 s
+page v_goals                      ok              16      0  16.6 s
+page v_ledger                     FAIL             7      2  10.1 s
+page v_shape                      ok               5      0  9.1 s
+page v_tellings                   ok               5      0  9.0 s
+page v_advice                     ok               2      0  6.6 s
+page v_folk                       ok               3      0  7.6 s
+page v_know                       ok               3      0  9.3 s
+page v_market                     ok               2      0  9.0 s
+page v_units                      ok               4      0  9.7 s
+page v_frame3 (desktop)           FAIL            24      1  28.2 s
+page v_saves (desktop)            ok              31      0  29.3 s
+page v_save_safety (desktop)      ok              12      0  8.8 s
+page v_save_safety_recovery (desktop)ok               9      0  4.7 s
+page v_recovery_stale (desktop)   ok              31      0  32.6 s
+page v_continue                   ok              19      0  35.4 s
+page v_continue (desktop)         ok              19      0  35.6 s
+page v_edio (desktop)             ok              22      0  10.8 s
+page v_lab (desktop)              ok               6      0  14.6 s
+page v_story (desktop)            ok              17      0  23.7 s
+page v_goals (desktop)            ok              16      0  17.0 s
+page v_ledger (desktop)           FAIL             7      2  10.0 s
+page v_shape (desktop)            ok               5      0  9.1 s
+page v_tellings (desktop)         ok               5      0  8.9 s
+page v_xss                        ok               7      0  10.6 s
+page v_danger_guard               ok              14      0  18.4 s
+page v_danger_guard (desktop)     ok              14      0  18.3 s
+page v_battle_watch               ok              16      0  292.6 s
+page v_battle_watch (desktop)     ok              16      0  307.3 s
+page v_stepclock                  ok              12      0  8.2 s
+page v_3d                         ok              19      0  24.0 s
+page v_3d_loss                    ok              11      0  16.0 s
+page v_3d (desktop)               ok              19      0  23.7 s
+page v_3d_surface                 ok              26      0  27.9 s
+page v_3d_surface (desktop)       ok              26      0  28.0 s
+page s1_seam                      FAIL            24      1  109.4 s
+page v_l09                        ok               7      0  9.5 s
+page v_ssa_guard                  ok              31      0  27.6 s
+page v_ssa_guard (desktop)        ok              31      0  27.5 s
+page v_ssa_st                     INCOMPLETE       0      0  3.1 s
+page v_ssa_st (desktop)           INCOMPLETE       0      0  2.9 s
+page v_visual005_r3               ok              62      0  48.6 s
+page v_visual005_r3 (desktop)     ok              62      0  48.5 s
+page v_t28_journal                ok               4      0  13.9 s
+page ls_journal                   ok              18      0  32.3 s
+page ls_journal (desktop)         ok              18      0  32.2 s
+page ls_authority_scope           ok              13      0  3.2 s
+page ls_authority_scope (desktop) ok              13      0  3.2 s
+
+FAILED / INCOMPLETE: 103 of 113 tests, 1815 checks passed, 26 failed, 0 skipped.

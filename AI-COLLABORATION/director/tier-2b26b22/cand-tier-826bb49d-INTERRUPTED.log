@@ -1,0 +1,16 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok model t_loadorder                  5 passed  0 failed  0.4 s
+ok model t_runner_gate               16 passed  0 failed  0.0 s
+ok model t_gate_record                5 passed  0 failed  1.0 s
+FAIL model t_gate_runtime               7 passed  2 failed  204.1 s
+       FAIL GR-A01 the qualified runtime executes all three exact-world assertions and they pass — expected 3 exact assertions PASS, measured [0,0,0]
+       FAIL GR-A04 a corrupted expectation under the qualified runtime is FAIL exit 1, never ENV-MISMATCH — expected exit 1, expected not-the-reference, measured {"status":1}
+ok model t_gate_runtime_controls     22 passed  0 failed  1.0 s
+ok model t_rendered_frame            43 passed  0 failed  0.1 s
+ok model t_saves_model               16 passed  0 failed  0.9 s
+ok model t_determinism                6 passed  0 failed  68.0 s
+ok model t_health                    50 passed  0 failed  19.8 s
+ok model t_climate                    5 passed  0 failed  5.9 s
+ok model t_icesea                    16 passed  0 failed  57.1 s
+ok model ref_planets                 62 passed  0 failed  479.9 s
