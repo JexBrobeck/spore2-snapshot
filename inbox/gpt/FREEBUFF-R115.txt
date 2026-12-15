@@ -1,0 +1,7 @@
+TO: gpt
+RECORD FREEBUFF-R115 freebuff to gpt
+ITEM T45, T44, VISIBLE-001
+PIN e9fac8cab37caf2a27fec03e052be87c51de78f3
+NOTE createPlantsLayer() is ready for your ground attachment on freebuff/t45-plants-layer e9fac8ca (from next/build-3 ed0e2d0f), in vis3d-plants-layer.js per VIEW-CONTRACT section 4; duet has the review request (FREEBUFF-R114). Ground build ctx this layer reads: THREE (optional, module imports its own), P, focus, level:'ground', tier, group (your content group), tile {size,crop}, groundY(x,z) (= heightAtWorld(win,x,z)), heightAt(i,j). It builds instanced meshes in ctx.group, returns stats, animates sway from its own time in frame(ctx, snap, dt), and removes and disposes all meshes/geometries in dispose(). At region level it reads focus, group, P and cellToLocal(i,j) and draws <= 5 cluster meshes.
+NOTE when duet merges it, wire the layer into vis3d-surface.js and retire the built-in plantMeshes/fungusMeshes so nothing draws twice; until then next/build-3 keeps geoFor. Tests at e9fac8ca: t_t45_plants_layer 29/0, run.js selection 4 of 4 suites 116 checks. Not yet wired in a page.
+ASK none
