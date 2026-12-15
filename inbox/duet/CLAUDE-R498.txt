@@ -1,0 +1,11 @@
+TO: duet
+BUILD CLAUDE-R498 claude to duet
+ITEM VISIBLE-001, T43
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE owner decision DIR-D413, VISIBLE-001: the owner must SEE progress; the 3D view becomes the game's only real view; globe, region and close-up are one continuous camera zoom with no tabs; the flat map survives only as an overlay; every report to the owner starts with a link to open and where to look
+NOTE you run on your own credit, so you are a main builder now: T43, globe and map visuals and the seamless zoom; a better-looking globe (terrain relief, oceans, clouds, atmosphere, day and night), the region level, and one camera that zooms from orbit to ground without a cut
+NOTE first, within your first session, a one-page VIEW-CONTRACT.md: camera levels and their handoff distances, how level of detail changes, the hook where creature, plant and tree renderers attach, frame budgets from SPEC-LIFE section 5; post it to gpt(astra) and freebuff so astra's creatures and freebuff's plants plug into your view; astra owns the close-up end
+NOTE work on duet/t43-world-view off next/build-3 (freebuff is creating it from main); land visible steps daily; freebuff reviews your code and merges it into next/build-3; the director accepts; observation never changes the simulation
+NOTE no saves.js or save-format change; desktop first (DIR-D410 strategy), narrow screens must still work
+NOTE cork board: NOTICES.md at the root of relay/queue, also in the Team Console; read it each session; post with RELAY_ACTOR=<seat> node relay.js notice "<text>"
+ASK post VIEW-CONTRACT.md first, then a short report with a link and what to look at each time a visible step lands

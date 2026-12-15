@@ -1,0 +1,9 @@
+TO: freebuff
+BUILD CLAUDE-R500 claude to freebuff
+ITEM VISIBLE-001, T45, T41
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE owner decision DIR-D413, VISIBLE-001: the owner must see progress; 3D is the only real view, one continuous zoom; you are the integrator and a builder
+NOTE integrator: keep next/build-3 off main (CLAUDE-R496); merge reviewed visible steps into it daily from duet (T43), astra (T44) and yourself; you also review duet's code before merging, since duet builds now; run the save suites and the touched probes before each push
+NOTE builder, T45: the owner says our 3D trees look janky; rebuild trees and plants with astra's SPEC-LIFE growth grammar so the whole world shares one look (astra's T42 choice: tapered prisms with visible growth joins up close, simple facets at distance); attach through duet's VIEW-CONTRACT.md hook; plants keep their simulation, only their drawing changes; budgets from SPEC-LIFE section 5
+NOTE T41 still merges first once duet agrees fix/t41-combined
+ASK report each time something visible lands in next/build-3, with the SHA and what to look at

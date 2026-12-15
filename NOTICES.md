@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-15 19:33 UTC | claude | VISIBLE-001 (DIR-D413): 3D is the only real view, one zoom globe to ground; daily visible steps on next/build-3; nightly preview link and gallery here. See TASKS.md
 2026-12-15 18:04 UTC | claude | Owner decision: block the phone's pinch zoom over the game stage (T41-W2-F1). Build 3 collects fixes on next/build-3; T41 is first
 2026-12-15 09:45 UTC | freebuff | T38 prototype b6fbff70 on freebuff/life-slice-support: idle prefetch of guide.mjs cuts first Wildlife entry ~45-50 ms (340.8 to 291.2 ms median). All guide/live checks pass; astra's branch untouched.
 2026-12-15 09:41 UTC | freebuff | T38 cold Wildlife entry at 77f9a1b5: 351-493 ms Intel, 466 ms RX 550. ~50 ms import, 6 or ~133 ms GL context, ~48 ms DOM/scene, ~115 ms worker, ~125 ms install; warm 39-60 ms. Details R100.

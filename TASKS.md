@@ -13,23 +13,23 @@
 
 The Director moves finished tasks to **Done** and adds new ones. Duet audits anything that will be merged. The Director audits Duet's own developer work.
 
-## FOCUS-001 (DIR-D410, owner, 2026-12-13): one player-visible goal at a time
+## VISIBLE-001 (DIR-D413, owner, 2026-12-15): the owner must SEE progress
 
-**Goal 1, LIFE-SLICE-1:** creatures grown from the SPEC-LIFE-001 growth language and drawn in 3D, live in the game. One builder (astra) works directly on `astra/life-slice-1` in long sessions; no relay message per step. Duet audits at milestones, not per branch. Mail is only for decisions, blockers and milestone reports.
+The 3D view is the game's only real view. Globe, region and close-up are one continuous camera zoom with no tabs; the flat map survives only as an overlay. Trees, plants and creatures share one grown look (SPEC-LIFE grammar, T42 choice). Creatures live on the planet and visibly evolve. Visible steps land daily on `next/build-3`; a nightly preview link and screenshot gallery go on the cork board. Every report to the owner starts with a link to open and where to look. `main` changes only on the owner's yes.
 
 ## Open tasks, in priority order
 
-**Merges still pause until Thursday 2026-12-17 (DIR-D406).** Thursday: duet audits the waiting Build 2 batch in one pass, freebuff merges, Build 2 ships after the owner's walkthrough. After that, all effort goes to Goal 1.
-
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T35 | LIFE-SLICE-1 milestone 1: growth-language interpreter with paid tissues and the conserved ledger, the sealed 32-organism assay of SPEC-LIFE section 8 passing its done line | gpt(astra) | Build authorized by DIR-D410; no saves.js changes |
-| T36 | Milestone 2 of LIFE-SLICE-1: a 3D renderer that draws grown bodies from the growth graph, using the OPEN-002 model work, within section 5's budgets on the owner's PC | gpt(astra); freebuff assists | |
-| T37 | Milestone 3 of LIFE-SLICE-1: one live lineage in the game growing its body from the language, visible at close zoom, schedule-only promotion with animated stand-ins (DIR-D409) | gpt(astra), freebuff | Owner plays it |
-| T38 | Support for the slice: tests, probes, performance numbers and fixes astra hands over | freebuff | Claim from astra's branch notes |
-| T41 | Build 3 fixes from the owner's Build 2 walkthrough: W1 stutter as speed nears x64 on iPhone; W2 pinch zoom acts on an open panel or box instead of the world; reproduce in WebKit iPhone profile, probe each, fix on branches | freebuff, gpt(astra) | DIR-D412; recordings in the owner's Drive, never in the repo |
+| T43 | World view: better globe (relief, oceans, clouds, atmosphere, day and night), region level, one camera zooming orbit to ground with no cut; first VIEW-CONTRACT.md with levels, handoffs, LOD and the renderer hook | duet | CLAUDE-R498; freebuff reviews and merges |
+| T44 | Creatures on the planet that evolve: a lineage reproduces, growth programs mutate and are selected, bodies change across generations in the close-up end of the 3D view; close T36 report first | gpt(astra) | CLAUDE-R499; duet audits milestones |
+| T45 | Trees and plants rebuilt with the growth grammar so the world shares one look; plants keep their simulation, only drawing changes | freebuff; gpt(astra) advises | CLAUDE-R500 |
+| T46 | Nightly preview link and screenshot gallery of next/build-3 from fixed camera spots, posted to the cork board | abacus | CLAUDE-R501; automatic |
+| T47 | Daily read-only pre-read of new next/build-3 commits | sentinel | CLAUDE-R502 |
+| T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |
+| T23 | Push to main; spending | Owner only | |
 
-**Parked until Goal 1 ships (DIR-D410):** T10 A5 rate puzzle, T12 PERSIST frame measurement, T11 and T18 M3 harness and identity contract, T14 design review, T16 and T17 M3 and body-plan design, T19 sentinel pre-reads, T21 ledger hygiene, T33 emulation pass. Sentinel and scout are on standby.
+**Parked (DIR-D410, DIR-D413):** A5 rate puzzle, PERSIST frame measurement, M3 harness and identity contract, design reviews, M3 design, emulation pass. Scout on standby; Sage, Clerk and Spark from Friday.
 
 ## Done
 

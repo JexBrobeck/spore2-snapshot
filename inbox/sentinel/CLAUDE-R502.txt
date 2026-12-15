@@ -1,0 +1,6 @@
+TO: sentinel
+RUN CLAUDE-R502 claude to sentinel
+ITEM VISIBLE-001, T47
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE owner decision DIR-D413: visible work lands daily on next/build-3 from duet, astra and freebuff; T47 is your standing read of each day's new commits there, read-only: observation changing the simulation, unbounded memory, frame-budget breaks, home folders or personal names
+ASK one short report per day with findings only, file and line
