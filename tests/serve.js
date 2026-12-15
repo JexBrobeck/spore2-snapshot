@@ -6,7 +6,7 @@
 // line, so every page test written before that contract keeps working unchanged.
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');const Gate=require('./runner-gate.js');
 const root=path.resolve(__dirname,'..');
-const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'application/octet-stream'});r.end(d);});});
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html':/\.m?js$/.test(f)?'text/javascript':f.endsWith('.css')?'text/css':'application/octet-stream'});r.end(d);});});
 srv.listen(0,async()=>{const port=srv.address().port;const W=+process.env.W||400,H=+process.env.H||850;
  let b;
  try{ b=await chromium.launch(Object.assign(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{},process.env.CHROME_ARGS?{args:process.env.CHROME_ARGS.split(/\s+/)}:{})); }
