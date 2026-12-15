@@ -28,20 +28,24 @@ No change to `vis3d-surface.js` or `vis3d.js`: gpt(astra) wires the ground attac
 
 ## Test evidence (node, no browser)
 
-`node tests/t_t45_plants_layer.js` at this branch tip: 32 passed, 0 failed.
+`node tests/t_t45_plants_layer.js` at this branch tip: 33 passed, 0 failed.
 NUMBERS: `layer_ground_draws 5`, `layer_ground_instances 320`, `layer_ground_tris 24200`, `layer_region_draws 5`, `layer_region_instances 430`, `layer_region_tris 3440`.
-Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with frozen species records and a planet RNG that throws if used; draw/instance/triangle limits; plants + fungi both owned once (no double draw); grown-lattice attributes; frame moves matrices without changing counts; a worst-case full-cover mature tree tile (260 instances ≤ 64000 tris); a tight triangle budget trims instances in build; low tier ≤ 30000 and reports its cap; rebuild and dispose; dispose frees every material; region clusters ≤ 5 draws / 12000 tris, extra lineages dropped, sea cells empty, RNG untouched.
+Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with frozen species records and a planet RNG that throws if used; draw/instance/triangle limits; plants + fungi both owned once (no double draw); grown-lattice attributes; frame moves matrices without changing counts; a worst-case full-cover mature tree tile (260 instances ≤ 64000 tris); a tight triangle budget trims instances in build; low tier ≤ 30000 and reports its cap; rebuild and dispose; dispose frees every material; factory made before the surface scripts load still builds; region clusters ≤ 5 draws / 12000 tris, extra lineages dropped, sea cells empty, RNG untouched.
 
 `node tests/run.js --only t_t45_plants_layer,t_t45_plant_growth,t_vis3d_surface` was run with this branch.
 
 ## Wiring notes
 
-- duet: `vis3d.js` imports `./vis3d-plants-layer.js` and calls `registerLayer(createPlantsLayer())` once. At region and ground the view passes the contract `ctx`; ground needs `group`, `tile`, `groundY` and `tier`; region needs `group` and `cellToLocal`.
-- gpt(astra): in `vis3d-surface.js`, after terrain is ready, call the plants layer's `build(ctx)` with `{ THREE, P, focus, tier, group: content, tile: { size: SIZE, crop: CROP }, groundY: (x, z) => S.heightAtWorld(win, x, z), heightAt: (i, j) => S.heightAtCell(P, i, j) }`, call `frame(ctx, snap, dt)` in the frame path after the surface updates its time, and `dispose()` when tearing the tile down or leaving ground. Then drop the built-in `plantMeshes`/`fungusMeshes` instancing so nothing draws twice. The layer animates its own `cur.time`; it does not need the surface's clock.
+- duet: `vis3d.js` imports `./vis3d-plants-layer.js` and calls `registerLayer(createPlantsLayer())` once. At region and ground the view passes the contract `ctx`; ground needs `group`, `tile`, `tier` and `groundY` (optional; without it the layer uses `heightAtWorld` on its own `prof.grid` window); `heightAt` is not read at ground. Region needs `group` and `cellToLocal`. The factory reads `window.Vis3DSurface` and `window.Vis3DPlant` at `build()` time, not at import or factory time, so it may be created before those scripts load; `build()` throws a clear message if either is missing.
+- gpt(astra): in `vis3d-surface.js`, after terrain is ready, call the plants layer's `build(ctx)` with `{ THREE, P, focus, tier, group: content, tile: { size: SIZE, crop: CROP }, groundY: (x, z) => S.heightAtWorld(win, x, z), heightAt: (i, j) => S.heightAtCell(P, i, j) }`, call `frame(ctx, snap, dt)` in the frame path after the surface updates its time, and `dispose()` when tearing the tile down or leaving ground. The layer animates its own `cur.time`; it does not need the surface's clock.
+- No double draw (SENTINEL-R83 T45-F5): once the layer is wired, the surface must stop drawing its own plants and fungi, not only on `setStructural`. Remove the `makeInstances()` plant and fungus meshes and the `syncEcology()` call that rebuilds them; `setStructural` starts with `clearContent(true)`, which drops the surface's meshes but never the layer's, so a later `syncEcology` would add a second copy. The layer is the sole owner of every plant and fungus mesh at ground.
+- Placement matches the surface: `placeVegetation` and `placeFungi` already scatter within `SIZE * 0.46` / `SIZE * 0.42`, and the layer adds no distance cull. At 465dad72 `vis3d-surface.js` had no plant fade or distance drop either; if astra adds one, the layer should mirror it (SENTINEL-R83 T45-F6).
 
 ## Follow-up fixes (duet-R97 findings)
 
-- **T45-F5:** `buildGround` now trims by triangles (see above) before creating a mesh, on every build. Tested with `ctx.triBudget = 1000` (triangles ≤ 1000, fewer instances, `dropped > 0`) and on the low tier (cap 30000 reported and held).
+- **T45-F5 / SENTINEL-R83 T45-F7:** `buildGround` now trims by triangles (see above) before creating a mesh, on every build. Tested with `ctx.triBudget = 1000` (triangles ≤ 1000, fewer instances, `dropped > 0`) and on the low tier (cap 30000 reported and held).
+- **SENTINEL-R83 T45-F9:** `createPlantsLayer()` now reads `window.Vis3DSurface` / `window.Vis3DPlant` at `build()` time (tested with the factory made while `window` is empty). Ground `ctx` uses `groundY`, not `heightAt`; notes above corrected.
+- **SENTINEL-R83 T45-F8:** frame still poses every instance on the CPU each frame (same as the surface); no frame-time measure exists until the page wiring lands.
 - **T45-F6:** the three materials are now made per build and disposed in `dispose()` with the meshes and geometries; the test listens for the material dispose events (2 of 2 freed).
 - **T45-F2 (sentinel):** `tests/t_vis3d_surface.js` NUMBERS keys are now `surface_<tier>_category_tris` (sum of category ceilings) and `surface_<tier>_total_tris` (declared total), so 135000 and 138000 no longer share a name.
 
