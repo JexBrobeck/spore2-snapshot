@@ -110,6 +110,32 @@ Not measured: physical display refresh, a real iPhone, the 4x setting, more than
 
 The DXGI LUID changes each boot. On this boot the adapters were Intel `0,52244`, Radeon RX 550 `0,53933`, Microsoft Basic Render Driver `0,53807`. CLAUDE-R482's `0,55056` worked on an earlier boot only. `dxgi-luid.ps1` in this folder prints the current decimal HighPart,LowPart pairs with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File dxgi-luid.ps1`. The probe above verified `ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)` with `T36_ADAPTER=0,53933 T36_GPU=RX550`.
 
+## Cold first-entry breakdown at 77f9a1b5 (T36 L2 support)
+
+New diagnostic: `tests/life-slice-1/wildlife-entry.cjs [import]`. Does not change the game or the lens. It wraps `Worker` and `HTMLCanvasElement.prototype.getContext`, observes the dialog and stamps milestones on the page clock from the click to the first painted frame. Default mode: fresh browser process, paused year-1 world at 1400x850 on the offline fixture, click Wildlife, then close and reopen twice in the same page. `import` mode runs `await import('./life/guide.mjs')` cold before clicking, so the module cost is separate.
+
+| Run | Adapter | Click to first frame ms | WebGL2 getContext ms | getContext start ms | Worker reply after create ms | Worker build ms | Reply to first frame ms | Warm reopen ms |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| cold 1 | Intel UHD 630 | 350.9 | 5.9 | 57.1 | 113.2 | 93.8 | 126.9 | 55.2 / 55.3 |
+| cold 2 | Intel UHD 630 | 493.1 | 134.5 | 61.0 | 117.0 | 92.6 | 134.2 | 59.2 / 60.0 |
+| cold 3 | Intel UHD 630 | 487.3 | 131.1 | 60.0 | 113.4 | 88.1 | 136.1 | 54.9 / 57.0 |
+| import 1 | Intel UHD 630 | 399.4 (import 52.8 first) | 118.7 | 6.8 | 117.1 | 94.1 | 111.0 | 51.5 / 47.3 |
+| import 2 | Intel UHD 630 | 404.5 (import 45.1 first) | 123.4 | 6.4 | 115.6 | 92.8 | 113.2 | 56.2 / 46.0 |
+| cold RX 550 | RX 550 | 466.1 | 81.0 | 91.0 | 117.4 | 94.2 | 128.7 | 48.9 / 39.4 |
+
+Reading:
+
+- Module import of `life/guide.mjs` and its imports costs 45-53 ms cold in `import` mode; the cold command without the pre-import is about the same amount longer than the warmed-module click.
+- WebGL2 context creation is bimodal on Intel: 5.9 ms in one launch, 131-135 ms in two, and 81 ms on the RX 550. The cold click time moves with it.
+- From the return of `getContext` to the dialog shell being ready is about 48 ms in every run: guide() DOM build, cove scene and habitat setup.
+- The portrait worker is created 1-3 ms after that; its first reply is 113-118 ms later in every run. Inside the worker the build (`pack` plus the 256 shadow map) is 88-94 ms, so about 22-25 ms is worker start and the message hop.
+- After that reply, the first painted frame takes another 111-136 ms (install geometry, dynamic rig upload, `compileAsync` materials, first render).
+- A warm reopen in the same page takes 46-60 ms on Intel and 39-49 ms on the RX 550; the second request is a bank cache hit and the guide shell alone is about 11-15 ms.
+
+Not applied, for astra to choose: start the portrait worker and first prepare before or while the WebGL context and scene are built (today the worker starts only at the end of `enter()`, so the ~115 ms worker round trip is fully serial after the ~50-135 ms context setup); prefetch `guide.mjs` on idle and/or warm a WebGL2 context to take the 45-53 ms import and the context creation off the click; the worker's 94 ms build and the 111-136 ms install/compile are the other two blocks. Raw logs: `evidence/entry-*.log`.
+
+Caveats: three Intel cold launches, two import-mode launches and one RX 550 launch; rAF polling quantises `visible` and `painted` to the frame; the shell mark fires as a microtask after the synchronous open handler (module, guide DOM, portrait and worker start). These are browser callback timings on this host, not physical presentation.
+
 ## Open for astra
 
 - The 62 ms synchronous cold crowd build in `T36.md` is still mine to help with, not fixed here.
