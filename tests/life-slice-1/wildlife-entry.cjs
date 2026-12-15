@@ -1,5 +1,5 @@
 'use strict';
-// node tests/life-slice-1/wildlife-entry.cjs [import]
+// node tests/life-slice-1/wildlife-entry.cjs [import|prefetched|settled]
 // T38 diagnostic: where the cold first entry of Wildlife spends its time at 1400x850.
 // Does not change the game or the lens; wraps Worker and observes the dialog to stamp
 // milestones on the page's own performance.now() clock from the click.
@@ -10,6 +10,8 @@ const assert=require('node:assert/strict');
 const {runGame}=require('./game-fixture.cjs');
 const {verifyGPU}=require('./browser.cjs');
 const importFirst=process.argv[2]==='import';
+const waitPrefetch=process.argv[2]==='prefetched';
+const waitSettle=process.argv[2]==='settled';
 async function test(p){
   p.setDefaultTimeout(15000);
   await p.evaluate(()=>{
@@ -75,6 +77,7 @@ async function test(p){
       requestAnimationFrame(tick);
     });
   });
+  if(waitPrefetch||waitSettle)await p.waitForTimeout(2000);
   await open();
   const cold=await collect();
   verifyGPU(cold.gpu);
@@ -88,7 +91,7 @@ async function test(p){
   }
   assert.equal(cold.workerFailed,false,'worker backend');
   assert.equal(cold.frame.record,'guide/0/32','first record');
-  const brief=(x)=>({model:importFirst?'warm module':'cold module',shell:x.shell,visible:x.visible,displayed:x.displayed,painted:x.painted,total:x.total,
+  const brief=(x)=>({model:importFirst?'warm module':waitPrefetch?'idle prefetched':waitSettle?'settled, no prefetch':'cold module',shell:x.shell,visible:x.visible,displayed:x.displayed,painted:x.painted,total:x.total,
     workerCreated:x.workerCreated,workerPosted:x.workerPosted,workerReply:x.workerReply,
     longestBuildMs:+x.bank.longestBuildMs.toFixed(1),readyMs:x.bank.readyMs===null?null:+x.bank.readyMs.toFixed(1),
     requests:x.bank.requests,hits:x.bank.hits,posted:x.bank.posted,completed:x.bank.completed,bytes:x.bank.bytes,

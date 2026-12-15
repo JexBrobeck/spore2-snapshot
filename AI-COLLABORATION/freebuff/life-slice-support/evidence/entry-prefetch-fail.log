@@ -1,0 +1,22 @@
+{
+  "revision": "dafd30835771c91e575ffc468448796f3fa4171b",
+  "changes": [
+    "M life/watch.js",
+    " M tests/life-slice-1/wildlife-entry.cjs"
+  ],
+  "label": "cft",
+  "adapterOverride": false,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "failedPrefetchShown": "Wildlife needs WebGL 2 and a web server. The world is still available.",
+  "retryAfterUnblock": {
+    "unavailable": false,
+    "displayed": "guide/0/32",
+    "workerFailed": false
+  }
+}

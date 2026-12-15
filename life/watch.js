@@ -9,6 +9,18 @@
   lens.innerHTML = '<div class="wl-loading"><p role="status">Opening wildlife…</p><button type="button">Return to world</button></div>';
   document.body.append(lens);
   let guide, opening, enabled = false, session = 0;
+  // T38 prototype: load the viewer module graph while the page is idle, so the first
+  // Wildlife click does not pay the 45-53 ms cold import. A failed prefetch clears
+  // opening and the click path imports on demand again.
+  function preload() {
+    if (opening) return;
+    const p = import('./guide.mjs');
+    opening = p;
+    p.catch(() => { if (opening === p) opening = null; });
+  }
+  const whenIdle = fn => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500);
+  if (document.readyState === 'complete') whenIdle(preload);
+  else window.addEventListener('load', () => whenIdle(preload), { once: true });
   function close() {
     if (!lens.open && !enabled) return;
     ++session;

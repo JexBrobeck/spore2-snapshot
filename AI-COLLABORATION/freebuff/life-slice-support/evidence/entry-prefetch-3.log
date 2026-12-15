@@ -1,0 +1,118 @@
+{
+  "revision": "dafd30835771c91e575ffc468448796f3fa4171b",
+  "changes": [
+    "M life/watch.js",
+    " M tests/life-slice-1/wildlife-entry.cjs"
+  ],
+  "label": "cft",
+  "adapterOverride": false,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "importFirst": false,
+  "importMs": null,
+  "cold": {
+    "model": "idle prefetched",
+    "shell": 58.6,
+    "visible": 62.6,
+    "displayed": 291.2,
+    "painted": 291.2,
+    "total": 291.2,
+    "workerCreated": 56.8,
+    "workerPosted": 57,
+    "workerReply": 176.5,
+    "longestBuildMs": 96.4,
+    "readyMs": 120.2,
+    "requests": 1,
+    "hits": 0,
+    "posted": 1,
+    "completed": 1,
+    "bytes": 632862,
+    "gl": [
+      {
+        "t": 6.2,
+        "ms": 5.3,
+        "type": "webgl2"
+      }
+    ],
+    "workers": [
+      {
+        "file": "life/portrait-worker.mjs",
+        "posts": 1,
+        "msgs": 1,
+        "created": 56.8,
+        "reply": 176.5
+      }
+    ],
+    "status": [
+      {
+        "ms": 58.6,
+        "text": "Preparing wildlife…"
+      },
+      {
+        "ms": 291.1,
+        "text": " (hidden)"
+      }
+    ]
+  },
+  "warm": [
+    {
+      "model": "idle prefetched",
+      "shell": 12.2,
+      "visible": 28.6,
+      "displayed": 58.5,
+      "painted": 58.5,
+      "total": 58.5,
+      "longestBuildMs": 96.4,
+      "readyMs": 120.2,
+      "requests": 2,
+      "hits": 1,
+      "posted": 1,
+      "completed": 1,
+      "bytes": 632862,
+      "gl": [],
+      "workers": [],
+      "status": [
+        {
+          "ms": 12.2,
+          "text": "Preparing wildlife…"
+        },
+        {
+          "ms": 58.5,
+          "text": " (hidden)"
+        }
+      ]
+    },
+    {
+      "model": "idle prefetched",
+      "shell": 14.1,
+      "visible": 21.7,
+      "displayed": 64.8,
+      "painted": 64.8,
+      "total": 64.8,
+      "longestBuildMs": 96.4,
+      "readyMs": 120.2,
+      "requests": 3,
+      "hits": 2,
+      "posted": 1,
+      "completed": 1,
+      "bytes": 632862,
+      "gl": [],
+      "workers": [],
+      "status": [
+        {
+          "ms": 14.1,
+          "text": "Preparing wildlife…"
+        },
+        {
+          "ms": 64.8,
+          "text": " (hidden)"
+        }
+      ]
+    }
+  ]
+}

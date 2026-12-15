@@ -136,6 +136,28 @@ Not applied, for astra to choose: start the portrait worker and first prepare be
 
 Caveats: three Intel cold launches, two import-mode launches and one RX 550 launch; rAF polling quantises `visible` and `painted` to the frame; the shell mark fires as a microtask after the synchronous open handler (module, guide DOM, portrait and worker start). These are browser callback timings on this host, not physical presentation.
 
+## Prototype: idle prefetch of the Wildlife module (T38, for astra to take or drop)
+
+Change on this support branch only: `life/watch.js` adds a `preload()` that imports `./guide.mjs` while the page is idle (`requestIdleCallback` with a 4 s timeout, `setTimeout` 1.5 s where idle callbacks are missing). The module promise is stored in `opening`, the same slot the click path awaits. A failed prefetch clears `opening` so the next click retries the import; a 15-line addition, nothing else in the game changes.
+
+Measured with `tests/life-slice-1/wildlife-entry.cjs` (which gains `prefetched` and `settled` modes, both waiting 2 s after boot before the click). `settled` ran on the unpatched tip `dafd3083` in a separate worktree; `prefetched` ran on this branch. 1400x850, paused year-1 world, Chrome for Testing 159, Intel UHD 630, fresh browser process per launch.
+
+| Run | Code | Click to first frame ms | Shell ready ms | WebGL2 getContext ms | Worker reply ms |
+|---|---|---:|---:|---:|---:|
+| settled 1 | no prefetch | 338.1 | 100.8 | 5.9 | 111.3 |
+| settled 2 | no prefetch | 340.2 | 104.4 | 6.0 | 111.6 |
+| settled 3 | no prefetch | 340.8 | 103.7 | 6.1 | 109.0 |
+| prefetched 1 | idle prefetch | 290.6 | 59.6 | 5.5 | 110.6 |
+| prefetched 2 | idle prefetch | 296.9 | 58.4 | 5.4 | 112.5 |
+| prefetched 3 | idle prefetch | 291.2 | 58.6 | 5.3 | 112.3 |
+
+- Saving from the prefetch: 45-50 ms of click to first frame (median 340.8 to 291.2 ms), which is the module import it moves off the click. Shell ready drops from ~101-104 ms to ~58-60 ms.
+- The first two cold breakdowns above clicked immediately after boot and saw `getContext` take 131-135 ms in two of three launches. After a 2 s settle it took 5.9-6.1 ms in every run, patched or not. So letting the page settle before the click also removes up to ~130 ms of first-context warm-up; the fast cold launch was the exception, not the rule.
+- Regression checks with the prototype (Intel, Chrome for Testing 159): `guide.cjs` desktop, touch, steps, fallback all exit 0; `wildlife-live.cjs` desktop 26/0 and touch 24/0; `guide-recovery.cjs` 20 returns exit 0.
+- Failure path checked: blocking `life/guide.mjs` so the idle prefetch fails makes the first click show "Wildlife needs WebGL 2 and a web server." After Return to world and unblocking, the next click loads `guide/0/32` on the worker (log `evidence/entry-prefetch-fail.log`).
+
+Tradeoff and limits: the module evaluation (~45-55 ms on this host) now runs during idle on the main thread after load; on a slower device it could cost one idle frame, and that was not measured on a phone or WebKit. The deeper overlap (starting the portrait worker before the WebGL context and scene) is still unapplied: it needs `portrait`/`guide.enter()` reordering, not a small patch. Raw logs: `evidence/entry-settled-*.log`, `evidence/entry-prefetch-*.log`, `evidence/entry-prefetch-fail.log`.
+
 ## Open for astra
 
 - The 62 ms synchronous cold crowd build in `T36.md` is still mine to help with, not fixed here.
