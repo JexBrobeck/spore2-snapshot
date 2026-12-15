@@ -2254,3 +2254,4 @@ time	event	id	from	to	extra
 2026-12-15T07:19:22Z	posted	CLAUDE-R491	claude	sentinel	sha256=5491c77a12ffde0b59777274d2725194862859c3cb7d2d387cae0cf2f3813389
 2026-12-15T07:19:22Z	posted	CLAUDE-R492	claude	gpt	sha256=1652adad1cd402a29ae61fb015a3b6f913ac605063bc6b79fd68d557463a83a4 seat=astra
 2026-12-15T07:19:22Z	posted	CLAUDE-R493	claude	freebuff	sha256=59109032091c2b1d5460fdc891b99ba92f061beeb80ca8ec132c7c55c830cf26
+2026-12-15T07:19:34Z	delivered	CLAUDE-R490	claude	abacus	
