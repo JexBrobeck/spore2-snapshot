@@ -1,0 +1,4012 @@
+[
+  {
+    "file": "guide-1-run1.log",
+    "mode": "guide",
+    "speed": 1,
+    "run": 1,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 350.6000000005588,
+    "openMs": 5.1000000005587935,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 62263383
+    },
+    "queries": {
+      "issued": 14394,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120002,
+        "frames": 7184,
+        "draws": 7184,
+        "stepsPerSecond": 4,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          100.1
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          20.6,
+          21.7,
+          100.9
+        ],
+        "arrivalsOver30": 13,
+        "sim": [
+          0,
+          4,
+          4.7,
+          38.3
+        ],
+        "pose": [
+          0.2,
+          0.4,
+          1,
+          4.3
+        ],
+        "submit": [
+          0.2,
+          0.4,
+          0.5,
+          1
+        ],
+        "combinedUI": [
+          0.3,
+          0.8,
+          1.1,
+          2.2
+        ],
+        "wildlife": [
+          0.5,
+          0.7,
+          1.7,
+          5.7
+        ],
+        "gameTick": [
+          0.1,
+          4,
+          4.9,
+          38.3
+        ],
+        "accounted": [
+          0.6,
+          4.4,
+          5.3,
+          38.7
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5,
+          0.9496,
+          0.9904,
+          1
+        ],
+        "firstDraws": [
+          2.1,
+          3.2,
+          3.6,
+          5.7
+        ],
+        "dropped": 0,
+        "behind": 23,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 49,
+        "stepsAfter": 529,
+        "yearBefore": 1,
+        "yearAfter": 11,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 17912958,
+        "heapAfter": 41740201,
+        "worst": [
+          {
+            "frame": 4305,
+            "dt": 100.1,
+            "prevSim": 0,
+            "prevPaint": 0.5,
+            "step": 288,
+            "owed": 0.84
+          },
+          {
+            "frame": 4423,
+            "dt": 49.8,
+            "prevSim": 0,
+            "prevPaint": 0.6,
+            "step": 296,
+            "owed": 0.85
+          },
+          {
+            "frame": 729,
+            "dt": 33,
+            "prevSim": 37.799999999813735,
+            "prevPaint": 0.3,
+            "step": 50,
+            "owed": 0.2
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120008,
+        "frames": 7194,
+        "draws": 7194,
+        "stepsPerSecond": 4,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          18.5
+        ],
+        "intervalOver30": 0,
+        "arrivals": [
+          16.7,
+          20.6,
+          21.2,
+          42.6
+        ],
+        "arrivalsOver30": 1,
+        "sim": [
+          0,
+          4,
+          4.3,
+          10.5
+        ],
+        "pose": [
+          0.3,
+          0.4,
+          0.9,
+          3.3
+        ],
+        "submit": [
+          0.2,
+          0.4,
+          0.4,
+          0.7
+        ],
+        "combinedUI": [
+          0.3,
+          0.8,
+          1,
+          3.4
+        ],
+        "wildlife": [
+          0.5,
+          0.7,
+          1.5,
+          4
+        ],
+        "gameTick": [
+          0.1,
+          4,
+          4.5,
+          10.6
+        ],
+        "accounted": [
+          0.6,
+          4.4,
+          4.8,
+          10.9
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.4992,
+          0.9504,
+          0.9904,
+          1
+        ],
+        "firstDraws": [
+          2.1,
+          2.9,
+          3.4,
+          4
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 529,
+        "stepsAfter": 1009,
+        "yearBefore": 11,
+        "yearAfter": 21,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 41740201,
+        "heapAfter": 37634987,
+        "worst": [
+          {
+            "frame": 5397,
+            "dt": 18.5,
+            "prevSim": 0,
+            "prevPaint": 0.8,
+            "step": 841,
+            "owed": 0.26
+          },
+          {
+            "frame": 7110,
+            "dt": 18.1,
+            "prevSim": 0,
+            "prevPaint": 0.6,
+            "step": 955,
+            "owed": 0.57
+          },
+          {
+            "frame": 483,
+            "dt": 18,
+            "prevSim": 0,
+            "prevPaint": 0.4,
+            "step": 513,
+            "owed": 0.33
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-1-run2.log",
+    "mode": "guide",
+    "speed": 1,
+    "run": 2,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 350.69999999925494,
+    "openMs": 5.199999999254942,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 56464371
+    },
+    "queries": {
+      "issued": 14390,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120002,
+        "frames": 7184,
+        "draws": 7184,
+        "stepsPerSecond": 3.99,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          100
+        ],
+        "intervalOver30": 1,
+        "arrivals": [
+          16.7,
+          20.5,
+          21.5,
+          102.8
+        ],
+        "arrivalsOver30": 8,
+        "sim": [
+          0,
+          3.9,
+          4.7,
+          38
+        ],
+        "pose": [
+          0.3,
+          0.4,
+          1.1,
+          4.8
+        ],
+        "submit": [
+          0.2,
+          0.4,
+          0.5,
+          1.1
+        ],
+        "combinedUI": [
+          0.3,
+          0.8,
+          1.1,
+          3
+        ],
+        "wildlife": [
+          0.5,
+          0.7,
+          1.8,
+          6.2
+        ],
+        "gameTick": [
+          0.1,
+          4,
+          4.8,
+          38
+        ],
+        "accounted": [
+          0.6,
+          4.3,
+          5.2,
+          38.4
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5032,
+          0.9496,
+          0.9912,
+          1
+        ],
+        "firstDraws": [
+          2.3,
+          3.3,
+          3.9,
+          6.2
+        ],
+        "dropped": 0,
+        "behind": 23,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 49,
+        "stepsAfter": 528,
+        "yearBefore": 1,
+        "yearAfter": 11,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 17595249,
+        "heapAfter": 38988897,
+        "worst": [
+          {
+            "frame": 4300,
+            "dt": 100,
+            "prevSim": 0,
+            "prevPaint": 0.8,
+            "step": 288,
+            "owed": 0.64
+          },
+          {
+            "frame": 3140,
+            "dt": 33.3,
+            "prevSim": 0,
+            "prevPaint": 0.4,
+            "step": 210,
+            "owed": 0.97
+          },
+          {
+            "frame": 7146,
+            "dt": 33.3,
+            "prevSim": 0,
+            "prevPaint": 0.4,
+            "step": 478,
+            "owed": 0.45
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120008,
+        "frames": 7191,
+        "draws": 7191,
+        "stepsPerSecond": 4.01,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          66.7
+        ],
+        "intervalOver30": 1,
+        "arrivals": [
+          16.7,
+          20.5,
+          21.1,
+          67.8
+        ],
+        "arrivalsOver30": 2,
+        "sim": [
+          0,
+          4,
+          4.3,
+          10.7
+        ],
+        "pose": [
+          0.3,
+          0.4,
+          1,
+          2.8
+        ],
+        "submit": [
+          0.2,
+          0.4,
+          0.4,
+          1.4
+        ],
+        "combinedUI": [
+          0.3,
+          0.8,
+          1,
+          4.1
+        ],
+        "wildlife": [
+          0.5,
+          0.7,
+          1.7,
+          4.1
+        ],
+        "gameTick": [
+          0.1,
+          4,
+          4.4,
+          10.7
+        ],
+        "accounted": [
+          0.6,
+          4.4,
+          4.8,
+          14
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5012,
+          0.9512,
+          0.99,
+          1
+        ],
+        "firstDraws": [
+          2.2,
+          3.1,
+          4.1,
+          4.1
+        ],
+        "dropped": 0,
+        "behind": 8,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 528,
+        "stepsAfter": 1009,
+        "yearBefore": 11,
+        "yearAfter": 21,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 38988897,
+        "heapAfter": 39851746,
+        "worst": [
+          {
+            "frame": 4200,
+            "dt": 66.7,
+            "prevSim": 0,
+            "prevPaint": 0.8,
+            "step": 761,
+            "owed": 0.46
+          },
+          {
+            "frame": 6880,
+            "dt": 18.7,
+            "prevSim": 0,
+            "prevPaint": 0.6,
+            "step": 940,
+            "owed": 0.31
+          },
+          {
+            "frame": 4553,
+            "dt": 18.1,
+            "prevSim": 0,
+            "prevPaint": 0.6,
+            "step": 785,
+            "owed": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-1-run3.log",
+    "mode": "guide",
+    "speed": 1,
+    "run": 3,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 350.70000000018626,
+    "openMs": 5,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 56527087
+    },
+    "queries": {
+      "issued": 14389,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120001,
+        "frames": 7183,
+        "draws": 7183,
+        "stepsPerSecond": 4,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          116.8
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          20.4,
+          21.5,
+          122.6
+        ],
+        "arrivalsOver30": 9,
+        "sim": [
+          0,
+          3.9,
+          4.6,
+          39.5
+        ],
+        "pose": [
+          0.3,
+          0.4,
+          1.2,
+          4.7
+        ],
+        "submit": [
+          0.2,
+          0.4,
+          0.4,
+          0.9
+        ],
+        "combinedUI": [
+          0.3,
+          0.8,
+          1,
+          1.7
+        ],
+        "wildlife": [
+          0.5,
+          0.7,
+          1.8,
+          5.9
+        ],
+        "gameTick": [
+          0.1,
+          4,
+          4.7,
+          39.5
+        ],
+        "accounted": [
+          0.6,
+          4.3,
+          5.1,
+          39.8
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5004,
+          0.95,
+          0.9904,
+          1
+        ],
+        "firstDraws": [
+          2.2,
+          3.1,
+          3.4,
+          5.9
+        ],
+        "dropped": 0,
+        "behind": 23,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 49,
+        "stepsAfter": 529,
+        "yearBefore": 1,
+        "yearAfter": 11,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 19542131,
+        "heapAfter": 39074349,
+        "worst": [
+          {
+            "frame": 4298,
+            "dt": 116.8,
+            "prevSim": 0,
+            "prevPaint": 0.4,
+            "step": 288,
+            "owed": 0.61
+          },
+          {
+            "frame": 3965,
+            "dt": 49.7,
+            "prevSim": 0,
+            "prevPaint": 0.7,
+            "step": 265,
+            "owed": 0.97
+          },
+          {
+            "frame": 2857,
+            "dt": 33.3,
+            "prevSim": 37,
+            "prevPaint": 0.2,
+            "step": 192,
+            "owed": 0.21
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120003,
+        "frames": 7190,
+        "draws": 7190,
+        "stepsPerSecond": 4,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          66.7
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          20.5,
+          21.1,
+          67.1
+        ],
+        "arrivalsOver30": 2,
+        "sim": [
+          0,
+          3.9,
+          4.3,
+          14.1
+        ],
+        "pose": [
+          0.3,
+          0.4,
+          1,
+          3.2
+        ],
+        "submit": [
+          0.2,
+          0.4,
+          0.4,
+          3.8
+        ],
+        "combinedUI": [
+          0.3,
+          0.8,
+          1,
+          3.9
+        ],
+        "wildlife": [
+          0.5,
+          0.7,
+          1.6,
+          4
+        ],
+        "gameTick": [
+          0.1,
+          4,
+          4.4,
+          14.1
+        ],
+        "accounted": [
+          0.6,
+          4.3,
+          4.8,
+          14.6
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5012,
+          0.9504,
+          0.99,
+          1
+        ],
+        "firstDraws": [
+          2,
+          2.8,
+          3.2,
+          3.7
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 529,
+        "stepsAfter": 1009,
+        "yearBefore": 11,
+        "yearAfter": 21,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 39074349,
+        "heapAfter": 40386475,
+        "worst": [
+          {
+            "frame": 3966,
+            "dt": 66.7,
+            "prevSim": 0,
+            "prevPaint": 0.3,
+            "step": 745,
+            "owed": 0.98
+          },
+          {
+            "frame": 7151,
+            "dt": 33.5,
+            "prevSim": 0.09999999962747097,
+            "prevPaint": 0.4,
+            "step": 958,
+            "owed": 0.6
+          },
+          {
+            "frame": 3169,
+            "dt": 20.1,
+            "prevSim": 0,
+            "prevPaint": 0.5,
+            "step": 692,
+            "owed": 0.6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-16-run1.log",
+    "mode": "guide",
+    "speed": 16,
+    "run": 1,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 434.5,
+    "openMs": 5.2999999998137355,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 92427974
+    },
+    "queries": {
+      "issued": 14360,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120022,
+        "frames": 7155,
+        "draws": 7155,
+        "stepsPerSecond": 63.84,
+        "intervals": [
+          16.7,
+          16.9,
+          17.1,
+          216.9
+        ],
+        "intervalOver30": 12,
+        "arrivals": [
+          16.7,
+          21.6,
+          24.8,
+          238.4
+        ],
+        "arrivalsOver30": 15,
+        "sim": [
+          5.1,
+          10.3,
+          13.4,
+          46.9
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.9,
+          4.1
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          2
+        ],
+        "combinedUI": [
+          0.2,
+          0.7,
+          4.2,
+          6.7
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.6,
+          5.4
+        ],
+        "gameTick": [
+          5.2,
+          10.6,
+          13.8,
+          46.9
+        ],
+        "accounted": [
+          5.5,
+          11,
+          14.1,
+          47.7
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.504,
+          0.952,
+          0.9936,
+          11.8704
+        ],
+        "firstDraws": [
+          2,
+          2.8,
+          3.7,
+          5.4
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 75,
+        "stepsAfter": 7737,
+        "yearBefore": 1,
+        "yearAfter": 161,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 17746012,
+        "heapAfter": 74723526,
+        "worst": [
+          {
+            "frame": 1946,
+            "dt": 216.9,
+            "prevSim": 4.599999999627471,
+            "prevPaint": 0.6,
+            "step": 2121,
+            "owed": 11.87
+          },
+          {
+            "frame": 205,
+            "dt": 116.8,
+            "prevSim": 4.2000000001862645,
+            "prevPaint": 0.3,
+            "step": 248,
+            "owed": 5.98
+          },
+          {
+            "frame": 1561,
+            "dt": 100,
+            "prevSim": 4,
+            "prevPaint": 0.4,
+            "step": 1705,
+            "owed": 3.13
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120018,
+        "frames": 7189,
+        "draws": 7189,
+        "stepsPerSecond": 63.98,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          50.1
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          22.7,
+          26.2,
+          75
+        ],
+        "arrivalsOver30": 12,
+        "sim": [
+          5.5,
+          11.3,
+          14.5,
+          37.3
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.7,
+          2.4
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          1.2
+        ],
+        "combinedUI": [
+          0.2,
+          0.6,
+          5.8,
+          29.1
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.3,
+          3.6
+        ],
+        "gameTick": [
+          5.6,
+          11.7,
+          15.2,
+          37.4
+        ],
+        "accounted": [
+          5.9,
+          12.1,
+          15.7,
+          37.8
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5008,
+          0.9504,
+          0.992,
+          1.976
+        ],
+        "firstDraws": [
+          1.8,
+          2.6,
+          3.4,
+          3.6
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 7737,
+        "stepsAfter": 15416,
+        "yearBefore": 161,
+        "yearAfter": 321,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 74723526,
+        "heapAfter": 47756791,
+        "worst": [
+          {
+            "frame": 7146,
+            "dt": 50.1,
+            "prevSim": 17.199999999254942,
+            "prevPaint": 0.4,
+            "step": 15323,
+            "owed": 0.59
+          },
+          {
+            "frame": 1553,
+            "dt": 49.8,
+            "prevSim": 4.2000000001862645,
+            "prevPaint": 0.5,
+            "step": 9349,
+            "owed": 1.98
+          },
+          {
+            "frame": 4083,
+            "dt": 33.3,
+            "prevSim": 6.7999999998137355,
+            "prevPaint": 0.4,
+            "step": 12052,
+            "owed": 0.83
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-16-run2.log",
+    "mode": "guide",
+    "speed": 16,
+    "run": 2,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 445.20000000018626,
+    "openMs": 5.400000000372529,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 82892568
+    },
+    "queries": {
+      "issued": 14374,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120021,
+        "frames": 7166,
+        "draws": 7166,
+        "stepsPerSecond": 63.84,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          183.5
+        ],
+        "intervalOver30": 8,
+        "arrivals": [
+          16.7,
+          21.6,
+          25.2,
+          205.2
+        ],
+        "arrivalsOver30": 16,
+        "sim": [
+          5,
+          10.2,
+          13.6,
+          37.9
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.9,
+          4.4
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          0.8
+        ],
+        "combinedUI": [
+          0.2,
+          0.6,
+          4,
+          6.4
+        ],
+        "wildlife": [
+          0.3,
+          0.5,
+          1.5,
+          5.7
+        ],
+        "gameTick": [
+          5.1,
+          10.5,
+          14.1,
+          37.9
+        ],
+        "accounted": [
+          5.5,
+          10.9,
+          14.5,
+          38.3
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.504,
+          0.9536,
+          0.9952,
+          10.0704
+        ],
+        "firstDraws": [
+          1.9,
+          2.6,
+          3.6,
+          5.7
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 76,
+        "stepsAfter": 7738,
+        "yearBefore": 1,
+        "yearAfter": 161,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 20585127,
+        "heapAfter": 35644132,
+        "worst": [
+          {
+            "frame": 1950,
+            "dt": 183.5,
+            "prevSim": 4.2999999998137355,
+            "prevPaint": 0.4,
+            "step": 2118,
+            "owed": 10.07
+          },
+          {
+            "frame": 203,
+            "dt": 100.1,
+            "prevSim": 4.1000000005587935,
+            "prevPaint": 0.4,
+            "step": 248,
+            "owed": 3.42
+          },
+          {
+            "frame": 3596,
+            "dt": 50.1,
+            "prevSim": 13.299999999813735,
+            "prevPaint": 0.3,
+            "step": 3883,
+            "owed": 1.79
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120019,
+        "frames": 7191,
+        "draws": 7191,
+        "stepsPerSecond": 63.98,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          50
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          22.7,
+          26.5,
+          72.6
+        ],
+        "arrivalsOver30": 7,
+        "sim": [
+          5.5,
+          11.4,
+          14.5,
+          37.6
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.7,
+          6.9
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          3.1
+        ],
+        "combinedUI": [
+          0.2,
+          0.6,
+          5.8,
+          8.8
+        ],
+        "wildlife": [
+          0.3,
+          0.5,
+          1.3,
+          7
+        ],
+        "gameTick": [
+          5.6,
+          11.8,
+          15.2,
+          37.6
+        ],
+        "accounted": [
+          5.9,
+          12.1,
+          15.6,
+          38
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5008,
+          0.9536,
+          0.992,
+          3.2208
+        ],
+        "firstDraws": [
+          1.8,
+          2.6,
+          3.2,
+          3.6
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 7738,
+        "stepsAfter": 15417,
+        "yearBefore": 161,
+        "yearAfter": 321,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 35644132,
+        "heapAfter": 58733312,
+        "worst": [
+          {
+            "frame": 7147,
+            "dt": 50,
+            "prevSim": 14,
+            "prevPaint": 0.6,
+            "step": 15321,
+            "owed": 2.39
+          },
+          {
+            "frame": 4559,
+            "dt": 33.5,
+            "prevSim": 37.60000000055879,
+            "prevPaint": 0.4,
+            "step": 12560,
+            "owed": 0.83
+          },
+          {
+            "frame": 2290,
+            "dt": 33.2,
+            "prevSim": 5.099999999627471,
+            "prevPaint": 0.3,
+            "step": 10136,
+            "owed": 0.76
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-16-run3.log",
+    "mode": "guide",
+    "speed": 16,
+    "run": 3,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 411.79999999981374,
+    "openMs": 5,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 85042613
+    },
+    "queries": {
+      "issued": 14369,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120023,
+        "frames": 7163,
+        "draws": 7163,
+        "stepsPerSecond": 63.83,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          200.2
+        ],
+        "intervalOver30": 6,
+        "arrivals": [
+          16.7,
+          21.6,
+          25.4,
+          217.9
+        ],
+        "arrivalsOver30": 17,
+        "sim": [
+          5,
+          10.2,
+          13.8,
+          37.8
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          1,
+          4.2
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          1.5
+        ],
+        "combinedUI": [
+          0.2,
+          0.6,
+          4.1,
+          6.8
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.5,
+          5.5
+        ],
+        "gameTick": [
+          5.1,
+          10.4,
+          14.1,
+          38
+        ],
+        "accounted": [
+          5.5,
+          10.8,
+          14.5,
+          38.3
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.4992,
+          0.952,
+          0.9936,
+          10.5872
+        ],
+        "firstDraws": [
+          1.9,
+          2.6,
+          3.5,
+          5.5
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 74,
+        "stepsAfter": 7735,
+        "yearBefore": 1,
+        "yearAfter": 161,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 18762620,
+        "heapAfter": 54884518,
+        "worst": [
+          {
+            "frame": 1953,
+            "dt": 200.2,
+            "prevSim": 4.199999999254942,
+            "prevPaint": 0.4,
+            "step": 2119,
+            "owed": 10.59
+          },
+          {
+            "frame": 206,
+            "dt": 100.1,
+            "prevSim": 4.2999999998137355,
+            "prevPaint": 0.4,
+            "step": 248,
+            "owed": 4.26
+          },
+          {
+            "frame": 7125,
+            "dt": 66.7,
+            "prevSim": 16.899999999441206,
+            "prevPaint": 0.4,
+            "step": 7645,
+            "owed": 2.23
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120027,
+        "frames": 7190,
+        "draws": 7190,
+        "stepsPerSecond": 63.98,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          50
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          22.8,
+          26.4,
+          73.3
+        ],
+        "arrivalsOver30": 9,
+        "sim": [
+          5.5,
+          11.3,
+          14.4,
+          37.1
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.9,
+          4.8
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          2.2
+        ],
+        "combinedUI": [
+          0.2,
+          0.6,
+          5.8,
+          19.7
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.5,
+          5.1
+        ],
+        "gameTick": [
+          5.6,
+          11.8,
+          15.2,
+          37.1
+        ],
+        "accounted": [
+          5.9,
+          12.2,
+          15.6,
+          37.5
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          0.5008,
+          0.952,
+          0.992,
+          2.2928
+        ],
+        "firstDraws": [
+          1.9,
+          2.7,
+          3.2,
+          3.3
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 7735,
+        "stepsAfter": 15414,
+        "yearBefore": 161,
+        "yearAfter": 321,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 54884518,
+        "heapAfter": 48051711,
+        "worst": [
+          {
+            "frame": 7148,
+            "dt": 50,
+            "prevSim": 14.400000000372529,
+            "prevPaint": 0.4,
+            "step": 15322,
+            "owed": 0.34
+          },
+          {
+            "frame": 4660,
+            "dt": 49.7,
+            "prevSim": 8.799999999813735,
+            "prevPaint": 0.4,
+            "step": 12666,
+            "owed": 0.92
+          },
+          {
+            "frame": 4563,
+            "dt": 33.1,
+            "prevSim": 37.10000000055879,
+            "prevPaint": 0.4,
+            "step": 12560,
+            "owed": 0.83
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-64-run1.log",
+    "mode": "guide",
+    "speed": 64,
+    "run": 1,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 446.5,
+    "openMs": 5.099999999627471,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 90398904
+    },
+    "queries": {
+      "issued": 14167,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120040,
+        "frames": 7075,
+        "draws": 7075,
+        "stepsPerSecond": 161.9,
+        "intervals": [
+          16.7,
+          16.8,
+          33.3,
+          183.5
+        ],
+        "intervalOver30": 57,
+        "arrivals": [
+          16.6,
+          22.2,
+          26.2,
+          195.4
+        ],
+        "arrivalsOver30": 19,
+        "sim": [
+          14.9,
+          17.6,
+          22.7,
+          39.6
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.9,
+          4.4
+        ],
+        "submit": [
+          0.2,
+          0.3,
+          0.4,
+          9.1
+        ],
+        "combinedUI": [
+          0.2,
+          3.7,
+          6.4,
+          11.7
+        ],
+        "wildlife": [
+          0.4,
+          0.6,
+          1.7,
+          9.3
+        ],
+        "gameTick": [
+          15.1,
+          19.9,
+          23.4,
+          43.5
+        ],
+        "accounted": [
+          15.5,
+          20.3,
+          23.8,
+          43.9
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          509,
+          510,
+          511,
+          512
+        ],
+        "firstDraws": [
+          2,
+          2.9,
+          3.9,
+          5.8
+        ],
+        "dropped": 36.28807500000013,
+        "behind": 6758,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 104,
+        "stepsAfter": 19539,
+        "yearBefore": 2,
+        "yearAfter": 407,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 20034724,
+        "heapAfter": 52961225,
+        "worst": [
+          {
+            "frame": 580,
+            "dt": 183.5,
+            "prevSim": 13.700000000186265,
+            "prevPaint": 0.4,
+            "step": 2127,
+            "owed": 347.79
+          },
+          {
+            "frame": 63,
+            "dt": 100.2,
+            "prevSim": 12.099999999627471,
+            "prevPaint": 0.5,
+            "step": 266,
+            "owed": 142.99
+          },
+          {
+            "frame": 1192,
+            "dt": 66.7,
+            "prevSim": 15.600000000558794,
+            "prevPaint": 0.4,
+            "step": 3823,
+            "owed": 13.4
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120031,
+        "frames": 7077,
+        "draws": 7077,
+        "stepsPerSecond": 157.23,
+        "intervals": [
+          16.7,
+          16.8,
+          33.4,
+          83.7
+        ],
+        "intervalOver30": 80,
+        "arrivals": [
+          16.5,
+          23,
+          26.8,
+          76.7
+        ],
+        "arrivalsOver30": 13,
+        "sim": [
+          14.6,
+          17.9,
+          22.5,
+          44.5
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.7,
+          2.4
+        ],
+        "submit": [
+          0.2,
+          0.3,
+          0.3,
+          9.8
+        ],
+        "combinedUI": [
+          0.2,
+          5.7,
+          6.8,
+          10.9
+        ],
+        "wildlife": [
+          0.4,
+          0.6,
+          1.5,
+          10.1
+        ],
+        "gameTick": [
+          14.8,
+          20.6,
+          23.7,
+          44.9
+        ],
+        "accounted": [
+          15.2,
+          21.1,
+          24.1,
+          45.2
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          509,
+          510,
+          511,
+          512
+        ],
+        "firstDraws": [
+          1.9,
+          2.8,
+          3.3,
+          3.4
+        ],
+        "dropped": 44.25871250000083,
+        "behind": 7017,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 19539,
+        "stepsAfter": 38411,
+        "yearBefore": 407,
+        "yearAfter": 800,
+        "halfBefore": false,
+        "halfAfter": true,
+        "heapBefore": 52961225,
+        "heapAfter": 37035447,
+        "worst": [
+          {
+            "frame": 141,
+            "dt": 83.7,
+            "prevSim": 23.100000000558794,
+            "prevPaint": 0.4,
+            "step": 19854,
+            "owed": 348.19
+          },
+          {
+            "frame": 7034,
+            "dt": 66.6,
+            "prevSim": 13.900000000372529,
+            "prevPaint": 0.3,
+            "step": 38248,
+            "owed": 15.94
+          },
+          {
+            "frame": 548,
+            "dt": 49.9,
+            "prevSim": 44.5,
+            "prevPaint": 0.3,
+            "step": 20918,
+            "owed": 509
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-64-run2.log",
+    "mode": "guide",
+    "speed": 64,
+    "run": 2,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 470.90000000037253,
+    "openMs": 5.599999999627471,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 72945006
+    },
+    "queries": {
+      "issued": 14214,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120031,
+        "frames": 7083,
+        "draws": 7083,
+        "stepsPerSecond": 161.62,
+        "intervals": [
+          16.7,
+          16.8,
+          33.3,
+          200.2
+        ],
+        "intervalOver30": 59,
+        "arrivals": [
+          16.6,
+          22.1,
+          25.9,
+          208.6
+        ],
+        "arrivalsOver30": 14,
+        "sim": [
+          14.8,
+          17.5,
+          22.5,
+          42
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.9,
+          4.3
+        ],
+        "submit": [
+          0.1,
+          0.3,
+          0.4,
+          4.6
+        ],
+        "combinedUI": [
+          0.2,
+          3.5,
+          6.2,
+          8.3
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.6,
+          5.6
+        ],
+        "gameTick": [
+          15,
+          19.8,
+          23.1,
+          42.4
+        ],
+        "accounted": [
+          15.4,
+          20.3,
+          23.6,
+          42.8
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          509,
+          510,
+          511,
+          512
+        ],
+        "firstDraws": [
+          2,
+          2.9,
+          4.5,
+          5.6
+        ],
+        "dropped": 37.17266249999945,
+        "behind": 6766,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 109,
+        "stepsAfter": 19509,
+        "yearBefore": 2,
+        "yearAfter": 406,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 20222417,
+        "heapAfter": 52809388,
+        "worst": [
+          {
+            "frame": 602,
+            "dt": 200.2,
+            "prevSim": 13.200000000186265,
+            "prevPaint": 0.5,
+            "step": 2132,
+            "owed": 457.65
+          },
+          {
+            "frame": 61,
+            "dt": 116.7,
+            "prevSim": 12.300000000745058,
+            "prevPaint": 0.5,
+            "step": 266,
+            "owed": 139.68
+          },
+          {
+            "frame": 7042,
+            "dt": 66.7,
+            "prevSim": 16.700000000186265,
+            "prevPaint": 0.4,
+            "step": 19350,
+            "owed": 16.2
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120032,
+        "frames": 7114,
+        "draws": 7114,
+        "stepsPerSecond": 158.79,
+        "intervals": [
+          16.7,
+          16.8,
+          33.3,
+          66.7
+        ],
+        "intervalOver30": 52,
+        "arrivals": [
+          16.5,
+          22.6,
+          26,
+          66.9
+        ],
+        "arrivalsOver30": 8,
+        "sim": [
+          14.5,
+          17.6,
+          22.1,
+          35.3
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.7,
+          2.3
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          1.5
+        ],
+        "combinedUI": [
+          0.2,
+          5.6,
+          6.5,
+          8.4
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.4,
+          3.5
+        ],
+        "gameTick": [
+          14.8,
+          20.5,
+          23,
+          35.3
+        ],
+        "accounted": [
+          15.2,
+          20.9,
+          23.5,
+          35.7
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          509,
+          510,
+          511,
+          511
+        ],
+        "firstDraws": [
+          1.9,
+          2.8,
+          3.4,
+          3.5
+        ],
+        "dropped": 43.502518750001,
+        "behind": 7053,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 19509,
+        "stepsAfter": 38569,
+        "yearBefore": 406,
+        "yearAfter": 803,
+        "halfBefore": false,
+        "halfAfter": true,
+        "heapBefore": 52809388,
+        "heapAfter": 37732934,
+        "worst": [
+          {
+            "frame": 7071,
+            "dt": 66.7,
+            "prevSim": 15.099999999627471,
+            "prevPaint": 0.4,
+            "step": 38406,
+            "owed": 16.86
+          },
+          {
+            "frame": 664,
+            "dt": 33.6,
+            "prevSim": 13,
+            "prevPaint": 0.3,
+            "step": 21197,
+            "owed": 509
+          },
+          {
+            "frame": 633,
+            "dt": 33.5,
+            "prevSim": 20.5,
+            "prevPaint": 0.7,
+            "step": 21115,
+            "owed": 509
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "guide-64-run3.log",
+    "mode": "guide",
+    "speed": 64,
+    "run": 3,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": 456.90000000037253,
+    "openMs": 4.900000000372529,
+    "peaks": {
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768,
+      "heap": 75139919
+    },
+    "queries": {
+      "issued": 14221,
+      "invalid": 0,
+      "skipped": 0,
+      "disjoint": 0
+    },
+    "routes": [
+      {
+        "name": "first",
+        "ms": 120035,
+        "frames": 7092,
+        "draws": 7092,
+        "stepsPerSecond": 163.54,
+        "intervals": [
+          16.7,
+          16.8,
+          33.3,
+          200.2
+        ],
+        "intervalOver30": 55,
+        "arrivals": [
+          16.5,
+          22.2,
+          25.8,
+          212
+        ],
+        "arrivalsOver30": 15,
+        "sim": [
+          14.8,
+          17.4,
+          22.1,
+          46.3
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          1,
+          4.3
+        ],
+        "submit": [
+          0.2,
+          0.3,
+          0.3,
+          1.5
+        ],
+        "combinedUI": [
+          0.2,
+          3.5,
+          6.2,
+          9.3
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.7,
+          5.5
+        ],
+        "gameTick": [
+          15,
+          19.9,
+          22.8,
+          46.5
+        ],
+        "accounted": [
+          15.4,
+          20.4,
+          23.3,
+          46.8
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          509,
+          510,
+          511,
+          512
+        ],
+        "firstDraws": [
+          2,
+          2.9,
+          3.5,
+          5.5
+        ],
+        "dropped": 35.497306250000335,
+        "behind": 6772,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 104,
+        "stepsAfter": 19735,
+        "yearBefore": 2,
+        "yearAfter": 411,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 21472353,
+        "heapAfter": 42934982,
+        "worst": [
+          {
+            "frame": 585,
+            "dt": 200.2,
+            "prevSim": 13.799999999813735,
+            "prevPaint": 0.3,
+            "step": 2121,
+            "owed": 377.67
+          },
+          {
+            "frame": 63,
+            "dt": 100.1,
+            "prevSim": 12.100000000558794,
+            "prevPaint": 0.5,
+            "step": 265,
+            "owed": 148.41
+          },
+          {
+            "frame": 3190,
+            "dt": 83.6,
+            "prevSim": 15.799999999813735,
+            "prevPaint": 0.4,
+            "step": 9179,
+            "owed": 509
+          }
+        ]
+      },
+      {
+        "name": "warm1",
+        "ms": 120032,
+        "frames": 7114,
+        "draws": 7114,
+        "stepsPerSecond": 160.7,
+        "intervals": [
+          16.7,
+          16.9,
+          33.3,
+          50.1
+        ],
+        "intervalOver30": 51,
+        "arrivals": [
+          16.4,
+          22.7,
+          26,
+          73.8
+        ],
+        "arrivalsOver30": 8,
+        "sim": [
+          14.5,
+          17.7,
+          22.1,
+          42.4
+        ],
+        "pose": [
+          0.2,
+          0.3,
+          0.7,
+          2.6
+        ],
+        "submit": [
+          0.1,
+          0.2,
+          0.3,
+          2.2
+        ],
+        "combinedUI": [
+          0.2,
+          5.6,
+          6.4,
+          21.8
+        ],
+        "wildlife": [
+          0.4,
+          0.5,
+          1.4,
+          3.6
+        ],
+        "gameTick": [
+          14.7,
+          20.6,
+          22.9,
+          42.4
+        ],
+        "accounted": [
+          15.1,
+          21,
+          23.5,
+          43.7
+        ],
+        "uploadBytes": {
+          "x": 153732
+        },
+        "owed": [
+          509,
+          510,
+          511,
+          511
+        ],
+        "firstDraws": [
+          1.8,
+          2.8,
+          3.1,
+          3.6
+        ],
+        "dropped": 42.67748749999927,
+        "behind": 7052,
+        "skipped": 0,
+        "calls": 7,
+        "triangles": 51662,
+        "pixels": 713804,
+        "stepsBefore": 19735,
+        "stepsAfter": 39024,
+        "yearBefore": 411,
+        "yearAfter": 813,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 42934982,
+        "heapAfter": 68050855,
+        "worst": [
+          {
+            "frame": 617,
+            "dt": 50.1,
+            "prevSim": 42.40000000037253,
+            "prevPaint": 1.3,
+            "step": 21330,
+            "owed": 510
+          },
+          {
+            "frame": 7070,
+            "dt": 50.1,
+            "prevSim": 12.700000000186265,
+            "prevPaint": 0.5,
+            "step": 38860,
+            "owed": 15.97
+          },
+          {
+            "frame": 313,
+            "dt": 33.5,
+            "prevSim": 15.700000000186265,
+            "prevPaint": 1.4,
+            "step": 20520,
+            "owed": 510
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "map-1-run1.log",
+    "mode": "map",
+    "speed": 1,
+    "run": 1,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "(map route: not printed)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": null,
+    "openMs": null,
+    "peaks": {
+      "geometry": 0,
+      "textureBytes": 0,
+      "rig": 0,
+      "rest": 0,
+      "heap": 0
+    },
+    "queries": null,
+    "routes": [
+      {
+        "name": "map",
+        "ms": 120004,
+        "frames": 7185,
+        "draws": 0,
+        "stepsPerSecond": 3.99,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          116.8
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          17,
+          17.2,
+          117.5
+        ],
+        "arrivalsOver30": 5,
+        "sim": [
+          0,
+          3.9,
+          4.6,
+          21.9
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          1.1,
+          4.9,
+          5.6,
+          28.1
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.496,
+          0.9488,
+          0.988,
+          0.9996
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 23,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 48,
+        "stepsAfter": 527,
+        "yearBefore": 1,
+        "yearAfter": 10,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 12999168,
+        "heapAfter": 17505715,
+        "worst": [
+          {
+            "frame": 4328,
+            "dt": 116.8,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 288,
+            "owed": 0.93
+          },
+          {
+            "frame": 7169,
+            "dt": 33.4,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 478,
+            "owed": 0.41
+          },
+          {
+            "frame": 3370,
+            "dt": 33.3,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 224,
+            "owed": 0.76
+          }
+        ]
+      },
+      {
+        "name": "map",
+        "ms": 120012,
+        "frames": 7192,
+        "draws": 0,
+        "stepsPerSecond": 4,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          50.1
+        ],
+        "intervalOver30": 1,
+        "arrivals": [
+          16.7,
+          17,
+          17.1,
+          58.2
+        ],
+        "arrivalsOver30": 2,
+        "sim": [
+          0,
+          3.9,
+          4.4,
+          9.7
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          1.1,
+          4.9,
+          5.4,
+          10.6
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.4988,
+          0.9488,
+          0.9892,
+          0.9996
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 8,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 527,
+        "stepsAfter": 1007,
+        "yearBefore": 10,
+        "yearAfter": 20,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 17505715,
+        "heapAfter": 34956504,
+        "worst": [
+          {
+            "frame": 6047,
+            "dt": 50.1,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 883,
+            "owed": 0.18
+          },
+          {
+            "frame": 942,
+            "dt": 19.3,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 542,
+            "owed": 0.35
+          },
+          {
+            "frame": 3969,
+            "dt": 19,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 744,
+            "owed": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "map-1-run2.log",
+    "mode": "map",
+    "speed": 1,
+    "run": 2,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "(map route: not printed)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": null,
+    "openMs": null,
+    "peaks": {
+      "geometry": 0,
+      "textureBytes": 0,
+      "rig": 0,
+      "rest": 0,
+      "heap": 0
+    },
+    "queries": null,
+    "routes": [
+      {
+        "name": "map",
+        "ms": 120002,
+        "frames": 7172,
+        "draws": 0,
+        "stepsPerSecond": 3.98,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          116.7
+        ],
+        "intervalOver30": 3,
+        "arrivals": [
+          16.7,
+          17,
+          17.2,
+          122.6
+        ],
+        "arrivalsOver30": 7,
+        "sim": [
+          0,
+          4,
+          4.7,
+          25.7
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          1.1,
+          4.9,
+          5.7,
+          32.4
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.5004,
+          0.9484,
+          0.9904,
+          0.9996
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 45,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 48,
+        "stepsAfter": 526,
+        "yearBefore": 1,
+        "yearAfter": 10,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 13065112,
+        "heapAfter": 28103001,
+        "worst": [
+          {
+            "frame": 4322,
+            "dt": 116.7,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 288,
+            "owed": 0.59
+          },
+          {
+            "frame": 5828,
+            "dt": 83.5,
+            "prevSim": 4.200000001117587,
+            "prevPaint": null,
+            "step": 389,
+            "owed": 0.35
+          },
+          {
+            "frame": 3342,
+            "dt": 50,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 222,
+            "owed": 0.99
+          }
+        ]
+      },
+      {
+        "name": "map",
+        "ms": 120015,
+        "frames": 7184,
+        "draws": 0,
+        "stepsPerSecond": 4.01,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          99.8
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          17,
+          17.2,
+          101.4
+        ],
+        "arrivalsOver30": 4,
+        "sim": [
+          0,
+          3.9,
+          4.4,
+          35.3
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          1.1,
+          4.9,
+          5.4,
+          36.5
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.4992,
+          0.9504,
+          0.9896,
+          0.9996
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 526,
+        "stepsAfter": 1007,
+        "yearBefore": 10,
+        "yearAfter": 20,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 28103001,
+        "heapAfter": 29324083,
+        "worst": [
+          {
+            "frame": 5834,
+            "dt": 99.8,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 869,
+            "owed": 0.02
+          },
+          {
+            "frame": 2244,
+            "dt": 83.7,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 629,
+            "owed": 0.12
+          },
+          {
+            "frame": 1,
+            "dt": 33,
+            "prevSim": 35.30000000074506,
+            "prevPaint": null,
+            "step": 479,
+            "owed": 0.18
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "map-1-run3.log",
+    "mode": "map",
+    "speed": 1,
+    "run": 3,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "(map route: not printed)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": null,
+    "openMs": null,
+    "peaks": {
+      "geometry": 0,
+      "textureBytes": 0,
+      "rig": 0,
+      "rest": 0,
+      "heap": 0
+    },
+    "queries": null,
+    "routes": [
+      {
+        "name": "map",
+        "ms": 120004,
+        "frames": 7179,
+        "draws": 0,
+        "stepsPerSecond": 3.99,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          116.8
+        ],
+        "intervalOver30": 4,
+        "arrivals": [
+          16.7,
+          17,
+          17.2,
+          118.7
+        ],
+        "arrivalsOver30": 7,
+        "sim": [
+          0,
+          3.9,
+          4.6,
+          36.4
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          1.1,
+          4.9,
+          5.6,
+          37.6
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.4964,
+          0.9484,
+          0.9888,
+          1
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 23,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 48,
+        "stepsAfter": 527,
+        "yearBefore": 1,
+        "yearAfter": 10,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 13070784,
+        "heapAfter": 24938850,
+        "worst": [
+          {
+            "frame": 4322,
+            "dt": 116.8,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 288,
+            "owed": 0.73
+          },
+          {
+            "frame": 5644,
+            "dt": 83.5,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 377,
+            "owed": 0.23
+          },
+          {
+            "frame": 3165,
+            "dt": 66.8,
+            "prevSim": 36.40000000037253,
+            "prevPaint": null,
+            "step": 211,
+            "owed": 0.2
+          }
+        ]
+      },
+      {
+        "name": "map",
+        "ms": 120010,
+        "frames": 7190,
+        "draws": 0,
+        "stepsPerSecond": 4,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          50.1
+        ],
+        "intervalOver30": 2,
+        "arrivals": [
+          16.7,
+          17,
+          17.2,
+          54.4
+        ],
+        "arrivalsOver30": 3,
+        "sim": [
+          0,
+          3.9,
+          4.3,
+          10
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          1.1,
+          4.9,
+          5.3,
+          10.9
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.5004,
+          0.9504,
+          0.9896,
+          0.9996
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 9,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 527,
+        "stepsAfter": 1007,
+        "yearBefore": 10,
+        "yearAfter": 20,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 24938850,
+        "heapAfter": 35448443,
+        "worst": [
+          {
+            "frame": 5652,
+            "dt": 50.1,
+            "prevSim": 0.09999999962747097,
+            "prevPaint": null,
+            "step": 856,
+            "owed": 0.96
+          },
+          {
+            "frame": 5017,
+            "dt": 49.7,
+            "prevSim": 0,
+            "prevPaint": null,
+            "step": 814,
+            "owed": 0.44
+          },
+          {
+            "frame": 1680,
+            "dt": 17.5,
+            "prevSim": 0.09999999962747097,
+            "prevPaint": null,
+            "step": 591,
+            "owed": 0.62
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "map-16-run1.log",
+    "mode": "map",
+    "speed": 16,
+    "run": 1,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "(map route: not printed)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": null,
+    "openMs": null,
+    "peaks": {
+      "geometry": 0,
+      "textureBytes": 0,
+      "rig": 0,
+      "rest": 0,
+      "heap": 0
+    },
+    "queries": null,
+    "routes": [
+      {
+        "name": "map",
+        "ms": 120009,
+        "frames": 7164,
+        "draws": 0,
+        "stepsPerSecond": 63.82,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          216.8
+        ],
+        "intervalOver30": 7,
+        "arrivals": [
+          16.7,
+          17.1,
+          17.6,
+          216.7
+        ],
+        "arrivalsOver30": 10,
+        "sim": [
+          5,
+          10.3,
+          13.8,
+          25.7
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          6,
+          11.5,
+          15.1,
+          29.1
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.5024,
+          0.9536,
+          0.9936,
+          11.6256
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 48,
+        "stepsAfter": 7707,
+        "yearBefore": 1,
+        "yearAfter": 160,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 13103657,
+        "heapAfter": 52843485,
+        "worst": [
+          {
+            "frame": 1977,
+            "dt": 216.8,
+            "prevSim": 4.5,
+            "prevPaint": null,
+            "step": 2118,
+            "owed": 11.63
+          },
+          {
+            "frame": 231,
+            "dt": 100.1,
+            "prevSim": 4.2000000001862645,
+            "prevPaint": null,
+            "step": 248,
+            "owed": 4.29
+          },
+          {
+            "frame": 4697,
+            "dt": 50.2,
+            "prevSim": 16.700000000186265,
+            "prevPaint": null,
+            "step": 5026,
+            "owed": 1.14
+          }
+        ]
+      },
+      {
+        "name": "map",
+        "ms": 120010,
+        "frames": 7190,
+        "draws": 0,
+        "stepsPerSecond": 63.98,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          66.8
+        ],
+        "intervalOver30": 1,
+        "arrivals": [
+          16.7,
+          17.1,
+          17.9,
+          71.3
+        ],
+        "arrivalsOver30": 2,
+        "sim": [
+          5.4,
+          11.3,
+          14.2,
+          36.4
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          6.4,
+          12.6,
+          16.1,
+          37.3
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.4992,
+          0.9504,
+          0.992,
+          3.264
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 7707,
+        "stepsAfter": 15385,
+        "yearBefore": 160,
+        "yearAfter": 320,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 52843485,
+        "heapAfter": 51587229,
+        "worst": [
+          {
+            "frame": 7176,
+            "dt": 66.8,
+            "prevSim": 15.200000000186265,
+            "prevPaint": null,
+            "step": 15322,
+            "owed": 2.4
+          },
+          {
+            "frame": 4588,
+            "dt": 33.2,
+            "prevSim": 36.39999999944121,
+            "prevPaint": null,
+            "step": 12561,
+            "owed": 0.06
+          },
+          {
+            "frame": 43,
+            "dt": 18.3,
+            "prevSim": 6.400000000372529,
+            "prevPaint": null,
+            "step": 7706,
+            "owed": 0.96
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "map-16-run2.log",
+    "mode": "map",
+    "speed": 16,
+    "run": 2,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "(map route: not printed)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": null,
+    "openMs": null,
+    "peaks": {
+      "geometry": 0,
+      "textureBytes": 0,
+      "rig": 0,
+      "rest": 0,
+      "heap": 0
+    },
+    "queries": null,
+    "routes": [
+      {
+        "name": "map",
+        "ms": 120009,
+        "frames": 7156,
+        "draws": 0,
+        "stepsPerSecond": 63.83,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          200.1
+        ],
+        "intervalOver30": 12,
+        "arrivals": [
+          16.7,
+          17.1,
+          17.6,
+          211.3
+        ],
+        "arrivalsOver30": 11,
+        "sim": [
+          4.9,
+          10,
+          13.8,
+          27.4
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          6,
+          11.2,
+          15.3,
+          33.5
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.504,
+          0.9536,
+          0.9936,
+          10.6736
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 48,
+        "stepsAfter": 7708,
+        "yearBefore": 1,
+        "yearAfter": 160,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 13151755,
+        "heapAfter": 44495680,
+        "worst": [
+          {
+            "frame": 1977,
+            "dt": 200.1,
+            "prevSim": 4.7999999998137355,
+            "prevPaint": null,
+            "step": 2121,
+            "owed": 10.67
+          },
+          {
+            "frame": 230,
+            "dt": 116.9,
+            "prevSim": 4.2000000001862645,
+            "prevPaint": null,
+            "step": 250,
+            "owed": 4.83
+          },
+          {
+            "frame": 2808,
+            "dt": 99.7,
+            "prevSim": 4.7000000001862645,
+            "prevPaint": null,
+            "step": 3020,
+            "owed": 3.63
+          }
+        ]
+      },
+      {
+        "name": "map",
+        "ms": 120011,
+        "frames": 7184,
+        "draws": 0,
+        "stepsPerSecond": 63.97,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          100.4
+        ],
+        "intervalOver30": 3,
+        "arrivals": [
+          16.7,
+          17.1,
+          17.7,
+          106.3
+        ],
+        "arrivalsOver30": 4,
+        "sim": [
+          5.4,
+          11.3,
+          14.4,
+          37.6
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          6.4,
+          12.6,
+          16.1,
+          38.6
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.5008,
+          0.9504,
+          0.9904,
+          3.808
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 7708,
+        "stepsAfter": 15385,
+        "yearBefore": 160,
+        "yearAfter": 320,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 44495680,
+        "heapAfter": 39731980,
+        "worst": [
+          {
+            "frame": 2833,
+            "dt": 100.4,
+            "prevSim": 11,
+            "prevPaint": null,
+            "step": 10688,
+            "owed": 3.81
+          },
+          {
+            "frame": 7170,
+            "dt": 66.7,
+            "prevSim": 12.200000000186265,
+            "prevPaint": null,
+            "step": 15322,
+            "owed": 2.26
+          },
+          {
+            "frame": 6459,
+            "dt": 33.4,
+            "prevSim": 33.10000000055879,
+            "prevPaint": null,
+            "step": 14565,
+            "owed": 0.27
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "map-16-run3.log",
+    "mode": "map",
+    "speed": 16,
+    "run": 3,
+    "ok": true,
+    "revision": "2eb5f363",
+    "changes": 0,
+    "version": "159.0.8154.6",
+    "gpu": "(map route: not printed)",
+    "shaMatch": true,
+    "node": "v26.15.0",
+    "playwright": "1.65.2",
+    "seconds": 120,
+    "secondsPerPass": 120,
+    "firstSubmission": null,
+    "openMs": null,
+    "peaks": {
+      "geometry": 0,
+      "textureBytes": 0,
+      "rig": 0,
+      "rest": 0,
+      "heap": 0
+    },
+    "queries": null,
+    "routes": [
+      {
+        "name": "map",
+        "ms": 120009,
+        "frames": 7159,
+        "draws": 0,
+        "stepsPerSecond": 63.83,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          216.5
+        ],
+        "intervalOver30": 9,
+        "arrivals": [
+          16.7,
+          17,
+          17.7,
+          226
+        ],
+        "arrivalsOver30": 10,
+        "sim": [
+          5,
+          10.2,
+          13.8,
+          24.3
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          6,
+          11.4,
+          15.1,
+          27.9
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.5024,
+          0.9536,
+          0.992,
+          12.1328
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 48,
+        "stepsAfter": 7708,
+        "yearBefore": 1,
+        "yearAfter": 160,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 13581416,
+        "heapAfter": 51201899,
+        "worst": [
+          {
+            "frame": 1976,
+            "dt": 216.5,
+            "prevSim": 4.2999999998137355,
+            "prevPaint": null,
+            "step": 2117,
+            "owed": 12.13
+          },
+          {
+            "frame": 231,
+            "dt": 100.1,
+            "prevSim": 4,
+            "prevPaint": null,
+            "step": 248,
+            "owed": 4.45
+          },
+          {
+            "frame": 281,
+            "dt": 66.7,
+            "prevSim": 8.100000000558794,
+            "prevPaint": null,
+            "step": 304,
+            "owed": 0.96
+          }
+        ]
+      },
+      {
+        "name": "map",
+        "ms": 120023,
+        "frames": 7189,
+        "draws": 0,
+        "stepsPerSecond": 63.97,
+        "intervals": [
+          16.7,
+          17,
+          17.1,
+          66.8
+        ],
+        "intervalOver30": 3,
+        "arrivals": [
+          16.7,
+          17.1,
+          17.8,
+          57.9
+        ],
+        "arrivalsOver30": 3,
+        "sim": [
+          5.4,
+          11.2,
+          14.4,
+          38.1
+        ],
+        "pose": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "submit": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "combinedUI": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "wildlife": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "gameTick": [
+          6.4,
+          12.5,
+          16.2,
+          39
+        ],
+        "accounted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "uploadBytes": {
+          "x": null
+        },
+        "owed": [
+          0.5008,
+          0.9504,
+          0.9904,
+          1.1936
+        ],
+        "firstDraws": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "dropped": 0,
+        "behind": 0,
+        "skipped": 0,
+        "calls": 0,
+        "triangles": 0,
+        "pixels": 0,
+        "stepsBefore": 7708,
+        "stepsAfter": 15386,
+        "yearBefore": 160,
+        "yearAfter": 320,
+        "halfBefore": false,
+        "halfAfter": false,
+        "heapBefore": 51201899,
+        "heapAfter": 35854436,
+        "worst": [
+          {
+            "frame": 7175,
+            "dt": 66.8,
+            "prevSim": 17.199999999254942,
+            "prevPaint": null,
+            "step": 15324,
+            "owed": 0.44
+          },
+          {
+            "frame": 1280,
+            "dt": 33.4,
+            "prevSim": 15.700000000186265,
+            "prevPaint": null,
+            "step": 9029,
+            "owed": 0.24
+          },
+          {
+            "frame": 4587,
+            "dt": 33.4,
+            "prevSim": 38.09999999962747,
+            "prevPaint": null,
+            "step": 12561,
+            "owed": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file": "map-64-run1.log",
+    "ok": false,
+    "error": "not JSON: "
+  }
+]

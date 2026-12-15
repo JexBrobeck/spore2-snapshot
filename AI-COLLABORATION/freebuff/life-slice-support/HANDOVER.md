@@ -68,7 +68,43 @@ New probe: `tests/life-slice-1/wildlife-live.cjs [touch]`. It runs the game page
 
 Raw JSON outputs are in `evidence/wildlife-live-*.json`. During the desktop visit the world clock stepped from 3 to 20. The paused snapshot before and after the visit was identical: world `a3c4d40811dd0d84`, RNG `e998ccf1da699257`, year 1, step 70, clock 22.
 
-Astra's own checks at 77f9a1b5 also pass here with Chrome for Testing 159.0.8154.6 (sha matches the Windows reference), Node v26.15.0, Playwright 1.65.2: `stance.mjs`; `guide.cjs` desktop, touch, steps, fallback; `guide-recovery.cjs` 20 returns. The long `game-perf.cjs` results follow in a separate section.
+Astra's own checks at 77f9a1b5 also pass here with Chrome for Testing 159.0.8154.6 (sha matches the Windows reference), Node v26.15.0, Playwright 1.65.2: `stance.mjs`; `guide.cjs` desktop, touch, steps, fallback; `guide-recovery.cjs` 20 returns. The long `game-perf.cjs` results are below.
+
+## Wildlife game-perf on the RX 550 at 77f9a1b5
+
+Protocol from T36-WILDLIFE.md: `node tests/life-slice-1/game-perf.cjs guide 120 SPEED 2` in three independent launches per setting, and the same command with `map` as the control. Each launch runs two routes: `first` (cold entry of the same world) and `warm1` (the same world continued warm). Settings 1x, 16x, 64x. 1400x850, Node v26.15.0, Playwright 1.65.2, Chrome for Testing 159.0.8154.6 (sha256 matches the Windows reference), RX 550 driver 31.0.21927.6001 via `T36_ADAPTER=0,53933 T36_GPU=RX550`. Code: `2eb5f363` (astra 77f9a1b5 plus this branch's probe and notes), `changes` empty. All 18 launches exited 0; GPU timer queries reported 0 invalid, 0 skipped, 0 disjoint. Every guide log verified `ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)`. Map logs do not print the adapter name; they ran with the same env and binary.
+
+Table cells: median (min-max) over the three launches. Interval and local-cost milliseconds; over30 is the frame count with interval over 30 ms; behind is the runner's behind sample count.
+
+| Mode | Speed | Route | Runs | Frames | Interval p95 / p99 / max ms (over30) | Sim p95 ms | Pose p95 | combinedUI p95 | GPU p95 ms | Steps/s | Dropped s | Behind | Worst frames ms |
+|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
+| guide | 1x | first | 3 | 7184 (7183-7184) | 17 / 17.1 / 100 (100-117) (2 (1-2)) | 3.9 (3.9-4) | 0.4 | 0.8 | 4.99 (4.98-5.01) | 4 (3.99-4) | 0 | 23 | 100 (100-117) |
+| guide | 1x | warm1 | 3 | 7191 (7190-7194) | 17 / 17.1 / 66.7 (18.5-66.7) (1 (0-2)) | 4 (3.9-4) | 0.4 | 0.8 | 4.89 (4.89-5.05) | 4 (4-4.01) | 0 | 0 (0-8) | 66.7 (18.5-66.7) |
+| guide | 16x | first | 3 | 7163 (7155-7166) | 17 (16.9-17) / 17.1 / 200 (184-217) (8 (6-12)) | 10.2 (10.2-10.3) | 0.3 | 0.6 (0.6-0.7) | 4.92 (4.92-4.95) | 63.84 (63.83-63.84) | 0 | 0 | 200 (184-217) |
+| guide | 16x | warm1 | 3 | 7190 (7189-7191) | 17 / 17.1 / 50 (50-50.1) (2) | 11.3 (11.3-11.4) | 0.3 | 0.6 | 4.91 (4.9-4.91) | 63.98 (63.98-63.98) | 0 | 0 | 50 (50-50.1) |
+| guide | 64x | first | 3 | 7083 (7075-7092) | 16.8 / 33.3 / 200 (184-200) (57 (55-59)) | 17.5 (17.4-17.6) | 0.3 | 3.5 (3.5-3.7) | 4.83 (4.77-4.93) | 162 (162-164) | 36.29 (35.5-37.17) | 6766 (6758-6772) | 200 (184-200) |
+| guide | 64x | warm1 | 3 | 7114 (7077-7114) | 16.8 (16.8-16.9) / 33.3 (33.3-33.4) / 66.7 (50.1-83.7) (52 (51-80)) | 17.7 (17.6-17.9) | 0.3 | 5.6 (5.6-5.7) | 4.78 (4.78-4.87) | 159 (157-161) | 43.5 (42.68-44.26) | 7052 (7017-7053) | 66.7 (50.1-83.7) |
+| map | 1x | map | 3 | 7179 (7172-7185) | 17 / 17.1 / 117 (117-117) (3 (2-4)) | 3.9 (3.9-4) | - | - | - | 3.99 (3.98-3.99) | 0 | 23 (23-45) | 117 (117-117) |
+| map | 1x | map | 3 | 7190 (7184-7192) | 17 / 17.1 / 50.1 (50.1-99.8) (2 (1-2)) | 3.9 | - | - | - | 4 (4-4.01) | 0 | 8 (0-9) | 50.1 (50.1-99.8) |
+| map | 16x | map | 3 | 7159 (7156-7164) | 17 / 17.1 / 217 (200-217) (9 (7-12)) | 10.2 (10-10.3) | - | - | - | 63.83 (63.82-63.83) | 0 | 0 | 217 (200-217) |
+| map | 16x | map | 3 | 7189 (7184-7190) | 17 / 17.1 / 66.8 (66.8-100) (3 (1-3)) | 11.3 (11.2-11.3) | - | - | - | 63.97 (63.97-63.98) | 0 | 0 | 66.8 (66.8-100) |
+| map | 64x | map | 3 | 7006 (6998-7008) | 16.8 / 33.4 / 200 (200-217) (110 (105-116)) | 17.5 (17.4-17.5) | - | - | - | 162 (161-162) | 36.23 (36.05-36.66) | 6694 (6689-6695) | 200 (200-217) |
+| map | 64x | map | 3 | 7048 (7036-7050) | 16.8 / 33.4 / 66.8 (66.7-66.8) (92 (85-94)) | 17.5 (17.5-17.6) | - | - | - | 159 (159-160) | 43.51 (43.13-43.55) | 6987 (6975-6994) | 66.8 (66.7-66.8) |
+
+First submission ms (guide): 435 (351-471); openMs 5.1 (4.9-5.6); peak heap bytes 75139919 (56464371-92427974)
+Integrity problems: none (logs 18, revision 2eb5f363, changes 0, Chrome for Testing 159.0.8154.6, sha matches Windows reference, guide GPU Radeon RX550 verified).
+
+The section 5 limits are 35 / 50 ms frame interval p95 / p99, 4 ms pose, 4 ms combined UI, 8 ms scheduled work and 20 ms GPU.
+
+- Frame p95 and p99 pass at every speed (p95 16.8-17.0 ms; p99 17.1 ms at 1x and 16x, 33.3-33.4 ms at 64x).
+- Pose p95 (0.3-0.4 ms) and GPU p95 (4.8-5.0 ms) pass everywhere. combinedUI p95 passes at 1x and 16x (0.6-0.8 ms); at 64x the first route passes (3.5-3.7 ms) and the warm route exceeds 4 ms (5.6-5.7 ms).
+- Scheduled sim work passes at 1x (3.9-4.0 ms) and exceeds 8 ms at 16x (10.0-10.3 cold, 11.2-11.4 warm) and 64x (17.4-17.9 ms). The map control has the same sim numbers at each speed, so this cost is in the planet simulation/clock path, not the Wildlife lens.
+- The clock holds 4.0 steps/s at 1x and 64 steps/s at 16x with 0 s dropped; behind is 0 at 16x. At 64x it reaches 157-164 steps/s against 256 asked, with 35.5-44.3 s dropped per 240 s route and behind 6766-7053. Map at 64x drops the same amount (36.1-43.6 s) and reaches the same rate, so the 64x shortfall is also not the lens.
+- Long first-route frames of 184-217 ms appear in both guide and map at every speed (also warm 50-100 ms). The worst frames record previousSim 4-17 ms and previousPaint 0.3-1.3 ms, so the gap is outside the measured sim and pose steps.
+- Startup in guide: firstSubmission 351-471 ms (median 435), openMs 4.9-5.6 ms, firstDraws p95 2.6-2.8 ms; peak heap 56.5-92.4 MB. Scene work: 7 calls, 51,662 triangles, 713,804 pixels.
+
+Not measured: physical display refresh, a real iPhone, the 4x setting, more than three launches per setting, or a warm-only launch. Raw per-launch JSON and the tables are in `evidence/perf/`.
+
 
 ### Current RX 550 LUID
 

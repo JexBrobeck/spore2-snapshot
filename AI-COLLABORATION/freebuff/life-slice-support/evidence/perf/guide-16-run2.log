@@ -1,0 +1,825 @@
+{
+  "revision": "2eb5f36371ebaf62c68ce08a1af17cd22bb3ecd1",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "mode": "guide",
+  "seconds": 120,
+  "speed": 16,
+  "route": [
+    {
+      "name": "first",
+      "ms": 120021.20000000019,
+      "frames": 7166,
+      "draws": 7166,
+      "completed": 7662,
+      "stepsPerSecond": 63.83872182581067,
+      "speed": 16,
+      "before": {
+        "year": 1,
+        "step": 76,
+        "half": false,
+        "clockSteps": 28,
+        "owed": 0.8255999999642367,
+        "droppedSeconds": 0,
+        "measuredRate": 0,
+        "species": 0,
+        "visits": 0,
+        "agents": 0,
+        "settlements": 0,
+        "heap": 20585127
+      },
+      "after": {
+        "year": 161,
+        "step": 7738,
+        "half": false,
+        "clockSteps": 7690,
+        "owed": 0.6239999999403967,
+        "droppedSeconds": 0,
+        "measuredRate": 0,
+        "species": 10,
+        "visits": 14,
+        "agents": 38,
+        "settlements": 0,
+        "heap": 35644132
+      },
+      "dropped": 0,
+      "intervals": {
+        "n": 7165,
+        "p50": 16.7,
+        "p95": 17,
+        "p99": 17.1,
+        "max": 183.5,
+        "over30": 8
+      },
+      "arrivals": {
+        "n": 7165,
+        "p50": 16.7,
+        "p95": 21.6,
+        "p99": 25.2,
+        "max": 205.2,
+        "over30": 16
+      },
+      "gameTick": {
+        "n": 7166,
+        "p50": 5.1,
+        "p95": 10.5,
+        "p99": 14.1,
+        "max": 37.9
+      },
+      "sim": {
+        "n": 7166,
+        "p50": 5,
+        "p95": 10.2,
+        "p99": 13.6,
+        "max": 37.9
+      },
+      "surroundingUI": {
+        "n": 7166,
+        "p50": 0,
+        "p95": 0.4,
+        "p99": 3.8,
+        "max": 6.2
+      },
+      "wildlife": {
+        "n": 7166,
+        "p50": 0.3,
+        "p95": 0.5,
+        "p99": 1.5,
+        "max": 5.7
+      },
+      "pose": {
+        "n": 7166,
+        "p50": 0.2,
+        "p95": 0.3,
+        "p99": 0.9,
+        "max": 4.4
+      },
+      "submit": {
+        "n": 7166,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.3,
+        "max": 0.8
+      },
+      "combinedUI": {
+        "n": 7166,
+        "p50": 0.2,
+        "p95": 0.6,
+        "p99": 4,
+        "max": 6.4
+      },
+      "accounted": {
+        "n": 7166,
+        "p50": 5.5,
+        "p95": 10.9,
+        "p99": 14.5,
+        "max": 38.3
+      },
+      "upload": {
+        "n": 7166,
+        "p50": 153732,
+        "p95": 154656,
+        "p99": 181984,
+        "max": 585024
+      },
+      "owed": {
+        "n": 7166,
+        "p50": 0.504,
+        "p95": 0.9536,
+        "p99": 0.9952,
+        "max": 10.0704
+      },
+      "firstDraws": {
+        "n": 102,
+        "p50": 1.9,
+        "p95": 2.6,
+        "p99": 3.6,
+        "max": 5.7
+      },
+      "calls": 7,
+      "triangles": 51662,
+      "pixels": 713804,
+      "worst": [
+        {
+          "frame": 1950,
+          "dt": 183.5,
+          "time": 34801.6,
+          "previousSim": 4.2999999998137355,
+          "previousPaint": 0.39999999944120646,
+          "step": 2118,
+          "owed": 10.07039999997616,
+          "year": 45
+        },
+        {
+          "frame": 203,
+          "dt": 100.10000000000036,
+          "time": 5422.3,
+          "previousSim": 4.1000000005587935,
+          "previousPaint": 0.40000000037252903,
+          "step": 248,
+          "owed": 3.4175999999642377,
+          "year": 6
+        },
+        {
+          "frame": 3596,
+          "dt": 50.10000000000582,
+          "time": 62312.3,
+          "previousSim": 13.299999999813735,
+          "previousPaint": 0.2999999998137355,
+          "step": 3883,
+          "owed": 1.7871999999284798,
+          "year": 81
+        },
+        {
+          "frame": 4672,
+          "dt": 50,
+          "time": 80313.5,
+          "previousSim": 15.599999999627471,
+          "previousPaint": 0.40000000037252903,
+          "step": 5027,
+          "owed": 0.9871999999284808,
+          "year": 105
+        },
+        {
+          "frame": 7124,
+          "dt": 50,
+          "time": 121271,
+          "previousSim": 15.699999999254942,
+          "previousPaint": 0.40000000037252903,
+          "step": 7645,
+          "owed": 0.9711999999284755,
+          "year": 160
+        }
+      ],
+      "skipped": 0,
+      "behind": 0
+    },
+    {
+      "name": "warm1",
+      "ms": 120018.59999999963,
+      "frames": 7191,
+      "draws": 7191,
+      "completed": 7679,
+      "stepsPerSecond": 63.981749495495066,
+      "speed": 16,
+      "before": {
+        "year": 161,
+        "step": 7738,
+        "half": false,
+        "clockSteps": 7690,
+        "owed": 0.6239999999403967,
+        "droppedSeconds": 0,
+        "measuredRate": 0,
+        "species": 10,
+        "visits": 14,
+        "agents": 38,
+        "settlements": 0,
+        "heap": 35644132
+      },
+      "after": {
+        "year": 321,
+        "step": 15417,
+        "half": false,
+        "clockSteps": 15369,
+        "owed": 0.7087999999523251,
+        "droppedSeconds": 0,
+        "measuredRate": 0,
+        "species": 12,
+        "visits": 34,
+        "agents": 18,
+        "settlements": 0,
+        "heap": 58733312
+      },
+      "dropped": 0,
+      "intervals": {
+        "n": 7190,
+        "p50": 16.7,
+        "p95": 17,
+        "p99": 17.1,
+        "max": 50,
+        "over30": 2
+      },
+      "arrivals": {
+        "n": 7190,
+        "p50": 16.7,
+        "p95": 22.7,
+        "p99": 26.5,
+        "max": 72.6,
+        "over30": 7
+      },
+      "gameTick": {
+        "n": 7191,
+        "p50": 5.6,
+        "p95": 11.8,
+        "p99": 15.2,
+        "max": 37.6
+      },
+      "sim": {
+        "n": 7191,
+        "p50": 5.5,
+        "p95": 11.4,
+        "p99": 14.5,
+        "max": 37.6
+      },
+      "surroundingUI": {
+        "n": 7191,
+        "p50": 0,
+        "p95": 0.4,
+        "p99": 5.6,
+        "max": 8.6
+      },
+      "wildlife": {
+        "n": 7191,
+        "p50": 0.3,
+        "p95": 0.5,
+        "p99": 1.3,
+        "max": 7
+      },
+      "pose": {
+        "n": 7191,
+        "p50": 0.2,
+        "p95": 0.3,
+        "p99": 0.7,
+        "max": 6.9
+      },
+      "submit": {
+        "n": 7191,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.3,
+        "max": 3.1
+      },
+      "combinedUI": {
+        "n": 7191,
+        "p50": 0.2,
+        "p95": 0.6,
+        "p99": 5.8,
+        "max": 8.8
+      },
+      "accounted": {
+        "n": 7191,
+        "p50": 5.9,
+        "p95": 12.1,
+        "p99": 15.6,
+        "max": 38
+      },
+      "upload": {
+        "n": 7191,
+        "p50": 153732,
+        "p95": 154656,
+        "p99": 181984,
+        "max": 585024
+      },
+      "owed": {
+        "n": 7191,
+        "p50": 0.5008,
+        "p95": 0.9536,
+        "p99": 0.992,
+        "max": 3.2208
+      },
+      "firstDraws": {
+        "n": 102,
+        "p50": 1.8,
+        "p95": 2.6,
+        "p99": 3.2,
+        "max": 3.6
+      },
+      "calls": 7,
+      "triangles": 51662,
+      "pixels": 713804,
+      "worst": [
+        {
+          "frame": 7147,
+          "dt": 50,
+          "time": 241273.8,
+          "previousSim": 14,
+          "previousPaint": 0.599999999627471,
+          "step": 15321,
+          "owed": 2.3919999999404045,
+          "year": 320
+        },
+        {
+          "frame": 4559,
+          "dt": 33.5,
+          "time": 198064.2,
+          "previousSim": 37.60000000055879,
+          "previousPaint": 0.40000000037252903,
+          "step": 12560,
+          "owed": 0.8319999999404057,
+          "year": 262
+        },
+        {
+          "frame": 2290,
+          "dt": 33.20000000001164,
+          "time": 160193,
+          "previousSim": 5.099999999627471,
+          "previousPaint": 0.2999999998137355,
+          "step": 10136,
+          "owed": 0.7615999999642387,
+          "year": 212
+        },
+        {
+          "frame": 4028,
+          "dt": 17.20000000001164,
+          "time": 189189.1,
+          "previousSim": 5.2999999998137355,
+          "previousPaint": 0.5,
+          "step": 11992,
+          "owed": 0.5055999999642453,
+          "year": 250
+        },
+        {
+          "frame": 4285,
+          "dt": 17.20000000001164,
+          "time": 193476.7,
+          "previousSim": 5.3999999994412065,
+          "previousPaint": 0.39999999944120646,
+          "step": 12266,
+          "owed": 0.9183999999165633,
+          "year": 256
+        }
+      ],
+      "skipped": 0,
+      "behind": 0
+    }
+  ],
+  "before": {
+    "year": 1,
+    "step": 48,
+    "half": false,
+    "clockSteps": 0,
+    "owed": 0,
+    "droppedSeconds": 0,
+    "measuredRate": 0,
+    "species": 0,
+    "visits": 0,
+    "agents": 0,
+    "settlements": 0,
+    "heap": 13176122
+  },
+  "peaks": {
+    "geometry": 667624,
+    "textureBytes": 81920,
+    "rig": 519552,
+    "rest": 24768,
+    "heap": 82892568
+  },
+  "openMs": 5.400000000372529,
+  "firstSubmission": 445.20000000018626,
+  "open": {
+    "name": "open",
+    "ms": 470.70000000018626,
+    "frames": 17,
+    "draws": 3,
+    "completed": 28,
+    "stepsPerSecond": 59.48587210535143,
+    "speed": 16,
+    "before": {
+      "year": 1,
+      "step": 48,
+      "half": false,
+      "clockSteps": 0,
+      "owed": 0,
+      "droppedSeconds": 0,
+      "measuredRate": 0,
+      "species": 0,
+      "visits": 0,
+      "agents": 0,
+      "settlements": 0,
+      "heap": 13223994
+    },
+    "after": {
+      "year": 1,
+      "step": 76,
+      "half": false,
+      "clockSteps": 28,
+      "owed": 0.8255999999642367,
+      "droppedSeconds": 0,
+      "measuredRate": 0,
+      "species": 0,
+      "visits": 0,
+      "agents": 0,
+      "settlements": 0,
+      "heap": 20585127
+    },
+    "dropped": 0,
+    "intervals": {
+      "n": 16,
+      "p50": 16.7,
+      "p95": 66.7,
+      "p99": 66.7,
+      "max": 66.7,
+      "over30": 1
+    },
+    "arrivals": {
+      "n": 16,
+      "p50": 16,
+      "p95": 44.5,
+      "p99": 44.5,
+      "max": 44.5,
+      "over30": 2
+    },
+    "gameTick": {
+      "n": 23,
+      "p50": 4.1,
+      "p95": 13.7,
+      "p99": 26.5,
+      "max": 26.5
+    },
+    "sim": {
+      "n": 23,
+      "p50": 3.7,
+      "p95": 13.1,
+      "p99": 20.3,
+      "max": 20.3
+    },
+    "surroundingUI": {
+      "n": 23,
+      "p50": 0.1,
+      "p95": 2.4,
+      "p99": 6.2,
+      "max": 6.2
+    },
+    "wildlife": {
+      "n": 17,
+      "p50": 0.1,
+      "p95": 22.8,
+      "p99": 22.8,
+      "max": 22.8
+    },
+    "pose": {
+      "n": 3,
+      "p50": 0.2,
+      "p95": 1,
+      "p99": 1,
+      "max": 1
+    },
+    "submit": {
+      "n": 3,
+      "p50": 0.9,
+      "p95": 20.9,
+      "p99": 20.9,
+      "max": 20.9
+    },
+    "combinedUI": {
+      "n": 3,
+      "p50": 0.9,
+      "p95": 21.8,
+      "p99": 21.8,
+      "max": 21.8
+    },
+    "accounted": {
+      "n": 3,
+      "p50": 8.3,
+      "p95": 26.4,
+      "p99": 26.4,
+      "max": 26.4
+    },
+    "upload": {
+      "n": 17,
+      "p50": 0,
+      "p95": 667624,
+      "p99": 667624,
+      "max": 667624
+    },
+    "owed": {
+      "n": 23,
+      "p50": 0.4704,
+      "p95": 0.9952,
+      "p99": 2.1136,
+      "max": 2.1136
+    },
+    "firstDraws": {
+      "n": 1,
+      "p50": 22.8,
+      "p95": 22.8,
+      "p99": 22.8,
+      "max": 22.8
+    },
+    "calls": 7,
+    "triangles": 51580,
+    "pixels": 713804,
+    "worst": [
+      {
+        "frame": 1,
+        "dt": 66.70000000000005,
+        "time": 1651.9,
+        "previousSim": 12.800000000745058,
+        "previousPaint": 0.20000000018626451,
+        "step": 10,
+        "owed": 0.12480000001192026,
+        "year": 1
+      },
+      {
+        "frame": 3,
+        "dt": 33.30000000000018,
+        "time": 1701.9,
+        "previousSim": 4.5,
+        "previousPaint": 0,
+        "step": 13,
+        "owed": 0.7983999999761577,
+        "year": 1
+      },
+      {
+        "frame": 15,
+        "dt": 33.200000000000045,
+        "time": 1918.8,
+        "previousSim": 3.6000000005587935,
+        "previousPaint": 22.799999999813735,
+        "step": 26,
+        "owed": 0.9951999999880785,
+        "year": 1
+      },
+      {
+        "frame": 14,
+        "dt": 16.899999999999864,
+        "time": 1885.6,
+        "previousSim": 3.6000000005587935,
+        "previousPaint": 0,
+        "step": 24,
+        "owed": 0.5503999999761575,
+        "year": 1
+      },
+      {
+        "frame": 6,
+        "dt": 16.799999999999955,
+        "time": 1752.1,
+        "previousSim": 0,
+        "previousPaint": 0,
+        "step": 16,
+        "owed": 0.01919999998807853,
+        "year": 1
+      }
+    ],
+    "skipped": 0,
+    "behind": 0
+  },
+  "first": {
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "samples": 4,
+    "enters": 1,
+    "builds": 1,
+    "releases": 0,
+    "frames": 3,
+    "active": true,
+    "prepared": true,
+    "working": false,
+    "lost": false,
+    "losses": 0,
+    "restores": 0,
+    "workerFailed": false,
+    "bank": {
+      "capacity": 8388608,
+      "requests": 1,
+      "hits": 0,
+      "joined": 0,
+      "posted": 1,
+      "completed": 1,
+      "declined": 0,
+      "bytes": 632862,
+      "peak": 632862,
+      "evictions": 0,
+      "tierChanges": 0,
+      "branches": 0,
+      "peakGridCells": 133200,
+      "peakTransfer": 614968,
+      "longestBuildMs": 94.8999999994412,
+      "readyMs": 147.59999999962747,
+      "entries": 1,
+      "queued": 0,
+      "closed": false
+    },
+    "memory": {
+      "geometries": 7,
+      "textures": 2,
+      "programs": 5,
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768
+    },
+    "frame": {
+      "id": 3,
+      "record": "guide/0/32",
+      "first": false,
+      "changed": false,
+      "poseMs": 0.19999999925494194,
+      "submitMs": 0.40000000037252903,
+      "calls": 7,
+      "triangles": 51580,
+      "pixels": 713804,
+      "sites": 36,
+      "tier": "focus",
+      "supports": 4
+    },
+    "visible": true,
+    "serial": 1,
+    "animating": true,
+    "growing": false,
+    "site": 18,
+    "trace": false,
+    "form": 0,
+    "age": 32,
+    "wanted": "guide/0/32",
+    "displayed": "guide/0/32",
+    "view": {
+      "yaw": 0.48,
+      "tilt": 0.326,
+      "zoom": 1
+    }
+  },
+  "after": {
+    "year": 321,
+    "step": 15417,
+    "half": false,
+    "clockSteps": 15369,
+    "owed": 0.7087999999523251,
+    "droppedSeconds": 0,
+    "measuredRate": 0,
+    "species": 12,
+    "visits": 34,
+    "agents": 18,
+    "settlements": 0,
+    "heap": 58733312
+  },
+  "last": {
+    "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "samples": 4,
+    "enters": 1,
+    "builds": 205,
+    "releases": 204,
+    "frames": 14360,
+    "active": true,
+    "prepared": true,
+    "working": false,
+    "lost": false,
+    "losses": 0,
+    "restores": 0,
+    "workerFailed": false,
+    "bank": {
+      "capacity": 8388608,
+      "requests": 205,
+      "hits": 60,
+      "joined": 0,
+      "posted": 145,
+      "completed": 145,
+      "declined": 0,
+      "bytes": 8365675,
+      "peak": 8385352,
+      "evictions": 121,
+      "tierChanges": 0,
+      "branches": 0,
+      "peakGridCells": 231000,
+      "peakTransfer": 614968,
+      "longestBuildMs": 94.8999999994412,
+      "readyMs": 147.59999999962747,
+      "entries": 24,
+      "queued": 0,
+      "closed": false
+    },
+    "memory": {
+      "geometries": 7,
+      "textures": 2,
+      "programs": 5,
+      "geometry": 667624,
+      "textureBytes": 81920,
+      "rig": 519552,
+      "rest": 24768
+    },
+    "frame": {
+      "id": 14360,
+      "record": "guide/0/32",
+      "first": false,
+      "changed": false,
+      "poseMs": 0.20000000018626451,
+      "submitMs": 0.09999999962747097,
+      "calls": 7,
+      "triangles": 51580,
+      "pixels": 713804,
+      "sites": 36,
+      "tier": "focus",
+      "supports": 4
+    },
+    "visible": true,
+    "serial": 1,
+    "animating": true,
+    "growing": false,
+    "site": 18,
+    "trace": false,
+    "form": 0,
+    "age": 32,
+    "wanted": "guide/0/32",
+    "displayed": "guide/0/32",
+    "view": {
+      "yaw": 4.672510000000008,
+      "tilt": 0.326,
+      "zoom": 1
+    }
+  },
+  "buffers": {
+    "bytes": 667624,
+    "buffers": 36,
+    "peak": 667624,
+    "allocations": 1668,
+    "releases": 1632,
+    "peakUpload": 667624
+  },
+  "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "teardown": {
+    "buffers": {
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 667624,
+      "allocations": 1668,
+      "releases": 1668,
+      "peakUpload": 667624
+    },
+    "memory": {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 0,
+      "geometry": 0,
+      "textureBytes": 0,
+      "rig": 0,
+      "rest": 0
+    }
+  },
+  "queries": {
+    "supported": true,
+    "issued": 14374,
+    "invalid": 0,
+    "skipped": 0,
+    "disjoint": 0,
+    "phases": {
+      "open": {
+        "n": 17,
+        "p50": 0.0018,
+        "p95": 18.5628,
+        "p99": 18.5628,
+        "max": 18.5628
+      },
+      "first": {
+        "n": 7166,
+        "p50": 4.2162,
+        "p95": 4.9536,
+        "p99": 5.1317,
+        "max": 5.4512
+      },
+      "warm1": {
+        "n": 7191,
+        "p50": 4.2005,
+        "p95": 4.9024,
+        "p99": 5.107,
+        "max": 5.424
+      }
+    }
+  }
+}
