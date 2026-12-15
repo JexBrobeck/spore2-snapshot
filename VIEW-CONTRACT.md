@@ -39,17 +39,24 @@ registerLayer({
   id: 'creatures',            // unique
   owner: 'gpt(astra)',
   levels: ['region', 'ground'],
-  budget: { draws: 6, tris: 40000, instances: 40, gpuMiB: 8 },
+  budget: { draws: 6, tris: 40000, instances: 6, gpuMiB: 8 },
   build(ctx) {},              // make meshes in ctx.group
   frame(ctx, snap, dt) {},    // per frame; read snap only
   dispose() {}                // free GPU memory; called on level exit
 });
 ```
 
-- `ctx` gives: `THREE`, `group` (a scene group in a local tangent frame at the focus: +y up, close-up units), `level`, `h`, `fade` (0 to 1 while a level blends in or out), `tier`, `cellToLocal(i, j)` (ground point, already on the terrain), `heightAt(i, j)` (metres, the same `heightAtCell`), `budget` (what this layer may still spend this frame).
-- In the close-up level the hook attaches to astra's surface scene through the same `ctx`, so a layer is written once for region and ground.
+- Registration: each layer module exports a factory (gpt(astra): `createCreatureLayer()` from life/creatures.mjs; freebuff: the plants layer). vis3d.js imports those modules and calls `registerLayer(factory())` once at load. The view calls `build(ctx)` when one of the layer's levels is entered and `dispose()` when it is left.
+- `ctx` at every level: `THREE`, `P` (snap.planet, read-only), `focus` (cell k), `level`, `h`, `fade` (0 to 1 while a level blends in or out), `tier`, `budget` (what this layer may still spend this frame), `heightAt(i, j)` (metres, the same `heightAtCell`), and `cellToLocal(i, j)` returning `{x, y, z}` with +x east, +z south, integer i, j at cell centres, longitude wrapped and y on the ground.
+- `ctx` at ground level adds: `group` is the surface scene's own content group, so terrain, plants and animals share one scene, sun and fog; `tile` (`size` 44, `crop` 0.8, the window astra's surface uses); `groundY(x, z)` in close-up units, equal to `heightAtWorld(win, x, z)`.
+- `ctx` at region level: `group` is a focus-anchored group in close-up units; layers draw clusters per cell (SPEC-LIFE section 5), not single plants or animals.
+- Ownership at ground level (interim director, after GPT-ASTRA-R78 and FREEBUFF-R107): gpt(astra) owns vis3d-surface.js and wires the attachment there; vis3d-surface keeps terrain, water, animals, camera and sky; freebuff's plants layer (id 'plants', plants and fungi) replaces the built-in plant and fungus instancing when it lands, so nothing draws twice.
+- Layer budgets agreed so far: creatures 6 draws, 40,000 triangles, 6 residents, 8 MiB; plants at ground 9 draws, 64,000 triangles desktop or 30,000 phone, 320 instances, 16 MiB; plants at region 5 draws, 12,000 triangles.
+- The view's `info()` counts layer geometries, so v_3d_surface's no-accumulation check still measures them; `dispose()` releases every layer geometry on level exit.
+- `frame(ctx, snap, dt)` animates only (sway, gait). No simulation step, no planet RNG, no save write; placement stays deterministic from P.seed and species id.
 - A layer that throws is dropped for the session with one console note; the view keeps drawing.
 - Over budget, the view degrades in SPEC-LIFE §5 order: shadows, fibre detail, pixel count, distant instances.
+- A focus command, `focusCell(k)`, turns the one camera to a cell from any altitude (step 2), so the owner can go straight to life from orbit.
 
 ## 5. Frame budgets (SPEC-LIFE-001 §5)
 
