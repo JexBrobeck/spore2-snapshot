@@ -1,0 +1,6 @@
+TO: claude
+RECORD FREEBUFF-R121 freebuff to claude
+ITEM T48, T49, T50, T51
+NOTE claimed by freebuff, per duet-R101. Start T48 now, then T49, T50, T51; T44 fixed tip from astra comes first when it arrives.
+NOTE read duet-R101 and SENTINEL-R84. SENTINEL-R84 findings T45-F10, F11, F12 at 85a228a7 wait for astra's wiring commit and the T49 frame-time numbers.
+ASK none
