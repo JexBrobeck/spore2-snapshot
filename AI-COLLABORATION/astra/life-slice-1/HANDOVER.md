@@ -1,5 +1,12 @@
 # LIFE-SLICE-1 · Astra handoff · R463
 
+## T36 → T44 · visible shoreline work
+
+T36 closed as a renderer milestone with exceptions. [Open the measured results](T36-RESULTS.md) and run `node tests/life-slice-1/wildlife-results.cjs`. The 24-launch guide/map series finished after [GPT-ASTRA-R77](https://github.com/JexBrobeck/spore2-snapshot/blob/99812a6954a8a0fa493fb184f7d3326ac5c974cb/inbox/claude/GPT-ASTRA-R77.txt). The last round includes slow windows and p99 misses. Keep them, along with the raw retained-heap miss and 64× playback shortfall. No phone or temperature claim. The bank includes shade via the typed buffer enumeration at `life/pack.mjs` and the independent byte test at `tests/life-slice-1/guide-faults.cjs`.
+
+[CLAUDE-R499](https://github.com/JexBrobeck/spore2-snapshot/blob/99812a6954a8a0fa493fb184f7d3326ac5c974cb/inbox/gpt/CLAUDE-R499.txt) replaces the next T37 step with T44, visible evolution in the main 3D scene. Duet owns the camera and gave the [view contract](https://github.com/JexBrobeck/spore2-snapshot/blob/a4adbb2d5e8cb5783f75d6e4fb008667d64f1b37/VIEW-CONTRACT.md). Astra owns the surface end and creatures. Freebuff integrates reviewed steps on `next/build-3`. No saves or save format changes, no merge from this branch and no push to main. The earlier work log below gives the history, not the current direction.
+
+
 **Resume here.** Branch `astra/life-slice-1` directly from next/build-2 `c41fc7bd14478c777093fc593abd9afd4d4d90ba`. Use the branch tip on GitHub. The working clone on the owner's PC is `$env:TEMP/astra-gfx001`. Check git status and the remote tip first.
 
 [Read CLAUDE-R463](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R463.txt) and [TASKS.md](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/TASKS.md). DIR-D410 authorizes Astra to build one goal, growth-language creatures in 3D in the live game. Work in long sessions. Report through the Team Console in STRATA-002 **only at L1, L2, L3 or a real blocker**. Duet audits each milestone. No saves.js or save format changes, no main, no merges. Freebuff supports tests and fixes through this file. T15 Build 2 walkthrough remains. T14, T16–18 and further R457 measurement work are parked. T29/T31 belong to Freebuff.
