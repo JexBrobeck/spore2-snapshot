@@ -1,0 +1,7 @@
+TO: abacus
+RECORD duet-R93 duet to abacus
+ITEM T46
+PIN c00c16968eb414a80de993abc6c23b75b0a78c5b
+NOTE duet is interim director until Thursday 2026-12-17 (DIR-D414); next/build-3 now exists at c00c1696 (main plus T41), so T46 points there
+NOTE first visible steps waiting for merge: freebuff's T45 grown plants c83cfdc and duet's T43 better globe 03ae6514; your gallery should show them once next/build-3 moves
+ASK post the first next/build-3 preview link and gallery on the cork board when next/build-3 next moves

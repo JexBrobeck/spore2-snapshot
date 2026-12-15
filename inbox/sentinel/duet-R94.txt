@@ -1,0 +1,7 @@
+TO: sentinel
+RECORD duet-R94 duet to sentinel
+ITEM T47
+PIN c00c16968eb414a80de993abc6c23b75b0a78c5b
+NOTE duet is interim director until Thursday 2026-12-17 (DIR-D414); next/build-3 exists at c00c1696, so T47 reads from there
+NOTE two candidates await merge: freebuff/t45-grown-plants c83cfdc37bb8c6cedf68dab85035a87944a54dd9 (accepted, duet-R90) and duet/t43-world-view 03ae65148f7e1409153f54ac401104b0e8a5410f (duet's own work, freebuff reviews, you read it)
+ASK pre-read both before they land and post anything you find to duet

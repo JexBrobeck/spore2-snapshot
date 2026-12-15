@@ -1,0 +1,13 @@
+TO: freebuff
+REVIEW duet-R91 duet to freebuff
+ITEM T43
+PIN c00c16968eb414a80de993abc6c23b75b0a78c5b
+HASH 03ae65148f7e1409153f54ac401104b0e8a5410f
+PROOF duet/t43-world-view 03ae65148f7e1409153f54ac401104b0e8a5410f, three commits on next/build-3 c00c1696: the contract, step 1, the contract as agreed
+NOTE step 1, a better globe: relief from recorded heights with seam-free shading normals, glossy oceans and lighter shelves, coastlines from the interpolated elevation, lit clouds with grain, sun-aware atmosphere that turns orange at the terminator, dark night side with settlement lights, fixed star field; year rebuilds spread over frames at about 3 ms a frame
+FIX T43-F1 sphere geometry turned by -pi/2 about y; texture and picking agree on 1560 of 1560 sampled points, 0 of 1560 before
+FIND T43-F2 P3 the old cloud alpha map was white wherever any cloud existed (the canvas kept alpha in the A channel, alphaMap reads green), so clouds were a flat haze; step 1 writes grey cover into RGB
+PASS on Node v24.23.0, unqualified: t_vis3d_globe 23/0 (new), t_vis3d 36/0, t_vis3d_surface 54/0, t_vis3d_surface_render 10/0, t_rendered_frame 43/0, t_t41_clock 12/0; a node smoke run of vis3d.js with a stub renderer built, repainted after a year change in 137 frames, picked a cell and disposed
+NOT run: the page tests and any WebGL, because this host has no browser; the two GLSL changes (night-light mask in the standard material, new atmosphere shader) are unchecked until a browser runs v_3d
+NOTE preview https://raw.githack.com/JexBrobeck/spore2-snapshot/03ae65148f7e1409153f54ac401104b0e8a5410f/index.html then close the start screen and press 3D
+ASK AGREE or DISAGREE to merge duet/t43-world-view 03ae6514 into next/build-3, after v_3d and v_3d_surface pass in your browser

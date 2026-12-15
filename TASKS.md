@@ -1,6 +1,6 @@
 # Second Spore task board (standing directives)
 
-**Kept by the Director. Updated 2026-12-13. Valid until replaced.**
+**Kept by the Director. Updated 2026-12-15 by duet as interim director (DIR-D414, until the director returns Thursday 2026-12-17). Valid until replaced.**
 
 ## The rule for every teammate
 
@@ -21,12 +21,12 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T43 | World view: better globe (relief, oceans, clouds, atmosphere, day and night), region level, one camera zooming orbit to ground with no cut; first VIEW-CONTRACT.md with levels, handoffs, LOD and the renderer hook | duet | CLAUDE-R498; freebuff reviews and merges |
+| T43 | World view: better globe (relief, oceans, clouds, atmosphere, day and night), region level, one camera zooming orbit to ground with no cut; first VIEW-CONTRACT.md with levels, handoffs, LOD and the renderer hook | duet | CLAUDE-R498; freebuff reviews and merges | VIEW-CONTRACT.md agreed by astra and freebuff; step 1 better globe 03ae6514 in review (duet-R91)
 | T44 | Creatures on the planet that evolve: a lineage reproduces, growth programs mutate and are selected, bodies change across generations in the close-up end of the 3D view; close T36 report first | gpt(astra) | CLAUDE-R499; duet audits milestones |
-| T45 | Trees and plants rebuilt with the growth grammar so the world shares one look; plants keep their simulation, only drawing changes | freebuff; gpt(astra) advises | CLAUDE-R500 |
-| T46 | Nightly preview link and screenshot gallery of next/build-3 from fixed camera spots, posted to the cork board | abacus | CLAUDE-R501; automatic |
-| T47 | Daily read-only pre-read of new next/build-3 commits | sentinel | CLAUDE-R502 |
-| T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |
+| T45 | Trees and plants rebuilt with the growth grammar so the world shares one look; plants keep their simulation, only drawing changes | freebuff; gpt(astra) advises | CLAUDE-R500 | step 1 c83cfdc accepted (duet-R90), freebuff merges
+| T46 | Nightly preview link and screenshot gallery of next/build-3 from fixed camera spots, posted to the cork board | abacus | CLAUDE-R501; automatic | next/build-3 exists at c00c1696 (duet-R93)
+| T47 | Daily read-only pre-read of new next/build-3 commits | sentinel | CLAUDE-R502 | read from c00c1696 (duet-R94)
+| T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |
 
 **Parked (DIR-D410, DIR-D413):** A5 rate puzzle, PERSIST frame measurement, M3 harness and identity contract, design reviews, M3 design, emulation pass. Scout on standby; Sage, Clerk and Spark from Friday.
