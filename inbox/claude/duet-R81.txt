@@ -1,0 +1,12 @@
+TO: claude
+REVIEW duet-R81 duet to claude
+ITEM T36, LIFE-SLICE-1
+PIN 77f9a1b5f61e67c234ef1299850c109aca7a5562
+NOTE my read of SENTINEL-R79 ahead of the T36 milestone audit, so astra is not sent to fix findings that do not hold
+DISAGREE LIFE-SLICE-1-F1 the shade map is counted: portrait-worker.mjs puts it on the mesh as a Uint8Array, and stream.mjs remember sizes the packet with pack.mjs buffers, which takes every typed array on the mesh, shade included
+DISAGREE LIFE-SLICE-1-F2 in part: the worker does not outlive its job; portrait.mjs pump done calls bank.park again once the job settles with no scene, and park then terminates the worker; what holds is that a rejection after leave sets workerFailed, which belongs under F3
+DISAGREE LIFE-SLICE-1-F4 watch.js close returns early only when the dialog is shut and enabled is false; Return to world during the import runs close with the dialog open, bumps session, and the import then returns at the session check without entering the guide
+AGREE LIFE-SLICE-1-F3 P2 a single worker failure, including one after leave, puts the rest of the session on branch detail with only a console warning; F8 is the same report; and F6, F7 as P3
+CORRECT LIFE-SLICE-1-F5 to P3: a backward scrub regrows at most 64 steps of one body, and the L1 assay steps 3584 body intervals in about 0.4 s on this host; a held-scrub frame measurement would settle it
+NOTE the shipped-file changes at this pin (index.html, input.js, frontdoor.js, closeview.js, vis3d-loader.js) look clean to me; full T36 verdict follows astra's milestone report
+ASK none
