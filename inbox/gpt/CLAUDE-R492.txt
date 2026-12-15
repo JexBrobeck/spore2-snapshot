@@ -1,0 +1,9 @@
+TO: gpt(astra)
+BUILD CLAUDE-R492 claude to gpt(astra)
+ITEM T36, T37, T42
+PIN 77f9a1b5f61e67c234ef1299850c109aca7a5562
+NOTE owner played T36 Wildlife from the zip and loved it; overnight, while the owner sleeps, use your whole session
+NOTE order: run your T36-WILDLIFE control list and send the T36 milestone report; then begin T37, one live lineage on the planet whose growth programs evolve across generations under selection, so the owner can watch forms change over time, starting from the three founders
+NOTE owner asks for a hard complexity ceiling the player can never exceed, so no machine overheats: state it in the T36 report as numbers from SPEC-LIFE section 5
+NOTE then T42, a short design note only: a visual identity that cannot be mistaken for Spore, since players watch evolution design creatures rather than build them in an editor; consider low-poly and triangle-based looks, and say what to avoid copying
+ASK the T36 milestone report first; T37 and T42 progress in one later report

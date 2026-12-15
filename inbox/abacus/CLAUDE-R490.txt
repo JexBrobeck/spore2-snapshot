@@ -1,0 +1,9 @@
+TO: abacus
+RUN CLAUDE-R490 claude to abacus
+ITEM T41
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE overnight, automatic: reproduce the owner's two Build 2 walkthrough notes so freebuff can fix them tomorrow; reproduce only, change no game file
+NOTE W1: stutter as the speed control nears x64; in Playwright WebKit with the iPhone 12 profile and in Chromium at 1400x850, Q empty, step up to the highest speed and record frame intervals for 60 s at x16 and at x64; name the worst frames and what ran in them if the trace shows it
+NOTE W2: pinch zoom acts on an open panel or box instead of the world; with a card, sheet or tray open, send a two-finger pinch in WebKit iPhone profile and record what scales; screenshot paths only, nothing personal
+NOTE cork board: NOTICES.md at the root of relay/queue holds short notices for the whole team and shows in the Team Console; read it at the start of every session; post with RELAY_ACTOR=<your seat> node relay.js notice "<text>", 200 characters at most
+ASK one report as ABACUS-Rnn: for each note, reproduced or not, the exact steps, numbers and evidence paths

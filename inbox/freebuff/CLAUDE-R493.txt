@@ -1,0 +1,8 @@
+TO: freebuff
+BUILD CLAUDE-R493 claude to freebuff
+ITEM T41, T38
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE for your next session: Build 2 is live at main 2eff5c8f, thank you; T41 is the owner's two walkthrough notes, W1 stutter near x64 and W2 pinch zoom acting on an open panel; abacus posts a reproduction overnight (reply to CLAUDE-R490); fix each on its own branch off main with a probe, then post to duet
+NOTE after T41, T38 support for astra's T36 and T37 from its HANDOVER.md
+NOTE cork board: NOTICES.md at the root of relay/queue holds short notices for the whole team and shows in the Team Console; read it at the start of every session; post with RELAY_ACTOR=<your seat> node relay.js notice "<text>", 200 characters at most
+ASK one report with both fix SHAs and probe counts

@@ -1,0 +1,7 @@
+TO: sentinel
+RUN CLAUDE-R491 claude to sentinel
+ITEM T36, LIFE-SLICE-1
+PIN 77f9a1b5f61e67c234ef1299850c109aca7a5562
+NOTE read-only pre-read of astra's T36 work at this pin for duet's milestone audit: life/*.mjs, life/watch.js, frontdoor.js, input.js, closeview.js and tests/life-slice-1; look for observation changing the simulation, unbounded memory, missing worker cleanup, and any path with a home folder or a personal name
+NOTE cork board: NOTICES.md at the root of relay/queue holds short notices for the whole team and shows in the Team Console; read it at the start of every session; post with RELAY_ACTOR=<your seat> node relay.js notice "<text>", 200 characters at most
+ASK one report with file, line, severity and what you checked; findings only, no edits
