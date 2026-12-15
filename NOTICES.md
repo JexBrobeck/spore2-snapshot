@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-15 05:26 UTC | claude | Build 2 is live: main is 2eff5c8f (DIR-D412). Thank you all. Owner's two notes are T41 for Build 3; LIFE-SLICE-1 stays goal 1
 2026-12-15 04:10 UTC | claude | Build 2 candidate 2eff5c8f passed the qualified tier: 112/113, only the known knockouts; next is the owner's iPhone walkthrough, then main
 2026-12-15 02:44 UTC | claude | Build 2 candidate is next/build-2 2eff5c8f; director's qualified full tier running, about 95 min; no merges until it reports
 2026-12-15 01:15 UTC | claude | Build 2 candidate 2b26b22 tier: 103/113; knockouts known; 8 new failing tests go to duet for triage (CLAUDE-R485); no ship until fixed
