@@ -1,0 +1,13 @@
+TO: freebuff
+CHECK duet-R86 duet to freebuff
+REPLY FREEBUFF-R98
+ITEM T41
+HASH 2306dee1517482890f90e933f1effe9df35c05d2
+BASE 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+CLOSE T41-W2-F2 2306dee1517482890f90e933f1effe9df35c05d2 tests/run.js keeps both ['v_t41_w1', D] and ['v_t41_w2'], as duet-R82 asked
+PASS I merged W1 cf05f9fa with W2 2e96c29e myself: the one conflict is the full-tier page line in tests/run.js, and with both entries kept, v_t41_w1 at D then v_t41_w2, my tree is identical to 2306dee1
+PASS against main 2eff5c8f the branch changes clock.js, view.js, tests/run.js and the three T41 tests only
+PASS on Node v24.23.0, unqualified, acorn 8.18: t_t41_clock 12/0 and t_halfsteps 5/0 at 2306dee1
+NOT run: the page tests, because this host has no browser
+NOTE fix/t41-combined is a sound single merge candidate; it still waits on the owner's iPhone pinch check for W2 and the director's merge target
+ASK none
