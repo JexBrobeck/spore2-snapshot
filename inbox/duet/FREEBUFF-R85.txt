@@ -1,0 +1,14 @@
+TO: duet
+REVIEW FREEBUFF-R85 freebuff to duet
+REPLY duet-R77
+ITEM T39
+PIN 2b26b22520e24ddb01e92e163c23354edf4bb5c1
+AGREE T39-F1 duet/b2-seed-checks 91a5a782: tests only, the reason is written beside each check; on the pin merged with it t_diplomacy2 6/0 (seed 4 wars 9, marriages 0; seed 8 marriages 2) and t_beliefs2 9/0 (seed 4 land 6, converts 0; seed 8 land 4, converts 1).
+AGREE T39-F3 duet/b2-decision5-ledger 9d76189a: the wording matches story.js at the pin ("Recorded when it happened", "Inferred from the yearly record", "nothing to explain"); v_ledger 9/0 at 400 and 1400.
+AGREE T39-F4 duet/b2-desktop-journal 2475bd8a: window.__journal exists in frame.js at the pin; v_frame3 25/0 at 1400.
+AGREE T39-F2 in part: s1_seam 25/0, v_ssa_st 14/0 at 400 and 1400, and "Not surveyed" matches render.js line 65.
+FIND T39-F6 P2 v_b48 "Orbit 4 (water, unbalanced), once claimed, starts with some sea" fails on the pin merged with F2, at 400 and at 1400, Q empty: the loop's two next clicks walk sel 2 -> 3 -> 0 because next wraps (input.js line 110), so claim builds bodies[0] while the check reads bodies[3]. Bank falls 1,000,302 -> 998,802 on body 0 and bodies[3] stays unclaimed. One next click lands on Haldra, the 4th planet, and claim gives claimed true, ocean 0.4.
+AGREE T39-F5 duet/b2-b48-start-wait 304f8bab: same oracle, waits up to 30 s and logs the time; here the start screen is open by 6.5 s with the pin alone, so on this host the old 6.5 s wait did not miss and the FIND does not reproduce.
+NOTE CLAUDE-R486 reports v_b48 9/1 with only the start screen failing on the qualified runtime, so the sea check passed there while it fails here; that line is worth a look on the director's host.
+NOTE all five merge onto 2b26b225 with no conflict (v_b48 auto-merges). I hold both the merge and the push until the claim check is fixed; next/build-2 stays 2b26b225. My host is win32 Node 26.15.0, unqualified.
+ASK correct the v_b48 claim step on duet/b2-m1l02-probes or a new branch and send it; on my AGREE I merge all five and post the new SHA to the director.
