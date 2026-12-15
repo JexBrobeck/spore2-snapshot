@@ -8,70 +8,32 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
+import './vis3d-globe-core.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
 const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
 const TAU = Math.PI * 2;
 
-/** One colour for a grid cell, following the same rules as the 2D surface layer (closeview.js drawView). */
-function cellColour(P, biomes, k, out) {
-  const b = biomes && biomes[P.biome[k]];
-  let c = b && b.color ? b.color : [120, 120, 120];
-  let r = c[0], g = c[1], bl = c[2];
-  const land = P.elev[k] > 0;
-  if (!land) {
-    const dep = Math.min(1, Math.max(0, -P.elev[k] / 5000));
-    r *= 1.12 - 0.3 * dep; g *= 1.12 - 0.28 * dep; bl *= 1.08 - 0.2 * dep;
-    if (P.plank) { const v = P.plank[k] || 0; r = 14 + 30 * v; g = 40 + 130 * v; bl = 84 + 40 * v; }
-  } else if (P.flow && P.flow[k] > 6000) {
-    const a = Math.min(0.9, 0.35 + 0.55 * Math.log10(P.flow[k] / 6000));
-    r += (52 - r) * a; g += (120 - g) * a; bl += (190 - bl) * a;
-  }
-  const ice = (P.ice ? P.ice[k] : 0) * (land ? 0.85 : 0.9);
-  r += (238 - r) * ice; g += (243 - g) * ice; bl += (247 - bl) * ice;
-  out[0] = r; out[1] = g; out[2] = bl;
-}
+/* T43 (VIEW-CONTRACT.md): the globe's pixels, relief and stars come from vis3d-globe-core.js, a pure UMD file this
+ * import runs once; it publishes window.Vis3DGlobe. */
+const G = window.Vis3DGlobe;
+const GRAIN_N = 256;
+let grain = null; // one tileable grain for every planet, built on first use
 
-function surfaceTexture(P, biomes, size) {
-  const w = size, h = size / 2, cv = document.createElement('canvas');
+/** A canvas, its pixels and a texture reading it. Rows are painted into im.data off screen; put() shows them at once. */
+function paintTarget(w, h, srgb) {
+  const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
-  const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data, col = [0, 0, 0];
-  for (let y = 0; y < h; y++) {
-    const j = Math.min(P.H - 1, Math.floor((y + 0.5) / h * P.H));
-    for (let x = 0; x < w; x++) {
-      const i = Math.min(P.W - 1, Math.floor((x + 0.5) / w * P.W)), k = j * P.W + i;
-      cellColour(P, biomes, k, col);
-      const o = (y * w + x) * 4;
-      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
-    }
-  }
-  g.putImageData(im, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const g = cv.getContext('2d'), im = g.createImageData(w, h), tex = new THREE.CanvasTexture(cv);
+  if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.anisotropy = 4;
-  return tex;
+  return { w, h, im, tex, put() { g.putImageData(im, 0, 0); tex.needsUpdate = true; }, dispose() { tex.dispose(); } };
 }
 
-function cloudTexture(P) {
-  if (!P.cloud) return null;
-  const w = 1024, h = 512, cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
-  for (let y = 0; y < h; y++) {
-    const j = Math.min(P.H - 1, Math.floor((y + 0.5) / h * P.H));
-    for (let x = 0; x < w; x++) {
-      const i = Math.min(P.W - 1, Math.floor((x + 0.5) / w * P.W)), v = Math.max(0, Math.min(1, P.cloud[j * P.W + i] || 0));
-      const o = (y * w + x) * 4;
-      d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = Math.round(255 * Math.pow(v, 0.8));
-    }
-  }
-  g.putImageData(im, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  return tex;
-}
+/** Sphere segments per tier (VIEW-CONTRACT.md section 3). */
+const SEGMENTS = { low: [128, 64], medium: [192, 96], high: [256, 128] };
+const TEX_W = { low: 512, medium: 1024, high: 2048 };
 
 export function create(canvas, opts) {
   const o = opts || {};
@@ -90,21 +52,40 @@ export function create(canvas, opts) {
   const sun = new THREE.DirectionalLight(0xfff4e0, 2.6);
   sun.position.set(4, 1.2, 2);
   globeScene.add(sun);
-  globeScene.add(new THREE.AmbientLight(0x8fa6c8, 0.22));
+  globeScene.add(new THREE.AmbientLight(0x8fa6c8, 0.06)); // low, so the night side is dark and the city lights read
+  /* The sun's direction in view space, shared by the night-light mask and the atmosphere; set every globe frame. */
+  const sunView = { value: new THREE.Vector3(0, 0, 1) };
 
-  const sphereGeo = new THREE.SphereGeometry(1, o.tier === 'low' ? 64 : 128, o.tier === 'low' ? 32 : 64);
-  const surfaceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
-  const planetMesh = new THREE.Mesh(sphereGeo, surfaceMat);
+  /* T43-F1: three.js's sphere puts u = 0 a quarter turn from spherePointFromCell's longitude origin. Turning the
+   * geometry by -pi/2 about y makes the texture, picking, lights and layers agree on every cell (tests/t_vis3d_globe.js). */
+  function makeSphere(radius, ws, hs) {
+    const g = new THREE.SphereGeometry(radius, ws, hs);
+    g.rotateY(-Math.PI / 2);
+    return g;
+  }
+  let globeTier = '', sphereGeo = null;
+  const surfaceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: 0x000000, emissiveIntensity: 1.3 });
+  /* Night lights show only where the ground faces away from the sun. */
+  surfaceMat.onBeforeCompile = sh => {
+    sh.uniforms.uSunView = sunView;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSunView;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= smoothstep( 0.12, -0.22, dot( normal, uSunView ) );');
+  };
+  surfaceMat.customProgramCacheKey = () => 't43-globe-night';
+  const planetMesh = new THREE.Mesh(undefined, surfaceMat);
   spinGroup.add(planetMesh);
 
-  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, alphaMap: null });
-  const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 48), cloudMat);
+  /* Clouds are lit, so they are bright by day and dark by night; their cover is grey pixels in the alpha map. */
+  const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false, alphaMap: null });
+  const cloudMesh = new THREE.Mesh(makeSphere(1.016, 96, 48), cloudMat);
+  cloudMesh.visible = false;
   spinGroup.add(cloudMesh);
 
   const atmoMat = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(0x4f8bff) } },
+    uniforms: { uSunView: sunView },
     vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 uColor; varying vec3 vN; varying vec3 vP; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(-vP))), 2.6); gl_FragColor = vec4(uColor, f * 0.85); }',
+    fragmentShader: 'uniform vec3 uSunView; varying vec3 vN; varying vec3 vP; void main(){ vec3 n = normalize(vN); float rim = pow(1.0 - abs(dot(n, normalize(-vP))), 2.4); float d = dot(n, uSunView); float day = smoothstep(-0.3, 0.35, d); vec3 c = mix(vec3(1.0, 0.45, 0.18), vec3(0.32, 0.58, 1.0), smoothstep(-0.05, 0.45, d)); gl_FragColor = vec4(c * day, rim * day * 0.95); }',
     blending: THREE.AdditiveBlending,
     side: THREE.BackSide,
     transparent: true,
@@ -113,26 +94,79 @@ export function create(canvas, opts) {
   const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.055, 64, 32), atmoMat);
   tiltGroup.add(atmo);
 
-  let lights = null, lightsKey = '';
-  function releaseLights() {
-    if (!lights) return;
-    spinGroup.remove(lights);
-    lights.geometry.dispose();
-    lights.material.dispose();
-    lights = null;
+  /* A fixed star field, the same every visit. */
+  const sf = G.starField(1800, 45), starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(sf.pos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(sf.col, 3));
+  const starMat = new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false });
+  globeScene.add(new THREE.Points(starGeo, starMat));
+
+  /*
+   * The globe's paint job: colour, roughness, clouds, night lights and relief, rebuilt from the recorded grid. The first
+   * build for a planet or tier is done at once; later ones (a new year) are spread over frames at a few ms a frame, and
+   * the finished pixels replace the old ones in one step. Presentation only: the planet is read, never written.
+   */
+  let colourT = null, roughT = null, cloudT = null, lightT = null, job = null, paintedP = null, paintedYear = -1, lastJobAt = -1e9, clock = 0;
+  const REPAINT_S = 2;
+  function setTier(tier) {
+    const t = SEGMENTS[tier] ? tier : 'medium';
+    if (t === globeTier) return;
+    globeTier = t;
+    if (sphereGeo) sphereGeo.dispose();
+    sphereGeo = makeSphere(1, SEGMENTS[t][0], SEGMENTS[t][1]);
+    sphereGeo.userData.base = Float32Array.from(sphereGeo.attributes.position.array);
+    sphereGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1 + G.RELIEF + 0.005);
+    planetMesh.geometry = sphereGeo;
+    for (const t2 of [colourT, roughT, cloudT, lightT]) if (t2) t2.dispose();
+    const w = TEX_W[t], cw = Math.min(1024, w), lw = Math.min(1024, w);
+    colourT = paintTarget(w, w / 2, true); roughT = paintTarget(w, w / 2, false);
+    cloudT = paintTarget(cw, cw / 2, false); lightT = paintTarget(lw, lw / 2, true);
+    surfaceMat.map = colourT.tex; surfaceMat.roughnessMap = roughT.tex; surfaceMat.emissiveMap = lightT.tex;
+    surfaceMat.emissive.setHex(0xffffff); surfaceMat.needsUpdate = true;
+    cloudMat.alphaMap = cloudT.tex; cloudMat.needsUpdate = true;
+    paintedP = null; job = null;
   }
-  function buildLights(P) {
-    releaseLights();
-    if (!P.settlements || !P.settlements.length) return;
-    const pos = new Float32Array(P.settlements.length * 3);
-    P.settlements.forEach((st, n) => {
-      const i = st.k % P.W, j = (st.k / P.W) | 0, p = spherePointFromCell(i, j, P.W, P.H);
-      pos[n * 3] = p.x * 1.004; pos[n * 3 + 1] = p.y * 1.004; pos[n * 3 + 2] = p.z * 1.004;
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    lights = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.012, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false }));
-    spinGroup.add(lights);
+  function startJob(P, biomes) {
+    job = { P, cc: G.cellColours(P, biomes), year: P.year, y: 0, cy: 0, v: 0 };
+    lastJobAt = clock;
+  }
+  /** Advance the paint job for at most ms milliseconds (Infinity: finish now). */
+  function runJob(ms) {
+    if (!job) return;
+    if (!grain) grain = G.grainTile(GRAIN_N, 4243);
+    const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()), t0 = now();
+    const P = job.P, pos = sphereGeo.attributes.position, nor = sphereGeo.attributes.normal, base = sphereGeo.userData.base, rv = {};
+    const left = () => now() - t0 < ms;
+    if (!job.pos) { job.pos = new Float32Array(pos.count * 3); job.nor = new Float32Array(pos.count * 3); }
+    while (job.y < colourT.h && left()) {
+      const y1 = Math.min(colourT.h, job.y + 8);
+      G.globeRows(P, job.cc, colourT.w, colourT.h, grain, GRAIN_N, job.y, y1, colourT.im.data, roughT.im.data);
+      job.y = y1;
+    }
+    while (job.y >= colourT.h && job.cy < cloudT.h && left()) {
+      const y1 = Math.min(cloudT.h, job.cy + 16);
+      G.cloudRows(P, cloudT.w, cloudT.h, grain, GRAIN_N, job.cy, y1, cloudT.im.data);
+      job.cy = y1;
+    }
+    while (job.cy >= cloudT.h && job.v < pos.count && left()) {
+      const v1 = Math.min(pos.count, job.v + 2048);
+      for (let v = job.v; v < v1; v++) {
+        const x = base[v * 3], y = base[v * 3 + 1], z = base[v * 3 + 2];
+        G.reliefVertex(P, x, y, z, 3, rv);
+        job.pos[v * 3] = x * rv.r; job.pos[v * 3 + 1] = y * rv.r; job.pos[v * 3 + 2] = z * rv.r;
+        job.nor[v * 3] = rv.nx; job.nor[v * 3 + 1] = rv.ny; job.nor[v * 3 + 2] = rv.nz;
+      }
+      job.v = v1;
+    }
+    if (job.v < pos.count) return;
+    /* finished: show everything in the same frame */
+    const lp = G.lightPixels(P, lightT.w, lightT.h);
+    lightT.im.data.set(lp);
+    colourT.put(); roughT.put(); cloudT.put(); lightT.put();
+    pos.array.set(job.pos); nor.array.set(job.nor);
+    pos.needsUpdate = true; nor.needsUpdate = true;
+    cloudMesh.visible = !!P.cloud;
+    paintedP = P; paintedYear = job.year; job = null;
   }
 
   /* ---------- system ---------- */
@@ -208,20 +242,7 @@ export function create(canvas, opts) {
     cam.lookAt(target || 0, target ? target.y : 0, target ? target.z : 0);
   }
 
-  let lastYear = -1, lastTier = '', spin = 0, cloudSpin = 0, surfaceTex = null, cloudTex = null, snapshot = null, focused = null;
-  const tmp = [0, 0, 0];
-
-  function refreshTextures(P, biomes, size) {
-    if (surfaceTex) surfaceTex.dispose();
-    surfaceTex = surfaceTexture(P, biomes, size);
-    surfaceMat.map = surfaceTex;
-    surfaceMat.needsUpdate = true;
-    if (cloudTex) cloudTex.dispose();
-    cloudTex = cloudTexture(P);
-    cloudMat.alphaMap = cloudTex;
-    cloudMat.needsUpdate = true;
-    lastYear = P.year;
-  }
+  let spin = 0, cloudSpin = 0, snapshot = null, focused = null;
 
   const api = {
     /** Which view the module is drawing: 'globe' or 'system'. */
@@ -251,9 +272,13 @@ export function create(canvas, opts) {
       snapshot = snap;
       if (!snap || !snap.planet) return;
       const P = snap.planet;
-      if (!surfaceTex || P.year !== lastYear || snap.tier !== lastTier) { lastTier = snap.tier; refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 2048 : 1024); }
-      const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0);
-      if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
+      clock += Math.min(0.25, dt || 0);
+      if (mode === 'globe') { // the globe is painted only while it is on screen
+        setTier(snap.tier);
+        if (P !== paintedP && !(job && job.P === P)) { startJob(P, snap.biomes); runJob(Infinity); }
+        else if (!job && P.year !== paintedYear && clock - lastJobAt >= REPAINT_S) startJob(P, snap.biomes);
+        if (job) runJob(3);
+      }
 
       spin += dt * (TAU / 60); // one turn a minute, independent of simulation speed
       cloudSpin += dt * (TAU / 95);
@@ -268,6 +293,8 @@ export function create(canvas, opts) {
         surface.render(renderer);
       } else if (mode === 'globe') {
         placeCamera(globeCam, camState.globe);
+        globeCam.updateMatrixWorld();
+        sunView.value.copy(sun.position).normalize().transformDirection(globeCam.matrixWorldInverse);
         renderer.render(globeScene, globeCam);
       } else {
         buildSystem(snap);
@@ -345,11 +372,11 @@ export function create(canvas, opts) {
     surfaceExit() { if (surface) { surface.dispose(); surface = null; } if (mode === 'surface') mode = 'globe'; },
     dispose() {
       if (surface) { surface.dispose(); surface = null; }
-      releaseLights();
-      if (surfaceTex) surfaceTex.dispose();
-      if (cloudTex) cloudTex.dispose();
+      for (const t of [colourT, roughT, cloudT, lightT]) if (t) t.dispose();
       disposeGroup(sysGroup);
-      sphereGeo.dispose(); surfaceMat.dispose(); cloudMat.dispose(); atmoMat.dispose();
+      if (sphereGeo) sphereGeo.dispose();
+      cloudMesh.geometry.dispose(); atmo.geometry.dispose(); starGeo.dispose();
+      surfaceMat.dispose(); cloudMat.dispose(); atmoMat.dispose(); starMat.dispose();
       renderer.dispose();
     }
   };
