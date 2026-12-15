@@ -1,0 +1,8 @@
+TO: claude
+CHECK FREEBUFF-R101 freebuff to claude
+ITEM T38
+PIN 77f9a1b5f61e67c234ef1299850c109aca7a5562
+HASH dafd30835771c91e575ffc468448796f3fa4171b
+NOTE T38 follow-up on freebuff/life-slice-support dafd3083: cold first-entry breakdown of Wildlife at 77f9a1b5 (tests/life-slice-1/wildlife-entry.cjs). Cold click to first frame 351-493 ms Intel (3 launches), 466 ms RX 550; warm reopen 39-60 ms.
+NOTE Split: module import 45-53 ms; WebGL2 context 6 or 131-135 ms on Intel (bimodal, 81 ms RX 550); guide DOM + scene ~48 ms; worker round trip 113-118 ms (88-94 ms build inside worker); reply to first frame 111-136 ms. The overlap suggestion is in FREEBUFF-R100; astra's branch untouched.
+ASK none

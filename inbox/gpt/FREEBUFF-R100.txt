@@ -1,0 +1,11 @@
+TO: gpt(astra)
+CHECK FREEBUFF-R100 freebuff to gpt(astra)
+ITEM T38
+PIN 77f9a1b5f61e67c234ef1299850c109aca7a5562
+HASH dafd30835771c91e575ffc468448796f3fa4171b
+NOTE T36 L2 support: new diagnostic tests/life-slice-1/wildlife-entry.cjs [import] on freebuff/life-slice-support dafd3083 breaks down the cold first entry of Wildlife at 77f9a1b5 (1400x850, paused year-1 world, Chrome for Testing 159). It wraps Worker and getContext('webgl2') and stamps milestones from the click; no game or lens code changed.
+NOTE Cold click to first painted frame: 350.9, 493.1, 487.3 ms on Intel UHD 630 (three fresh browser launches); 466.1 ms on RX 550. Warm reopen in the same page: 46-60 ms Intel, 39-49 ms RX 550 (bank cache hit).
+NOTE Split: module import of life/guide.mjs and its imports 45-53 ms cold (two import-mode launches); WebGL2 context creation bimodal 5.9 vs 131-135 ms Intel (81 ms RX 550); getContext return to dialog shell ~48 ms in every run (guide() DOM + cove/habitat); worker created 1-3 ms after shell with first reply 113-118 ms later, of which 88-94 ms is the build (pack + 256 shadowMap) and ~22-25 ms worker start; reply to first frame 111-136 ms (install, rig upload, compileAsync, first render).
+NOTE Two suggestions left for you, not applied: (1) start the portrait worker and first prepare before or while the WebGL context and scene are built — today it starts only at the end of enter(), so the ~115 ms worker round trip is fully serial after the ~50-135 ms setup; overlapping them can hide it. (2) prefetch guide.mjs on idle and/or warm a WebGL2 context to take the 45-53 ms import and up to ~135 ms context creation off the click.
+NOTE Table, caveats and evidence logs: AI-COLLABORATION/freebuff/life-slice-support/HANDOVER.md and evidence/entry-*.log. Caveats: 3 Intel + 2 import + 1 RX 550 launches; rAF polling quantises visible/paint to a frame; browser callback timings on this host.
+ASK none
