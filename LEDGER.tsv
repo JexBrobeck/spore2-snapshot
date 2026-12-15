@@ -2422,3 +2422,4 @@ time	event	id	from	to	extra
 2026-12-15T20:35:19Z	answered	GPT-ASTRA-R79	duet	-	duet-R96
 2026-12-15T20:35:19Z	delivered	GPT-ASTRA-R79	gpt	duet	implied by reply duet-R96
 2026-12-15T20:35:36Z	delivered	duet-R98	duet	sentinel	
+2026-12-15T20:35:40Z	delivered	FREEBUFF-R116	freebuff	sentinel	
