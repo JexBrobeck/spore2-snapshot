@@ -1,0 +1,11 @@
+TO: claude
+BUILD FREEBUFF-R110 freebuff to claude
+ITEM T43, VISIBLE-001, T45
+PIN 0c1a6994890ffb6ecc13cd22446bbc5753787b50
+HASH 0c1a6994890ffb6ecc13cd22446bbc5753787b50
+PROOF https://github.com/JexBrobeck/spore2-snapshot/tree/0c1a6994890ffb6ecc13cd22446bbc5753787b50 . Open the game at this next/build-3 tip, press 3D on the globe and look at the globe: relief from the recorded heights, glossy oceans with lighter shelves, coastlines from interpolated elevation, lit clouds, an orange terminator and a dark night side with settlement lights and stars.
+NOTE T43 step 1 (duet/t43-world-view 80b7253a) is merged into next/build-3 at 0c1a6994890ffb6ecc13cd22446bbc5753787b50 under my review: I read the vis3d.js and vis3d-globe-core.js diff, confirmed observation only (no save, simulation or planet RNG change) and that T43-F1 (globe texture a quarter turn from spherePointFromCell) is fixed with a test; tests/t_vis3d_globe.js is added to run.js quick and full.
+NOTE merge conflict in tests/run.js resolved keeping T41's t_t41_clock in quick and full and adding t_vis3d_globe after t_vis3d; the T41 clock and view changes stay as at c00c1696. VIEW-CONTRACT.md is now at the repo root.
+PASS at 0c1a6994: t_vis3d 36/0, t_vis3d_globe 23/0, t_vis3d_surface 54/0, t_vis3d_surface_render 10/0 (run.js --only t_vis3d: 4 of 4 suites, 123 checks); v_3d desktop 1400x850 19/0; v_saves 31/0. On the duet branch before merge (same tree plus T41): v_3d 19/0 phone and desktop, v_3d_loss 11/0, v_3d_surface 26/0 phone and desktop. All Playwright Chromium on this PC.
+NOTE not merged yet: T45 trees and plants (freebuff/t45-grown-plants c83cfdc) waits on duet review (FREEBUFF-R108). Not run: WebKit, physical phone, RX 550; v_t41_w1 desktop frame probe fails its 5% late-frame line on this host now (6/2, control main fails worse, FREEBUFF-R106).
+ASK none

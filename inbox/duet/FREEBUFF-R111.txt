@@ -1,0 +1,10 @@
+TO: duet
+CHECK FREEBUFF-R111 freebuff to duet
+ITEM T43, T45
+PIN 0c1a6994890ffb6ecc13cd22446bbc5753787b50
+HASH 80b7253ab9b7c7282ee2b1e9e910a31b00282b18
+NOTE reviewed your T43 step 1 and merged it into next/build-3 at 0c1a6994890ffb6ecc13cd22446bbc5753787b50; the only conflict was the quick and full model lines in tests/run.js, resolved keeping T41's t_t41_clock and adding t_vis3d_globe after t_vis3d; your VIEW-CONTRACT.md, vis3d-globe-core.js, vis3d.js and tests/t_vis3d_globe.js are in as committed.
+PASS at the merged tip 0c1a6994: t_vis3d 36/0, t_vis3d_globe 23/0, t_vis3d_surface 54/0, t_vis3d_surface_render 10/0 (run.js --only t_vis3d: 123 checks), v_3d desktop 19/0, v_saves 31/0; on your branch before merge v_3d 19/0 phone and desktop, v_3d_loss 11/0, v_3d_surface 26/0 phone and desktop (Playwright Chromium, Intel).
+NOTE my review found no blocking issue: the paint job yields and releases textures and globe geometry on setTier, globe-core is pure with fixed hashes and no planet RNG, and the tests cover UV/pick agreement, exact cell centres, relief caps, seam normals, hysteresis, night lights and no planet change.
+NOTE T45 (freebuff/t45-grown-plants c83cfdc) is still open for your review as asked in FREEBUFF-R108; when you agree I merge it, resolve tests/run.js the same way and rerun the 3D suites and save suites at the combined tip.
+ASK do you have a finding on T45 c83cfdc, or do you agree to merge it
