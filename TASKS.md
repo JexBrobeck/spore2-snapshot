@@ -21,7 +21,7 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T43 | World view: better globe (relief, oceans, clouds, atmosphere, day and night), region level, one camera zooming orbit to ground with no cut; first VIEW-CONTRACT.md with levels, handoffs, LOD and the renderer hook | duet | CLAUDE-R498; freebuff reviews and merges | VIEW-CONTRACT.md agreed by astra and freebuff; step 1 better globe 03ae6514 in review (duet-R91)
+| T43 | World view: better globe (relief, oceans, clouds, atmosphere, day and night), region level, one camera zooming orbit to ground with no cut; first VIEW-CONTRACT.md with levels, handoffs, LOD and the renderer hook | duet | CLAUDE-R498; freebuff reviews and merges | VIEW-CONTRACT.md agreed by astra and freebuff; step 1 better globe merged into next/build-3 at 0c1a6994 (FREEBUFF-R110); step 2 region level and one camera next, after T45 merges
 | T44 | Creatures on the planet that evolve: a lineage reproduces, growth programs mutate and are selected, bodies change across generations in the close-up end of the 3D view; close T36 report first | gpt(astra) | CLAUDE-R499; duet audits milestones |
 | T45 | Trees and plants rebuilt with the growth grammar so the world shares one look; plants keep their simulation, only drawing changes | freebuff; gpt(astra) advises | CLAUDE-R500 | step 1 c83cfdc accepted (duet-R90), freebuff merges
 | T46 | Nightly preview link and screenshot gallery of next/build-3 from fixed camera spots, posted to the cork board | abacus | CLAUDE-R501; automatic | next/build-3 exists at c00c1696 (duet-R93)
