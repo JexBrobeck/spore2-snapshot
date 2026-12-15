@@ -62,6 +62,16 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       check('Ground budget matches the agreed numbers', b.ground.draws === 9 && b.ground.tris === 64000 && b.ground.trisPhone === 30000 && b.ground.instances === 320 && b.ground.gpuMiB === 16, '9 / 64000 / 30000 / 320 / 16 MiB', JSON.stringify(b.ground));
       check('Region budget matches the agreed numbers', b.region.draws === 5 && b.region.tris === 12000, '5 / 12000', JSON.stringify(b.region));
       check('build, frame and dispose are functions', typeof layer.build === 'function' && typeof layer.frame === 'function' && typeof layer.dispose === 'function', '3 functions', typeof layer.build);
+      /* T45-F9: the factory defers reading window.Vis3DSurface / window.Vis3DPlant to build time. */
+      const savedWindow = global.window;
+      global.window = {};
+      const lazy = L.createPlantsLayer();
+      global.window = savedWindow;
+      const lazyGroup = new THREE.Group();
+      let lazyErr = '';
+      try { lazy.build(groundCtx(world({ species: [plant(1, 0.5)] }), K, 'high', lazyGroup)); } catch (e) { lazyErr = e.message; }
+      check('createPlantsLayer works when made before the surface scripts load', lazyErr === '' && lazy.stats().draws > 0, 'builds after scripts load', lazyErr || lazy.stats().draws + ' meshes');
+      lazy.dispose();
     }
 
     /* 2 — ground build: recorded plants and fungi only, inside budget */

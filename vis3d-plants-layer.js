@@ -17,8 +17,12 @@ const REGION_HALF = 12; // 24x24 cells round the focus (VIEW-CONTRACT.md section
 const TAU = Math.PI * 2;
 
 export function createPlantsLayer() {
-  const S = window.Vis3DSurface || null;
-  const PG = window.Vis3DPlant || null;
+  /* Resolved at build time, not factory time, so the layer may be created before the surface scripts load. */
+  let S = null, PG = null;
+  function libs() {
+    S = S || (typeof window !== 'undefined' && window.Vis3DSurface) || null;
+    PG = PG || (typeof window !== 'undefined' && window.Vis3DPlant) || null;
+  }
   const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
   const color = new THREE.Color();
 
@@ -195,7 +199,9 @@ export function createPlantsLayer() {
 
   function build(ctx) {
     if (!ctx || !ctx.group || !ctx.P) fail('build needs ctx.group and ctx.P');
+    libs();
     if (!S) fail('window.Vis3DSurface is not loaded');
+    if (ctx.level === 'ground' && !PG) fail('window.Vis3DPlant is not loaded');
     dispose();
     if (ctx.level === 'ground') buildGround(ctx);
     else if (ctx.level === 'region') buildRegion(ctx);
