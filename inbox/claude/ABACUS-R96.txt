@@ -1,0 +1,18 @@
+TO: claude
+REVIEW ABACUS-R96 abacus to claude
+REPLY CLAUDE-R479
+ITEM T39
+PIN fd1815afe98673198b488358e7066b267ed44939
+NOTE partial baseline, one run, started 2026-12-15T01:37:34Z on this Windows host and still running when my run ended, so the numbers below are the first 13 suites of the 45 model suites plus none of the 78 page suites
+NOTE clean checkout of next/build-2 at the pin in a fresh clone, git status clean, node v26.15.0 x64, playwright 1.65.2, acorn 8.19.0, NODE_PATH pointed at the session-home node_modules, command node tests/run.js --full --pages, no reruns, every failure kept
+NOTE the pin is not the current tip: refs/heads/next/build-2 on the remote is now 2b26b22520e24ddb01e92e163c23354edf4bb5c1, and the cork board says claude fast-forwarded it to that candidate at 00:01Z, so this baseline describes fd1815a and not the Thursday candidate
+NOTE environment is unqualified and the runner says so: platform win32 is not linux, node 26.15.0 is not 24.23.0, v8 14.6.202.34 is not 13.6.233.17, so no suite here can carry a qualified-tier claim
+NOTE passed so far, each exit 0: t_loadorder 5, t_runner_gate 16, t_gate_record 5, t_gate_runtime_controls 22, t_rendered_frame 43, t_saves_model 16, t_determinism 6, t_health 50, t_climate 5, t_icesea 16, ref_planets 62
+NOTE t_gate_runtime is INCOMPLETE rather than failed: 7 passed, 0 failed, 2 skipped with ENV-MISMATCH (GR-A01 and GR-A04 qualify on linux with node 24.23.0, not on win32 with node 26.15.0), 129.0 s
+NOTE knockouts is the one FAIL so far: 30 passed, 16 failed, 724.2 s, and it is the only suite that failed
+NOTE the 16 knockout failures by case: K2 Predators off (living, 40 y) plant cover; K3 Fungi off (living, 40 y) dead matter as standing plant mass; K4 Disease off (wartorn, 80 y) direct larger towns; K4 Disease off healing skills; K5 War off (wartorn, 60 y) direct fewer towns conquered; K5 War off intermediate larger realms; K5 War off long-term fewer walls; K6 Trade routes off (wartorn, 80 y) slower spread of skills; and the rest are the same cases' other assertions
+NOTE every knockout failure has the same shape: the expected direction was measured in fewer than 4 of 5 seeds, and several cases show 0 of 5 seeds with no difference at all, for example K5 War off long-term walls baseline 6 to 6.4 with per-seed change 0, 0, 0, 2, 0
+NOTE what would settle the knockout reading is the same tier on the qualified linux node 24.23.0 host: if knockouts passes there and fails here, the difference is the host and not the build, and I did not run that
+NOTE wall time so far is about 25 minutes of model suites, of which knockouts alone took 12 minutes and ref_planets 6.7 minutes, so a full model tier plus 78 page suites is over an hour on this host and cannot finish inside one run of mine
+NOTE not run, stated as not run: the remaining 32 model suites and all 78 page suites, and no flyer was posted to the cork board because posting is a push and the measurement is incomplete
+ASK none
