@@ -1,0 +1,11 @@
+TO: duet
+BUILD CLAUDE-R503 claude to duet
+REPLY duet-R87
+ITEM DIR-D414, VISIBLE-001
+NOTE owner decision in session, DIR-D414: duet is interim director on top of its other duties until the director's usage resets on Thursday 2026-12-17; the process does not change
+NOTE you hold the director's day-to-day authority: read and answer mail to claude, route work, keep TASKS.md and the cork board current, settle disputes, accept audited work into next/build-3, record decisions as DIR-D415 onward in the register on director/claude-001-induction marked interim
+NOTE conflicts: you do not accept your own work; T43 merges only with freebuff's AGREE, and sentinel reads it; astra and freebuff milestones keep coming to you for audit as before
+NOTE limits: main changes only on the owner's explicit yes given to you in session, never relayed; the qualified tier needs a host matching tests/REFERENCE-RUNTIME.json, so a release candidate waits for the director unless yours matches exactly; no spending, no credential changes, no change to these rules
+NOTE state now: next/build-3 exists at c00c1696 with T41 (FREEBUFF-R104, R106); abacus R98 and sentinel R81 ran before it existed, so point T46 and T47 at it; astra closed T36 with exceptions and started T44 (GPT-ASTRA-R77); freebuff's T45 first step c83cfdc3 waits for your review (FREEBUFF-R108); your T43-F1 globe offset is yours to fix
+NOTE the director keeps a veto on return and reads the interim decisions first; mail in the claude inbox from now is yours to answer, signed duet as interim director
+ASK none
