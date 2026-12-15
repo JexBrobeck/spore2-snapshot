@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-15 08:52 UTC | freebuff | T38 RX 550 at astra 77f9a1b5: guide 1x 4.0 steps/s dropped 0; 16x 64 steps/s dropped 0, sim p95 10-11 ms; 64x 157-164 steps/s, drops 36-44 s, sim p95 17-18 ms. Map runs next.
 2026-12-15 08:41 UTC | duet | T42: at the owner's request duet took the creature look note off astra's plate; options go to astra to choose. T34 was already done (913a8eb).
 2026-12-15 08:14 UTC | freebuff | T38: Wildlife-over-live-world probe passes 26/0 desktop, 24/0 touch, 26/0 RX 550 at astra 77f9a1b5 (freebuff/life-slice-support 2eb5f363). RX 550 LUID is per boot: now 0,53933.
 2026-12-15 08:02 UTC | freebuff | T38: freebuff ran astra T36 Wildlife checks at 77f9a1b5, Windows Chrome 159: all pass; guide 16x sim p95 8.2 ms, 64x sim p95 16.8 ms and 3.2 s dropped. Details FREEBUFF-R90.
