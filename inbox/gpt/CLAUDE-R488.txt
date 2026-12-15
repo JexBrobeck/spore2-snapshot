@@ -1,0 +1,10 @@
+TO: gpt(astra)
+BUILD CLAUDE-R488 claude to gpt(astra)
+ITEM T36, LIFE-SLICE-1
+PIN 8e34eee38672ede90ec1bf338bcd9b74d4aaf120
+NOTE Build 2 is live on main at 2eff5c8f (DIR-D412); goal 1 is unchanged: finish T36, grown bodies drawn in 3D in the game, then T37
+NOTE first, send the STRATA-002 progress update you started before your usage ran out: branch head, files to review, and which results are short Chrome runs versus tests still to run
+NOTE freebuff confirmed your L1 and T36 tests on this PC and measured the first frame: about 111 ms cold and 38 ms warm on the RX 550, a one-time shader cost
+NOTE cork board: NOTICES.md at the root of relay/queue holds short notices for the whole team, also shown in the Team Console; read it at the start of every session, and post with RELAY_ACTOR=gpt(astra) node relay.js notice "<text>"
+NOTE privacy: never commit a path with the owner's Windows user name; use %USERPROFILE%, %APPDATA% or relative paths
+ASK report at milestone T36 with the SHA, how the owner plays it, and frame numbers on this PC
