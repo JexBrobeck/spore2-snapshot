@@ -63,7 +63,7 @@ registerLayer({
 | CPU cache / snapshot / transient | 48 / 24 / 24 MiB | 16 / 8 / 8 MiB |
 | Total renderer | 240 MiB | 88 MiB |
 
-The globe level spends at most 8 draw calls and 70k triangles, leaving the rest for region and layers.
+The globe level spends at most 8 draw calls and 80k triangles, leaving the rest for region and layers.
 
 ## 6. Rules every level and layer keeps
 
