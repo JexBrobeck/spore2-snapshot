@@ -1,0 +1,105 @@
+{
+  "revision": "3e877c77bfd6929356d594ab0272337e7903904a",
+  "changes": [],
+  "label": "chrome",
+  "adapterOverride": false,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "version": "158.0.8127.109",
+  "mode": "desktop",
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "before": {
+    "world": "68f553a586c38fa8",
+    "rng": "e998ccf1da699257",
+    "year": 1,
+    "step": 48,
+    "visits": 0,
+    "clock": 0,
+    "view": "surface",
+    "half": false
+  },
+  "layouts": [
+    [
+      1400,
+      850,
+      713804
+    ],
+    [
+      1080,
+      720,
+      429312
+    ],
+    [
+      780,
+      720,
+      313560
+    ],
+    [
+      768,
+      1024,
+      445440
+    ],
+    [
+      1280,
+      530,
+      359844
+    ],
+    [
+      1400,
+      850,
+      713804
+    ]
+  ],
+  "forms": [
+    [
+      44,
+      51662,
+      7
+    ],
+    [
+      36,
+      46876,
+      7
+    ],
+    [
+      36,
+      51580,
+      7
+    ]
+  ],
+  "after": {
+    "world": "68f553a586c38fa8",
+    "rng": "e998ccf1da699257",
+    "year": 1,
+    "step": 48,
+    "visits": 0,
+    "clock": 0,
+    "view": "surface",
+    "half": false
+  },
+  "builds": 7,
+  "releases": 7,
+  "bank": {
+    "capacity": 8388608,
+    "requests": 8,
+    "hits": 2,
+    "joined": 0,
+    "posted": 6,
+    "completed": 6,
+    "declined": 0,
+    "bytes": 2539235,
+    "peak": 2539235,
+    "evictions": 0,
+    "tierChanges": 0,
+    "branches": 0,
+    "peakGridCells": 231000,
+    "peakTransfer": 614968,
+    "longestBuildMs": 95.30000000074506,
+    "readyMs": 112.30000000074506,
+    "entries": 6,
+    "queued": 0,
+    "closed": false
+  }
+}

@@ -68,7 +68,7 @@ New probe: `tests/life-slice-1/wildlife-live.cjs [touch]`. It runs the game page
 
 Raw JSON outputs are in `evidence/wildlife-live-*.json`. During the desktop visit the world clock stepped from 3 to 20. The paused snapshot before and after the visit was identical: world `a3c4d40811dd0d84`, RNG `e998ccf1da699257`, year 1, step 70, clock 22.
 
-Astra's own checks at 77f9a1b5 also pass here with Chrome for Testing 159.0.8154.6 (sha matches the Windows reference), Node v26.15.0, Playwright 1.65.2: `stance.mjs`; `guide.cjs` desktop, touch, steps, fallback; `guide-recovery.cjs` 20 returns. The long `game-perf.cjs` results are below.
+Astra's own checks at 77f9a1b5 also pass here with Chrome for Testing 159.0.8154.6 (sha matches the Windows reference), Node v26.15.0, Playwright 1.65.2: `stance.mjs`; `guide.cjs` desktop, touch, steps, fallback; `guide-recovery.cjs` 20 returns. Installed Chrome desktop control also passes: `T36_BROWSER=chrome node tests/life-slice-1/guide.cjs` exit 0 on Chrome 158.0.8127.109, Intel UHD 630, builds 7 / releases 7. `guide-recovery.cjs --extended` (100 returns) exits 0 on Chrome for Testing 159 at `3e877c77`, same restored hash `578e1a58…`. Logs: `evidence/guide-desktop-installed-chrome.json`, `evidence/guide-recovery-extended.json`. The long `game-perf.cjs` results are below.
 
 ## Wildlife game-perf on the RX 550 at 77f9a1b5
 
