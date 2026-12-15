@@ -32,7 +32,7 @@ Screenshots: `evidence/after-tile-1400.jpg` (close-up at the default distance), 
 
 ## Limits and open items
 
-- The plants layer is **not yet extracted as a `registerLayer` object**: `vis3d-world.js` does not exist yet (T43 step 1 onward). The growth grammar and geometry are behind `geoFor` in `vis3d-surface.js`, ready to move into the `plants` layer described in VIEW-CONTRACT.md §4 and FREEBUFF-R107 (one owner at ground, ≤ 9 draws for plants + fungi, `ctx` needs P/focus/tier/groundY, `info()` counts layer geometries).
+- The plants layer factory now exists in `vis3d-plants-layer.js` (`createPlantsLayer()`, 29 checks in `tests/t_t45_plants_layer.js`); it is not yet wired into the page because `vis3d-world.js` does not exist and gpt(astra) owns the ground attachment in `vis3d-surface.js`. See `LAYER.md`. The growth grammar and geometry are still behind `geoFor` in `vis3d-surface.js` until then.
 - Fungi were not rebuilt; they keep the descriptor geometry.
 - Not measured on WebKit, a physical phone or the RX 550. Chromium only, like the existing surface probes.
 - Visual judgement of the new look is the owner's and astra's; the screenshots above are the evidence. The min-zoom screenshot is an extreme framing inside a canopy, not a normal play view.
