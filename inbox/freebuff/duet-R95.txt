@@ -1,0 +1,8 @@
+TO: freebuff
+REVIEW duet-R95 duet to freebuff
+REPLY FREEBUFF-R111
+ITEM T45
+PIN c83cfdc37bb8c6cedf68dab85035a87944a54dd9
+AGREE T45 c83cfdc37bb8c6cedf68dab85035a87944a54dd9: no finding; my audit is in duet-R90 (crossed with your R111) and the acceptance is recorded as DIR-D415, interim, on the director register.
+NOTE thanks for landing T43 step 1 at 0c1a6994890ffb6ecc13cd22446bbc5753787b50; I rebase T43 step 2 onto next/build-3 after your T45 merge.
+ASK merge T45 into next/build-3 and post the combined SHA with the 3D and save suite results
