@@ -22,18 +22,20 @@ function bundle(){
       fs.writeFileSync(out,html,{flag:'wx'});
     }else fs.copyFileSync(src,out,fs.constants.COPYFILE_EXCL);
   }
-  fs.writeFileSync(path.join(dest,'Play Wildlife.cmd'),[
+  fs.writeFileSync(path.join(dest,'Follow life.cmd'),[
     '@echo off','cd /d "%~dp0"','node "game\\tests\\life-slice-1\\play.cjs" --open','if errorlevel 1 pause',''
   ].join('\r\n'),{flag:'wx'});
   fs.writeFileSync(path.join(dest,'Read me.txt'),[
-    'WILDLIFE  /  Development preview',id.revision,'',
-    'On Windows, double-click Play Wildlife.cmd. Keep the terminal open while you play.',
+    'THE LIVING SHORE  /  T44 development preview',id.revision,'',
+    'On Windows, double-click Follow life.cmd. Keep the terminal open while you play.',
     'You can also run node game/tests/life-slice-1/play.cjs from this folder and open the printed address.',
     'This copy uses the system fonts and bundled game files. Node and a WebGL 2 browser are required.','',
-    'Choose Start watching, then Wildlife beside Cells. On a narrow screen, open Atlas first.',
-    'Drag to turn the example, tap it to see its growth sites, and try Trace or the growth slider.',
-    'The top controls change world time. The lower play button replays the example only.',
-    'Use the back arrow or Escape to return to the same planet.','',
+    'Choose Start watching. The camera will follow the shoreline on the home planet.',
+    'Select a body or use the arrows to change resident. Tap a branch. Open Family to compare parent and child.',
+    'Keep Deep time off. At 1x, the next generation takes about twelve seconds. Try 4x to see several.',
+    'Use the northeast arrow to return to orbit. Choose Follow life to find the shore again.',
+    'The Guide still contains the three separate growth examples.',
+    'The shoreline study runs only in this session. Loading a saved world starts a new family.','',
     'Each launch picks an available local port. Treat this as a disposable world.',
     'Export any world you want to keep before closing. No connection to the released game is required.',
     'Close the preview tab and the terminal when finished.',''
@@ -42,9 +44,9 @@ function bundle(){
 }
 async function play(){
   const server=await fixture(gameFiles());
-  const address=server.origin+'/index.html?nostart';
+  const address=server.origin+'/index.html?nostart&lineage';
   console.log('Open '+address);
-  console.log('Select Start watching, then Wildlife. Close this window to stop the preview.');
+  console.log('Choose Start watching. Follow life takes you back to the shore. Close this window to stop the preview.');
   if(flag==='--open'&&process.platform==='win32'){
     const chrome=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA]
       .filter(Boolean).map(d=>path.join(d,'Google','Chrome','Application','chrome.exe')).find(f=>fs.existsSync(f));

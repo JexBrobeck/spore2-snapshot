@@ -56,7 +56,8 @@
     const sys = typeof system !== 'undefined' ? system : null;
     if (!P || !sys) return null;
     const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], sys.t, lay[cur]);
-    const pt = (typeof patch !== 'undefined' && patch) ? patch : null;
+    const shoreCell = window.__shoreCamera?.focus(P, curView()) ?? -1;
+    const pt = shoreCell >= 0 ? null : (typeof patch !== 'undefined' && patch) ? patch : null;
     const k = pt ? pt.k : (typeof probeAt !== 'undefined' && probeAt ? probeAt.j * P.W + probeAt.i : -1);
     return {
       planet: P, biomes: window.BIOMES, system: sys, bodies: B,
@@ -64,14 +65,17 @@
       sun: M.sunDirection(p), // points from the planet toward its star, not outward
 
       bodyColours: B.map(b => (typeof bodyColor === 'function' ? bodyColor(b) : [150, 130, 110])),
-      tier: tier(), patch: pt, focus: k, view: curView()
+      tier: tier(), patch: pt, shore: shoreCell >= 0, focus: shoreCell >= 0 ? shoreCell : k, view: curView()
     };
   }
 
   function size() {
     if (!mod) return;
     const r = cv3.getBoundingClientRect();
-    mod.resize(Math.max(200, r.width || cv3.clientWidth), Math.max(150, r.height || cv3.clientHeight), window.devicePixelRatio || 1);
+    const w = Math.max(200, r.width || cv3.clientWidth), h = Math.max(150, r.height || cv3.clientHeight);
+    const pixels = w < 640 || h > w ? 360000 : 900000;
+    const dpr = window.__shoreCamera?.active() ? Math.min(window.devicePixelRatio || 1, Math.sqrt(pixels / (w * h)) * .998) : window.devicePixelRatio || 1;
+    mod.resize(w, h, dpr);
   }
 
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; }
@@ -93,7 +97,8 @@
     const v = curView(), on = handles(v);
     document.body.classList.toggle('using3d', on);
     if (on && mod) {
-      try { mod.setMode(v === 'system' ? 'system' : v === 'close' ? 'surface' : 'globe'); size(); start(); }
+      const shore = window.__shoreCamera?.focus(window.__planet, v) >= 0;
+      try { mod.setMode(v === 'system' ? 'system' : v === 'close' || shore ? 'surface' : 'globe'); size(); start(); }
       catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback(); return; }
     } else { stop(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
     if (!on && shown && typeof draw === 'function') draw(); // only repaint the flat map if the 3D layer had been covering it
@@ -179,6 +184,9 @@
     const over = ptr.size === 0, isTap = had && tap && active && mod && !multi && moved <= 8;
     if (over) multi = false; /* every pointer has ended: the next gesture may tap again */
     if (!isTap) { endTap3(); return; }
+    if (window.__shoreCamera?.active()) {
+      endTap3(); window.__shoreCamera.pick(e.clientX, e.clientY); return;
+    }
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) { endTap3(); return; }
     const now = e.timeStamp;
@@ -214,6 +222,7 @@
   cv3.addEventListener('lostpointercapture', e => { const had = ptr.delete(e.pointerId); if (!had) return; /* the implicit event after every ordinary release is not a loss */ if (!ptr.size) pinch = 0; endTap3(); });
   function zoom3(f) {
     const r = mod.zoom(f);
+    if (r === 'out' && window.__shoreCamera?.active()) { window.__shoreCamera.leave(); return; }
     if (r === 'out' && typeof climbOut === 'function') climbOut();
     else if (r === 'in' && typeof setView === 'function') setView('close');
   }

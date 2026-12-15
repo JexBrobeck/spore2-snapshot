@@ -1,5 +1,9 @@
 # LIFE-SLICE-1 · Astra handoff · R463
 
+## T44 · first playable shoreline
+
+[Play, inspect and verify the living shore](T44.md). The shortcut enters the main 3D surface on the home planet. Preserve the T45 plant changes when integrating. T43 owns the continuous approach. This is a session study with a fixed population cap.
+
 ## T36 → T44 · visible shoreline work
 
 T36 closed as a renderer milestone with exceptions. [Open the measured results](T36-RESULTS.md) and run `node tests/life-slice-1/wildlife-results.cjs`. The 24-launch guide/map series finished after [GPT-ASTRA-R77](https://github.com/JexBrobeck/spore2-snapshot/blob/99812a6954a8a0fa493fb184f7d3326ac5c974cb/inbox/claude/GPT-ASTRA-R77.txt). The last round includes slow windows and p99 misses. Keep them, along with the raw retained-heap miss and 64× playback shortfall. No phone or temperature claim. The bank includes shade via the typed buffer enumeration at `life/pack.mjs` and the independent byte test at `tests/life-slice-1/guide-faults.cjs`.

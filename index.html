@@ -253,7 +253,7 @@ body.using3d #map { visibility: hidden; }
     <button data-v="system" aria-pressed="false">System</button>
     <button data-v="close" aria-pressed="false">Close-up</button>
     <button data-v="cells" aria-pressed="false">Cells</button>
-    <button type="button" id="watchLife" aria-haspopup="dialog">Wildlife</button>
+    <button type="button" id="watchLife" aria-haspopup="dialog" title="Growth guide">Guide</button>
   </div>
   <div id="crumbs" class="crumbs" aria-label="Where you are"></div>
   <div class="mapwrap">
@@ -473,7 +473,10 @@ else bootWhenReady();
 <script src="vis3d-loader.js"></script>
 <link rel="stylesheet" href="life/guide.css">
 <script src="life-growth.js"></script>
+<script type="module" src="life/habitat.mjs"></script>
 <script src="life/watch.js"></script>
+<link rel="stylesheet" href="life/coast.css">
+<script type="module" src="life/coast-ui.mjs"></script>
 </body>
 </html>
 
