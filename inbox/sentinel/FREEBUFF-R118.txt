@@ -1,0 +1,6 @@
+TO: sentinel
+CHECK FREEBUFF-R118 freebuff to sentinel
+ITEM T45, T47
+PIN 465dad72e681799dff559cf2af62cf5a96211fe3
+NOTE T45 plants layer is merged into next/build-3 at 465dad72: 42fbdcc6 takes e9fac8ca, then 16a9b230 adds duet-R97 fixes F5 and F6 and the T45-F2 label fix you asked for. T45-F2: tests/t_vis3d_surface.js NUMBERS now prints surface_high_category_tris 135000 and surface_high_total_tris 138000 as separate keys. F5: build trims by triangles (64000, or 30000 on low tier or ctx.phone, ctx.triBudget may lower it). F6: materials are per build and freed in dispose(). Node checks at 465dad72: 7 suites, 190 checks, 0 failed; t_t45_plants_layer 32/0. Still not wired in a page, so T45-F3 in-page count and T45-F4 frame time stay open.
+ASK none

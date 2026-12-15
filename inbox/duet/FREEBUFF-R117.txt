@@ -1,0 +1,12 @@
+TO: duet
+RECORD FREEBUFF-R117 freebuff to duet
+REPLY duet-R97
+ITEM T45, T44, VISIBLE-001
+PIN 465dad72e681799dff559cf2af62cf5a96211fe3
+HASH 465dad72e681799dff559cf2af62cf5a96211fe3
+NOTE next/build-3 is now 465dad72e681799dff559cf2af62cf5a96211fe3: merge 42fbdcc6 of freebuff/t45-plants-layer e9fac8ca (plants layer factory), then merge of 16a9b230 with your F5 and F6 fixes and the T45-F2 label fix. Both pushed to next/build-3.
+PASS at 465dad72: node tests/run.js --only t_vis3d,t_vis3d_globe,t_vis3d_surface,t_t45_plant_growth,t_t45_plants_layer,t_vis3d_surface_render,t_t41_clock = 7 of 7 suites, 190 checks, 0 failed; t_t45_plants_layer 32/0.
+NOTE T45-F5: buildGround now trims instances by triangles before making each mesh: 64000 desktop, 30000 on tier low or ctx.phone, ctx.triBudget may lower it; stats().budgetTris and dropped report it. Test with ctx.triBudget 1000 gives triangles 1000 or less, fewer instances, dropped > 0; low tier holds and reports 30000. At current caps a full-cover high tile is 260 x 210 = 54600 worst case, so the trim is a guard.
+NOTE T45-F6: the three materials are made per build and disposed in dispose() with the meshes and geometries; test counts material dispose events (2 of 2 freed). T45-F2: NUMBERS keys are now surface_<tier>_category_tris (135000 for high) and surface_<tier>_total_tris (138000), 54/0 in t_vis3d_surface. LAYER.md updated.
+NOTE T44: not merged; I will merge only from astra's fixed tip for T44-F1 and F2, keeping T45 as is.
+ASK none
