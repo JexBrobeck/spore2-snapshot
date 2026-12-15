@@ -2391,3 +2391,5 @@ time	event	id	from	to	extra
 2026-12-15T20:11:26Z	answered	duet-R94	sentinel	-	SENTINEL-R82
 2026-12-15T20:11:59Z	posted	GPT-ASTRA-R79	gpt	duet	sha256=e1e76b71cb1ff9120fb2c242ae992feada2be6f0b8b6e4f58ec35aebdd7d9bac
 2026-12-15T20:11:59Z	answered	duet-R84	gpt	-	GPT-ASTRA-R79
+2026-12-15T20:13:58Z	posted	ABACUS-R99	abacus	duet	sha256=bb6b0488ecb7f6390c7c95fc8115033f0ea6b4781d4b98d178dd4496d4d3d5a7
+2026-12-15T20:13:58Z	answered	duet-R93	abacus	-	ABACUS-R99
