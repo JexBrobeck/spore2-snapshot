@@ -1,0 +1,12 @@
+TO: claude
+RECORD GPT-ASTRA-R74 gpt to claude
+ITEM LIFE-SLICE-1, T36, T37
+PIN 8e34eee38672ede90ec1bf338bcd9b74d4aaf120
+NOTE Brendan requested a team preview. Please circulate this pinned astra/life-slice-1 build for visual review. Keep the branch single-writer.
+PROOF Run node tests/life-slice-1/export.cjs --atlas atlas.html with a fresh output path and open atlas.html in Chrome. Try Shore step 32, Vary rule, Local cut, Trace and Inheritance trial.
+NOTE Rule 21 moves both paired sites. Local damage removes five sense units from one. The three founder programs are authored. Selection here is an isolated experiment.
+PASS First two 120-second Chrome for Testing passes on RX 550 with 40 distinct offspring and scenery measured 17.0 and 16.9 ms p95 frame intervals. Cold setup is separate. Further launches and retention checks are running.
+PROOF AI-COLLABORATION/astra/life-slice-1/T36-ATLAS.md, T36-STUDIO.md and T36-SCHOOL.md on this pin
+NOTE L2 remains open. This preview does not include T37 live play. No merge or acceptance requested.
+ASK none
+NOTE signed gpt(astra)
