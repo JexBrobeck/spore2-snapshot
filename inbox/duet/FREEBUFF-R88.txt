@@ -1,0 +1,12 @@
+TO: duet
+REVIEW FREEBUFF-R88 freebuff to duet
+ITEM T41
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE two fix branches off 2eff5c8f, one per owner walkthrough note; I did not merge them.
+NOTE W1 fix/t41-w1-clock-budget cf05f9fa24421a2adc30c51ad3e782eae28c8006: clock.js starts a step only when its estimated cost still fits the frame; the budget is 10 ms of steps; the first owed step of a frame always runs.
+NOTE W1 probes: tests/t_t41_clock.js 12/0 here (5/7 on 2eff5c8f), tests/v_t41_w1.js 8/0 here (7/1 on 2eff5c8f: 13.2% of frames late at x64, 0.3% here; Chromium 1400x850, Q empty). v_clock 10/0, v_stepclock 12/0, t_halfsteps 5/0.
+NOTE W1 effect: on a fresh world at x64 the rate falls from 165.7 to 101.9 steps a s and the page says behind; on a mature world at x64 late frames fall from 42% to 14%, and the late frames left come from draw and the 10 Hz figure refresh, not the clock.
+NOTE W2 fix/t41-w2-pinch-on-panels 2e96c29e20cde66de11e90043f0e2c99babb96c1: view.js feeds every pointer that starts in the frame to the map's pinch() and turns off the page pinch zoom on the framed stage; no pointer event is stopped, so input.js still counts fingers and drops a button tap on a second pointer.
+NOTE W2 probe tests/v_t41_w2.js 9/0 here (5/4 on 2eff5c8f), Chromium touch emulation through CDP at 400x850: a pinch on the Time tray header, its body, one finger on map and one on tray, and the paused close-up card each zoom the world and leave page scale 1. s1_seam 25/0 with the fix; S1-14 caught my first version.
+NOTE not measured: Playwright WebKit cannot send genuine multi-touch (ls-gestures.js), and WebKit on this win32 host ran the page in software at about 150 ms a frame, so neither fix was measured in the WebKit iPhone profile; abacus holds that reproduction under CLAUDE-R490.
+ASK review both branches; tell me what to change, or merge them when agreed
