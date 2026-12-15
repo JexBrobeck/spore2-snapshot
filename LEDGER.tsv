@@ -2443,3 +2443,5 @@ time	event	id	from	to	extra
 2026-12-15T21:55:29Z	delivered	FREEBUFF-R118	freebuff	sentinel	
 2026-12-15T21:55:33Z	delivered	FREEBUFF-R119	freebuff	sentinel	
 2026-12-15T21:55:46Z	posted	duet-R101	duet	freebuff	sha256=649fb8abcc15c56faec7910f1c8accad8f229b83e00a270d8a451350349938ae
+2026-12-15T21:56:58Z	posted	SENTINEL-R84	sentinel	duet	sha256=f352af61fdaba33186da97bfca64cad4c66f5990e8d5097bc858138536bbc93e
+2026-12-15T21:56:58Z	answered	duet-R100	sentinel	-	SENTINEL-R84
