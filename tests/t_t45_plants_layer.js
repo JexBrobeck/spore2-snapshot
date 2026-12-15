@@ -105,6 +105,14 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       layer.build(groundCtx(worstP, K, 'high', new THREE.Group()));
       const ws = layer.stats();
       check('A full-cover mature tree tile fits the 64000-triangle ground budget', ws.instances === 260 && ws.triangles <= 64000, '260 instances, <= 64000', ws.instances + ' instances, ' + ws.triangles + ' tris');
+
+      /* T45-F5: build trims instances to the triangle budget, not only draws and counts. */
+      const tight = groundCtx(P, K, 'high', new THREE.Group()); tight.triBudget = 1000;
+      layer.build(tight);
+      const ts = layer.stats();
+      check('A tight triangle budget trims instances in build (triangles never exceed it)', ts.triangles > 0 && ts.triangles <= 1000 && ts.instances < placedPlants + placedFungi && ts.dropped > 0, '<= 1000 tris, fewer instances', ts.triangles + ' tris, ' + ts.instances + ' instances, ' + ts.dropped + ' dropped');
+      layer.build(groundCtx(P, K, 'low', new THREE.Group()));
+      check('Low tier reports the 30000-triangle phone budget', layer.stats().budgetTris <= 30000 && layer.stats().triangles <= 30000, '<= 30000', layer.stats().budgetTris + ' / ' + layer.stats().triangles);
     }
 
     /* 3 — determinism and low tier (phone budget) */
@@ -118,8 +126,12 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       layer.build(groundCtx(P, K, 'low', g1)); const lo = layer.stats();
       check('Low tier stays inside the 30000-triangle phone budget', lo.triangles > 0 && lo.triangles <= 30000, '<= 30000', lo.triangles);
       check('Low tier draws no more instances than high tier', lo.instances <= s2.instances, '<= ' + s2.instances, lo.instances);
+      /* T45-F6: the layer's materials are freed with it. */
+      const mats = new Set(); g1.children.concat(g2.children).forEach(m => mats.add(m.material));
+      let matDisposed = 0; mats.forEach(m => m.addEventListener('dispose', () => { matDisposed++; }));
       layer.dispose();
       check('dispose empties the group and zeroes the stats', g1.children.length === 0 && g2.children.length === 0 && layer.stats().draws === 0, 'empty', g1.children.length + ' / ' + g2.children.length);
+      check('dispose frees every material the layer made', mats.size > 0 && matDisposed === mats.size, mats.size + ' materials freed', matDisposed + ' of ' + mats.size);
     }
 
     /* 4 — region clusters */

@@ -19,13 +19,10 @@ const TAU = Math.PI * 2;
 export function createPlantsLayer() {
   const S = window.Vis3DSurface || null;
   const PG = window.Vis3DPlant || null;
-  const matGround = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, side: THREE.DoubleSide });
-  const matFungus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, flatShading: true });
-  const matCluster = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, flatShading: true });
   const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
   const color = new THREE.Color();
 
-  let cur = null; // { level, group, meshes: [{ mesh, list, kind, sway }], geoms: [], time, stats }
+  let cur = null; // { level, group, meshes: [{ mesh, list, kind, sway }], geoms: [], mats: [], time, stats }
 
   function fail(msg) { throw new Error('plants layer: ' + msg); }
 
@@ -61,9 +58,17 @@ export function createPlantsLayer() {
     const win = S.terrainWindow(P, k, prof.grid);
     const groundY = ctx.groundY || ((x, z) => S.heightAtWorld(win, x, z));
     const seed = (P.p && P.p.seed) | 0;
-    const geoms = [], meshes = [];
+    const geoms = [], meshes = [], mats = [];
     const plants = S.placeVegetation(P, k, tier);
     const fungi = S.placeFungi(P, k, tier);
+    /* Triangle budget: 64000 desktop, 30000 on the low (phone) tier; ctx.triBudget may lower it further. build() trims. */
+    const hardCap = (tier === 'low' || ctx.phone) ? 30000 : 64000;
+    const triCap = Math.max(1, Math.min(hardCap, Math.floor(ctx.triBudget || hardCap)));
+    let triLeft = triCap;
+    const matGround = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+    const matFungus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, flatShading: true });
+    mats.push(matGround, matFungus);
+    const triOf = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
 
     const build = (items, cap, kind, maxSpecies) => {
       const by = new Map();
@@ -72,13 +77,16 @@ export function createPlantsLayer() {
       const groups = [...by.entries()].sort((a, b) => (b[1].length - a[1].length) || (a[0] - b[0])).slice(0, maxSpecies);
       let total = 0;
       for (const [id, raw] of groups) {
-        const room = Math.max(0, cap - total);
-        if (!room) break;
-        const take = raw.slice(0, room), sp = take[0].sp;
+        if (total >= cap || triLeft <= 0) break;
+        const sp = raw[0].sp;
         const geo = kind === 'plant'
           ? (PG ? plantLatticeGeometry(PG.plantGrowth(sp, tier)) : null)
           : (() => { const d = S.modelSpec(sp); return d ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0) : null; })();
         if (!geo) continue;
+        /* Trim instances so the layer never draws more triangles than the tier budget allows. */
+        const triPer = triOf(geo), room = Math.min(cap - total, Math.floor(triLeft / Math.max(1, triPer)));
+        if (room <= 0) { geo.dispose(); continue; }
+        const take = raw.slice(0, room);
         geoms.push(geo);
         const list = take.map((q, i) => {
           const tint = 0.9 + 0.2 * S.hash(seed, sp.id * (kind === 'plant' ? 97 : 89) + i);
@@ -86,6 +94,7 @@ export function createPlantsLayer() {
         });
         meshes.push(addMesh(group, geo, kind === 'plant' ? matGround : matFungus, list, kind, kind === 'plant' ? 1.3 : 0.9, kind === 'plant' ? 0.018 : 0.012));
         total += list.length;
+        triLeft -= triPer * list.length;
       }
       return total;
     };
@@ -93,14 +102,11 @@ export function createPlantsLayer() {
     const nFungi = build(fungi, 60, 'fungus', 3);
     const inst = nPlants + nFungi;
     let tris = 0;
-    for (const rec of meshes) {
-      const g = rec.mesh.geometry, n = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
-      tris += n * rec.list.length;
-    }
+    for (const rec of meshes) tris += triOf(rec.mesh.geometry) * rec.list.length;
     const level = 'ground';
     cur = {
-      level, group, meshes, geoms, time: 0,
-      stats: { level, draws: meshes.length, instances: inst, triangles: tris, species: meshes.length, dropped: (plants.length - nPlants) + (fungi.length - nFungi) }
+      level, group, meshes, geoms, mats, time: 0,
+      stats: { level, draws: meshes.length, instances: inst, triangles: tris, species: meshes.length, dropped: (plants.length - nPlants) + (fungi.length - nFungi), budgetTris: triCap }
     };
   }
 
@@ -131,9 +137,11 @@ export function createPlantsLayer() {
     }
     /* Keep the five best-covered lineages so the layer stays inside its 5-draw region budget. */
     const keep = [...cells.entries()].sort((a, b) => (count.get(b[0]) - count.get(a[0])) || (a[0].id - b[0].id)).slice(0, 5);
-    const geoms = [], meshes = [];
+    const geoms = [], meshes = [], mats = [];
     const geo = new THREE.OctahedronGeometry(1, 0); // 8 triangles a cluster
     geoms.push(geo);
+    const matCluster = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, flatShading: true });
+    mats.push(matCluster);
     let inst = 0, tris = 0, kept = 0;
     for (const [sp, list] of keep) {
       const base = sp.color || [80, 140, 70];
@@ -169,7 +177,7 @@ export function createPlantsLayer() {
     }
     for (const [sp, list] of cells) if (!keep.some(e => e[0] === sp)) dropped += list.length;
     cur = {
-      level: 'region', group, meshes, geoms, time: 0,
+      level: 'region', group, meshes, geoms, mats, time: 0,
       stats: { level: 'region', draws: meshes.length, instances: inst, triangles: tris, species: meshes.length, dropped, skipped }
     };
   }
@@ -181,6 +189,7 @@ export function createPlantsLayer() {
       rec.mesh.dispose();
     }
     for (const g of cur.geoms) g.dispose();
+    for (const m of cur.mats) m.dispose();
     cur = null;
   }
 
