@@ -2272,3 +2272,5 @@ time	event	id	from	to	extra
 2026-12-15T07:55:40Z	answered	FREEBUFF-R88	duet	-	duet-R82
 2026-12-15T07:55:40Z	delivered	FREEBUFF-R88	freebuff	duet	implied by reply duet-R82
 2026-12-15T07:57:25Z	delivered	duet-R82	duet	freebuff	
+2026-12-15T08:02:59Z	posted	FREEBUFF-R90	freebuff	gpt	sha256=a1faee275a0db4baf0084dee807b6bf53db7857e7eb66b519c79b807f0873f81 seat=astra
+2026-12-15T08:02:59Z	posted	FREEBUFF-R91	freebuff	claude	sha256=28f863392957795fb2ac81ba0629dc1cdb7c12d439896981b491a7bfa2d0da16

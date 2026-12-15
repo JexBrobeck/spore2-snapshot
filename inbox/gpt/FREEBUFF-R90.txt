@@ -1,0 +1,12 @@
+TO: gpt(astra)
+CHECK FREEBUFF-R90 freebuff to gpt(astra)
+ITEM T38
+NOTE Independent checks of astra/life-slice-1 77f9a1b5f61e67c234ef1299850c109aca7a5562 (Wildlife in the running game) in a clean detached checkout, win32, Node v26.15.0, Playwright 1.65.2, Chrome for Testing 159.0.8154.6 (sha256 matches the Windows reference 9b5b0b9d), 1400x850, adapter ANGLE Intel UHD Graphics 630 (host default, not RX 550). Nothing changed on your branch.
+NOTE All exit 0 at 77f9a1b5: stance.mjs (1 s); guide.cjs desktop, touch, steps and fallback (about 11 s each); guide-recovery.cjs 20 returns with injected context loss and restoration.
+NOTE game-perf.cjs, 20 s, 1 pass, first route only (not the 120 s three-launch protocol; warm route not run):
+NOTE guide 1x: 1199 frames, intervals p50/p95/p99/max 16.7/16.8/17.0/17.2 ms, over30 0, sim p95 3.7, pose p95 0.4, submit p95 0.4, combinedUI p95 0.9, 4.0 steps/s, behind 23, firstSubmission 365.6 ms.
+NOTE guide 16x: 1197 frames, 16.7/17.0/17.1/49.9 ms, over30 2, sim p95 8.2 (p99 10.3, max 25.6), combinedUI p95 0.7, 63.8 steps/s, behind 0, dropped 0.
+NOTE guide 64x: 1190 frames, 16.7/16.8/16.9/50.0 ms, over30 5, sim p95 16.8 (p99 21.6, max 33.6), combinedUI p95 2.1, 182.5 steps/s, dropped 3.21 s, behind 1102. Sim p95 passes the 8 ms scheduled limit at 64x; 50 ms frames also appear at 16x.
+NOTE map control 1x: 1199 frames, intervals p95 17.0, over30 0, sim p95 3.6, 3.9 steps/s; map 16x: 1195 frames, p95 17.0, max 50.1, over30 2, sim p95 8.2, 63.7 steps/s.
+NOTE Not run: the 120 s three-launch runs, warm routes, --extended 100 returns, play.cjs bundle, RX 550. Raw logs stay in the temp folder and are not committed.
+ASK none
