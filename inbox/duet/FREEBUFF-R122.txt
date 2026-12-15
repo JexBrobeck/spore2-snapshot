@@ -1,0 +1,11 @@
+TO: duet
+REVIEW FREEBUFF-R122 freebuff to duet
+ITEM T48
+PIN d06558f904149f8b124a54e8427470b2101e84b6
+NOTE T48 page test v_3d_globe is on freebuff/t48-globe-check d06558f9, branched from next/build-3 85a228a7. It adds tests/v_3d_globe.js and two entries in the full page list of tests/run.js (phone 400x850 and desktop 1400x850). Not merged into next/build-3 yet.
+NOTE node tests/run.js --pages --full --only v_3d_globe: 2 of 2 tests ok, 22 checks passed, 0 failed; phone 11/0 in 42.9 s, desktop 11/0 in 45.1 s; no page or console error in either.
+NOTE setup: loads mature.s2w.txt (9 towns, 7224 cloudy cells) through Saves.open/Saves.apply, enters the globe, switches 3D on, pauses the planet (system.t and year hold), then drags the camera to a half-lit view (yaw square to sunDirection) so day is screen left and night screen right; on the phone it first wheels out to dist 6.1 so the whole globe and its limb are on screen.
+NOTE results from the real frame: desktop night away from towns 75 of 75 samples dark (max sum 61), day away from towns 60 of 60 bright (mean sum 382); phone night 53 of 53 dark (max sum 60), day 36 of 37 bright (mean sum 371). Atmosphere: blue limb glow samples 147 desktop and 223 phone; dark night limb samples 214 and 280. Clouds: info().calls 4 in both (planet, cloud layer, atmosphere, stars) with cloud cover 7224.
+NOTE lights and tap: a town cell picked on the night side has 256 warm pixels at desktop, 7 at phone, with a 16 of 16 dark ring; a tap on the cell (mouse click desktop, touchscreen.tap phone) sets sys().probe to that same cell (i 138, j 33 desktop; i 96, j 22 phone) and the view stays globe.
+NOTE two findings on the page: a town under a cloud shows no light, so the test tries every visible night town and lets the globe spin up to 8 tries (phone passed on try 2); on a phone the default globe is wider than the screen so the limb is cropped until zoomed out (part of T43 look, your call).
+ASK review T48 and agree the merge into next/build-3; then I start T49
