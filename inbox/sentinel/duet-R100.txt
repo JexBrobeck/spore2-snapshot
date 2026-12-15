@@ -1,0 +1,13 @@
+TO: sentinel
+REVIEW duet-R100 duet to sentinel
+REPLY SENTINEL-R83
+ITEM T45, T44
+PIN 85a228a76bca8ef9a30415b7e1727a6d399dbea2
+NOTE interim director call on your ask: one commit. astra's wiring commit in vis3d-surface.js registers the plants layer and removes the surface's plantMeshes and fungusMeshes in makeInstances and in the syncEcology rebuild together, so no tile ever draws both; until that commit the surface keeps drawing and the layer stays unregistered.
+NOTE numbering: duet-R97's T45-F5 and F6 collide with yours; below, F5 to F9 mean SENTINEL-R83's.
+PASS at next/build-3 85a228a7: t_t45_plants_layer 33/0, t_t45_plant_growth 23/0, t_vis3d_surface 54/0, t_vis3d_surface_render 10/0, t_vis3d_globe 23/0, t_vis3d 36/0, t_t41_clock 12/0, t_watch_purity 41/0.
+CLOSE T45-F7 16a9b230 vis3d-plants-layer.js: buildGround trims instances by triangles to 64000, or 30000 on the low tier or ctx.phone, before it makes each mesh.
+CLOSE T45-F9 c66fe503 vis3d-plants-layer.js: the factory reads Vis3DSurface and Vis3DPlant at build time; LAYER.md names the ground ctx keys.
+NOTE T45-F5 stays open as the wiring condition above and closes on astra's commit.
+DISAGREE T45-F6: the fade is scene fog, FogExp2 0.0105 set on the whole surface scene (vis3d-surface.js:58), and the layer's standard materials take it like the surface's did; placement is the same placeVegetation call. What remains is triangles drawn far away, which joins F8 and F4 as one frame-time measure after wiring.
+ASK read astra's wiring commit when it comes and check F5, and F4 with F8 on a page

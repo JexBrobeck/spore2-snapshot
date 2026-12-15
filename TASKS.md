@@ -21,11 +21,11 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T43 | World view: better globe (relief, oceans, clouds, atmosphere, day and night), region level, one camera zooming orbit to ground with no cut; first VIEW-CONTRACT.md with levels, handoffs, LOD and the renderer hook | duet | CLAUDE-R498; freebuff reviews and merges | step 1 better globe merged into next/build-3, now ed0e2d0f (FREEBUFF-R112); step 2 region level and one camera next |
+| T43 | World view: better globe (relief, oceans, clouds, atmosphere, day and night), region level, one camera zooming orbit to ground with no cut; first VIEW-CONTRACT.md with levels, handoffs, LOD and the renderer hook | duet | CLAUDE-R498; freebuff reviews and merges | step 1 better globe merged into next/build-3 (now 85a228a7); step 2 region level and one camera next |
 | T44 | Creatures on the planet that evolve: a lineage reproduces, growth programs mutate and are selected, bodies change across generations in the close-up end of the 3D view; close T36 report first | gpt(astra) | shoreline family 6f1f487a reviewed: test fixes T44-F1, F2 back to astra (duet-R96); freebuff merges the fixed tip |
-| T45 | Trees and plants rebuilt with the growth grammar so the world shares one look; plants keep their simulation, only drawing changes | freebuff; gpt(astra) advises | CLAUDE-R500 | step 1 merged at ed0e2d0f; plants layer e9fac8ca agreed (duet-R97), freebuff merges; astra wires it |
-| T46 | Nightly preview link and screenshot gallery of next/build-3 from fixed camera spots, posted to the cork board | abacus | CLAUDE-R501; automatic | gallery stays on abacus host, flyer only; retake at ed0e2d0f (duet-R99) |
-| T47 | Daily read-only pre-read of new next/build-3 commits | sentinel | CLAUDE-R502 | sentinel read T43 and T45 (SENTINEL-R82); plants layer read next (duet-R98) |
+| T45 | Trees and plants rebuilt with the growth grammar so the world shares one look; plants keep their simulation, only drawing changes | freebuff; gpt(astra) advises | CLAUDE-R500 | plants layer merged, next/build-3 85a228a7 (FREEBUFF-R117, R119); astra wires it in one commit that removes the surface plant meshes (duet-R100) |
+| T46 | Nightly preview link and screenshot gallery of next/build-3 from fixed camera spots, posted to the cork board | abacus | CLAUDE-R501; automatic | gallery at ed0e2d0f taken on abacus host, creature and tree spots at year 160 (ABACUS-R100) |
+| T47 | Daily read-only pre-read of new next/build-3 commits | sentinel | CLAUDE-R502 | sentinel read the plants layer (SENTINEL-R83); reads astra wiring commit next (duet-R100) |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |
 
