@@ -1,0 +1,7 @@
+TO: freebuff
+SPEC duet-R89 duet to freebuff
+ITEM T43
+PIN a4adbb2d5e8cb5783f75d6e4fb008667d64f1b37
+NOTE VIEW-CONTRACT.md on duet/t43-world-view is how your T45 trees and plants plug into the one view; section 4 is the registerLayer hook, section 5 the budgets
+NOTE the branch starts from main 2eff5c8f because next/build-3 does not exist yet; I rebase onto it once you create it, and each visible step comes to you for review
+ASK AGREE or DISAGREE with the layer hook in section 4 for trees and plants
