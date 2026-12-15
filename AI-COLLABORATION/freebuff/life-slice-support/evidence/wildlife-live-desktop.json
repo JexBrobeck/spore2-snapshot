@@ -1,0 +1,202 @@
+{
+  "revision": "0fc14a3db8cc29c97c6c5bd13ee72bacd2aafacf",
+  "changes": [
+    "?? tests/life-slice-1/wildlife-live.cjs"
+  ],
+  "label": "cft",
+  "adapterOverride": false,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "mode": "desktop",
+  "viewport": "1400x850",
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "backend": "worker",
+  "clock": {
+    "firstRunFrom": 3,
+    "firstRunTo": 20
+  },
+  "frozen": {
+    "world": "a3c4d40811dd0d84",
+    "rng": "e998ccf1da699257",
+    "year": 1,
+    "step": 70,
+    "visits": 0,
+    "clock": 22,
+    "view": "surface",
+    "half": false
+  },
+  "after": {
+    "world": "a3c4d40811dd0d84",
+    "rng": "e998ccf1da699257",
+    "year": 1,
+    "step": 70,
+    "visits": 0,
+    "clock": 22,
+    "view": "surface",
+    "half": false
+  },
+  "bank": {
+    "capacity": 8388608,
+    "requests": 5,
+    "hits": 2,
+    "joined": 0,
+    "posted": 3,
+    "completed": 3,
+    "declined": 0,
+    "bytes": 1698715,
+    "peak": 1698715,
+    "evictions": 0,
+    "tierChanges": 0,
+    "branches": 0,
+    "peakGridCells": 231000,
+    "peakTransfer": 614968,
+    "longestBuildMs": 99.09999999962747,
+    "readyMs": 120.8999999994412,
+    "entries": 3,
+    "queued": 0,
+    "closed": false
+  },
+  "builds": 5,
+  "releases": 5,
+  "checks": {
+    "passed": 26,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "starts paused at x1 on the surface with no patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "opens on the worker backend",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "opening keeps playing at the surface on x1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "opening creates no Close-up patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the world clock keeps running under Wildlife",
+      "ok": true,
+      "detail": "steps 4"
+    },
+    {
+      "name": "trace marks the rule",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "related link picks site 19",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "previous site returns to 18",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "drag turns the example camera",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a pick on the geometry selects a site",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "form switch loads Current",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scrub to step 13 shows 19 sites or more",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all interactions keep play, view, speed and no patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clock advanced during interactions",
+      "ok": true,
+      "detail": "from 3 to 10"
+    },
+    {
+      "name": "wildlife speed selector sets x16 while playing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "x16 advances at least 8 steps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pause from Wildlife stops the world clock",
+      "ok": true,
+      "detail": "18 -> 18"
+    },
+    {
+      "name": "play from Wildlife resumes the world clock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exit keeps playing at the surface on x1 with no patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exit releases every GL object",
+      "ok": true,
+      "detail": "{\"geometries\":0,\"textures\":0,\"programs\":0,\"geometry\":0,\"textureBytes\":0,\"rig\":0,\"rest\":0}"
+    },
+    {
+      "name": "builds equal releases",
+      "ok": true,
+      "detail": "5/5"
+    },
+    {
+      "name": "exit requests a map redraw",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the world keeps running after exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a paused world stays paused under Wildlife",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "paused save state is identical after the visit",
+      "ok": true,
+      "detail": "{\"world\":\"a3c4d40811dd0d84\",\"rng\":\"e998ccf1da699257\",\"year\":1,\"step\":70,\"visits\":0,\"clock\":22,\"view\":\"surface\",\"half\":false} vs {\"world\":\"a3c4d40811dd0d84\",\"rng\":\"e998ccf1da699257\",\"year\":1,\"step\":70,\"visits\":0,\"clock\":22,\"view\":\"surface\",\"half\":false}"
+    },
+    {
+      "name": "the second visit also releases every GL object",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

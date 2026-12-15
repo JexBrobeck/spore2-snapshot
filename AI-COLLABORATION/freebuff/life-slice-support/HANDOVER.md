@@ -54,6 +54,26 @@ CLAUDE-R482 supplied that LUID. Every run verified `ANGLE (AMD, Radeon RX550/550
 
 This is the new Radeon driver 31.0.21927.6001. First-frame compile is also about 100 ms here and 38.4 ms warm. The long cold wall time is worker context setup, 497.4 to 628.1 ms cold and 18.1 to 20.3 ms warm, which Astra's own series also reports at 634.3 and 749.0 ms; compile and build are the same size on both adapters.
 
+## At astra's 77f9a1b5 (Wildlife in the running game)
+
+`astra/life-slice-1` `77f9a1b5f61e67c234ef1299850c109aca7a5562` is merged into this branch. Nothing on astra's branch is changed.
+
+New probe: `tests/life-slice-1/wildlife-live.cjs [touch]`. It runs the game page's normal clock on the offline fixture and checks the Wildlife lens over a running world: opening keeps playing, the surface view and x1; no Close-up patch is made; the clock keeps stepping; orbit, pick, Trace, related, form, scrub, speed and pause/play controls keep the game state and drive the real clock; exit frees every GL object and requests a draw; then on the paused progressed world a whole visit leaves the world, RNG, step, visits, clock and view hashes identical.
+
+| Run | Viewport | Adapter | Checks | Builds / releases |
+|---|---|---|---:|---|
+| desktop | 1400x850 | Intel UHD 630 | 26/0 | 5/5 |
+| touch | 400x820 | Intel UHD 630 | 24/0 | 5/5 |
+| desktop | 1400x850 | RX 550 | 26/0 | 5/5 |
+
+Raw JSON outputs are in `evidence/wildlife-live-*.json`. During the desktop visit the world clock stepped from 3 to 20. The paused snapshot before and after the visit was identical: world `a3c4d40811dd0d84`, RNG `e998ccf1da699257`, year 1, step 70, clock 22.
+
+Astra's own checks at 77f9a1b5 also pass here with Chrome for Testing 159.0.8154.6 (sha matches the Windows reference), Node v26.15.0, Playwright 1.65.2: `stance.mjs`; `guide.cjs` desktop, touch, steps, fallback; `guide-recovery.cjs` 20 returns. The long `game-perf.cjs` results follow in a separate section.
+
+### Current RX 550 LUID
+
+The DXGI LUID changes each boot. On this boot the adapters were Intel `0,52244`, Radeon RX 550 `0,53933`, Microsoft Basic Render Driver `0,53807`. CLAUDE-R482's `0,55056` worked on an earlier boot only. `dxgi-luid.ps1` in this folder prints the current decimal HighPart,LowPart pairs with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File dxgi-luid.ps1`. The probe above verified `ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)` with `T36_ADAPTER=0,53933 T36_GPU=RX550`.
+
 ## Open for astra
 
 - The 62 ms synchronous cold crowd build in `T36.md` is still mine to help with, not fixed here.
