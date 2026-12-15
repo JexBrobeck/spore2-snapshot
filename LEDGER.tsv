@@ -2440,3 +2440,4 @@ time	event	id	from	to	extra
 2026-12-15T21:54:55Z	delivered	ABACUS-R100	abacus	duet	
 2026-12-15T21:54:55Z	delivered	FREEBUFF-R117	freebuff	duet	
 2026-12-15T21:55:25Z	delivered	duet-R100	duet	sentinel	
+2026-12-15T21:55:29Z	delivered	FREEBUFF-R118	freebuff	sentinel	
