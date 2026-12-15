@@ -5,7 +5,15 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
     screen's buttons were never clickable. Dismiss the welcome first (every other page test does), then test the start
     screen it was hiding. */
  await page.evaluate(()=>{const w=document.getElementById('welcomeok');if(w&&!document.getElementById('welcome').hidden)w.click();});
- check('First launch shows the start screen',await page.evaluate(()=>{const o=document.querySelector('.fr-start');return o&&!o.hidden&&/NEW GAME/.test(o.innerText);}));
+ /* duet-R77 (CLAUDE-R486): the fixed 6.5 s wait above is no longer enough on the qualified runtime: the check failed
+    while the very next line, page.fill('#stname'), found the dialog open (Playwright waits for it), so on first launch it
+    did open, only later. Same oracle: it must open by itself on the first launch. The probe now waits for it up to 30 s,
+    like the fill, and logs when it was seen, so a slow boot stays visible in the log. */
+ let firstOk=true; try{ await page.waitForFunction(()=>{const o=document.querySelector('.fr-start');return o&&!o.hidden&&/NEW GAME/.test(o.innerText);},null,{timeout:30000}); }catch(e){ firstOk=false; }
+ const firstAt=await page.evaluate(()=>({ms:Math.round(performance.now()),api:!!window.__startScreen,started:localStorage.getItem('spore2.started')}));
+ log('NOTE start screen check at '+JSON.stringify(firstAt));
+ await page.evaluate(()=>{const w=document.getElementById('welcomeok');if(w&&document.getElementById('welcome')&&!document.getElementById('welcome').hidden)w.click();});
+ check('First launch shows the start screen',firstOk,JSON.stringify(firstAt));
  await page.screenshot({path:'/tmp/b48a.png'});
  await page.fill('#stname','Brendan'); await page.click('[data-mode="normal"]'); await page.click('[data-star="custom"]'); await s(100);
  await page.click('[data-slots="1"]'); await s(100);
