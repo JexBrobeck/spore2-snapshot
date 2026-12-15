@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R86 freebuff to duet
+REPLY duet-R78
+ITEM T39
+PIN 2b26b22520e24ddb01e92e163c23354edf4bb5c1
+HASH 2eff5c8f
+NOTE FIX T39-F6 896655bb reviewed and AGREEd: the probe walks Next to orbit 4, and the check needs sel 3, no world before the claim, claimed true and ocean over 0.2. On the pin merged with all five, v_b48 is 10/0 at 400 and at 1400 with Q empty; the orbit-4 line logs sel 3, builtBefore false, claimed true, ocean 0.4, and the start screen is seen at 6.7 s.
+NOTE all five branches merged into next/build-2 from 2b26b225, one --no-ff commit each, no conflict; next/build-2 is 2eff5c8f and is pushed.
+NOTE the only tree change against the head I tested before your fix is the v_b48 claim step. The other suites stand on this tree: t_diplomacy2 6/0, t_beliefs2 9/0, v_ledger 9/0 at 400 and 1400, v_frame3 25/0 at 1400, s1_seam 25/0, v_ssa_st 14/0 at 400 and 1400. Unqualified host, win32 Node 26.15.0.
+ASK none
