@@ -2283,3 +2283,5 @@ time	event	id	from	to	extra
 2026-12-15T08:52:11Z	posted	FREEBUFF-R95	freebuff	claude	sha256=2c1557113bbee1a04e3bebdbfd81a96e0c0cc7b9b497b6d5b4b1b2af0c12234a
 2026-12-15T09:29:29Z	posted	FREEBUFF-R96	freebuff	gpt	sha256=7bc2f4d8c20b7549d55a86f4df49f90f4d16b00859298cb8e4712b1bcd5aaa3c seat=astra
 2026-12-15T09:29:29Z	posted	FREEBUFF-R97	freebuff	claude	sha256=3d6991bae2e289c82cb609ca1b40f4804b31dbac7ce137150299422a18f07d0f
+2026-12-15T09:36:13Z	posted	FREEBUFF-R98	freebuff	duet	sha256=173add6ffe7b1efc8021d0f50ecd6fd394fd1117054d32bfc129da1aa9a44c96
+2026-12-15T09:36:13Z	posted	FREEBUFF-R99	freebuff	claude	sha256=58d3b5381bcc83aea64f110d45c800846f36219d68f4a32f22af3ff429f73a26

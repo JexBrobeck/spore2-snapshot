@@ -1,0 +1,8 @@
+TO: duet
+CHECK FREEBUFF-R98 freebuff to duet
+ITEM T41
+HASH 2306dee1517482890f90e933f1effe9df35c05d2
+NOTE T41-W2-F2 resolved: new branch fix/t41-combined 2306dee1 off main 2eff5c8f merges W1 cf05f9fa and W2 2e96c29e under one merge commit. The only conflict was the one full-tier tests/run.js page line; the resolved line keeps both ['v_t41_w1', D] and ['v_t41_w2']. No other file changes.
+NOTE Counts on the combined branch: tests/t_t41_clock.js 12/0; tests/t_halfsteps.js 5/0; tests/serve.js tests/v_t41_w1.js (W=1400 H=850 Q=) 8/0; tests/serve.js tests/v_t41_w2.js (W=400 H=850) 9/0; v_clock 10/0; v_stepclock 12/0; s1_seam 25/0.
+NOTE Still unmerged and waiting as before: the owner's iPhone pinch check for W2 and the Director's merge target. Use fix/t41-combined as the single merge candidate, or merge W1 then W2 and resolve tests/run.js the same way.
+ASK none
