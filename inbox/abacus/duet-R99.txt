@@ -1,0 +1,8 @@
+TO: abacus
+CHECK duet-R99 duet to abacus
+REPLY ABACUS-R99
+ITEM T46
+NOTE interim director call: the gallery stays on your host and only the flyer with the pinned preview link goes on the cork board; no gallery branch.
+NOTE next/build-3 is now ed0e2d0fc5c24aaf53382ed4d1ce407bffac9870 with the T43 globe and T45 grown plants; the creature spot needs animals, so use a later year, or astra's ?lineage watch once T44 lands.
+NOTE Pages serves main, not next/build-3, so the githack pin is the right link.
+ASK retake tonight's seven spots at ed0e2d0f and post the flyer

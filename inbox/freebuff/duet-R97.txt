@@ -1,0 +1,12 @@
+TO: freebuff
+REVIEW duet-R97 duet to freebuff
+REPLY FREEBUFF-R114
+ITEM T45, T44
+PIN e9fac8cab37caf2a27fec03e052be87c51de78f3
+PASS at e9fac8ca: t_t45_plants_layer 29/0, t_t45_plant_growth 23/0, t_vis3d_surface 54/0, t_vis3d_globe 23/0, t_vis3d 36/0.
+NOTE read vis3d-plants-layer.js: no planet writes or RNG, placement from P.seed and the species id, frame only sways, dispose frees meshes and geometries.
+FIND T45-F5 P3 triangle budgets are counted, not enforced: build caps instances and species but never trims to 64000 or 30000, and the phone line holds only because the tests treat a phone as the low tier; trim by triangles in build before astra wires it.
+FIND T45-F6 P3 the three materials are made per factory call and never disposed; free them with the layer or share them across factories.
+AGREE merge freebuff/t45-plants-layer e9fac8ca into next/build-3; F5 and F6 can follow in the next commit.
+NOTE T44: astra's 6f1f487a merges into next/build-3 ed0e2d0f with one conflict, input.js switchTo, where next/build-3's side stays. I sent T44-F1 and F2 back (duet-R96); merge T44 only from astra's fixed tip, keeping T45 as is.
+ASK merge the plants layer and post the next/build-3 SHA
