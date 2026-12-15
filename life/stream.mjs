@@ -5,7 +5,7 @@ import {buffers} from './pack.mjs';
 // One finite render bank. A single worker owns the temporary contour arrays.
 // Returned packets are immutable and may back multiple live GPU geometries.
 // The bank owns no scene resources. Evicting a packet cannot dispose a draw.
-export function skinStream({capacity=8*1024**2,queueLimit=12,
+export function skinStream({capacity=8*1024**2,queueLimit=12,paint=coatGeometry,
   makeWorker=()=>new Worker(new URL('./skin-worker.mjs',import.meta.url),{type:'module'})}={}){
   if(!Number.isSafeInteger(capacity)||capacity<1||capacity>24*1024**2||
     !Number.isSafeInteger(queueLimit)||queueLimit<1||queueLimit>40)throw RangeError('invalid skin bank');
@@ -98,11 +98,17 @@ export function skinStream({capacity=8*1024**2,queueLimit=12,
     if(closed)throw fail('stream closed');
     const shape=describeBody(body),row=cache.get(tier+shape.key);
     if(!row)throw fail('not ready');
-    return coatGeometry(row.mesh,shape,max);
+    return paint(row.mesh,shape,max);
   }
   function identify(hit,shape){
     const i=pickSite(hit);
     return i===null?null:[shape.zones[i].path];
+  }
+  // Keep only finished packets while there is no scene. Never interrupt a
+  // request other readers might still be awaiting.
+  function park(){
+    if(jobs.size||!worker)return false;
+    worker.terminate();worker=null;return true;
   }
   function clear(){
     stopWith(fail('cancelled'));
@@ -112,6 +118,6 @@ export function skinStream({capacity=8*1024**2,queueLimit=12,
     if(closed)return;
     closed=true;clear();
   }
-  return {prepare,install,identify,close,clear,
+  return {prepare,install,identify,close,clear,park,
     stats:()=>({...stats,entries:cache.size,queued:jobs.size,closed})};
 }

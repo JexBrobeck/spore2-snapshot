@@ -1,0 +1,27 @@
+# T36 · Wildlife in the running game
+
+## How to see it
+
+On `astra/life-slice-1`, run `node tests/life-slice-1/play.cjs` and open the printed loopback address in Chrome. The launcher needs only Node. It serves a read-only set of game files and picks an available port. Treat preview worlds as temporary. A future launch can have a different browser storage origin. Export any world you want to keep.
+
+Choose **Start watching**, then **Wildlife** beside Cells. On a narrow screen, open **Atlas** first. Drag, pinch or use arrow keys on the canvas. Select a surface, press Trace and turn to find other sites grown by the same rule. Replay the 32 steps with the lower play button. The clock in the header controls the world. Motion animates only the illustration. Escape or the back arrow returns to the previous view.
+
+For a portable copy, use `node tests/life-slice-1/play.cjs --bundle NEW_FOLDER` outside the checkout, from a clean pin. On Windows, **Play Wildlife.cmd** in the new folder starts the local server and asks Chrome to open the page. The only page difference is omission of the optional external font links.
+
+## Scope of the picture
+
+Shore, Current and Reef are example growth programs in the game. They do not add species, acquire resources or affect the planet. Heat loss compares the real interpreter calculation on the current tissue vector at gap five with the same vector minus fibre. It is independent of the map climate. The selected colour boundary follows the closest contributing site. The eye-like finish expresses paid sense-rich tissue. It makes no claim about sight.
+
+One full-resolution focus surface comes from the paid graph. Mesh extraction, attribution, accessibility shading and the static projected shadow run in a separate worker. The worker stops at idle exit. Its immutable packet bank is bounded to 8 MiB. If a worker is unavailable, render the same sites with their own branch geometry. Orbiting and selecting never create a patch. The separate Wildlife view suspends only covered map painting. The existing 3D Close-up recorder still sees its own frames. No save schema, game clock, close-up scheduling, quota or inheritance changes here.
+
+The animated render buffer uses the same topology and IDs as the resting mesh. Downward bends and low endpoints supply support chains. Neighboring chains blend near joins, with a smooth swing and overlapping support. A traveling deformation runs outwards along the wider aquatic surface. The camera and raycaster use this single mesh. These are presentation motions on illustrative scenery. No locomotion, footing, tissue adaptation or animal encounter is inferred from them.
+
+## Controls before collecting the long runs
+
+Use the Windows setup in [T36-SCHOOL](T36-SCHOOL.md), 1400 × 850, Chrome for Testing 159 on the RX 550, Node 26.15.0, Playwright 1.65.2. Check the current adapter with `T36_GPU=RX550` and the process-local decimal DXGI `T36_ADAPTER` override if required. Record real gaps and the program version. No browser profile, project path or saved world from the owner belongs in the reports.
+
+- Run `node tests/life-slice-1/stance.mjs` for 48 phases at each of three tiers and three forms. Require no reversed or degenerate test triangles relative to rest, no lost contact on the two ground forms, motion bounds and exact reset. This does not test all possible surfaces or self-intersections.
+- Run `node tests/life-slice-1/guide.cjs`, then repeat separately with `touch`, `steps` and `fallback`. Check the real UI, step sequence, rapid changes, hit testing, timing state, save snapshot and RNG before and after. Repeat the desktop control in installed Chrome separately. The narrow touch profile is a desktop layout check.
+- Run `node tests/life-slice-1/guide-recovery.cjs` and the optional `--extended` for 100 returns. Record all GL releases, retained packet bytes, measured heap after collection outside timing, DOM counts and whole-browser memory separately. Exercise actual hidden, frozen, resumed and visible states. Require the same selected pixels and state after returning. Inject a retained GL buffer and a forced context loss only after ordinary checks. Keep the earlier retained geometry control in [the mixed scene](T36-SCHOOL.md).
+- Use `node tests/life-slice-1/game-perf.cjs guide 120 SPEED 2` in three independent launches per setting. The first route follows cold entry and the second continues the same world warm. Use 1× and the named fast setting 16×, plus the highest selectable 64× as a stress case. Compare with `map` on the same initial world. The clock stays active. The camera turns at 0.7 radians per second, selects all three forms, regrows them and highlights the rules. Record startup, frame arrivals, pose, draw submission, game UI, simulation, clock steps, debt, slowest frames, GPU query coverage, uploads and resource counters. The overall clock cost includes the existing simulation. Preserve slowdowns even if both views have them.
+- The reference limits are in SPEC-LIFE-001 §5 at 82057e7e. Report the frame quantiles against 35 / 50 ms, measured pose and combined UI against 4 ms each, scheduled work against 8 ms and GPU against 20 ms. Include the actual backend, missed periods, workload, staging assumptions and unmeasured bytes. These tests do not establish a complete world workload, town making, sustained evolution, displayed refresh, physical phone results or project approval.

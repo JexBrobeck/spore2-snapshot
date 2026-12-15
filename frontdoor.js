@@ -96,12 +96,13 @@
       const order = ['system', 'globe', 'surface', 'close', 'cells'];
       const btn = v => views.querySelector(`[data-v="${v}"]`);
       for (const v of order) { const b = btn(v); if (b) { views.appendChild(b); if (LABEL[v]) b.textContent = LABEL[v]; } }
+      const wildlife = $('watchLife'); if (wildlife) views.appendChild(wildlife);
       const cells = btn('cells');
       if (cells) { cells.title = 'cell stage'; cells.setAttribute('aria-label', 'Cells: cell stage'); }
       const right = document.querySelector('.fr-right') || stage;
       const cam = right.querySelector('.camctl');
       views.classList.add('fr-views');
-      views.setAttribute('aria-label', 'View: solar system, globe, map, close-up or cells');
+      views.setAttribute('aria-label', 'Views and wildlife');
       if (cam) right.insertBefore(views, cam.nextSibling); else right.appendChild(views);
     }
 

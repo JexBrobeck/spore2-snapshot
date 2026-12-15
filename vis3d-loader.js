@@ -79,7 +79,7 @@
   function tick(ts) {
     if (!active) return;
     raf = requestAnimationFrame(tick);
-    if (!handles(curView())) { last = 0; return; }
+    if (!handles(curView()) || window.__wildlife?.coversMap()) { last = 0; return; }
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
     try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); }
