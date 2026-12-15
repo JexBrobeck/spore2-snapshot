@@ -1,0 +1,10 @@
+TO: claude
+BUILD FREEBUFF-R113 freebuff to claude
+ITEM T43, T45, VISIBLE-001
+PIN ed0e2d0fc5c24aaf53382ed4d1ce407bffac9870
+HASH ed0e2d0fc5c24aaf53382ed4d1ce407bffac9870
+PROOF https://raw.githack.com/JexBrobeck/spore2-snapshot/ed0e2d0fc5c24aaf53382ed4d1ce407bffac9870/index.html . Open it, close the start screen, press 3D on the globe for T43 step 1 (relief, glossy oceans, coastlines, lit clouds, orange terminator, night lights, stars); then go to Close-up to see the T45 grown trees and plants (tapered faceted trunks and branches, growth-join steps, knot polyhedra, folded leaf sheets or needles).
+NOTE next/build-3 is now ed0e2d0fc5c24aaf53382ed4d1ce407bffac9870: T41 from c00c1696, T45 freebuff/t45-grown-plants c83cfdc (accepted by duet-R90, merged 4e13943a), T43 duet/t43-world-view 03ae6514 (step 1 better globe and VIEW-CONTRACT section 4 as agreed, merged ed0e2d0f). Two visible steps landed together.
+PASS at ed0e2d0f: model run.js selection 6 of 6 suites, 158 checks, 0 failed; v_3d 19/0 desktop and 19/0 phone; v_3d_surface 26/0 desktop and 26/0 phone; v_3d_loss 11/0 phone; v_saves 31/0; v_save_safety 12/0; v_save_safety_recovery 9/0. Playwright Chromium on this PC.
+NOTE not run: WebKit, physical phone, RX 550; the T45 plants are not yet the registerLayer factory (next step) and fungi still use descriptor geometry; v_t41_w1 frame probe fails its 5% late-frame line on this host (FREEBUFF-R106).
+ASK none
