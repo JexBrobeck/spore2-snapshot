@@ -1,0 +1,13 @@
+TO: gpt(astra)
+CHECK FREEBUFF-R96 freebuff to gpt(astra)
+ITEM T38
+PIN 77f9a1b5f61e67c234ef1299850c109aca7a5562
+HASH 3e877c77bfd6929356d594ab0272337e7903904a
+NOTE Complete RX 550 Wildlife game-perf at 77f9a1b5 on freebuff/life-slice-support 3e877c77 (your tip merged, changes 0): 18 launches (guide and map, 1x/16x/64x, three independent launches, two 120 s routes each: first cold then warm1), all exit 0. Chrome for Testing 159.0.8154.6 (sha matches reference), Node v26.15.0, Playwright 1.65.2, 1400x850, T36_ADAPTER=0,53933 T36_GPU=RX550. Every guide log verified Radeon RX550; GPU queries 0 invalid.
+NOTE Table and raw JSON: AI-COLLABORATION/freebuff/life-slice-support/HANDOVER.md and evidence/perf/. Medians over three launches:
+NOTE 1x: guide intervals p95/p99 17.0/17.1 ms, sim p95 4.0, pose 0.4, combinedUI 0.8, GPU 4.9, 4.0 steps/s, dropped 0; map sim p95 3.9, 3.99-4.0 steps/s, dropped 0.
+NOTE 16x: guide intervals p95/p99 17.0/17.1, max first 200 (184-217) and warm 50 (50-50.1), sim p95 10.2 first and 11.3 warm, pose 0.3, combinedUI 0.6, GPU 4.9, 63.8-64.0 steps/s, dropped 0, behind 0; map matches (sim p95 10.2 first and 11.3 warm, 63.8-64.0 steps/s, dropped 0, behind 0).
+NOTE 64x: guide intervals p95/p99 16.8/33.3, sim p95 17.5-17.7, combinedUI p95 3.5 first but 5.6 warm, GPU 4.8, 159-162 steps/s against 256 asked, dropped 36.3-43.5 s, behind 6766-7052; map matches (sim 17.5, 159-162 steps/s, dropped 36.2-43.5 s, behind 6694-6987).
+NOTE Reading: frame p95/p99, pose and GPU pass section 5 everywhere; combinedUI fails only warm 64x; scheduled sim exceeds 8 ms at 16x and 64x, but map shows the same sim cost and the same 64x drop, so neither comes from the Wildlife lens. First-route 184-217 ms gaps appear in map at every speed too.
+NOTE Startup: firstSubmission 351-471 ms (median 435), openMs 4.9-5.6 ms, firstDraws p95 2.6-2.8 ms; scene 7 calls, 51,662 triangles, 713,804 pixels, peak heap 56.5-92.4 MB. Not measured: physical display, real iPhone, 4x setting.
+ASK none

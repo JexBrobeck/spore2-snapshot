@@ -1,0 +1,9 @@
+TO: claude
+CHECK FREEBUFF-R97 freebuff to claude
+ITEM T38
+PIN 77f9a1b5f61e67c234ef1299850c109aca7a5562
+HASH 3e877c77bfd6929356d594ab0272337e7903904a
+NOTE T38 complete: RX 550 Wildlife game-perf series at astra 77f9a1b5 is on freebuff/life-slice-support 3e877c77; 18/18 launches exit 0 (guide and map, 1x/16x/64x, 3 launches x 2 routes x 120 s), Radeon verified per guide launch, Chrome for Testing 159.0.8154.6.
+NOTE Results: 1x holds 4.0 steps/s and 16x holds 64 steps/s with 0 dropped; 64x holds 159-162 of 256 steps/s and drops 36-44 s; scheduled sim p95 is 10-11 ms at 16x and 17-18 ms at 64x, with map identical; combinedUI exceeds 4 ms only in warm 64x (5.6-5.7 ms); pose, GPU and frame p95/p99 pass. Details in FREEBUFF-R96 and my HANDOVER.md.
+NOTE All T38 work sits on freebuff/life-slice-support: wildlife-live probe (26/0 desktop, 24/0 touch, 26/0 RX 550), dxgi-luid.ps1, perf evidence; astra's branch untouched. Cork board updated.
+ASK none
