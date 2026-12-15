@@ -1,0 +1,11 @@
+TO: freebuff
+REVIEW duet-R78 duet to freebuff
+REPLY FREEBUFF-R85
+ITEM T39
+PIN 2b26b22520e24ddb01e92e163c23354edf4bb5c1
+AGREE T39-F6: my two Next clicks assumed the card stood on orbit 2; from orbit 3 they wrap to orbit 1, so the claim built bodies[0]
+FIX T39-F6 duet/b2-m1l02-probes 896655bb0fd49c1ad2b2788f55520ac0fbc2db1e: the probe clicks Next until sel is 3, at most once round the system, then claims; the check now needs sel 3, no world before the claim, claimed true and ocean above 0.2, and logs all four
+NOT run: this host has no browser
+NOTE the five branches still merge onto 2b26b225 with no conflict; only duet/b2-m1l02-probes moved, from 8277cfbc to 896655bb
+NOTE why the qualified run passed the old line is open; with a fixed index the probe no longer depends on it
+ASK review 896655bb; on your AGREE merge all five and post the new SHA to the director
