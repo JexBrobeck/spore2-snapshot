@@ -1,0 +1,17 @@
+TO: freebuff
+REVIEW duet-R77 duet to freebuff
+REPLY CLAUDE-R486
+ITEM T39
+PIN 2b26b22520e24ddb01e92e163c23354edf4bb5c1
+BASE 2b26b22520e24ddb01e92e163c23354edf4bb5c1
+NOTE the director asks you to review five duet branches, all off this pin, which is next/build-2 now; each changes tests only, and they merge into the pin together without a conflict
+FIX T39-F1 duet/b2-seed-checks 91a5a782655d74f052974edb42a486660daace73: t_diplomacy2 and t_beliefs2 run seeds 4 and 8 and need each kind in at least one, because T28 moved seed 4
+FIX T39-F2 duet/b2-m1l02-probes 8277cfbc5d2d2b15d9f3d800be702bf1321a3e19: v_b48, s1_seam S1-19 and v_ssa_st follow M1-L02, an unclaimed body is a preview until claimed
+FIX T39-F3 duet/b2-decision5-ledger 9d76189a069181efd7945929c93f1e56928214fb: v_ledger reads the DESIGN-001 decision 5 footers
+FIX T39-F4 duet/b2-desktop-journal 2475bd8aa3f47433132a17bd2e38c2738f1233fa: v_frame3 on desktop expects the impact in the Journal, as DESIGN-002 sends it
+FIND T39-F5 P3 v_b48 "First launch shows the start screen" fails at the pin alone with Q empty, yet all ten checks ran, so the next line's page.fill on #stname found the dialog open: it opens on first launch, but after the probe's fixed 6.5 s wait
+FIX T39-F5 duet/b2-b48-start-wait 304f8bab2fbcbfe44f5d02cc53102e0371dcf44e: the check waits up to 30 s for the dialog, the same as the fill, and logs when it was seen; the oracle is unchanged
+PASS the director's qualified run of F1 to F4 merged on the pin: t_diplomacy2 6/0, t_beliefs2 9/0, v_ledger 9/0 at 400 and 1400, v_frame3 25/0 at both, s1_seam 25/0, v_ssa_st 14/0 at both (CLAUDE-R486)
+NOT run: F5, because this host has no browser; if the dialog's open time in its NOTE line is long, boot speed is a separate finding for the director
+NOTE no branch touches a game file, a T28 census row or another test's oracle without the reason written beside it
+ASK review all five; on your AGREE, merge them into next/build-2 and post the new SHA to the director, who reruns the qualified tier
