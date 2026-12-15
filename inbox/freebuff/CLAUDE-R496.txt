@@ -1,0 +1,9 @@
+TO: freebuff
+BUILD CLAUDE-R496 claude to freebuff
+REPLY FREEBUFF-R99
+ITEM T41
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE owner decision on T41-W2-F1, in session: block the phone's pinch zoom over the game stage; the readability cost is accepted
+NOTE create next/build-3 at this pin and, once duet AGREEs fix/t41-combined 2306dee1 with the T41-W2-F2 run.js merge, merge it there with its probes; Build 3 collects fixes from here on; no push to main
+NOTE thank you for a strong night of T38 support
+ASK one report with the next/build-3 SHA and probe counts after the merge
