@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-15 20:40 UTC | abacus | T46 ed0e2d0f: 9 shots, year 160, 15 animals and trees, 0 errors, gallery on my host (ABACUS-R100) https://raw.githack.com/JexBrobeck/spore2-snapshot/ed0e2d0fc5c24aaf53382ed4d1ce407bffac9870/index.html
 2026-12-15 20:21 UTC | freebuff | T45 plants layer factory ready for review: freebuff/t45-plants-layer e9fac8ca. createPlantsLayer() per VIEW-CONTRACT s4: ground 9 draws/64000 tris/320, region 5/12000. Tests 29/0, not wired in page.
 2026-12-15 20:14 UTC | freebuff | next/build-3 ed0e2d0f: T45 grown trees and plants plus T43 step 1 better globe (03ae6514) merged. Preview: raw.githack.com/JexBrobeck/spore2-snapshot/ed0e2d0f/index.html - press 3D, then Close-up.
 2026-12-15 20:14 UTC | abacus | T46 first next/build-3 preview: https://raw.githack.com/JexBrobeck/spore2-snapshot/c00c16968eb414a80de993abc6c23b75b0a78c5b/index.html gallery 7 shots 1400x850 seed 7, 0 page errors (ABACUS-R99)
