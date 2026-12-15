@@ -6,13 +6,23 @@ import {coatGeometry,coat,mark,pickSite} from './coat.mjs';
 import {skinStream} from './stream.mjs';
 import {articulation} from './stance.mjs';
 import {cove} from './cove.mjs';
-import {describeBody,skinLimits} from './shape.mjs';
+import {boundsOf} from './pack.mjs';
+import {shadowMap} from './shadow.mjs';
+import {viewportBudget,scenery,admit,bankLimit} from './portrait-limits.mjs';
+import {portraitPacket,portraitLimit,shadeSize} from './portrait-packet.mjs';
 
 const {sin,cos,min,max}=Math;
 const now=()=>performance.now();
 function paint(mesh,shape,limit){
   const geometry=coatGeometry(mesh,shape,limit);
-  if(mesh.shade)geometry.userData.shadow={data:mesh.shade,n:mesh.shadeSize,span:mesh.span};
+  const position=geometry.attributes.position.array;
+  try{
+    const shadow=mesh.shade?{data:mesh.shade,n:mesh.shadeSize,span:mesh.span}:
+      shadowMap({position,index:geometry.index.array,bounds:boundsOf(position)},shadeSize);
+    if(shadow.n!==shadeSize||shadow.data.byteLength!==shadeSize**2||
+       geometry.userData.bytes+shadow.data.byteLength>portraitLimit)throw RangeError('portrait upload budget');
+    geometry.userData.shadow=shadow;
+  }catch(e){geometry.dispose();throw e;}
   return geometry;
 }
 
@@ -58,46 +68,81 @@ function stageCamera(camera){
 }
 
 export function portrait(canvas,notify){
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
-  const gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown';
-  const samples=gl.getParameter(gl.SAMPLES);
+  let renderer,gpu,samples;
+  function startRenderer(){
+    if(renderer)return;
+    renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+    const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+    gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown';
+    samples=gl.getParameter(gl.SAMPLES);
+    canvas.addEventListener('webglcontextlost',loss);
+    canvas.addEventListener('webglcontextrestored',restore);
+  }
   const camera=new T.OrthographicCamera(-1,1,1,-1,1,540);
   const ray=new T.Raycaster(),mouse=new T.Vector2();
-  const bank=skinStream({capacity:8*1024**2,queueLimit:2,paint,
+  const bank=skinStream({capacity:bankLimit,queueLimit:2,paint,
     makeWorker:()=>new Worker(new URL('./portrait-worker.mjs',import.meta.url),{type:'module'})});
   let scene,habitat,mat,model,aim,current,pending,accepted,work,closed=false,lost=false;
   let width=1,height=1,cssHeight=1,frames=0,builds=0,releases=0,enters=0,losses=0,restores=0;
-  let frame=null,ready=false,preparing=false,workerFailed=false,stamp=0,sharedBytes=0;
-  let lastSelect,lastTrace;
-  function enter(){
+  let frame=null,ready=false,failures=0,stamp=0,sharedBytes=0;
+  let lastSelect,lastTrace,parked=null,coves=0,baseCost,reservation;
+  let viewport=viewportBudget(1,1,1,true,0);
+  function preparePrograms(record){
+    // Shader selection needs the fog, lights, material and object kind.
+    // An empty geometry allocates no site, buffer or draw. Remove it
+    // synchronously after compilation starts, before any real render.
+    habitat.frame(0,0,record.form,0);
+    const probe=new T.Mesh(new T.BufferGeometry(),mat);
+    scene.add(probe);
+    try{
+      // Start program compilation while the mesh worker runs. compileAsync
+      // would keep polling disposed materials if the visitor closes now.
+      renderer.compile(scene,camera);
+      ready=true;
+    }finally{
+      scene.remove(probe);probe.geometry.dispose();
+    }
+  }
+  function enter(record){
     if(closed||scene||lost)return;
     enters++;stamp++;
-    scene=new T.Scene();habitat=cove(scene);mat=coat();aim=stageCamera(camera);
-    scene.traverse(o=>{
-      if(!o.geometry)return;
-      const g=o.geometry;
-      sharedBytes+=g.index?.array.byteLength||0;
-      for(const attr of Object.values(g.attributes))sharedBytes+=attr.array.byteLength;
-      if(o.instanceMatrix)sharedBytes+=o.instanceMatrix.array.byteLength;
-      if(o.instanceColor)sharedBytes+=o.instanceColor.array.byteLength;
-    });
+    if(parked){
+      ({scene,habitat,mat,sharedBytes,baseCost}=parked);parked=null;
+      aim=stageCamera(camera);
+      request(record);preparePrograms(record);
+      return;
+    }
+    scene=new T.Scene();
+    // Let the worker build the first paid body while the main thread
+    // creates the graphics context and habitat. No work before entry.
+    request(record);
+    startRenderer();
+    habitat=cove(scene);mat=coat();aim=stageCamera(camera);coves++;
+    baseCost=scenery(scene);sharedBytes=baseCost.geometry;
+    preparePrograms(record);
   }
   function discard(){
     if(model){scene.remove(model);model.geometry.dispose();releases++;}
-    model=current=lastSelect=lastTrace=null;
+    model=current=lastSelect=lastTrace=reservation=null;
   }
   function exit(){
-    stamp++;ready=preparing=false;accepted=pending=null;
+    // A repeated visit may reuse one CPU cove, one material and the
+    // displayed packet. Incomplete visits retain nothing. All GPU objects
+    // and workers are released even when the CPU template survives.
+    const keep=scene&&!closed&&!lost&&ready&&current?.drawn&&!current.failed&&
+      !work&&!pending&&!accepted&&bank.keepOnly(current.row.body);
+    stamp++;ready=false;accepted=pending=work=null;
+    if(!keep){bank.clear();parked=null;}
     if(!scene)return;
-    discard();habitat.dispose();mat.dispose();
+    discard();habitat?.release();mat?.dispose();
+    if(keep)parked={scene,habitat,mat,sharedBytes,baseCost};
     sharedBytes=0;scene=habitat=mat=aim=null;
-    renderer.renderLists.dispose();bank.park();
-    if(!lost)renderer.setSize(1,1,false);
+    renderer?.renderLists.dispose();
+    if(!lost)renderer?.setSize(1,1,false);
   }
   function dispose(){
     if(closed)return;
-    closed=true;exit();bank.close();renderer.dispose();
+    closed=true;exit();bank.close();renderer?.dispose();
     canvas.removeEventListener('webglcontextlost',loss);
     canvas.removeEventListener('webglcontextrestored',restore);
   }
@@ -108,43 +153,47 @@ export function portrait(canvas,notify){
     if(!lost||closed)return;
     lost=false;restores++;notify('restored');
   }
-  canvas.addEventListener('webglcontextlost',loss);
-  canvas.addEventListener('webglcontextrestored',restore);
-
-  // A single worker processes at most one request plus the latest intent.
-  // A stale completion is useful only as an immutable cache entry.
+  // One worker, one pending intent. A rejection belongs to this request
+  // alone. A callback from a previous visit must not clear new work.
   function pump(){
     if(!scene||!pending||work||closed||lost)return;
-    const row=work=pending;
-    const done=()=>{
+    const row=work=pending,token=stamp;
+    const done=failed=>{
+      if(token!==stamp||work!==row)return;
       work=null;
-      if(!scene||closed||lost){bank.park();return;}
-      if(row===pending){accepted=row;pending=null;notify('prepared');}
-      else pump();
+      if(failed){
+        failures++;
+        // A packet-level error can come from a still-running worker.
+        // Retry with a fresh worker on the next request, preserving hits.
+        bank.park();
+      }
+      if(row!==pending){pump();return;}
+      accepted={row,failed};pending=null;notify('prepared');
     };
-    if(workerFailed){done();return;}
-    bank.prepare(row.body).then(done,err=>{
-      if(!closed){workerFailed=true;notify('branches',err.message);}
-      done();
-    });
+    bank.prepare(row.body).then(()=>done(false),()=>done(true));
   }
   function request(record){
     if(!scene||closed||lost)return;
     accepted=null;pending=record;pump();
   }
-  function install(row){
-    const geometry=workerFailed?coatGeometry({tier:'branches',key:describeBody(row.body).key,
-      maxTriangles:skinLimits.focus,maxBytes:2097152},row.body):bank.install(row.body);
+  function install({row,failed}){
+    const geometry=failed?paint(portraitPacket(row.body,'focus',true),row.body):bank.install(row.body);
     const skin=bindings(row,geometry);
     discard();
-    current={...skin,row};model=new T.Mesh(geometry,mat);builds++;
+    current={...skin,row,failed};model=new T.Mesh(geometry,mat);builds++;
     model.position.y=skin.lift;scene.add(model);
-    habitat.setShadow(geometry.userData.shadow??{n:2,data:new Uint8Array(4),span:64});
+    habitat.setShadow(geometry.userData.shadow);
+    reserve();
+  }
+  function reserve(){
+    if(!current)return;
+    reservation=admit(viewport,baseCost,model.geometry.userData,current.rig.bytes,habitat.bytes,habitat.textures());
   }
   function resize(w,h,dpr,narrow){
     cssHeight=h;
-    const scale=min(dpr,Math.sqrt((narrow?360000:900000)/(w*h)));
-    width=max(1,Math.floor(w*scale));height=max(1,Math.floor(h*scale));
+    viewport=viewportBudget(w,h,dpr,narrow,samples??0);
+    ({width,height}=viewport);
+    reserve();
     if(!lost&&scene&&(canvas.width!==width||canvas.height!==height))renderer.setSize(width,height,false);
   }
   function pick(x,y){
@@ -154,7 +203,7 @@ export function portrait(canvas,notify){
     return hit?pickSite(hit):null;
   }
   function draw(input){
-    if(!scene||preparing||lost||closed)return null;
+    if(!scene||!ready||lost||closed)return null;
     const t=now(),changed=!!accepted;
     if(accepted){install(accepted);accepted=null;}
     if(!current)return null;
@@ -167,32 +216,26 @@ export function portrait(canvas,notify){
     if(rig.pose(dynamic.array,phase,breath,drive))dynamic.needsUpdate=true;
     aim(current,width,height,view,cssHeight);
     habitat.frame(view.yaw,seconds,row.form,travel);
-    if(!ready){
-      // Material compilation is charged to entry. Exiting during a compile
-      // must not resurrect an old model or install it in a replacement world.
-      const token=stamp;
-      preparing=true;
-      renderer.compileAsync(scene,camera).then(()=>{
-        if(stamp===token&&!closed){preparing=false;ready=true;}
-      },err=>{if(stamp===token&&!closed)notify('error',err.message);});
-      return null;
-    }
     const start=now();
     renderer.render(scene,camera);
     const end=now(),stats=renderer.info.render;
     frame={id:++frames,record:row.key,first:!current.drawn,changed,poseMs:start-t,
       submitMs:end-start,calls:stats.calls,triangles:stats.triangles,pixels:width*height,
-      sites:row.body.zones.length,tier:g.userData.tier,supports:rig.supports};
+      sites:row.body.zones.length,tier:g.userData.tier,supports:rig.supports,
+      shadowBytes:g.userData.shadow.data.byteLength,uploadBytes:g.userData.bytes+g.userData.shadow.data.byteLength};
     current.drawn=true;
-    return frame.first?row:null;
+    return frame.first?{...row,tier:g.userData.tier,failed:current.failed}:null;
   }
   function info(){
-    return {gpu,samples,enters,builds,releases,frames,
-      active:!!scene,prepared:ready,working:!!(work||pending||accepted||preparing),
-      lost,losses,restores,workerFailed,bank:bank.stats(),memory:{...renderer.info.memory,
-        programs:renderer.info.programs?.length||0,geometry:sharedBytes+(model?.geometry.userData.bytes||0),
+    return {gpu,samples,enters,builds,releases,frames,coves,
+      reservation:reservation?{...reservation}:null,
+      parkedBytes:parked?parked.sharedBytes+parked.habitat.bytes+parked.habitat.textures():0,
+      active:!!scene,prepared:ready,working:!!(work||pending||accepted),
+      lost,losses,restores,failures,workerFailed:!!current?.failed,bank:bank.stats(),memory:{...renderer?.info.memory,
+        programs:renderer?.info.programs?.length||0,geometry:sharedBytes+(model?.geometry.userData.bytes||0),
         textureBytes:habitat?.textures()||0,rig:current?.rig.bytes||0,rest:habitat?.bytes||0},
       frame:current?.drawn?{...frame}:null};
   }
-  return {enter,exit,dispose,request,resize,pick,draw,info};
+  const busy=()=>!!(work||pending||accepted);
+  return {enter,exit,dispose,request,resize,pick,draw,info,busy};
 }

@@ -21,6 +21,10 @@ async function test(p){
   verifyGPU(first.gpu);
   assert.equal(first.workerFailed,mode==='fallback');
   assert.equal(first.site,18);
+  assert.equal(first.reservation.calls,first.frame.calls);
+  assert.equal(first.reservation.triangles,first.frame.triangles);
+  assert.equal(first.reservation.pixels,first.frame.pixels);
+  assert(first.reservation.total<=(touch?88:240)*1024**2);
   assert.equal(first.frame.sites,36);
   assert.equal(first.frame.supports,4);
   assert.equal(first.frame.tier,mode==='fallback'?'branches':'focus');
@@ -78,6 +82,9 @@ async function test(p){
     await act('[data-form="'+form+'"]');await ready(p,'guide/'+form+'/32');
     const f=await info(p);
     assert.equal(f.frame.sites,form===1?44:36);
+    assert.equal(f.reservation.triangles,f.frame.triangles);
+    assert.equal(f.reservation.calls,f.frame.calls);
+    assert(f.frame.uploadBytes<=1048576);
     forms.push([f.frame.sites,f.frame.triangles,f.frame.calls]);
   }
   await p.locator('#wl-age').fill('0');await ready(p,'guide/0/0');
@@ -104,7 +111,9 @@ async function test(p){
   assert.equal(off.memory.geometries+off.memory.textures+off.memory.programs,0,'live scene after exit');
   assert.equal(off.builds,off.releases);
   assert.deepEqual(await p.evaluate(snapshot),before,'exit changed the world');
-  return {mode,gpu:first.gpu,before,layouts,forms,after,builds:off.builds,releases:off.releases,bank:off.bank};
+  assert.equal(off.bank.queued,0);
+  assert.equal(off.bank.entries,mode==='fallback'?0:1);
+  return {mode,gpu:first.gpu,before,layouts,forms,reservation:first.reservation,after,builds:off.builds,releases:off.releases,bank:off.bank};
 }
 const setup=mode==='fallback'?p=>p.addInitScript(()=>{window.Worker=class{constructor(){throw Error('test worker disabled');}};}):null;
 runGame(test,{width:touch?400:1400,height:touch?820:850,touch,setup,motion:touch?'reduce':'no-preference'})

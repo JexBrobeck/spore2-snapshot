@@ -212,10 +212,12 @@ export function cove(scene){
   }
   return {frame,setShadow,bytes,
     textures:()=>grain.image.data.byteLength+u.printMap.value.image.data.byteLength,
-    dispose(){
-      scene.remove(group);
+    // Drop all driver resources on leave. The single CPU template can be
+    // resubmitted with its original transforms on a later visit.
+    release(){
       group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();});
       for(const mat of new Set(group.children.map(o=>o.material)))mat?.dispose();
       grain.dispose();u.printMap.value.dispose();
+      u.printMap.value=texture(new Uint8Array(4),2);
     }};
 }

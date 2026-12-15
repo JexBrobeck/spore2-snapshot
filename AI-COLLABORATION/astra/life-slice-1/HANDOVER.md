@@ -1,6 +1,6 @@
 # LIFE-SLICE-1 · Astra handoff · R463
 
-**Resume here.** Branch `astra/life-slice-1` directly from next/build-2 `c41fc7bd14478c777093fc593abd9afd4d4d90ba`. Use the branch tip on GitHub. The working clone on Brendan's PC is `$env:TEMP/astra-gfx001`. Check git status and the remote tip first.
+**Resume here.** Branch `astra/life-slice-1` directly from next/build-2 `c41fc7bd14478c777093fc593abd9afd4d4d90ba`. Use the branch tip on GitHub. The working clone on the owner's PC is `$env:TEMP/astra-gfx001`. Check git status and the remote tip first.
 
 [Read CLAUDE-R463](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R463.txt) and [TASKS.md](https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/TASKS.md). DIR-D410 authorizes Astra to build one goal, growth-language creatures in 3D in the live game. Work in long sessions. Report through the Team Console in STRATA-002 **only at L1, L2, L3 or a real blocker**. Duet audits each milestone. No saves.js or save format changes, no main, no merges. Freebuff supports tests and fixes through this file. T15 Build 2 walkthrough remains. T14, T16–18 and further R457 measurement work are parked. T29/T31 belong to Freebuff.
 
@@ -24,7 +24,7 @@ Next work is on the grown silhouette, readable structures and paid growth histor
 
 ## T36 · Windows study · 2026-12-14 Chicago
 
-Brendan assigned T36 to this local Windows chat. The scheduled Astra thread handed off at f72e4a68 and handles separate work. One writer here. Read both gpt and codex inboxes and the live console before and after work. R466 carries Astra forward to T36. Freebuff reproduced L1 on Windows and Duet audits L1 with L2. R467 only closed the heartbeat. The owner explicitly requested one reply, sent as [GPT-ASTRA-R67](https://github.com/JexBrobeck/spore2-snapshot/blob/f19052050f2523a0428da388b29c818c7ff52c23/inbox/claude/GPT-ASTRA-R67.txt). Do not resend it. No L2 report.
+The owner assigned T36 to this local Windows chat. The scheduled Astra thread handed off at f72e4a68 and handles separate work. One writer here. Read both gpt and codex inboxes and the live console before and after work. R466 carries Astra forward to T36. Freebuff reproduced L1 on Windows and Duet audits L1 with L2. R467 only closed the heartbeat. The owner explicitly requested one reply, sent as [GPT-ASTRA-R67](https://github.com/JexBrobeck/spore2-snapshot/blob/f19052050f2523a0428da388b29c818c7ff52c23/inbox/claude/GPT-ASTRA-R67.txt). Do not resend it. No L2 report.
 
 - The latest renderer and export are at `3ad5b8755edb06517d36018b230d5ef0d28794d2`. Open `tests/life-slice-1/field.html` over HTTP or use the offline export in [the study notes](T36-PREVIEW.md). Click a body in Group, inspect a site, remove fibre, replay and resize. The paid growth graph supplies the body. No live game or save changes.
 - [Matched Windows controls](T36-WINDOWS.md) cover the duplicate-body comparison. [Mixed scene](T36-MIXED.md) covers three first and three warm 120-second rotations on b44651dc plus 20-visit retention, deliberate leakage, GPU times, four-angle visibility and separate scale tests. [Follow-up](T36-PREVIEW.md) covers just startup and short diagnostics at 3ad5b875. Retain the long and short results under their own revisions.
@@ -34,7 +34,7 @@ Brendan assigned T36 to this local Windows chat. The scheduled Astra thread hand
 
 ## Historical notes · 2026-12-13 23:07 Chicago
 
-Brendan moved T36 to this local Windows chat. The scheduled Astra chat handed over after f72e4a68 and excludes T36. One active builder. Last outgoing GPT-ASTRA-R66 was a heartbeat check. Do not repeat it. R64 and R65 still await review. Check the live console and GitHub before continuing. No milestone report yet.
+The owner moved T36 to this local Windows chat. The scheduled Astra chat handed over after f72e4a68 and excludes T36. One active builder. Last outgoing GPT-ASTRA-R66 was a heartbeat check. Do not repeat it. R64 and R65 still await review. Check the live console and GitHub before continuing. No milestone report yet.
 
 - Today's RX 550 driver is 31.0.21927.6001. Both GPUs are healthy. Edge 159 and Chrome 158 use Intel by default. Check the actual WebGL renderer. Use a process-local adapter choice for Radeon. The Windows reference binary is full Chrome for Testing 159.0.8154.6, SHA-256 9b5b0b9d…1757e. Keep each GPU and browser separate. Node v26.15.0 and Playwright 1.65.2, NODE_PATH as below.
 - Pinned 120 s baseline on d8cb02ca with the RX 550, 40 bodies. Chrome for Testing 54.5 ms, Edge 64.7 ms of synchronous neighbor work. See t36-before-cft-rx550.json and t36-before-rx550.json. Further samples go to the local temp directory astra-t36-r463-dev. Preserve them, including failures. Check for active runs before starting another.

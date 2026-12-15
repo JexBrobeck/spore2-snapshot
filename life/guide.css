@@ -87,6 +87,11 @@
   position:absolute; top:48%; left:50%; transform:translate(-50%,-50%); max-width:95%;
   padding:12px 20px; background:var(--paper); border-radius:20px; box-shadow:0 4px 18px #0001; text-align:center
 }
+#wildlife #wl-detail[hidden], #wildlife #wl-detail:not([hidden]) + .wl-help { display:none }
+#wildlife #wl-detail:not([hidden]) {
+  margin-right:auto; padding:0 12px; background:#fff4d4; color:#68451f; font-size:12px;
+  white-space:normal; line-height:1.1; pointer-events:auto; opacity:1
+}
 #wildlife .wl-track { grid-area:track; padding:19px clamp(18px,3.3vw,58px); gap:23px; border-top:1px solid var(--hair) }
 #wildlife #wl-grow { width:52px; height:52px; border-radius:50% }
 #wildlife #wl-grow:hover { background:#0b4239 }

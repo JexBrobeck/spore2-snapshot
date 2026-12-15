@@ -3,6 +3,7 @@
 import {growthSource} from './programs.mjs';
 import {genealogy} from './origins.mjs';
 import {portrait} from './portrait.mjs';
+import {snapshotLimit} from './portrait-limits.mjs';
 
 const forms=['Shore','Current','Reef'];
 const colours=['#657c76','#71a095','#d39e4b','#b96851','#5987b6','#976794','#855c6c','#187566'];
@@ -44,6 +45,7 @@ const shell=()=>`
         <button id="wl-motion" class="wl-pill" aria-label="Animate the illustration" title="Animate the illustration">${icon('wave')}<span>Motion</span></button>
       </div>
       <div class="wl-tools">
+        <button id="wl-detail" class="wl-pill" aria-live="polite" hidden></button>
         <span class="wl-help">${icon('rotate')} Drag to turn · Tap a site</span>
         <div class="wl-pill">
           ${control('minus','minus','Zoom out')}${control('reset','reset','Reset view')}${control('plus','plus','Zoom in')}
@@ -89,15 +91,29 @@ const shell=()=>`
 // Keep a single private cursor. Rewinding regrows from the same supplies.
 // A returned frame is detached from subsequent steps.
 function examples(G){
-  let genome,cursor,last;
+  let genome,cursor,last,bytes=0;
+  // At most one form's 33 requested frames. Dragging backwards reuses
+  // immutable snapshots. The advancing cursor is never handed to a painter.
+  const frames=new Map();
   return (form,age)=>{
     if(last!==form){
-      genome=G.compile(growthSource(form));last=form;cursor=null;
+      genome=G.compile(growthSource(form));last=form;cursor=null;frames.clear();bytes=0;
     }
-    if(!cursor||age<cursor.age)cursor=G.create(genome,1,2048,30000*G.Q,50*G.Q);
+    if(frames.has(age))return frames.get(age);
+    if(!cursor||age<cursor.age){
+      let prev=age-1;
+      while(prev>=0&&!frames.has(prev))prev--;
+      cursor=prev<0?G.create(genome,1,2048,30000*G.Q,50*G.Q):structuredClone(frames.get(prev).body);
+    }
     while(cursor.age<age&&!cursor.dead)G.step(cursor,genome,5);
     const body=structuredClone(cursor);
-    return {key:'guide/'+form+'/'+age,form,body,sites:genealogy(body)};
+    const row={key:'guide/'+form+'/'+age,form,body,sites:genealogy(body)};
+    // Count both bytes of each serialized code unit. The cursor and
+    // previous display can coexist when switching forms.
+    const size=2*JSON.stringify(row).length;
+    if(size>snapshotLimit/4||bytes+size>snapshotLimit/2)throw RangeError('guide snapshots');
+    frames.set(age,row);bytes+=size;
+    return row;
   };
 }
 
@@ -107,7 +123,8 @@ const num=n=>n.toLocaleString('en-US');
 function count(n,unit){return num(n)+' '+unit+(n===1?'':'s');}
 
 export function guide(root,close){
-  const G=globalThis.LifeGrowth,example=examples(G);
+  const G=globalThis.LifeGrowth;
+  let example,scrubbing=false;
   root.innerHTML=shell();
   const el=id=>root.querySelector('#wl-'+id);
   const put=(id,s)=>{const e=el(id);if(e.textContent!==s)e.textContent=s;};
@@ -220,14 +237,24 @@ export function guide(root,close){
     canvas.dataset.record=row.key;
     put('step',row.body.age+' / 32');
     put('totals',count(row.sites.length,'site')+' · '+num(2048-row.body.stock-row.body.debris)+' mass');
+    const detail=el('detail');
+    detail.hidden=row.tier==='focus';
+    detail.disabled=!row.failed;
+    if(!detail.hidden){
+      detail.textContent=row.failed?'Branches · Retry':'Reduced detail';
+      detail.title=row.failed?'Showing the same growth sites as branches. Retry the full surface.':
+        'Showing the same growth sites at a lower detail level to fit the scene.';
+    }
     loading=0;alert();renderSite();budget(row.body);
   }
-  function request(){
+  function request(enter=false){
+    scrubbing=false;
     const row=example(form,age);
     wanted=row.key;slider.value=age;
     slider.setAttribute('aria-valuetext','Step '+age+' of 32');
     options.forEach((b,i)=>pressed(b,i===form));
-    view.request(row);changed=true;loading=performance.now();
+    if(enter)view.enter(row);else view.request(row);
+    changed=true;loading=performance.now();
   }
   function move(dx,dy,scale=1){
     camera.yaw-=dx*.008;
@@ -250,8 +277,11 @@ export function guide(root,close){
     nextStep=performance.now()+235;replay(!growing);
   });
   slider.addEventListener('input',()=>{
-    age=Number(slider.value);replay(false);request();
+    age=Number(slider.value);replay(false);
+    // Coalesce device-rate input to one build intent per visible frame.
+    wanted='guide/'+form+'/'+age;scrubbing=true;
   });
+  on('detail',()=>{if(displayed?.failed&&displayed.key===wanted)request();});
   on('motion',toggleMotion);
   on('prev',()=>select(site-1));on('next',()=>select(site+1));
   on('trace',()=>select(site,!trace));
@@ -310,11 +340,10 @@ export function guide(root,close){
     if(kind==='lost'){displayed=null;invalid=true;alert('Waiting for graphics to return…');}
     if(kind==='restored'){
       invalid=false;
-      if(visible){view.enter();resize();request();}
+      if(visible){request(true);resize();}
     }
     if(kind==='prepared')changed=true;
     if(kind==='error')error(message);
-    if(kind==='branches')console.warn('Using the same sites at branch detail',message);
   }
   function pose(row){
     return {site:Math.min(site,row.sites.length-1),trace,view:camera,
@@ -330,6 +359,12 @@ export function guide(root,close){
       const dt=last?clamp((t-last)/1000,0,.08):0;last=t;
       if(animating)elapsed+=dt;
       worldClock();
+      // Finish showing the current scrub sample before submitting the
+      // latest one. Constant input must not starve every worker reply.
+      if(scrubbing&&!view.busy()){
+        if(displayed?.key===wanted)scrubbing=false;
+        else request();
+      }
       if(growing&&t>=nextStep&&displayed?.key===wanted){
         age++;nextStep=t+235;
         if(age>=32){age=32;replay(false);}
@@ -349,15 +384,19 @@ export function guide(root,close){
     if(visible)return;
     view??=portrait(canvas,event);
     visible=true;serial++;worldText='';last=0;rateAt=0;invalid=view.info().lost;
-    view.enter();resizer.observe(canvas);resize();worldClock();
+    example=examples(G);
+    el('detail').hidden=true;
+    if(!invalid)request(true);
+    resizer.observe(canvas);resize();worldClock();
     alert(invalid?'Waiting for graphics to return…':'Preparing wildlife…');pressed(motion,animating);replay(false);
-    request();raf=requestAnimationFrame(paintWildlife);
+    raf=requestAnimationFrame(paintWildlife);
     el('back').focus({preventScroll:true});
   }
   function leave(){
     if(!visible)return;
     visible=false;cancelAnimationFrame(raf);pointers.clear();
     resizer.disconnect();view.exit();displayed=null;wanted=null;
+    example=null;scrubbing=false;
     delete canvas.dataset.record;replay(false);
   }
   return {enter,leave,info:()=>({...view?.info(),visible,serial,animating,growing,site:site+1,trace,

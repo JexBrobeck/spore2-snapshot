@@ -110,6 +110,18 @@ export function skinStream({capacity=8*1024**2,queueLimit=12,paint=coatGeometry,
     if(jobs.size||!worker)return false;
     worker.terminate();worker=null;return true;
   }
+  // An exclusive owner can trim a quiescent stream to its last displayed
+  // shape. Never invalidate a packet another reader is waiting for.
+  function keepOnly(body,tier='focus'){
+    if(jobs.size||closed)return false;
+    const keep=tier+describeBody(body).key;
+    if(!cache.has(keep))return false;
+    park();
+    for(const [key,row] of cache)if(key!==keep){
+      stats.bytes-=row.payload;cache.delete(key);stats.evictions++;
+    }
+    return true;
+  }
   function clear(){
     stopWith(fail('cancelled'));
     cache.clear();stats.bytes=0;
@@ -118,6 +130,6 @@ export function skinStream({capacity=8*1024**2,queueLimit=12,paint=coatGeometry,
     if(closed)return;
     closed=true;clear();
   }
-  return {prepare,install,identify,close,clear,park,
+  return {prepare,install,identify,close,clear,park,keepOnly,
     stats:()=>({...stats,entries:cache.size,queued:jobs.size,closed})};
 }

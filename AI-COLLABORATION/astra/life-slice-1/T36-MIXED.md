@@ -6,7 +6,7 @@ Serve the repository locally and open `tests/life-slice-1/field.html`. Drag or u
 
 ## Developer collection plan
 
-Use a clean branch pin on Brendan's Windows PC. Run the full project Chrome for Testing binary, SHA-256 9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e, headless and offline. Windows 11 Pro build 26300, i5-9500, 16 GB, Balanced power, primary display reported at 1920 × 1080 and 59 Hz. The RX 550 uses driver 31.0.21927.6001. Verify the WebGL adapter inside each run. No temperature lock or exclusive host window. These are development measurements.
+Use a clean branch pin on the owner's Windows PC. Run the full project Chrome for Testing binary, SHA-256 9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e, headless and offline. Windows 11 Pro build 26300, i5-9500, 16 GB, Balanced power, primary display reported at 1920 × 1080 and 59 Hz. The RX 550 uses driver 31.0.21927.6001. Verify the WebGL adapter inside each run. No temperature lock or exclusive host window. These are development measurements.
 
 From the repository root use Node 26.15.0, Playwright 1.65.2 and the Windows setup in [T36-WINDOWS](T36-WINDOWS.md). Use `T36_BROWSER=cft`, `T36_GPU=RX550` and the current Radeon LUID in `T36_ADAPTER`. Run the following with `node tests/life-slice-1/field.cjs`.
 

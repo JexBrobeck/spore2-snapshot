@@ -147,6 +147,8 @@ export async function run({seconds,speed,passes,mode}){
     let action=0,stamp=-1;
     const canvas=get('wl-canvas');
     const name=mode==='map'?'map':pass?'warm'+pass:'first';
+    const seen=new Set(),input=[],lag=[],slider=get('wl-age');
+    const requests=__wildlife.info()?.bank.requests||0;
     const start=now();
     if(canvas)down(canvas,240,'pointerdown');
     monitor.begin(name);
@@ -157,6 +159,21 @@ export async function run({seconds,speed,passes,mode}){
       if(document.hidden||!__wildlife.active())throw Error('route hidden');
       if(Math.floor(s)!==stamp){stamp=Math.floor(s);sample();}
       down(canvas,240-s*87.5);
+      if(mode==='scrub'){
+        // Four device samples per animation frame, reversing once a second.
+        // Count actual displayed frames too. A frozen body is not a pass.
+        const before=now();
+        for(let i=0;i<4;i++){
+          const u=(s+i/240)%2;
+          slider.value=Math.round(32*Math.abs(u-1));
+          slider.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+        input.push(now()-before);
+        const i=__wildlife.info();
+        if(i.displayed!==i.frame.record)throw Error('stale site label');
+        seen.add(i.displayed);
+        lag.push(Math.abs(i.age-Number(i.displayed.split('/')[2])));
+      }
       if(mode==='guide'){
         const at=[4,21,26,41,46,59,64,79,84,98,103,114];
         if(s>=at[action]){
@@ -168,7 +185,12 @@ export async function run({seconds,speed,passes,mode}){
         }
       }
     }
-    out.route.push(monitor.finish());
+    const result=monitor.finish();
+    if(mode==='scrub'){
+      result.scrub={events:input.length*4,handling:stats(input),distinct:seen.size,
+        stepLag:stats(lag),requests:__wildlife.info().bank.requests-requests};
+    }
+    out.route.push(result);
     if(canvas)down(canvas,240-seconds*87.5,'pointercancel');
   }
   out.after=ledger();out.last=__wildlife.info();

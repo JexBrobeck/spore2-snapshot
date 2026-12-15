@@ -9,6 +9,17 @@
   lens.innerHTML = '<div class="wl-loading"><p role="status">Opening wildlife…</p><button type="button">Return to world</button></div>';
   document.body.append(lens);
   let guide, opening, enabled = false, session = 0;
+  // T38 (Freebuff). Start only the module import when the browser offers
+  // idle time. Keep graphics contexts and workers tied to a real visit.
+  if (window.requestIdleCallback && !navigator.connection?.saveData) {
+    const preload = () => window.requestIdleCallback(() => {
+      if (opening || document.hidden) return;
+      const p = opening = import('./guide.mjs');
+      p.catch(() => { if (opening === p) opening = null; });
+    });
+    if (document.readyState === 'complete') preload();
+    else window.addEventListener('load', preload, { once: true });
+  }
   function close() {
     if (!lens.open && !enabled) return;
     ++session;
@@ -35,9 +46,10 @@
       guide.enter();
       enabled = true;
     } catch (e) {
+      if (session !== token || !lens.open) return;
+      guide?.leave();
       opening = null;
       console.warn('Wildlife could not open', e);
-      if (session !== token || !lens.open) return;
       lens.setAttribute('data-unavailable','');
       const message = lens.querySelector('[role="status"]');
       if (message) {

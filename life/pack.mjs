@@ -50,6 +50,12 @@ export function pack(body,tier='focus',budgets={}){
   const maxTriangles=budgets.triangles??skinLimits[tier],maxBytes=budgets.bytes??2097152;
   if(!Number.isSafeInteger(maxTriangles)||maxTriangles<1||maxTriangles>skinLimits[tier]||
      !Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>2097152)throw RangeError('invalid upload budget');
+  // A host without a worker can still request the bounded site mesh. Keep
+  // the same key, limits and admission checks as a contour rejection.
+  if(budgets.branches===true){
+    attempts.push({tier,reason:'branch detail requested'});
+    return {key,tier:'branches',attempts,maxTriangles,maxBytes};
+  }
   // Never substitute a neighbor, edit a site, or reroll an offspring after
   // a visual rejection. Fall back only to the same graph at lower detail.
   for(const level of order.slice(order.indexOf(tier))){

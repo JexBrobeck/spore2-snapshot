@@ -31,7 +31,7 @@ async function monitor(){
 function resources(){
   const info=__wildlife.info();
   return {buffers:__buffers.state(),heap:performance.memory?.usedJSHeapSize,
-    bank:info.bank.bytes,entries:info.bank.entries,builds:info.builds,releases:info.releases,
+    bank:info.bank.bytes,entries:info.bank.entries,parkedBytes:info.parkedBytes,coves:info.coves,builds:info.builds,releases:info.releases,
     ...info.memory,selected:info.site,shown:info.displayed,trace:info.trace,zoom:info.view.zoom};
 }
 function checkFreed(row,warm){
@@ -39,6 +39,9 @@ function checkFreed(row,warm){
   assert.equal(row.builds,row.releases,'subject retained');
   assert.equal(row.buffers.bytes,0,'GL buffer retained');
   assert.equal(row.buffers.allocations,row.buffers.releases,'lost GL buffer release');
+  assert.equal(row.entries,1,'only one parked packet');
+  assert.equal(row.parkedBytes,warm.parkedBytes,'unexpected retained cove');
+  assert(row.parkedBytes>0&&row.parkedBytes+row.bank<3*1024**2,'parked pool cap');
   assert.equal(row.entries,warm.entries,'more bank entries');
   assert.equal(row.bank,warm.bank,'bank payload changed');
 }
@@ -85,7 +88,9 @@ async function test({descriptor,product,send,evaluate,until,windowState,memory,e
   log.memory.first=await memory();
   await leave();
   const warm=log.warm=await measure();log.heapWarm=await heap();log.memory.warm=await memory();
-  checkFreed(warm,initial);
+  assert.equal(warm.bank,initial.bank,'wrong packet on first exit');
+  assert.equal(warm.coves,1,'unexpected cove count');
+  checkFreed(warm,warm);
   for(let j=1;j<=count;j++){
     await open();await leave();
     const sample=await measure();log.visits.push(sample);
@@ -95,6 +100,7 @@ async function test({descriptor,product,send,evaluate,until,windowState,memory,e
   await open();
   log.heapDelta=log.visits.slice(-5).map(v=>v.collected.total-log.heapWarm.total);
   log.afterFirstReturn=log.visits.slice(-5).map(v=>v.collected.total-log.visits[0].collected.total);
+  assert.equal((await measure()).coves,1,'cove rebuilt while re-entering');
   log.reopened=await shot();
   assert.equal(log.reopened,log.hash,'changed render on re-entry');
   await windowState('minimized');await until('document.hidden');
