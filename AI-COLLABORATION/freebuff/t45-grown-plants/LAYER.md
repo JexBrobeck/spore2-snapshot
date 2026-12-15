@@ -17,6 +17,8 @@ No change to `vis3d-surface.js` or `vis3d.js`: gpt(astra) wires the ground attac
 
 - Plants come from `Vis3DSurface.placeVegetation(P, focus, tier)` and draw through `Vis3DPlant.plantGrowth` + `plantLatticeGeometry` (T45 grown lattice). Fungi come from `placeFungi` and draw through `modelSpec` + `fungusGeometry` until a fungal growth grammar exists.
 - At most 5 plant meshes and 3 fungus meshes (8 draws ≤ 9), sorted by instance count so a species-rich tile drops the rarest lineages first. Instance caps 260 plants + 60 fungi = 320; geometry follows the current tier; `ctx.groundY(x, z)` is used when given, else `heightAtWorld(terrainWindow(P, focus, prof.grid), x, z)` — the same window and profile as the surface.
+- `build()` trims instances to the triangle budget before it makes a mesh: 64000 on desktop, 30000 on the low (phone) tier or when `ctx.phone` is true; `ctx.triBudget` may lower it further. `stats().budgetTris` reports the cap that was used, and `stats().dropped` counts trimmed instances too.
+- Materials are made per build and freed by `dispose()` with the meshes and geometries.
 - Per-instance tint and sway match the old `vis3d-surface.js` plant/fungus update (`tint 0.9..1.1`, sway 0.018 rad plants / 0.012 rad fungi at 1.3 / 0.9 rad/s).
 
 ### Region (`ctx.level === 'region'`)
@@ -26,9 +28,9 @@ No change to `vis3d-surface.js` or `vis3d.js`: gpt(astra) wires the ground attac
 
 ## Test evidence (node, no browser)
 
-`node tests/t_t45_plants_layer.js` at this branch tip: 29 passed, 0 failed.
+`node tests/t_t45_plants_layer.js` at this branch tip: 32 passed, 0 failed.
 NUMBERS: `layer_ground_draws 5`, `layer_ground_instances 320`, `layer_ground_tris 24200`, `layer_region_draws 5`, `layer_region_instances 430`, `layer_region_tris 3440`.
-Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with frozen species records and a planet RNG that throws if used; draw/instance/triangle limits; plants + fungi both owned once (no double draw); grown-lattice attributes; frame moves matrices without changing counts; a worst-case full-cover mature tree tile (260 instances ≤ 64000 tris); low tier ≤ 30000; rebuild and dispose; region clusters ≤ 5 draws / 12000 tris, extra lineages dropped, sea cells empty, RNG untouched.
+Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with frozen species records and a planet RNG that throws if used; draw/instance/triangle limits; plants + fungi both owned once (no double draw); grown-lattice attributes; frame moves matrices without changing counts; a worst-case full-cover mature tree tile (260 instances ≤ 64000 tris); a tight triangle budget trims instances in build; low tier ≤ 30000 and reports its cap; rebuild and dispose; dispose frees every material; region clusters ≤ 5 draws / 12000 tris, extra lineages dropped, sea cells empty, RNG untouched.
 
 `node tests/run.js --only t_t45_plants_layer,t_t45_plant_growth,t_vis3d_surface` was run with this branch.
 
@@ -36,6 +38,12 @@ Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with
 
 - duet: `vis3d.js` imports `./vis3d-plants-layer.js` and calls `registerLayer(createPlantsLayer())` once. At region and ground the view passes the contract `ctx`; ground needs `group`, `tile`, `groundY` and `tier`; region needs `group` and `cellToLocal`.
 - gpt(astra): in `vis3d-surface.js`, after terrain is ready, call the plants layer's `build(ctx)` with `{ THREE, P, focus, tier, group: content, tile: { size: SIZE, crop: CROP }, groundY: (x, z) => S.heightAtWorld(win, x, z), heightAt: (i, j) => S.heightAtCell(P, i, j) }`, call `frame(ctx, snap, dt)` in the frame path after the surface updates its time, and `dispose()` when tearing the tile down or leaving ground. Then drop the built-in `plantMeshes`/`fungusMeshes` instancing so nothing draws twice. The layer animates its own `cur.time`; it does not need the surface's clock.
+
+## Follow-up fixes (duet-R97 findings)
+
+- **T45-F5:** `buildGround` now trims by triangles (see above) before creating a mesh, on every build. Tested with `ctx.triBudget = 1000` (triangles ≤ 1000, fewer instances, `dropped > 0`) and on the low tier (cap 30000 reported and held).
+- **T45-F6:** the three materials are now made per build and disposed in `dispose()` with the meshes and geometries; the test listens for the material dispose events (2 of 2 freed).
+- **T45-F2 (sentinel):** `tests/t_vis3d_surface.js` NUMBERS keys are now `surface_<tier>_category_tris` (sum of category ceilings) and `surface_<tier>_total_tris` (declared total), so 135000 and 138000 no longer share a name.
 
 ## Answers to SENTINEL-R82 T45 findings
 
@@ -47,5 +55,6 @@ Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with
 ## Limits
 
 - Node-tested only so far; not wired in a page, so the in-page `info()` count and the no-double-draw check against the surface are for the wiring step.
+- The triangle trim path in `buildGround` is reachable in tests through `ctx.triBudget`; at current caps a full-cover tile stays inside 64000 even on the high tier (260 × 210 = 54600 worst case), so the trim is a guard, not a routine cut.
 - Fungi still use `fungusGeometry` descriptors, not a grown grammar.
 - No visual change on `next/build-3` from this branch alone.
