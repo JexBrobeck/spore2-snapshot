@@ -1,0 +1,25 @@
+PASS One species record and tier give one identical growth graph — expected same JSON, measured 4258 chars
+PASS Growth reads the species record only and writes nothing to it — expected frozen record accepted, measured accepted
+PASS Two species ids of the same traits grow different branch azimuths — expected different graph, measured ids 5 vs 9
+PASS The mat form is named and grows geometry — expected mat, > 0 triangles, measured mat, 26 tris, 1 segments, 0 knots, 4 sheets
+PASS The rosette form is named and grows geometry — expected rosette, > 0 triangles, measured rosette, 22 tris, 0 segments, 1 knots, 7 sheets
+PASS The herb form is named and grows geometry — expected herb, > 0 triangles, measured herb, 22 tris, 1 segments, 0 knots, 3 sheets
+PASS The shrub form is named and grows geometry — expected shrub, > 0 triangles, measured shrub, 72 tris, 4 segments, 1 knots, 6 sheets
+PASS The tree form is named and grows geometry — expected tree, > 0 triangles, measured tree, 162 tris, 7 segments, 3 knots, 9 sheets
+PASS Every form gets its own form name — expected 5 forms, measured 5/5
+PASS Every leaf type maps to its own sheet kind — expected 6 types, measured 6
+PASS Every growth segment is a tapered prism (base wider than tip) — expected 13 tapered, measured 13/13
+PASS The tree trunk is a five-sided prism with three growth intervals — expected 5 sides, 3 bands, measured 5 sides, 3 bands
+PASS Branch junctions carry knot polyhedra up close — expected >= 2 knots, measured 3
+PASS Distant plants drop their knots — expected high > 0, low = 0, measured 1 / 0
+PASS Drip leaves hang longer than broad leaves — expected drip > 1.1 x broad, measured 0.60 vs 0.48
+PASS Needle leaves grow as spikes — expected all needle, measured 6 needles
+PASS Every growth graph builds geometry with the exact triangle count it declares — expected 75 graphs, measured 75/75
+PASS Lattice positions and colours are finite and normals are unit length — expected finite, unit normals, measured 162 triangles
+PASS The high tier's worst single plant fits the vegetation triangle budget at 260 instances — expected <= 55000, measured 210 x 260 = 54600
+PASS The mid tier's worst single plant fits the vegetation triangle budget at 180 instances — expected <= 36000, measured 144 x 180 = 25920
+PASS The low tier's worst single plant fits the vegetation triangle budget at 110 instances — expected <= 22000, measured 52 x 110 = 5720
+PASS High, mid and low tiers step down in triangles and keep form and size — expected 5 forms, measured 5/5
+PASS Distant trees use fewer prism sides and no growth-join bands — expected high bands > 1, low 1, measured 3,2,1,2,1,2,1 / 1,1,1,1
+23 passed, 0 failed
+NUMBERS {"t45_high_plant_max":210,"t45_high_vegetation_worst":54600,"t45_mid_plant_max":144,"t45_mid_vegetation_worst":25920,"t45_low_plant_max":52,"t45_low_vegetation_worst":5720}
