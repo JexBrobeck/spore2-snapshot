@@ -28,9 +28,12 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  check('Next planet: Not owned, Not surveyed, claim price under the button',/Not owned/.test(c2)&&/Not surveyed/.test(c2)&&/Claim this planet\s*1,500 energy/.test(c2),c2.replace(/\n/g,' | ').slice(0,160));
  await page.screenshot({path:'/tmp/b48c.png'});
  // a water world from the builder starts wet
- await page.evaluate(()=>{for(let i=0;i<2;i++)document.querySelector('[data-sys="next"]').click();}); await s(900);
+ /* duet-R78 (FREEBUFF-R85, T39-F6): Next wraps, so two clicks from orbit 3 land on orbit 1. The probe clicks Next until
+    the card shows orbit 4 (bodies[3]), at most once round the system, and says where it is before the claim. */
+ const at4=await page.evaluate(()=>{const n=__sys().system.bodies.length;for(let i=0;i<n&&__sys().sel!==3;i++)document.querySelector('[data-sys="next"]').click();return __sys().sel;}); await s(900);
  /* duet-R76 (CLAUDE-R485): browsing no longer builds a world (M1-L02), so the builder is reached the one way a player reaches it, by the claim. */
- check('Orbit 4 (water, unbalanced), once claimed, starts with some sea',await page.evaluate(async()=>{const S=__sys(),b=S.system.bodies[3];if(b.planet)return false;window.__grant(1000000);document.querySelector('[data-sys="claim"]').click();await new Promise(r=>setTimeout(r,600));return b.claimed===true&&!!b.planet&&b.planet.p.ocean>0.2;}));
+ const o4=await page.evaluate(async()=>{const S=__sys(),b=S.system.bodies[3],r={sel:S.sel,builtBefore:!!b.planet};if(S.sel!==3||b.planet)return r;window.__grant(1000000);document.querySelector('[data-sys="claim"]').click();await new Promise(z=>setTimeout(z,600));r.claimed=b.claimed===true;r.ocean=b.planet?b.planet.p.ocean:null;return r;});
+ check('Orbit 4 (water, unbalanced), once claimed, starts with some sea',at4===3&&o4.sel===3&&!o4.builtBefore&&o4.claimed===true&&o4.ocean>0.2,JSON.stringify(o4));
  // reopening from Game
  await page.evaluate(()=>__sheet('game')); await s(200); await page.click('#newgame'); await s(300);
  check('New game… reopens it',await page.evaluate(()=>!document.querySelector('.fr-start').hidden)); await page.click('[data-act="back"]'); await s(200);
