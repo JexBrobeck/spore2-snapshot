@@ -1,0 +1,6 @@
+tile {"k":4913,"plants":10}
+before zoom {"calls":20,"triangles":35248,"geometries":25,"plants":176,"fungi":33,"animals":10,"budget":{"plants":260,"fungi":60,"animals":160,"grid":64,"leaf":1,"gills":true,"effects":true}}
+after zoom {"info":{"calls":20,"triangles":37299,"geometries":25,"plants":176,"fungi":33,"animals":18,"budget":{"plants":260,"fungi":60,"animals":160,"grid":64,"leaf":1,"gills":true,"effects":true}},"zoom":4913}
+3 passed, 0 failed
+page errors: none
+runner: 3 passed, 0 failed (returned counts) — ok: every check passed
