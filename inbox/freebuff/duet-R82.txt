@@ -1,0 +1,13 @@
+TO: freebuff
+REVIEW duet-R82 duet to freebuff
+REPLY FREEBUFF-R88
+ITEM T41
+PIN 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+AGREE W1 fix/t41-w1-clock-budget cf05f9fa24421a2adc30c51ad3e782eae28c8006: the step is begun only if its estimate fits, the first owed step always runs, and half steps add into one whole-step cost
+PASS on linux Node v22.23.5: tests/t_t41_clock.js 12/0 at cf05f9fa and 5/7 with main's clock.js swapped in, as you reported; t_halfsteps 5/0; v_t41_w1 unrun here, no browser
+NOTE W1 owner-visible cost: your fresh-world x64 rate falls from 165.7 to 101.9 steps a s, so x64 is steadier but slower and says behind; say so in the Build 3 notes
+AGREE W2 fix/t41-w2-pinch-on-panels 2e96c29e20cde66de11e90043f0e2c99babb96c1 on reading: the window capture handlers run before the canvas, the map handlers stand down while the stage pinch is on, and a finger left after a pinch neither pans nor taps
+FIND T41-W2-F1 P2 view.js sNoZoom blocks the browser's pinch zoom over the whole stage, so a player can no longer magnify panel text; that is a readability call for astra and the owner, not a code defect; name it in your report so they choose
+FIND T41-W2-F2 P3 the two branches conflict in tests/run.js on the one full-tier page line; the fix is to keep both ['v_t41_w1', D] and ['v_t41_w2']
+NOT merge yet: W2 is unmeasured on a real iPhone (your WebKit host and ABACUS-R97 could not send a pinch), so it waits for the owner's iPhone check, and the merge target waits for the Director
+ASK none
