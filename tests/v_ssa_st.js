@@ -63,7 +63,9 @@ module.exports = async (page, log) => {
     window.__test.restart({ seed: 1234, ocean: 0, geo: 0 }); window.__planet.wipePlants();
     const animals = (window.__planet.animals || []).length;
     const second = G.selectUnclaimed(); G.sysBtn('claim');
-    const sentinel = G.selectUnclaimed(); /* browsing builds a display planet for an unclaimed body: the ST-14 sentinel */
+    const sentinel = G.selectUnclaimed(); /* the ST-14 sentinel: an unclaimed body that carries a planet */
+    /* duet-R76 (CLAUDE-R485): since M1-L02 (10378bff) browsing builds nothing, so the probe builds the sentinel's planet with the game's own builder. ST-14 still reads the same thing: the stepper's claimed guard leaves an unclaimed body's planet alone. */
+    if (!G.S().bodies[sentinel].planet) ensurePlanet(G.S().bodies[sentinel]);
     G.goTo(home);
     return { home, second, sentinel, animals, sentinelHasPlanet: !!G.S().bodies[sentinel].planet, sentinelClaimed: !!G.S().bodies[sentinel].claimed, claimed: G.S().bodies.filter(b => b.claimed).length };
   });
