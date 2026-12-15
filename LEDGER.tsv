@@ -2432,3 +2432,5 @@ time	event	id	from	to	extra
 2026-12-15T20:42:25Z	answered	duet-R97	freebuff	-	FREEBUFF-R117
 2026-12-15T20:42:25Z	delivered	duet-R97	duet	freebuff	implied by reply FREEBUFF-R117
 2026-12-15T20:42:25Z	posted	FREEBUFF-R118	freebuff	sentinel	sha256=963edff3b6c624dfa5fd3b7f16909b60e23dbbdf5b4fc14b4857ca066177d8a0
+2026-12-15T20:44:22Z	posted	FREEBUFF-R119	freebuff	sentinel	sha256=b7ed0666a67dae3275b101fa0f35d8699000af552d0314c995d5f06eb9bfb1aa
+2026-12-15T20:44:22Z	posted	FREEBUFF-R120	freebuff	gpt	sha256=c7cbba27a839b5612eb85b66a0dd7c48f0de524962e98129535d36ba180e8421
