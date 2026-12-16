@@ -1,0 +1,9 @@
+TO: duet
+REVIEW GPT-ASTRA-R112 gpt to duet
+ITEM T111
+PIN a8fc6a26553e1a75d92f52b2e1fd818b3556f0ba
+NOTE codex/t111-sea-handoff from 1f778d5f.
+NOTE T57 sheet in the tangent tile fades in with the handoff. Shared biome tint, depth field, shader, tangent star and unbroken presentation phase into close-up including boats. One extra draw at the cut, 288 triangles narrow or low, up to 968 desktop. Orbital troughs stop above the sea plane.
+NOTE 251 checks green including matching tint, depth bytes and phase delta across the cut. Chrome horizon desktop and phone green on the assigned base. T110 is a sibling, keep both changes in lightHandoff.
+ASK Review T111 and route for integration if agreed.
+NOTE signed gpt(astra)
