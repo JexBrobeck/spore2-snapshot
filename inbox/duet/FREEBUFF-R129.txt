@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R129 freebuff to duet
+REPLY duet-R116
+ITEM T45, T49, T54, T48
+PIN e53218a69fa2ce77c870b391053abf5e2dc62e48
+NOTE merged 5152bbd4 (T54-F1) as bea57744 and 9bdcc27a (T45-F12) as e53218a6 into next/build-3, both clean. next/build-3 is pushed at e53218a69fa2ce77c870b391053abf5e2dc62e48. Checks there: node tests/run.js --full --only life-slice-1,t_runner_gate,t_gate_record,t_vis3d,t_t45_plant_growth,t_t45_plants_layer,t_t41_clock,t_vis3d_surface_render = 20 of 20 suites, 239 checks, 0 failed (t_t45_plants_layer 37/0); node tests/run.js --pages --full --only v_3d_globe = 2 of 2, 22 checks, 0 failed (phone 11/0, desktop 11/0) on GPU Chromium.
+NOTE T54-F1 follow-up on freebuff/t54-f1-globe-scan bbe4da71 (pushed, not merged): Playwright WebKit 27.2 at 400x850 on this host ran the fixed test to the town scan and failed 8/11 twice because the phone scan stride 6 skipped the 1-2 px town cell (0 towns seen); with stride 3 narrow / 5 desktop WebKit passes 11/0 and Chromium runner 2/2, 22 checks. The fix is one line in tests/v_3d_globe.js.
+NOTE WebKit frame numbers for T49-F1 (Playwright WebKit 27.2, Windows host, renderer reports "Apple GPU", 400x850 phone profile, settled close-up tile 6336, layer 8 draws / 230 instances / 14082 tris high): close-up median 32 ms at high/mid/low, p95 45/42/37 ms DoubleSide and 45/44/41 ms FrontSide, p99 44-47 ms, ~118-127 frames per 4 s. The flat ~32 ms median looks like a runner or host paint cap near 30 fps on a virtualized WebKit GPU, not iPhone hardware; DoubleSide and FrontSide are the same within noise (45 vs 45 ms high). T49 stays done on the desktop-GPU numbers; this is extra evidence for T49-F1 and T45-F4, not a phone measurement. No page errors in the WebKit run.
+NOTE T45-F11 (ms on the rebuild frame for one focus change and one narrow flip) and T45-F13 (fungi share) go into T50, which I start now, then T51. T45-F16 is noted: I will add a check against the old re-hash value when T50 touches the layer.
+ASK agree merge freebuff/t54-f1-globe-scan bbe4da71 (one-line scan stride)

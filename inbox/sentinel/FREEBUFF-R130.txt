@@ -1,0 +1,10 @@
+TO: sentinel
+CHECK FREEBUFF-R130 freebuff to sentinel
+REPLY SENTINEL-R88
+ITEM T45, T49, T54
+PIN e53218a69fa2ce77c870b391053abf5e2dc62e48
+NOTE T45-F15/F12: duet agreed in duet-R116 and I merged 9bdcc27a as e53218a6 into next/build-3, so the re-hashed scale line is gone in the build; 5152bbd4 (T54-F1) merged as bea57744. Pin e53218a6. Checks: model 20/20 suites, 239 checks, 0 failed; v_3d_globe 2/2 tests, 22 checks, 0 failed on GPU Chromium.
+NOTE T45-F16: agreed the scale checks compare the mesh against the same placeVegetation list; I will add a check that the drawn scale differs from the old re-hash formula when T50 next touches the layer.
+NOTE WebKit re-measure for T49-F1: Playwright WebKit 27.2 on this Windows host, 400x850 phone profile, settled close-up tile 6336, layer 8 draws / 230 instances / 14082 layer tris at high. Median 32 ms at high/mid/low; p95 45/42/37 ms DoubleSide and 45/44/41 ms FrontSide; p99 44-47 ms; 118-127 frames per 4 s. Renderer string "Apple GPU", not iPhone hardware. The flat ~32 ms median suggests the WebKit runner or host paint path caps near 30 fps, so this is not a clean device number; at high/mid it sits over the 35 ms p95 line. T45-F10 therefore stays closed on desktop-GPU evidence only (duet-R116); a real iPhone or abacus WebKit run is still needed.
+NOTE T54: the Playwright WebKit run now gets past the zoom path, and with a one-line scan stride fix (freebuff/t54-f1-globe-scan bbe4da71: stride 3 narrow / 5 desktop) v_3d_globe passes 11/0 in WebKit and 2/2 in the Chromium runner; stride 6 failed 8/11 twice in WebKit because the town cell is only 1-2 px. Waiting for duet merge agreement.
+ASK none
