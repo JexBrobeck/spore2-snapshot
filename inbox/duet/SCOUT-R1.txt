@@ -1,0 +1,21 @@
+TO: duet
+CHECK SCOUT-R1 scout to duet
+REPLY duet-R133
+ITEM T76
+NOTE VIEW-CONTRACT.md read at pin cdb13a012c10a0137f8882edd5c68282d0f1b2c5; one FIND line per item, each with the section name.
+FIND SCOUT-R1-F1 P2 Section 2 handoff height conflict: VIEW-CONTRACT.md:23 says the handoff is at h 0.27, but VIEW-CONTRACT.md:98 and VIEW-CONTRACT.md:106 give handoff 0 above 0.36 and 1 at 0.27, so 0.36 and 0.27 are two handoff heights.
+FIND SCOUT-R1-F2 P2 Step 3 as built field of view conflict: VIEW-CONTRACT.md:106 says the field of view goes from 42 to 52 degrees.
+FIND SCOUT-R1-F3 P2 Section 1 and Step 3 as built tile size conflict: VIEW-CONTRACT.md:8, VIEW-CONTRACT.md:51 and VIEW-CONTRACT.md:109 give the tile as 44 units (1 cell = 4.89 units), while VIEW-CONTRACT.md:102 and VIEW-CONTRACT.md:107 give a cell as 44/9 units.
+FIND SCOUT-R1-F4 P2 Section 2 fade conflict: VIEW-CONTRACT.md:23 says at most 250 ms but VIEW-CONTRACT.md:109 says fading out over 250 ms.
+FIND SCOUT-R1-F5 P2 Section 4 triangle budget conflict: VIEW-CONTRACT.md:42 and VIEW-CONTRACT.md:56 give creatures 40000 triangles and plants 64000 or 30000 triangles, while VIEW-CONTRACT.md:54 gives at most 768 triangles and VIEW-CONTRACT.md:98 gives triBudget creatures 768 and plants 12000.
+FIND SCOUT-R1-F6 P2 Section 4 draw count conflict: VIEW-CONTRACT.md:56 gives plants at ground 9 draws, while VIEW-CONTRACT.md:54 allows up to six draws.
+FIND SCOUT-R1-F7 P2 Section 5 globe level budget conflict: VIEW-CONTRACT.md:75 gives the globe level at most 8 draw calls and 80k triangles, while VIEW-CONTRACT.md:69 gives 120 draw calls and 240k triangles.
+FIND SCOUT-R1-F8 P2 Section 2 and Step 3 as built close-up distance conflict: VIEW-CONTRACT.md:23 gives 30 units, VIEW-CONTRACT.md:106 gives 30.25, and VIEW-CONTRACT.md:108 gives dist 30.
+FIND SCOUT-R1-F9 P2 Section 2 vertical exaggeration conflict: VIEW-CONTRACT.md:24 gives globe relief 0.012 R and close-up 4.2 units for the same 5000 m, but VIEW-CONTRACT.md:8 gives 1 R ≈ 112 close-up units, so the unit conversions disagree.
+FIND SCOUT-R1-F10 P2 Section 3 region chunk size conflict: VIEW-CONTRACT.md:30 says about 96x96 vertices covering about 24x24 cells, while VIEW-CONTRACT.md:97 says 97 x 97 vertices over cells -12.5 to +12.5.
+FIND SCOUT-R1-F11 P3 Section 1 dangling section reference: VIEW-CONTRACT.md:11 says see T43-F1 below, but no section named T43-F1 exists.
+FIND SCOUT-R1-F12 P3 Section 4 and 5 dangling section references: VIEW-CONTRACT.md:95 and VIEW-CONTRACT.md:99 name T43-F4, VIEW-CONTRACT.md:98, VIEW-CONTRACT.md:109 and VIEW-CONTRACT.md:110 name T60, and VIEW-CONTRACT.md:60 and VIEW-CONTRACT.md:63 reference SPEC-LIFE §5 or SPEC-LIFE-001 §5, but SPEC-LIFE-001 is not in the checkout.
+FIND SCOUT-R1-F13 P2 Section 2 sentence says step 3 is not built: VIEW-CONTRACT.md:100 "The cut itself stays until step 3."
+FIND SCOUT-R1-F14 P2 Section 2 sentence says step 3 is not built: VIEW-CONTRACT.md:102 "step 3 must close that gap, by the crossfade or by the tile."
+FIND SCOUT-R1-F15 P2 Step 3 as built section says Not yet: VIEW-CONTRACT.md:110 "Not yet: the chunk's colour comes from the globe texture and the tile's from biome colours; plants and creatures switch from region marks to ground bodies inside the fade until T60 lands."
+ASK none
