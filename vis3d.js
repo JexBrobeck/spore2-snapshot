@@ -476,6 +476,7 @@ export function create(canvas, opts) {
   function placeRegion(snap, dt) {
     const P = snap.planet, W = P.W, H = P.H, h = region.h, t = WD.regionBlend(h), hb = WD.handoffBlend(h);
     surfTier = snap.tier || 'high';
+    region.drawnH = h; /* T73-F1: the handoff is crossed only after a frame has been drawn at h 0.27 */
     /* near the handoff the chunk is centred on the focus cell itself, the cell the close-up will open on */
     const ri = ((Math.round(region.ci) % W) + W) % W, rj = Math.max(0, Math.min(H - 1, Math.round(region.cj)));
     const recentre = !!chunk && hb > 0 && (chunk.centre.i !== ri || chunk.centre.j !== rj);
@@ -683,7 +684,7 @@ export function create(canvas, opts) {
     /*
      * Zoom changes only the altitude (log scale). Globe: dist from the centre, down to the region band at h 0.92.
      * Region: h, back to the globe above 1.08, and 'in' at the handoff (h 0.27), where the loader opens the close-up on
-     * focusIndex(). Today's cut to the close-up at that point stays until step 3 (VIEW-CONTRACT section 2).
+     * focusIndex(), once a frame at h 0.27 has been drawn (T73-F1). Step 3 makes the cut a camera match (VIEW-CONTRACT 2).
      */
     zoom(f) {
       if (mode === 'surface' && surface) return surface.zoom(f);
@@ -692,7 +693,14 @@ export function create(canvas, opts) {
         if (level === 'region') {
           const h = region.h / f;
           if (h > WD.ALT.REGION_OUT) { exitRegion(h); return null; }
-          if (h < WD.ALT.HANDOFF) { region.h = WD.ALT.HANDOFF; return f > 1 ? 'in' : null; }
+          if (h < WD.ALT.HANDOFF) {
+            /* T73-F1 (abacus): a step that jumps past the handoff first stops at h 0.27, so one region frame is drawn
+               there with handoff blend 1 and the close-up's 52 degrees; the next step in, once that frame is drawn,
+               opens the close-up on the same camera. Before this the cut came from h 0.30 to 0.33. */
+            const atHandoff = region.h <= WD.ALT.HANDOFF + 1e-9 && region.drawnH !== undefined && region.drawnH <= WD.ALT.HANDOFF + 1e-9;
+            region.h = WD.ALT.HANDOFF;
+            return f > 1 && atHandoff ? 'in' : null;
+          }
           region.h = h;
           return null;
         }

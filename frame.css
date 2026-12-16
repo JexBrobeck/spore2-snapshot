@@ -545,6 +545,10 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   #stage.ls-phone .ls-tray .fr-mini[hidden] { display: none !important; }
   #stage.ls-phone .ls-tray .camctl { display: flex !important; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: center; }
   #stage.ls-phone .ls-tray .camctl button { width: 48px; height: 48px; }
+  /* T77: the camera controls sit at the end of the atlas tray content, below the fold; keep the row sticky at the
+     bottom of the tray scroll area so the page's own +, − and 3D are reachable while the tray is open. When the tray
+     closes, they measure 0x0 and the 3D pad (#zoom3d / #zin3d / #zout3d) stands in, unchanged. */
+  #stage.ls-phone .ls-tray .ls-traybody > .camctl { position: sticky !important; bottom: 0 !important; z-index: 4; background: var(--panel); padding: 8px 0 2px; margin: 0 !important; box-shadow: 0 -8px 12px var(--panel) !important; }
   #stage.ls-phone .ls-tray #views { display: flex; flex-wrap: wrap; gap: 6px; }
   #stage.ls-phone .ls-tray #views button { min-height: 40px; }
   #stage.ls-phone .ls-tray .fr-laybtn { display: flex; flex-direction: column; align-items: center; min-height: 48px; padding: 6px 10px; }
