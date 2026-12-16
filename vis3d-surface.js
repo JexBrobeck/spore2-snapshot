@@ -8,13 +8,14 @@
  * cover/relief changed and the scene is refreshed in place. A changing world never freezes behind a stale key.
  */
 import * as THREE from './vendor/three/three.module.min.js';
-import { plantGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { plantGeometry, plantLatticeGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 import { createCreatureLayer } from './life/creatures.mjs';
 import { shorebed } from './life/shorebed.mjs';
 
 const S = window.Vis3DSurface;
+const PG = window.Vis3DPlant || null; // T45 growth grammar; null only where a host loads the surface without it
 const SIZE = S.SIZE, CROP = S.CROP;
 const PART_CAP = { body: 1, belly: 1, head: 1, eye: 2, leg: 4, tail: 1, fin: 3, wing: 2, beak: 1, trunk: 1, arm: 2, foot: 4, tooth: 1 };
 
@@ -86,7 +87,8 @@ export function createSurface(opts) {
   scene.add(sun, hemi);
 
   const matTerrain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
-  const matPlant = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true });
+  /* DoubleSide: T45 leaf sheets are folded kites, seen from either face. */
+  const matPlant = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, side: THREE.DoubleSide });
   const matFungus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, flatShading: true });
   const matWater = new THREE.MeshStandardMaterial({ color: 0x2f7fa8, roughness: 0.18, metalness: 0.08, transparent: true, opacity: 0.82, depthWrite: false });
   const matAnimal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
@@ -163,9 +165,11 @@ export function createSurface(opts) {
   function formKey(sp) { return sp.id + ':' + JSON.stringify(sp.L || {}) + ':' + (sp.leafType || '') + ':' + (sp.mode || '') + ':' + (sp.diet || ''); }
   function specFor(sp) { let d = specs.get(sp.id); if (!d) { d = S.modelSpec(sp); specs.set(sp.id, d); } return d; }
   function geoFor(sp) {
-    const key = formKey(sp), hit = plantCache.get(key); if (hit) return hit;
+    const key = formKey(sp) + ':' + tier, hit = plantCache.get(key); if (hit) return hit;
     const d = specFor(sp);
-    const g = sp.fungus ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0) : plantGeometry(d, prof.leaf > 0.7 ? 1 : 0);
+    /* T45: plants draw from the growth grammar at the current tier; fungi keep their descriptor geometry. */
+    const g = sp.fungus ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0)
+      : PG ? plantLatticeGeometry(PG.plantGrowth(sp, tier)) : plantGeometry(d, prof.leaf > 0.7 ? 1 : 0);
     plantCache.set(key, g); return g;
   }
 

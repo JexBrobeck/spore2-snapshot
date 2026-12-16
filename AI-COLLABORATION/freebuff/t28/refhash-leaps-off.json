@@ -1,0 +1,23 @@
+{
+ "recipe": {
+  "fixture": "mature.s2w.txt",
+  "leaps": "off",
+  "years": 10
+ },
+ "before": {
+  "node": "v26.15.0",
+  "platform": "win32",
+  "hash": "58b00dc47b11db82"
+ },
+ "after": {
+  "node": "v26.15.0",
+  "platform": "win32",
+  "hash": "d32597ad7d8e2697"
+ },
+ "moved": true,
+ "firstDiff": {
+  "path": "animals.4.cover.v.0",
+  "before": 0.9996067881584167,
+  "after": 0.9996076226234436
+ }
+}

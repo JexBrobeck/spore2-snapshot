@@ -39,7 +39,7 @@
     const named = opt && opt.cell;
     if (view === 'surface') { if (f > 1 && cam.tz >= ZMAX * 0.98) return diveTo(named || cellFromPx(px, py), px, py); if (f < 1 && cam.tz <= 1.005) { toGlobe(); return 'view'; } camZoomAt(px, py, f); return 'zoom'; }
     else if (view === 'globe') { if (f > 1 && cam.tgz >= GZMAX * 0.98) { toSurface(); return 'view'; } if (f < 1 && cam.tgz <= GZMIN * 1.03) { toSystem(); return 'view'; } cam.tgz = clampv(cam.tgz * f, GZMIN, GZMAX); camGo(); return 'zoom'; }
-    else if (view === 'system') { if (f > 1) { startDive(1, px, py); if (sel !== cur) switchTo(sel); setView('globe'); cam.gz = 0.7; cam.tgz = 1; camGo(); return 'view'; } return 'none'; }
+    else if (view === 'system') { if (f > 1) { /* M1L02-DIVE-F2: an unclaimed body has no surface to open, so a dive stays on the system card */ if (sel !== cur && switchTo(sel) === false) return 'none'; startDive(1, px, py); setView('globe'); cam.gz = 0.7; cam.tgz = 1; camGo(); return 'view'; } return 'none'; }
     else if (f > 1 && view === 'close' && patch) { startDive(1, px, py); groundK = patch.k; setView('ground'); camGo(); return 'view'; } /* past the close-up: stand on the ground and look across (build 49) */
     else if (f < 1 && view === 'ground') { startDive(-1, px, py); if (groundK >= 0) { probeAt = { i: groundK % planet.W, j: (groundK / planet.W) | 0 }; diveExact = true; setView('close'); diveExact = false; } else setView('surface'); camGo(); return 'view'; }
     else if (f < 1 && (view === 'close' || view === 'town' || view === 'cells')) { climbOut(); return 'view'; }
@@ -126,19 +126,21 @@
     else { pinchAcc *= f; if (pinchAcc > 1.35 || pinchAcc < 0.74) { const a = pinchAcc; pinchAcc = 1; zoomStep(a > 1 ? 2 : 0.5, c.x, c.y); ptrs.clear(); } } }
   let g1 = null;
   cv.addEventListener('pointerdown', ev => {
+    if (sPinch.on) return; /* T41-W2: a pinch already in progress on the stage owns this pointer */
     if (view === 'surface' && tool !== 'inspect') return pick(ev); /* the brush and the other tools act on the touch itself */
     ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
     if (ptrs.size === 2) { pd = pdist(); pinchAcc = 1; g1 = null; invalidateTapPair('second-finger'); return; } if (ptrs.size > 2) return;
     if (!gestureView()) return pick(ev);
     g1 = { x: ev.clientX, y: ev.clientY, cx: cam.tcx, cy: cam.tcy, lon: glon, lat: glat, moved: false }; });
   cv.addEventListener('pointermove', ev => {
+    if (sPinch.on) return; /* T41-W2: a pinch on the stage owns this pointer; the map must not pan or pick under it */
     if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ptrs.size === 2) { const d = pdist(); pinch(d / pd, pmid()); pd = d; return; }
     if (!gestureView()) { if (ev.buttons && ptrs.size <= 1) pick(ev); return; }
     if (!g1) return; const dx = ev.clientX - g1.x, dy = ev.clientY - g1.y; if (!g1.moved && Math.hypot(dx, dy) < 7) return; if (!g1.moved) invalidateTapPair('drag'); /* F06: a drag is not a tap */ g1.moved = true; const r = cv.getBoundingClientRect(), kx = cv.width / r.width;
     if (view === 'globe') { const R = gR() * r.width / cv.width; glon = g1.lon - dx / R; glat = Math.max(-1.4, Math.min(1.4, g1.lat + dy / R)); gdirty = true; draw(); return; }
     const sx = MS(), sy = sx; cam.tcx = g1.cx - dx * kx / (sx * cam.tz); cam.tcy = g1.cy - dy * kx / (sy * cam.tz); cam.cx = cam.tcx; cam.cy = cam.tcy; camFit(); cam.tcx = cam.cx; cam.tcy = cam.cy; draw(); });
-  const endDrag = ev => { const had = ptrs.delete(ev.pointerId); const g = g1; if (ptrs.size === 0) g1 = null;
+  const endDrag = ev => { if (sPinch.on) { ptrs.delete(ev.pointerId); if (!ptrs.size) g1 = null; return; } /* T41-W2: no tap under a pinch on the stage */ const had = ptrs.delete(ev.pointerId); const g = g1; if (ptrs.size === 0) g1 = null;
     if (ev.type !== 'pointerup') invalidateTapPair('cancel'); /* F06: a cancelled touch is not a tap */
     if (!had || !gestureView() || !g || ptrs.size) return; if (g.moved || ev.type !== 'pointerup') return;
     const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * cv.width, py = (ev.clientY - r.top) / r.height * cv.height;
@@ -163,6 +165,53 @@
   /* F04 (DIR-D204): a lost capture leaves no entry behind. A stuck pointer would make the next tap look like the second
      finger of a pinch, so the canvas releases exactly what a cancel releases. */
   cv.addEventListener('lostpointercapture', ev => { const had = ptrs.delete(ev.pointerId); if (!had) return; /* an ordinary release already removed it: this is the implicit event that follows every up */ if (!ptrs.size) { g1 = null; pinchAcc = 1; } invalidateTapPair('lostcapture'); });
+
+  /* T41-W2 (owner walkthrough W2): a two-finger pinch anywhere on the stage zooms the world, not the page. A panel, tray,
+     card or box covers the map, so a pinch that lands on one (or with one finger on the map and one on the panel) never
+     reached the map's pinch above: the pointers went to the panel and the browser pinch-zoomed the page instead. The stage
+     pinch below feeds all pointers that start inside the stage to the same pinch() the map uses; the browser's own pinch
+     zoom is switched off on the framed stage. A pinch with both fingers on the map is left to the map handlers above.
+     No pointer event is stopped here: input.js counts every finger and clears a button's pending tap on a second pointer. */
+  const sPinch = { pts: new Map(), d: 0, on: false };
+  const sStage = () => document.getElementById('stage');
+  const sMapTarget = t => t === cv || !!(t && t.closest && t.closest('#map3d'));
+  const sField = t => !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]'));
+  const sPair = () => [...sPinch.pts.values()].slice(0, 2);
+  const sDist = () => { const a = sPair(); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  const sCentre = () => { const a = sPair(), r = cv.getBoundingClientRect(); return { x: ((a[0].x + a[1].x) / 2 - r.left) / r.width * cv.width, y: ((a[0].y + a[1].y) / 2 - r.top) / r.height * cv.height }; };
+  function sDown(ev) {
+    const st = sStage(); if (!st || !st.contains(ev.target) || sField(ev.target)) return;
+    sPinch.pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, map: sMapTarget(ev.target) });
+    if (sPinch.pts.size !== 2) return;
+    const a = sPair();
+    if (a[0].map && a[1].map) { sPinch.on = false; return; } /* both fingers on the map: the map pinches for itself */
+    if (view === 'surface' && tool !== 'inspect') { sPinch.on = false; return; } /* a brush or other armed tool acts on the touch itself, as it does on the map */
+    sPinch.on = true; sPinch.d = sDist(); pinchAcc = 1;
+    if (ptrs.size) { ptrs.clear(); g1 = null; } /* the first finger may sit in the map's own gesture: take it out so it cannot pan or tap */
+    invalidateTapPair('second-finger');
+  }
+  function sMove(ev) {
+    const p = sPinch.pts.get(ev.pointerId); if (!p) return;
+    p.x = ev.clientX; p.y = ev.clientY;
+    if (!sPinch.on) return;
+    const d = sDist(), f = d / sPinch.d; sPinch.d = d;
+    if (Number.isFinite(f) && f > 0) pinch(f, sCentre());
+  }
+  function sUp(ev) {
+    const p = sPinch.pts.get(ev.pointerId); if (!p) return;
+    sPinch.pts.delete(ev.pointerId);
+    if (sPinch.pts.size < 2) { sPinch.on = false; if (!sPinch.pts.size) pinchAcc = 1; }
+    else if (sPinch.on) sPinch.d = sDist();
+  }
+  window.addEventListener('pointerdown', sDown, true);
+  window.addEventListener('pointermove', sMove, true);
+  window.addEventListener('pointerup', sUp, true);
+  window.addEventListener('pointercancel', sUp, true);
+  /* no page pinch zoom on the framed stage: two fingers always belong to the world */
+  const sNoZoom = ev => { const st = sStage(); if (st && ev.touches && ev.touches.length > 1 && (!ev.target || st.contains(ev.target))) ev.preventDefault(); };
+  document.addEventListener('touchstart', sNoZoom, { passive: false });
+  document.addEventListener('touchmove', sNoZoom, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, ev => { const st = sStage(); if (st && (!ev.target || st.contains(ev.target))) ev.preventDefault(); }, { passive: false }));
 
   /* first run: a short welcome, shown once */
   try { if (!localStorage.getItem('pl-welcomed')) $('welcome').hidden = false; } catch (e) { $('welcome').hidden = false; }

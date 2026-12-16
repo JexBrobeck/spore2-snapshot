@@ -137,7 +137,14 @@
     const wa = el('button', 'fr-why fr-advice-why'); wa.type = 'button'; wa.textContent = 'Why?';
     wa.setAttribute('aria-label', 'Why this advice?');
     wa.addEventListener('click', ev => { ev.stopPropagation(); const t = ($('advicetext') || {}).textContent || ''; if (window.Story && t) Story.whyForText(t); });
-    adv.appendChild(wa); }
+    adv.appendChild(wa);
+    /* T31 sweep NB2-SWEEP-1: the Next card carries its whole text (frontdoor.css CL-016 lifts the height clamp), so
+       its height is not the 44 px the stylesheet assumes. The measured height is published as --advH and the tool rail
+       starts where the card ends, so no line of the card is ever drawn under a tool. Hidden or empty, the card reads 0
+       and the rail keeps the offset it always had. */
+    const advH = () => { const h = Math.round(adv.getBoundingClientRect().height); stage.dataset.advH = String(h); stage.style.setProperty('--advH', Math.max(56, h) + 'px'); };
+    try { new ResizeObserver(advH).observe(adv); } catch (e) {}
+    advH(); }
 
   // ---------- VISUAL-005: the atlas rail — who controls time, and why ----------
   /* Read-only. Every fact comes from the controls that already own it: the play button, the deep-time row, the view and
@@ -636,9 +643,13 @@
        items hold no id, so they are not used here: an entry seeded from one could only be matched back by its words. */
     if (!jSeeded) { jSeeded = true; jWorld = wOf();
       const ev = (window.Ledger && Ledger.entries) ? Ledger.entries(P) : [];
+      /* T28-JOURNAL-F1: the yearly census writes one routine population row per town, so a plain last-twelve seed
+         would show census rows and no story. The seed takes the last twelve story entries; every entry is still
+         marked seen, so the read that follows adds only what is written later. */
+      const story = ev.filter(e => e && e.k !== 'population');
       /* every entry the ledger already holds is marked seen, so the read that follows adds only what is written later */
       for (const e of ev) if (e && e.id !== undefined && e.id !== null) jSeen.add(jKey(e.id));
-      for (const e of ev.slice(-12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.y,
+      for (const e of story.slice(-12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.y,
         lid: e.id, sub: { type: 'event', id: e.id, w: jWorld } }); }
     /* the rows are built as nodes: the entry's own words go in as text and as an attribute value, never parsed as markup */
     jList.textContent = '';
@@ -668,15 +679,21 @@
       fresh.push(e); }
     if (!fresh.length) return 0;
     fresh.reverse();                              /* ascending, so the newest ends up at the top */
+    /* T28-JOURNAL-F1: census rows are routine, not story. The cursor still takes them, so the backward scan never
+       stalls on one, but only story entries are shown and only they set the dot. */
+    let shown = 0;
     for (const e of fresh) {
       jSeen.add(jKey(e.id));
+      if (e.k === 'population') continue;
+      shown++;
       jLog.unshift({ id: 'e' + (++jSeq), text: e.text, kind: '', at: Date.now(), year: e.y, lid: e.id,
         sub: { type: 'event', id: e.id, w: jWorld } });
     }
+    if (!shown) return 0;
     if (jLog.length > 40) jLog.length = 40;
     if (openName() !== 'journal') dockBtns.journal.dataset.dot = '1';
     else paintJournal();
-    return fresh.length;
+    return shown;
   }
   setInterval(() => { if (!fingerBusy() && !document.hidden) jIngest(); }, 900);
   /* a handle for automated tests (as elsewhere in the build): the entries as recorded, with the subject each one kept.

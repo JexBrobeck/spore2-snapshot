@@ -548,7 +548,7 @@ module.exports = async (page, log) => {
       const cases = [
         ['a zoom button', () => page.evaluate(() => { const b = document.getElementById('zin'); if (!b) throw new Error('no #zin'); b.click(); return 'zin'; })],
         ['a view change', () => page.evaluate(() => { setView('surface'); setView('globe'); return 'view'; })],
-        ['a world replacement', () => page.evaluate(() => { const i = (cur + 1) % system.bodies.length; switchTo(i); return i; })],
+        ['a world replacement', () => page.evaluate(() => { const i = (cur + 1) % system.bodies.length; /* duet-R76 (CLAUDE-R485): since M1-L02 (10378bff) switchTo on an unclaimed body only opens its preview card, so the probe claims the next body first (as the claim does: claimed, then its world built) and the replacement is a real one */ if (!system.bodies[i].claimed) { system.bodies[i].claimed = true; ensurePlanet(system.bodies[i]); } if (switchTo(i) === false) throw new Error('switchTo refused body ' + i); return i; })],
         ['a disable and re-enable', () => page.evaluate(async () => { window.__vis3d.disable(); await new Promise(r => setTimeout(r, 120)); await window.__vis3d.enable(); return 'toggled'; })]
       ];
       for (const [what, act] of cases) {

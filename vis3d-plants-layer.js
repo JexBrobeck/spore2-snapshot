@@ -1,0 +1,244 @@
+/* vis3d-plants-layer.js — T45 (VISIBLE-001): the plants layer (VIEW-CONTRACT.md section 4).
+ *
+ * Contract — Owns: every plant and fungus drawn at ground level, and cell-level vegetation clusters at region level.
+ * Reads: ctx (THREE, P, focus, level, tier, group, tile, groundY, heightAt, cellToLocal) and the pure surface core.
+ * Writes: nothing but its own GPU objects; never the planet, its RNG, a save or a snapshot.
+ *
+ * Factory: createPlantsLayer(). vis3d.js imports this module and calls registerLayer(createPlantsLayer()) once;
+ * gpt(astra) wires the ground attachment in vis3d-surface.js and retires its built-in plant and fungus instancing.
+ * Ground budgets: 9 draws (<= 5 plant + <= 3 fungus species, 1 spare), 64000 triangles desktop / 30000 phone,
+ * 320 instances, 16 MiB. Region budgets: 5 draws, 12000 triangles. Placement is deterministic from P.seed and the
+ * species id (S.placeVegetation / S.placeFungi); frame() only sways, with no simulation step.
+ */
+import * as THREE from './vendor/three/three.module.min.js';
+import { plantLatticeGeometry, fungusGeometry } from './vis3d-models.js';
+
+const REGION_HALF = 12; // 24x24 cells round the focus (VIEW-CONTRACT.md section 3)
+const TAU = Math.PI * 2;
+
+export function createPlantsLayer() {
+  /* Resolved at build time, not factory time, so the layer may be created before the surface scripts load. */
+  let S = null, PG = null;
+  function libs() {
+    S = S || (typeof window !== 'undefined' && window.Vis3DSurface) || null;
+    PG = PG || (typeof window !== 'undefined' && window.Vis3DPlant) || null;
+  }
+  const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  const color = new THREE.Color();
+
+  let cur = null; // { level, group, meshes: [{ mesh, list, kind, sway }], geoms: [], mats: [], time, stats }
+
+  function fail(msg) { throw new Error('plants layer: ' + msg); }
+
+  function addMesh(group, geo, material, list, kind, sway, swayAmp) {
+    const mesh = new THREE.InstancedMesh(geo, material, list.length);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    mesh.userData.kind = kind;
+    mesh.userData.layer = 'plants';
+    group.add(mesh);
+    const rec = { mesh, list, kind, sway, swayAmp };
+    for (let i = 0; i < list.length; i++) {
+      const q = list[i];
+      if (q.tint) mesh.setColorAt(i, color.setRGB(q.tint, q.tint, q.tint));
+    }
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    return rec;
+  }
+
+  function poseGround(rec, i, t) {
+    const q = rec.list[i];
+    const sway = q.rotZ + Math.sin(t * rec.sway + q.phase) * rec.swayAmp;
+    quat.setFromEuler(euler.set(q.rotX, q.rotY, sway));
+    pos.set(q.x, q.y, q.z);
+    scl.set(q.scale, q.scale, q.scale);
+    mat4.compose(pos, quat, scl);
+    rec.mesh.setMatrixAt(i, mat4);
+  }
+
+  function buildGround(ctx) {
+    const P = ctx.P, k = ctx.focus, tier = ctx.tier || 'high';
+    const prof = S.tierProfile(tier), group = ctx.group;
+    const win = S.terrainWindow(P, k, prof.grid);
+    const groundY = ctx.groundY || ((x, z) => S.heightAtWorld(win, x, z));
+    const seed = (P.p && P.p.seed) | 0;
+    const geoms = [], meshes = [], mats = [];
+    const plants = S.placeVegetation(P, k, tier);
+    const fungi = S.placeFungi(P, k, tier);
+    /* Triangle budget: 64000 desktop, 30000 on the low (phone) tier; ctx.triBudget may lower it further. build() trims. */
+    const hardCap = (tier === 'low' || ctx.phone) ? 30000 : 64000;
+    const triCap = Math.max(1, Math.min(hardCap, Math.floor(ctx.triBudget || hardCap)));
+    let triLeft = triCap;
+    const matGround = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+    const matFungus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, flatShading: true });
+    mats.push(matGround, matFungus);
+    const triOf = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+
+    const build = (items, cap, kind, maxSpecies) => {
+      const by = new Map();
+      for (const q of items) { const id = q.sp.id; let a = by.get(id); if (!a) by.set(id, a = []); a.push(q); }
+      /* Highest instance counts first, at most maxSpecies meshes, so the draw budget holds in a species-rich world. */
+      const groups = [...by.entries()].sort((a, b) => (b[1].length - a[1].length) || (a[0] - b[0])).slice(0, maxSpecies);
+      let total = 0;
+      for (const [id, raw] of groups) {
+        if (total >= cap || triLeft <= 0) break;
+        const sp = raw[0].sp;
+        const geo = kind === 'plant'
+          ? (PG ? plantLatticeGeometry(PG.plantGrowth(sp, tier)) : null)
+          : (() => { const d = S.modelSpec(sp); return d ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0) : null; })();
+        if (!geo) continue;
+        /* Trim instances so the layer never draws more triangles than the tier budget allows. */
+        const triPer = triOf(geo), room = Math.min(cap - total, Math.floor(triLeft / Math.max(1, triPer)));
+        if (room <= 0) { geo.dispose(); continue; }
+        const take = raw.slice(0, room);
+        geoms.push(geo);
+        const list = take.map((q, i) => {
+          const tint = 0.9 + 0.2 * S.hash(seed, sp.id * (kind === 'plant' ? 97 : 89) + i);
+          return { x: q.x, z: q.z, y: groundY(q.x, q.z), rotX: 0, rotY: q.rot, rotZ: 0, scale: 0.72 + 0.55 * S.hash2(seed, i, k + 5), phase: q.phase, tint };
+        });
+        meshes.push(addMesh(group, geo, kind === 'plant' ? matGround : matFungus, list, kind, kind === 'plant' ? 1.3 : 0.9, kind === 'plant' ? 0.018 : 0.012));
+        total += list.length;
+        triLeft -= triPer * list.length;
+      }
+      return total;
+    };
+    const nPlants = build(plants, 260, 'plant', 5);
+    const nFungi = build(fungi, 60, 'fungus', 3);
+    const inst = nPlants + nFungi;
+    let tris = 0;
+    for (const rec of meshes) tris += triOf(rec.mesh.geometry) * rec.list.length;
+    const level = 'ground';
+    cur = {
+      level, group, meshes, geoms, mats, time: 0,
+      stats: { level, draws: meshes.length, instances: inst, triangles: tris, species: meshes.length, dropped: (plants.length - nPlants) + (fungi.length - nFungi), budgetTris: triCap }
+    };
+  }
+
+  function buildRegion(ctx) {
+    const P = ctx.P, k = ctx.focus, group = ctx.group;
+    const W = P.W, H = P.H, ki = k % W, kj = (k / W) | 0;
+    const species = P.species || [];
+    const seed = (P.p && P.p.seed) | 0;
+    /* One cluster per cell, coloured by the dominant plant lineage recorded there (SPEC-LIFE section 5). */
+    const cells = new Map(), count = new Map();
+    let dropped = 0, skipped = 0;
+    for (let dj = -REGION_HALF; dj <= REGION_HALF; dj++) {
+      const j = Math.min(H - 1, Math.max(0, kj + dj));
+      if (j !== kj + dj) { skipped++; continue; }
+      for (let di = -REGION_HALF; di <= REGION_HALF; di++) {
+        const i = ((ki + di) % W + W) % W, kk = j * W + i;
+        if (P.elev && P.elev[kk] <= 0) { skipped++; continue; }
+        let best = null, bc = 0.02;
+        for (const sp of species) {
+          const c = sp.cover ? sp.cover[kk] : 0;
+          if (c > bc) { bc = c; best = sp; }
+        }
+        if (!best) { skipped++; continue; }
+        let a = cells.get(best); if (!a) cells.set(best, a = []);
+        a.push({ i, j, cover: Math.min(1, bc), sp: best });
+        count.set(best, (count.get(best) || 0) + 1);
+      }
+    }
+    /* Keep the five best-covered lineages so the layer stays inside its 5-draw region budget. */
+    const keep = [...cells.entries()].sort((a, b) => (count.get(b[0]) - count.get(a[0])) || (a[0].id - b[0].id)).slice(0, 5);
+    const geoms = [], meshes = [], mats = [];
+    const geo = new THREE.OctahedronGeometry(1, 0); // 8 triangles a cluster
+    geoms.push(geo);
+    const matCluster = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, flatShading: true });
+    mats.push(matCluster);
+    let inst = 0, tris = 0, kept = 0;
+    for (const [sp, list] of keep) {
+      const base = sp.color || [80, 140, 70];
+      const recs = [];
+      for (const c of list) {
+        const p = ctx.cellToLocal(c.i, c.j);
+        const cell = S.SIZE / 9; // close-up units per cell (VIEW-CONTRACT.md section 1)
+        const r = (0.28 + 0.42 * c.cover) * cell; // cluster radius: at most 70 % of a cell
+        const h = (0.55 + 1.25 * c.cover) * cell; // cluster height
+        const tint = 0.86 + 0.24 * S.hash(seed, c.i * 131 + c.j * 17);
+        recs.push({ x: p.x, y: p.y + h * 0.45, z: p.z, rx: r, ry: h, rz: r, rotY: S.hash(seed, c.i * 7 + c.j * 13) * TAU, tint, base });
+      }
+      if (!recs.length) continue;
+      kept += recs.length;
+      const mesh = new THREE.InstancedMesh(geo, matCluster, recs.length);
+      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.userData.kind = 'plantCluster';
+      mesh.userData.layer = 'plants';
+      for (let n = 0; n < recs.length; n++) {
+        const q = recs[n];
+        quat.setFromEuler(euler.set(0, q.rotY, 0));
+        pos.set(q.x, q.y, q.z); scl.set(q.rx, q.ry, q.rz);
+        mat4.compose(pos, quat, scl); mesh.setMatrixAt(n, mat4);
+        mesh.setColorAt(n, color.setRGB(base[0] / 255 * q.tint, base[1] / 255 * q.tint, base[2] / 255 * q.tint));
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      group.add(mesh);
+      meshes.push({ mesh, list: recs, kind: 'cluster', sway: 0.7, swayAmp: 0.006 });
+      inst += recs.length;
+      tris += 8 * recs.length;
+    }
+    for (const [sp, list] of cells) if (!keep.some(e => e[0] === sp)) dropped += list.length;
+    cur = {
+      level: 'region', group, meshes, geoms, mats, time: 0,
+      stats: { level: 'region', draws: meshes.length, instances: inst, triangles: tris, species: meshes.length, dropped, skipped }
+    };
+  }
+
+  function dispose() {
+    if (!cur) return;
+    for (const rec of cur.meshes) {
+      if (cur.group) cur.group.remove(rec.mesh);
+      rec.mesh.dispose();
+    }
+    for (const g of cur.geoms) g.dispose();
+    for (const m of cur.mats) m.dispose();
+    cur = null;
+  }
+
+  function build(ctx) {
+    if (!ctx || !ctx.group || !ctx.P) fail('build needs ctx.group and ctx.P');
+    libs();
+    if (!S) fail('window.Vis3DSurface is not loaded');
+    if (ctx.level === 'ground' && !PG) fail('window.Vis3DPlant is not loaded');
+    dispose();
+    if (ctx.level === 'ground') buildGround(ctx);
+    else if (ctx.level === 'region') buildRegion(ctx);
+    else fail('unknown level ' + ctx.level);
+    /* First pose is written at build so a frame is never needed for the layer to be valid. */
+    if (cur && cur.level === 'ground') {
+      for (const rec of cur.meshes) {
+        for (let i = 0; i < rec.list.length; i++) poseGround(rec, i, 0);
+        rec.mesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+    return cur.stats;
+  }
+
+  function frame(ctx, snap, dt) {
+    /* Read snap only (never used to step); animate sway from presentation time. */
+    if (!cur) return;
+    if (cur.level !== 'ground') return;
+    cur.time += Math.min(0.1, Math.max(0, dt || 0));
+    const t = cur.time;
+    for (const rec of cur.meshes) {
+      for (let i = 0; i < rec.list.length; i++) poseGround(rec, i, t);
+      rec.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  return {
+    id: 'plants',
+    owner: 'freebuff',
+    levels: ['region', 'ground'],
+    budget: {
+      ground: { draws: 9, tris: 64000, trisPhone: 30000, instances: 320, gpuMiB: 16 },
+      region: { draws: 5, tris: 12000 }
+    },
+    build,
+    frame,
+    dispose,
+    stats() { return cur ? Object.assign({}, cur.stats) : { level: null, draws: 0, instances: 0, triangles: 0, species: 0 }; }
+  };
+}

@@ -404,11 +404,11 @@
   };
   function tierProfile(tier) { return TIERS[tier] || TIERS.high; }
 
-  /* Per-category ceilings. Calls: 1 terrain + 1 water + <=5 plant species + <=3 fungus species + 13 animal part
+  /* Per-category ceilings (T45: high vegetation 52000 -> 55000: a worst-case grown tree is 210 triangles x 260 instances = 54600; total 135000 -> 138000, still inside SPEC-LIFE section 5). Calls: 1 terrain + 1 water + <=5 plant species + <=3 fungus species + 13 animal part
    * categories + 2 effects = 26 on the high tier, inside the aggregate. A body plan uses only a subset. Triangles are the sum of the categories,
    * which the totals leave headroom over. tests/t_vis3d_surface.js checks that the arithmetic holds. */
   const BUDGETS = {
-    high: { terrain: [10000, 1], water: [1000, 1], vegetation: [52000, 6], fungi: [12000, 3], animals: [55000, 13], effects: [2000, 2], total: [135000, 48] },
+    high: { terrain: [10000, 1], water: [1000, 1], vegetation: [55000, 6], fungi: [12000, 3], animals: [55000, 13], effects: [2000, 2], total: [138000, 48] },
     mid: { terrain: [6000, 1], water: [800, 1], vegetation: [36000, 5], fungi: [9000, 3], animals: [55000, 13], effects: [1500, 2], total: [110000, 40] },
     low: { terrain: [3000, 1], water: [600, 1], vegetation: [22000, 4], fungi: [6000, 3], animals: [55000, 13], effects: [1000, 1], total: [88000, 40] }
   };

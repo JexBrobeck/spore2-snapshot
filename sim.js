@@ -3425,7 +3425,7 @@ class Planet {
             const Lg = ledger(),
               lost = sp && tierOf(sp) < 0 ? Lg.last(this, e => e.k === 'forgot' && e.p === sp.id, 300) : null;
             Lg.add(this, 'abandoned', {
-              text: `${st.name} was abandoned`,
+              text: `${st.name} was abandoned`, d: { n: st.size || 0 },
               p: st.sp, pn: sp ? sp.name : st.lineage, t: st.id, tn: st.name,
               c: [
                 !sp ? Lg.W(`the ${st.lineage || 'people'} who built it had died out`) : null,
@@ -3442,6 +3442,7 @@ class Planet {
           if (sp) this.log_(sp, 'abandoned ' + st.name);
           continue;
         }
+        const openingSize = st.size || 0;
         if (Planet.OFF_TOWNS) {
           const t = tierOf(sp);
           if (t > st.tier && this.year - (st.grew || st.born) >= 6 && (st.tier < 1 || this.hasStone(sp))) {
@@ -3481,6 +3482,12 @@ class Planet {
             if (up) this.log_(sp, st.name + ' grew into a ' + SETTLE[st.tier].toLowerCase());
           }
         }
+        // DIR-D405: this move precedes migration and calamities. It is not a birth count.
+        ledger().add(this, 'population', {
+          t: st.id, tn: st.name, p: sp.id, pn: sp.name,
+          text: st.name + ' population estimate moved from ' + openingSize + ' to ' + st.size,
+          d: { before: openingSize, after: st.size, n: st.size - openingSize }
+        });
         /* famine and raids thin a place out; it recovers in good years */ st.lineage = sp.name;
         if (st.tier >= 1 && sp.land) {
           const i = st.k % W,
@@ -3564,7 +3571,7 @@ class Planet {
           {
             Lg.add(this, 'founded', {
               text: `The ${sp.name} founded ${nm}`,
-              p: sp.id, pn: sp.name, t: st.id, tn: nm,
+              p: sp.id, pn: sp.name, t: st.id, tn: nm, d: { n: st.size },
               c: [
                 Lg.F('cover', sp.cover[best], `how thickly the ${sp.name} lived here (0 to 1)`),
                 this.flow[best] > 1000 ? Lg.W('by a great river') : null,

@@ -3,6 +3,8 @@
  * Contract — Owns: the translation of a descriptor's parts into Three.js BufferGeometry, the merged plant/fungus
  * meshes and the shared unit geometries used by the animal instancing. Reads: descriptors (plain data) and a tier for
  * segment counts. Writes: nothing outside its own geometry. No textures, no asset files, no simulation state.
+ * T45 adds plantLatticeGeometry: the grown lattice (tapered prism segments with growth-join lips, knot polyhedra,
+ * folded leaf sheets and needles) built from the plain growth graph in vis3d-plant-growth.js.
  */
 import * as THREE from './vendor/three/three.module.min.js';
 
@@ -32,7 +34,7 @@ function unit(shape, detail) {
     case 'leafBlade': g = new THREE.ConeGeometry(0.38, 1, 3); break;
     case 'leafSucculent': g = new THREE.SphereGeometry(1, 6, 4); break;
     case 'leafDrip': g = new THREE.ConeGeometry(0.7, 1, 5); break;
-    case 'sphere': default: g = new THREE.IcosahedronGeometry(1, 0);
+    case 'sphere': default: g = new THREE.IcosahedronGeometry(1, 0); break;
   }
   cache.set(key, g);
   return g;
@@ -79,6 +81,116 @@ export function buildDescriptor(desc, detail) {
 
 export function plantGeometry(desc, detail) { return buildDescriptor(desc, detail); }
 export function fungusGeometry(desc, detail) { return buildDescriptor(desc, detail); }
+
+/* ---- T45 grown lattice: plain growth graph -> one flat-shaded vertex-coloured geometry ------------------------- */
+const vadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vmul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const vlen = a => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) || 1;
+const vnorm = a => { const l = vlen(a); return [a[0] / l, a[1] / l, a[2] / l]; };
+const vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vlerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const shade = (c, k) => [c[0] / 255 * k, c[1] / 255 * k, c[2] / 255 * k];
+function frame(d) {
+  const ref = Math.abs(d[1]) > 0.92 ? [1, 0, 0] : [0, 1, 0];
+  const u = vnorm(vcross(d, ref));
+  return { u, v: vcross(d, u) };
+}
+
+/**
+ * Build one plant from its growth graph (window.Vis3DPlant.plantGrowth output). Flat-shaded, non-indexed, with
+ * position, normal and colour attributes. Throws when the built triangle count differs from the graph's count.
+ */
+export function plantLatticeGeometry(g) {
+  if (!g || !Array.isArray(g.segments)) return null;
+  const pos = [], nor = [], col = [];
+  let tris = 0;
+  function tri(a, b, c, ca, cb, cc) {
+    const n = vnorm(vcross(vsub(b, a), vsub(c, a)));
+    for (const [p, k] of [[a, ca], [b, cb], [c, cc]]) {
+      pos.push(p[0], p[1], p[2]);
+      nor.push(n[0], n[1], n[2]);
+      col.push(k[0], k[1], k[2]);
+    }
+    tris++;
+  }
+  function ring(center, u, v, r, sides, phase) {
+    const out = [];
+    for (let j = 0; j < sides; j++) {
+      const a = phase + j / sides * Math.PI * 2, cs = Math.cos(a) * r, sn = Math.sin(a) * r;
+      out.push([center[0] + u[0] * cs + v[0] * sn, center[1] + u[1] * cs + v[1] * sn, center[2] + u[2] * cs + v[2] * sn]);
+    }
+    return out;
+  }
+  function octa(p, r, color, light) {
+    const phase = p[0] * 3.1 + p[2] * 1.7;
+    const top = [p[0], p[1] + r, p[2]], bot = [p[0], p[1] - r, p[2]];
+    const eq = [];
+    for (let j = 0; j < 4; j++) {
+      const a = phase + j * Math.PI / 2;
+      eq.push([p[0] + Math.cos(a) * r * 0.9, p[1], p[2] + Math.sin(a) * r * 0.9]);
+    }
+    for (let j = 0; j < 4; j++) {
+      const a = eq[j], b = eq[(j + 1) % 4];
+      tri(top, a, b, shade(color, light * 1.06), shade(color, light * 0.96), shade(color, light * 0.96));
+      tri(bot, b, a, shade(color, light * 0.84), shade(color, light * 0.92), shade(color, light * 0.92));
+    }
+  }
+  for (let si = 0; si < g.segments.length; si++) {
+    const s = g.segments[si], d = vnorm(vsub(s.b, s.a)), { u, v } = frame(d), phase = si * 0.73;
+    for (let k = 0; k < s.bands; k++) {
+      const t0 = k / s.bands, t1 = (k + 1) / s.bands;
+      const p0 = vlerp(s.a, s.b, t0), p1 = vlerp(s.a, s.b, t1);
+      /* Growth joins: each band ends in a small lip and the next starts narrower, so the intervals read as joints. */
+      const r0 = (s.ra + (s.rb - s.ra) * t0) * (k === 0 ? 1 : 0.93);
+      const r1 = (s.ra + (s.rb - s.ra) * t1) * (k === s.bands - 1 ? 1 : 1.07);
+      const a0 = ring(p0, u, v, r0, s.sides, phase), a1 = ring(p1, u, v, r1, s.sides, phase);
+      const c0 = shade(s.color, 0.84 + 0.16 * t0), c1 = shade(s.color, 0.84 + 0.16 * t1);
+      for (let j = 0; j < s.sides; j++) {
+        const j2 = (j + 1) % s.sides;
+        tri(a0[j], a0[j2], a1[j2], c0, c0, c1);
+        tri(a0[j], a1[j2], a1[j], c0, c1, c1);
+      }
+    }
+  }
+  for (const k of g.knots || []) octa(k.p, k.r, k.color, 1);
+  for (const c of g.caps || []) {
+    const apex = [c.p[0], c.p[1] + c.r * 0.28, c.p[2]];
+    const rim = [];
+    for (let j = 0; j < c.sides; j++) {
+      const a = j / c.sides * Math.PI * 2;
+      rim.push([c.p[0] + Math.cos(a) * c.r, c.p[1], c.p[2] + Math.sin(a) * c.r]);
+    }
+    for (let j = 0; j < c.sides; j++) {
+      const j2 = (j + 1) % c.sides;
+      tri(rim[j], rim[j2], apex, shade(c.color, 0.92), shade(c.color, 0.92), shade(c.color, 1.05));
+    }
+  }
+  for (const s of g.sheets || []) {
+    const d = vnorm(s.dir), { u, v } = frame(d);
+    if (s.kind === 'needle') {
+      const base = ring(s.p, u, v, s.width, 3, 0), tip = vadd(s.p, vmul(d, s.len));
+      for (let j = 0; j < 3; j++)
+        tri(base[j], base[(j + 1) % 3], tip, shade(s.color, 0.86), shade(s.color, 0.86), shade(s.color, 1.08));
+    } else {
+      const w = s.width, L = s.len, lift = vnorm(vcross(u, d));
+      const mid1 = vadd(s.p, vadd(vmul(d, L * 0.42), vadd(vmul(u, w * 0.5), vmul(lift, w * 0.16))));
+      const mid2 = vadd(s.p, vadd(vmul(d, L * 0.42), vadd(vmul(u, -w * 0.5), vmul(lift, w * 0.16))));
+      const tip = vadd(s.p, vmul(d, L));
+      tri(s.p, mid1, tip, shade(s.color, 0.84), shade(s.color, 0.98), shade(s.color, 1.08));
+      tri(s.p, tip, mid2, shade(s.color, 0.84), shade(s.color, 1.08), shade(s.color, 0.98));
+    }
+  }
+  for (const b of g.berries || []) octa(b.p, b.r, b.color, 1);
+  if (!tris) return null;
+  if (tris !== g.triangles) throw new Error('plant lattice triangle count mismatch: built ' + tris + ', graph ' + g.triangles);
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3));
+  out.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
+  out.computeBoundingSphere();
+  return out;
+}
 
 /** Shared animal part geometries. Every animal of every species uses only the categories its body plan needs. */
 export const ANIMAL_PARTS = ['body', 'belly', 'head', 'eye', 'leg', 'tail', 'fin', 'wing', 'beak', 'trunk', 'arm', 'foot', 'tooth'];

@@ -168,7 +168,7 @@ const animal = (id, cover, limbs) => ({
     check(`The ${tier} category triangles fit inside the aggregate`, sum.tris <= b.total[0], '<= ' + b.total[0], sum.tris);
     check(`The ${tier} category draw calls fit inside the aggregate`, sum.calls <= b.total[1], '<= ' + b.total[1], sum.calls);
     check(`The ${tier} aggregate is below the cap`, b.total[0] <= 150000, '<= 150000', b.total);
-    num('surface_' + tier + '_tris', sum.tris); num('surface_' + tier + '_calls', sum.calls);
+    num('surface_' + tier + '_category_tris', sum.tris); num('surface_' + tier + '_total_tris', b.total[0]); num('surface_' + tier + '_calls', sum.calls);
   }
   check('Animal batching declares the thirteen shared part categories', S.budget('high').animals[1] === 13, '13 animal calls', S.budget('high').animals[1]);
   const h = S.tierProfile('high'), l = S.tierProfile('low');

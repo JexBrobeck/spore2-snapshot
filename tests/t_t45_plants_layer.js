@@ -1,0 +1,176 @@
+// T45 plants layer (VISIBLE-001, VIEW-CONTRACT.md section 4): the layer factory, checked without a browser.
+//  1. Shape: id 'plants', owner freebuff, levels region and ground, agreed budgets.
+//  2. Ground: plants and fungi only from recorded cover, instanced meshes inside 9 draws / 320 instances / 64000
+//     triangles (30000 on phone/low tier); no built-in duplicates; geometry follows the T45 growth grammar.
+//  3. Purity: planet RNG untouched, species records frozen, deterministic across two builds, frame sways only.
+//  4. Dispose frees every mesh and geometry and empties the group; a rebuild replaces the old set.
+//  5. Region: clusters per cell (not single plants), <= 5 draws, <= 12000 triangles, longitude wrap and poles.
+const path = require('path'), { pathToFileURL } = require('url');
+const T = require('./lib.js'), { check, num, done } = T;
+const S = require(path.join(T.GAME, 'vis3d-surface-core.js'));
+const PG = require(path.join(T.GAME, 'vis3d-plant-growth.js'));
+const W = 144, H = 72, N = W * H, K = 36 * W + 3; // near the longitude seam on purpose
+
+global.window = { Vis3DSurface: S, Vis3DPlant: PG };
+
+function world(extra) {
+  const P = Object.assign({
+    W, H, N, p: { seed: 7 },
+    elev: new Float32Array(N).fill(1000),
+    biome: new Uint8Array(N).fill(8),
+    flow: new Float32Array(N), ice: new Float32Array(N), plantTot: new Float32Array(N).fill(0.5),
+    Tmean: new Float32Array(N).fill(12), cloud: new Float32Array(N), rain: new Float32Array(N).fill(800),
+    species: [], fungi: [], animals: []
+  }, extra || {});
+  return P;
+}
+const covers = v => new Float32Array(N).fill(v);
+const plant = (id, cover, stem, extra) => Object.assign({
+  id, name: 'plant' + id, L: { roots: 1, stem: stem === undefined ? 3 : stem, branches: 2, leaves: 2, repro: 1 },
+  leafType: 'broad', color: [60 + id * 20, 120 + id * 10, 70], cover: covers(cover), g: { h: 0.55 }
+}, extra || {});
+const fungus = (id, cover, cap) => ({ id, name: 'fungus' + id, fungus: true, L: { roots: 1, stalk: 1, cap: cap === undefined ? 3 : cap, digest: 0 }, mode: 'rot', color: [150, 110, 100], cover: covers(cover), g: { h: 0.2 } });
+
+function groundCtx(P, k, tier, group) {
+  const S2 = S, win = S2.terrainWindow(P, k, S2.tierProfile(tier).grid);
+  return { THREE: null, P, focus: k, level: 'ground', tier: tier || 'high', group, tile: { size: S2.SIZE, crop: S2.CROP },
+    groundY: (x, z) => S2.heightAtWorld(win, x, z), heightAt: (i, j) => S2.heightAtCell(P, i, j),
+    cellToLocal: (i, j) => ({ x: (i - k % P.W) * S2.SIZE / 9, y: S2.heightAtCell(P, i, j) / 5000 * 4.2, z: (j - ((k / P.W) | 0)) * S2.SIZE / 9 }) };
+}
+function regionCtx(P, k, group) {
+  const cell = S.SIZE / 9, ki = k % P.W, kj = (k / P.W) | 0;
+  return { THREE: null, P, focus: k, level: 'region', tier: 'high', group,
+    heightAt: (i, j) => S.heightAtCell(P, i, j),
+    cellToLocal: (i, j) => {
+      let di = i - ki; if (di > P.W / 2) di -= P.W; if (di < -P.W / 2) di += P.W;
+      return { x: di * cell, y: S.heightAtCell(P, i, j) / 5000 * 4.2, z: (j - kj) * cell };
+    } };
+}
+const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+
+(async () => {
+  try {
+    const THREE = await import(pathToFileURL(path.join(T.GAME, 'vendor/three/three.module.min.js')).href);
+    const L = await import(pathToFileURL(path.join(T.GAME, 'vis3d-plants-layer.js')).href);
+    const layer = L.createPlantsLayer();
+
+    /* 1 — shape and budgets */
+    {
+      check('The layer id is plants and the owner is freebuff', layer.id === 'plants' && layer.owner === 'freebuff', 'plants / freebuff', layer.id + ' / ' + layer.owner);
+      check('The layer serves region and ground levels', Array.isArray(layer.levels) && layer.levels.join(',') === 'region,ground', 'region,ground', layer.levels.join(','));
+      const b = layer.budget;
+      check('Ground budget matches the agreed numbers', b.ground.draws === 9 && b.ground.tris === 64000 && b.ground.trisPhone === 30000 && b.ground.instances === 320 && b.ground.gpuMiB === 16, '9 / 64000 / 30000 / 320 / 16 MiB', JSON.stringify(b.ground));
+      check('Region budget matches the agreed numbers', b.region.draws === 5 && b.region.tris === 12000, '5 / 12000', JSON.stringify(b.region));
+      check('build, frame and dispose are functions', typeof layer.build === 'function' && typeof layer.frame === 'function' && typeof layer.dispose === 'function', '3 functions', typeof layer.build);
+      /* T45-F9: the factory defers reading window.Vis3DSurface / window.Vis3DPlant to build time. */
+      const savedWindow = global.window;
+      global.window = {};
+      const lazy = L.createPlantsLayer();
+      global.window = savedWindow;
+      const lazyGroup = new THREE.Group();
+      let lazyErr = '';
+      try { lazy.build(groundCtx(world({ species: [plant(1, 0.5)] }), K, 'high', lazyGroup)); } catch (e) { lazyErr = e.message; }
+      check('createPlantsLayer works when made before the surface scripts load', lazyErr === '' && lazy.stats().draws > 0, 'builds after scripts load', lazyErr || lazy.stats().draws + ' meshes');
+      lazy.dispose();
+    }
+
+    /* 2 — ground build: recorded plants and fungi only, inside budget */
+    {
+      const P = world({ species: [plant(1, 0.6, 3), plant(2, 0.4, 1), plant(3, 0.3, 0)], fungi: [fungus(4, 0.5), fungus(5, 0.3, 1)] });
+      P.rand = () => { throw new Error('planet RNG used'); };
+      P.species.forEach(sp => Object.freeze(sp));
+      P.fungi.forEach(sp => Object.freeze(sp));
+      const group = new THREE.Group();
+      let threw = '';
+      try { layer.build(groundCtx(P, K, 'high', group)); } catch (e) { threw = e.message; }
+      check('Ground build does not use the planet RNG and reads frozen records', threw === '', 'no RNG, frozen accepted', threw || 'ok');
+      const st = layer.stats();
+      check('The ground layer draws at most 9 instanced meshes', st.draws > 0 && st.draws <= 9 && group.children.length === st.draws, '1..9', st.draws + ' meshes');
+      check('Every ground child is an InstancedMesh with the plants layer tag', group.children.every(m => m.isInstancedMesh && m.userData.layer === 'plants'), 'all tagged', group.children.length);
+      check('The ground layer stays at or below 320 instances', st.instances > 0 && st.instances <= 320, '<= 320', st.instances);
+      check('The ground layer stays at or below 64000 triangles', st.triangles > 0 && st.triangles <= 64000, '<= 64000', st.triangles);
+      const kinds = group.children.map(m => m.userData.kind);
+      check('Both plants and fungi are owned by the layer', kinds.includes('plant') && kinds.includes('fungus'), 'plant and fungus', [...new Set(kinds)].join(','));
+      const pms = group.children.filter(m => m.userData.kind === 'plant');
+      const plantTri = pms.reduce((a, m) => a + triCount(m.geometry), 0);
+      const grown = pms.every(m => m.geometry.attributes.position.count === triCount(m.geometry) * 3 && m.geometry.attributes.color && m.geometry.attributes.normal);
+      check('Plant geometry is the grown lattice (flat vertex-coloured triangles)', grown && plantTri > 60, 'grown geometry', plantTri + ' tris total');
+      const ids = new Set(); P.species.concat(P.fungi).forEach(sp => { if (sp.cover[K] > 0.02) ids.add(sp.id); });
+      check('Every present lineage is drawn once (no double draw)', group.children.length === ids.size, ids.size + ' lineages', group.children.length);
+      const placedPlants = S.placeVegetation(P, K, 'high').length, placedFungi = S.placeFungi(P, K, 'high').length;
+      check('Ground instances are exactly the recorded placement', st.instances === placedPlants + placedFungi, placedPlants + placedFungi, st.instances);
+
+      const snap = { planet: P };
+      layer.frame(null, snap, 0.016);
+      const before = group.children.map(m => { const a = new Float32Array(m.count * 16); for (let i = 0; i < m.count; i++) { const M = new THREE.Matrix4(); m.getMatrixAt(i, M); a.set(M.elements, i * 16); } return a; });
+      for (let n = 0; n < 5; n++) layer.frame(null, snap, 0.1);
+      let moved = 0;
+      group.children.forEach((m, gi) => { const M = new THREE.Matrix4(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); if (M.elements.some((v, e) => Math.abs(v - before[gi][i * 16 + e]) > 1e-6)) moved++; } });
+      let sameCounts = true; group.children.forEach((m, gi) => { const w = group.children[gi]; if (w.count * 16 !== before[gi].length) sameCounts = false; });
+      check('frame sways instances without changing counts', moved > 0 && sameCounts && snap.planet === P, moved + ' matrices moved', 'counts ' + st.instances);
+      num('layer_ground_draws', st.draws); num('layer_ground_instances', st.instances); num('layer_ground_tris', st.triangles);
+
+      /* Worst case: one mature tree lineage, full cover: 260 instances on the high tier. */
+      const worstP = world({ species: [plant(1, 1, 3)] });
+      layer.build(groundCtx(worstP, K, 'high', new THREE.Group()));
+      const ws = layer.stats();
+      check('A full-cover mature tree tile fits the 64000-triangle ground budget', ws.instances === 260 && ws.triangles <= 64000, '260 instances, <= 64000', ws.instances + ' instances, ' + ws.triangles + ' tris');
+
+      /* T45-F5: build trims instances to the triangle budget, not only draws and counts. */
+      const tight = groundCtx(P, K, 'high', new THREE.Group()); tight.triBudget = 1000;
+      layer.build(tight);
+      const ts = layer.stats();
+      check('A tight triangle budget trims instances in build (triangles never exceed it)', ts.triangles > 0 && ts.triangles <= 1000 && ts.instances < placedPlants + placedFungi && ts.dropped > 0, '<= 1000 tris, fewer instances', ts.triangles + ' tris, ' + ts.instances + ' instances, ' + ts.dropped + ' dropped');
+      layer.build(groundCtx(P, K, 'low', new THREE.Group()));
+      check('Low tier reports the 30000-triangle phone budget', layer.stats().budgetTris <= 30000 && layer.stats().triangles <= 30000, '<= 30000', layer.stats().budgetTris + ' / ' + layer.stats().triangles);
+    }
+
+    /* 3 — determinism and low tier (phone budget) */
+    {
+      const P = world({ species: [plant(1, 0.7, 3), plant(2, 0.5, 2)], fungi: [fungus(3, 0.4)] });
+      const g1 = new THREE.Group(), g2 = new THREE.Group();
+      layer.build(groundCtx(P, K, 'high', g1)); const s1 = layer.stats();
+      layer.build(groundCtx(P, K, 'high', g2)); const s2 = layer.stats();
+      check('Two builds of the same snapshot give the same counts', s1.draws === s2.draws && s1.instances === s2.instances && s1.triangles === s2.triangles, 'same', s1.instances + ' vs ' + s2.instances);
+      check('A rebuild replaces the old set and leaves only one group populated', g1.children.length === 0 && g2.children.length === s2.draws, 'old 0, new ' + s2.draws, g1.children.length + ' / ' + g2.children.length);
+      layer.build(groundCtx(P, K, 'low', g1)); const lo = layer.stats();
+      check('Low tier stays inside the 30000-triangle phone budget', lo.triangles > 0 && lo.triangles <= 30000, '<= 30000', lo.triangles);
+      check('Low tier draws no more instances than high tier', lo.instances <= s2.instances, '<= ' + s2.instances, lo.instances);
+      /* T45-F6: the layer's materials are freed with it. */
+      const mats = new Set(); g1.children.concat(g2.children).forEach(m => mats.add(m.material));
+      let matDisposed = 0; mats.forEach(m => m.addEventListener('dispose', () => { matDisposed++; }));
+      layer.dispose();
+      check('dispose empties the group and zeroes the stats', g1.children.length === 0 && g2.children.length === 0 && layer.stats().draws === 0, 'empty', g1.children.length + ' / ' + g2.children.length);
+      check('dispose frees every material the layer made', mats.size > 0 && matDisposed === mats.size, mats.size + ' materials freed', matDisposed + ' of ' + mats.size);
+    }
+
+    /* 4 — region clusters */
+    {
+      const species = [];
+      for (let id = 1; id <= 8; id++) {
+        const sp = plant(id, 0.5, 2 + (id % 2));
+        for (let kk = 0; kk < N; kk++) sp.cover[kk] = 0.15 + 0.85 * S.hash2(id, kk, 91);
+        species.push(sp);
+      }
+      const P = world({ species });
+      P.rand = () => { throw new Error('planet RNG used'); };
+      const group = new THREE.Group();
+      let threw = '';
+      try { layer.build(regionCtx(P, K, group)); } catch (e) { threw = e.message; }
+      check('Region build does not use the planet RNG', threw === '', 'no RNG', threw || 'ok');
+      const st = layer.stats();
+      check('Region draws at most 5 cluster meshes', st.draws > 0 && st.draws <= 5 && group.children.length === st.draws, '1..5', st.draws);
+      check('Region stays at or below 12000 triangles', st.triangles > 0 && st.triangles <= 12000, '<= 12000', st.triangles);
+      check('Region clusters are per cell, not single plants', st.instances <= (2 * 12 + 1) * (2 * 12 + 1) && st.instances > 100, '<= 625 cells', st.instances + ' clusters');
+      check('Region clusters carry a species tint', group.children.every(m => m.instanceColor !== null && m.count === m.instanceMatrix.count), 'tinted', group.children.length);
+      check('Extra lineages beyond five are dropped, not overdrawn', st.dropped > 0 && st.draws === 5, 'dropped > 0, 5 draws', st.dropped + ' dropped');
+      const sea = world({ species, elev: new Float32Array(N).fill(-800) });
+      layer.build(regionCtx(sea, K, group));
+      check('A sea region draws no clusters', layer.stats().draws === 0 && group.children.length === 0, '0', layer.stats().draws);
+      layer.dispose();
+      check('Region dispose empties the group', group.children.length === 0, 'empty', group.children.length);
+      num('layer_region_draws', st.draws); num('layer_region_instances', st.instances); num('layer_region_tris', st.triangles);
+    }
+  } catch (e) { check('No exception in the plants layer test', false, 'no error', e.stack || e.message); }
+  done();
+})();

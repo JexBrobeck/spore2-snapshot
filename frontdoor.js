@@ -144,7 +144,9 @@
     /* 1a-5: a row belongs to the world that produced it, by object identity. No text matching, ever. */
     const worldIds = new WeakMap(); let nextWorldId = 1;
     const worldId = p => { if (!p) return 0; let id = worldIds.get(p); if (!id) { id = nextWorldId++; worldIds.set(p, id); } return id; };
-    const ledger = () => { const p = P(); return (window.Ledger && Ledger.entries && p) ? Ledger.entries(p) : []; };
+    /* T28-JOURNAL-F1: the recent list holds twenty rows, and a year of routine census rows would fill all twenty.
+       Population rows are counted out of the list and out of its label; the Journal keeps them out for the same reason. */
+    const ledger = () => { const p = P(); return (window.Ledger && Ledger.entries && p) ? Ledger.entries(p).filter(e => e && e.k !== 'population') : []; };
     const paintRecentLabel = () => { recentBtn.textContent = 'Recent events (' + ledger().length + ')'; };
     function paintRecent() {
       const all = ledger(), n = all.length, wid = worldId(P());

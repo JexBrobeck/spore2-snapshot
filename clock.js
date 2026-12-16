@@ -9,11 +9,12 @@
  * Clock.runSteps(n, step) runs exactly n steps with no timing at all (tests). Pure: no DOM. */
 (function (root) {
   'use strict';
-  const STEPS_PER_SEC = 4, SPEEDS = [1, 4, 16, 64], BUDGET_MS = 12, CAP_S = 2;
+  const STEPS_PER_SEC = 4, SPEEDS = [1, 4, 16, 64], BUDGET_MS = 10, CAP_S = 2; /* T41-W1: 10 ms of steps, leaving room in a 60 Hz frame for drawing and the page */
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const C = {
     SPEEDS, STEPS_PER_SEC,
     speed: 1, owed: 0, last: 0, dropped: 0, steps: 0, hist: [], away: 0,
+    stepMs: 0, /* T41-W1: estimate of one whole step's cost in ms; rises at once to a dearer step, fades 10% a step */
     /** steps per second asked for */
     wanted() { return STEPS_PER_SEC * C.speed; },
     setSpeed(s) { if (SPEEDS.includes(s)) { C.speed = s; C.owed = Math.min(C.owed, 1); C.hist.length = 0; } },
@@ -24,8 +25,22 @@
       const dt = Math.min(0.25, Math.max(0, (t - C.last) / 1000)); C.last = t; // a frame later than 250 ms (a stall, a debugger) counts as 250 ms
       C.owed += dt * C.wanted();
       const cap = CAP_S * C.wanted(); if (C.owed > cap) { C.dropped += (C.owed - cap) / C.wanted(); C.owed = cap; }
-      let n = 0; const t0 = now();
-      while (C.owed >= 1) { if (step() === false) { if (now() - t0 > BUDGET_MS) break; continue; } C.owed -= 1; n++; C.steps++; if (now() - t0 > BUDGET_MS) break; } /* build 81: a half step (step() === false) is not counted; the frame may end between its halves */
+      let n = 0; const t0 = now(); let part = 0;
+      /* T41-W1 (owner walkthrough W1: stutter as the speed nears x64): a step is begun only if the time it is expected to take
+         still fits the budget. The old loop checked the budget only after a whole step, so one extra step could overrun the
+         frame by itself; on a 60 Hz screen that missed the next frame and showed as stutter at x16 and near x64. The first
+         step of a frame always runs when one is owed, so the world always moves. build 81: a half step (step() === false)
+         is not counted; the frame may still end between its halves. */
+      while (C.owed >= 1) {
+        if (n > 0 && now() - t0 + C.stepMs > BUDGET_MS) break;
+        const a = now();
+        const r = step();
+        part += now() - a;
+        if (r === false) { if (now() - t0 > BUDGET_MS) break; continue; }
+        C.stepMs = Math.max(part, C.stepMs * 0.9); part = 0;
+        C.owed -= 1; n++; C.steps++;
+        if (now() - t0 > BUDGET_MS) break;
+      }
       C.hist.push([t, n]); while (C.hist.length && t - C.hist[0][0] > 3000) C.hist.shift();
       return n;
     },

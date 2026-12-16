@@ -1,0 +1,22 @@
+PASS The New game dialog is gone and the game is up
+STATE at the start {"year":1,"geo":0,"playing":"true","dt":"Deep timeOff","rate":"4.2 years a minute · ×1 asked, ×0.8 reached: this device is behind","totals":""}
+NOTE deep-time tap 1 {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+NOTE deep time now: Deep time10 yr per step
+NOTE deep-time tap 2 {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+NOTE deep time now: Deep time100 yr per step
+NOTE deep-time tap 3 {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+NOTE deep time now: Deep time10,000 yr per step
+NOTE deep-time tap 4 {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+NOTE deep time now: Deep time1 million yr per step
+PASS Deep time walks four settings with no dead step — ["Deep time10 yr per step","Deep time100 yr per step","Deep time10,000 yr per step","Deep time1 million yr per step"]
+PASS Deep time reaches 1 million years a step — Deep time1 million yr per step
+NOTE speed set to x64 with the button
+STATE after 20 s at 1 million, x64 {"year":44,"geo":42000000,"playing":"true","dt":"Deep time1 million yr per step","rate":"88,063,439 years a minute · ×64 asked, ×18 reached: this device is behind","totals":""}
+PASS The world year moves under deep time — 1 → 44
+PASS The geological total climbs under deep time — 0 → 42000000
+PASS The clock readout shows the rate reached — 88,063,439 years a minute · ×64 asked, ×18 reached: this device is behind
+PASS #play stays on screen and uncovered — {"sel":"#play","found":true,"ok":true,"top":"play"}
+PASS #frdt stays on screen and uncovered — {"sel":"#frdt","found":true,"ok":true,"top":"frdt"}
+8 passed, 0 failed
+page errors: none
+runner: 8 passed, 0 failed (logged counts) — ok: every check passed
