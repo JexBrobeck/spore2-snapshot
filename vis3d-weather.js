@@ -19,13 +19,22 @@ export function createWeather(scene){
     mat.onBeforeCompile=sh=>{
       sh.uniforms.cloudCover=cover;sh.uniforms.cloudTime=seconds;
       sh.vertexShader=`uniform float cloudCover,cloudTime;
-        varying float transmittance;
+        varying float transmittance,rimAir;
       `+sh.vertexShader.replace(/void main\s*\(\s*\)\s*\{/, `void main(){
         vec2 drift=position.xz-vec2(.83,.32)*cloudTime;
         float bank=sin(.45*drift.x+sin(.51*drift.y))+cos(.38*drift.y-.14*drift.x);
-        transmittance=1.-.34*cloudCover*smoothstep(-.8,1.,bank);
+        rimAir=smoothstep(14.,21.5,max(abs(position.x),abs(position.z)));
+        transmittance=1.-.34*cloudCover*smoothstep(-.8,1.,bank)*(1.-rimAir);
       `);
-      sh.fragmentShader='varying float transmittance;\n'+sh.fragmentShader.replace(/}\s*$/, 'gl_FragColor.rgb*=transmittance;\n}');
+      // Only standard ground needs an edge blend. Water and nursery already
+      // resolve their rim to the same sky colour in their own shaders.
+      if(mat.isMeshStandardMaterial)sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',`
+        #include <fog_fragment>
+        #ifdef USE_FOG
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,rimAir);
+        #endif
+      `);
+      sh.fragmentShader='varying float transmittance,rimAir;\n'+sh.fragmentShader.replace(/}\s*$/, 'gl_FragColor.rgb*=transmittance;\n}');
     };
   }
   const points=new Float32Array(768*6);

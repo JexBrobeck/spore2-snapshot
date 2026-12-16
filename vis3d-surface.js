@@ -17,7 +17,7 @@ import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 import { lightWindows } from './vis3d-windows.js';
-import { createSky } from './vis3d-sky.js';
+import { createSky, hazeRange } from './vis3d-sky.js';
 import { familyPass } from './life/handoff.mjs';
 import { shorebed } from './life/shorebed.mjs';
 
@@ -80,7 +80,7 @@ export function createSurface(opts) {
     if (mod.id === 'settlements') {
       // Count actual submitted geometry, including animals and vegetation.
       // Round room down to avoid rebuilding at every one-triangle change.
-      let room = (narrow || tier === 'low' ? 90000 : 240000) - 80;
+      let room = Math.min(narrow ? 90000 : 240000, S.budget(tier).total[0]) - 80;
       for (const group of [content, animalGroup]) for (const m of group.children) {
         if (!m.visible || !m.isMesh || m.userData.layer === 'settlements') continue;
         const g = m.geometry;
@@ -160,7 +160,7 @@ export function createSurface(opts) {
 
   function setSky(prof) {
     scene.background = new THREE.Color(prof.skyLow[0] / 255, prof.skyLow[1] / 255, prof.skyLow[2] / 255);
-    scene.fog = new THREE.FogExp2(new THREE.Color(prof.fog[0] / 255, prof.fog[1] / 255, prof.fog[2] / 255), 0.0105);
+    scene.fog = new THREE.Fog(scene.background, 3, 18);
   }
 
   function makeTerrain() {
@@ -382,6 +382,8 @@ export function createSurface(opts) {
       shorelineFrame(sn);
       updateAnimals(dt);
       updateCamera(dt);
+      // Focus stays clear as the camera moves. The far rim reaches the sky.
+      Object.assign(scene.fog, hazeRange(camDist));
       groundFrame(sn, dt);
       lightWindows(content, P, k, globeLight || sn.sun);
     },
@@ -447,7 +449,7 @@ export function createSurface(opts) {
       if (bed) geoms++;
       const climate = weather.info();
       if (climate.lines) { calls++; geoms++; }
-      return { sky: sky.info(), weather: climate, study, vegetation, rivers, boats, homes, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      return { haze: scene.fog && { near: scene.fog.near, far: scene.fog.far, colour: scene.fog.color.getHex() }, sky: sky.info(), weather: climate, study, vegetation, rivers, boats, homes, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {
