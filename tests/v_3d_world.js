@@ -95,6 +95,25 @@ module.exports = async (page, log) => {
   check('focusCell(k) makes cell k the region focus and brings it under the screen centre', asked === true && !!target && focused.focus === target.k && focused.centre === target.k && focused.targetBand === 'region',
     `asked ${asked}, focus ${focused.focus}, centre pick ${focused.centre}, target ${target && target.k} — ` + JSON.stringify(focused.zoom));
 
+  /* ---- T43 step 3: zoom buttons cross the handoff into the close-up and back ---- */
+  let surfClicks = 0;
+  for (; surfClicks < 15; surfClicks++) {
+    const z = await page.evaluate(() => window.__vis3d.zoomState());
+    if (z && z.mode === 'surface') break;
+    if (!(await useZoom(1))) break;
+  }
+  await s(800);
+  const inSurf = await page.evaluate(() => ({ zoom: window.__vis3d.zoomState(), info: window.__vis3d.info(), view: window.__sys().view, focus: window.__vis3d.focusIndex() }));
+  check('Zoom buttons cross the handoff into the close-up', !!inSurf.zoom && inSurf.zoom.mode === 'surface' && inSurf.zoom.dist >= 29.9 && inSurf.zoom.dist <= 30.6 && inSurf.view === 'close' && !!(inSurf.info && inSurf.info.surface) && inSurf.focus === (target && target.k),
+    `${surfClicks} zoom-in clicks from the region — ` + JSON.stringify({ zoom: inSurf.zoom, view: inSurf.view, focus: inSurf.focus, surfaceCalls: inSurf.info && inSurf.info.surface && inSurf.info.surface.calls }));
+  const outBtn = await useZoom(-1);
+  await s(900);
+  const afterOut = await page.evaluate(() => ({ zoom: window.__vis3d.zoomState(), info: window.__vis3d.info(), view: window.__sys().view, focus: window.__vis3d.focusIndex() }));
+  const ar = afterOut.info && afterOut.info.region;
+  check('One zoom-out click at the close-up far limit returns to the region over the same cell', !!outBtn && !!afterOut.zoom && afterOut.zoom.mode === 'globe' && afterOut.zoom.level === 'region' && Math.abs(afterOut.zoom.h - 0.27 * 1.08) < 0.005 && Math.abs(afterOut.zoom.dist - (1 + afterOut.zoom.h)) < 0.003 && !!afterOut.info && afterOut.info.surface === null && !!ar && typeof ar.handoff === 'number' && typeof ar.fov === 'number' && 'fade' in ar && typeof ar.heading === 'number' && afterOut.focus === (target && target.k),
+    `returned at h ${afterOut.zoom && afterOut.zoom.h} over cell ${target && target.k} — ` + JSON.stringify({ zoom: afterOut.zoom, view: afterOut.view, focus: afterOut.focus, region: ar && { h: ar.h, handoff: ar.handoff, fov: ar.fov, fade: ar.fade, heading: ar.heading } }));
+
+
   /* ---- zoom buttons: region -> globe ---- */
   let outClicks = 0;
   for (; outClicks < 30; outClicks++) {
