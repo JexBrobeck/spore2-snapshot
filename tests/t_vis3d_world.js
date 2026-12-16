@@ -239,12 +239,12 @@ function planet() {
       let fl0 = null; R3.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl0 = o; });
       const upW = cm.parent.localToWorld(new (R3.last.cam.position.constructor)(fr.up.x, fr.up.y, fr.up.z)).sub(cm.parent.localToWorld(new (R3.last.cam.position.constructor)(0, 0, 0))).normalize();
       const fdir = fl0 ? fl0.position.clone().normalize() : null;
-      check('T84-F1: at h 0.27 the chunk has the close-up\'s hemisphere floor, at least its night 0.35, sky side up over the cell', !!fl0 && reg.floor >= 0.35 - 1e-9 && near(fl0.intensity, reg.floor, 1e-4) && fdir.dot(upW) > 0.9999, 'floor >= 0.35, up', fl0 ? reg.floor + ', ' + fdir.dot(upW).toFixed(6) : 'no light');
+      check('T84-F1: at h 0.27 the chunk has the close-up\'s hemisphere floor, at least its night 0.65, sky side up over the cell', !!fl0 && reg.floor >= 0.65 - 1e-9 && near(fl0.intensity, reg.floor, 1e-4) && fdir.dot(upW) > 0.9999, 'floor >= 0.65, up', fl0 ? reg.floor + ', ' + fdir.dot(upW).toFixed(6) : 'no light');
       R3.hand = { yaw, cm, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null };
-      { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.35, not to black */
+      { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.65, not to black */
         const day = snap.sun; snap.sun = { x: -day.x, y: -day.y, z: -day.z }; run(1);
         const night = view.info().region.floor; snap.sun = day; run(1);
-        check('T84-F1: on the night side the handoff floor is the close-up\'s night floor, 0.35, not dark', near(night, 0.35, 1e-4), '0.35', night);
+        check('T84-F1: on the night side the handoff floor is the close-up\'s night floor, 0.65, not dark', near(night, 0.65, 1e-4), '0.65', night);
       }
     }
 

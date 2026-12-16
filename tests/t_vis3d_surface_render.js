@@ -12,7 +12,7 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
   let surface = null;
   try {
     const models = await import(pathToFileURL(path.join(T.GAME, 'vis3d-models.js')).href);
-    const { tangentSun } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
+    const { tangentSun, skyTint, hemiFor } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
     const THREE = await import(pathToFileURL(path.join(T.GAME, 'vendor/three/three.module.min.js')).href);
     const M = require(path.join(T.GAME, 'vis3d-core.js'));
     const scene = await import(pathToFileURL(path.join(T.GAME, 'vis3d-surface.js')).href);
@@ -42,6 +42,16 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       }
     }
     check('Local noon and terminator match the spinning tilted globe', error<1e-12, '<1e-12',error);
+
+    const levels=[-.6,-.18,0,.15,.29,.7].map(y=>{
+      const horizon=new THREE.Color(),zenith=new THREE.Color(),sky=new THREE.Color(),soil=new THREE.Color();
+      const b=S.biomeProfile(8),{day}=skyTint({y},b,horizon,zenith);
+      const intensity=hemiFor(day,horizon,b,sky,soil);
+      return {intensity,cool:sky.b>sky.r&&sky.b>sky.g};
+    });
+    check('T86 cool moonlight, continuous rise and unchanged noon',levels[0].cool&&levels[0].intensity===.65&&
+      levels.every((x,i)=>!i||x.intensity>=levels[i-1].intensity)&&levels.at(-1).intensity===1.04,
+      '.65 to 1.04',levels.map(x=>x.intensity).join('/'));
 
     const { createWater } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-water.js')).href);
     const sea = createWater(), win = S.terrainWindow(P,K,64);
