@@ -14,11 +14,19 @@ export function tangentSun(out,star,P,k){
 // the region camera so the frame at the handoff is lit as the close-up will be.
 const night=new T.Color(0x0b1738),twilight=new T.Color(0xda8375);
 const midnight=new T.Color(0x030923),bounce=new T.Color(0xabbce2);
+// T71. Match the atmosphere shader's orange-to-blue daylight ramp. The
+// T93 background and the ground fog both use this same linear colour.
+const amber=new T.Color(1,.45,.18),blue=new T.Color(.32,.58,1),air=new T.Color();
+export function hazeRange(distance){
+  return {near:distance+3,far:distance+18};
+}
 export function skyTint(star,biome,horizon,zenith){
   const day=T.MathUtils.smoothstep(star.y,-.18,.29);
   const dusk=1-T.MathUtils.smoothstep(Math.abs(star.y),.015,.26);
   const [r,g,b]=biome.skyLow;
   horizon.setRGB(r/255,g/255,b/255,T.SRGBColorSpace).lerp(night,1-day).lerp(twilight,.76*dusk);
+  air.copy(amber).lerp(blue,T.MathUtils.smoothstep(star.y,-.05,.45));
+  horizon.lerp(air,.08*T.MathUtils.smoothstep(star.y,-.3,.35));
   const [x,y,z]=biome.skyTop;
   zenith.setRGB(x/255,y/255,z/255,T.SRGBColorSpace).lerp(midnight,1-day);
   return {day,dusk};

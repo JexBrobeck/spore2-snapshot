@@ -19,7 +19,7 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       check('T68 town glow follows night and the globe cloud mask',night===1&&windowLight(sky,0,star)===.4&&
         windowLight(sky,0,{...star,z:1})===0,'1/.4/0',night);
     }
-    const { tangentSun, skyTint, hemiFor } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
+    const { tangentSun, skyTint, hemiFor, hazeRange } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
     const THREE = await import(pathToFileURL(path.join(T.GAME, 'vendor/three/three.module.min.js')).href);
     const M = require(path.join(T.GAME, 'vis3d-core.js'));
     const scene = await import(pathToFileURL(path.join(T.GAME, 'vis3d-surface.js')).href);
@@ -50,6 +50,9 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     }
     check('Local noon and terminator match the spinning tilted globe', error<1e-12, '<1e-12',error);
 
+    check('T71 haze keeps the subject clear at both zoom limits',[7,30.25].every(d=>{
+      const {near,far}=hazeRange(d);return near>d&&far-near===15&&far<d+22;
+    }),'3 to 18 beyond subject','tile rim 22');
     const levels=[-.6,-.18,0,.15,.29,.7].map(y=>{
       const horizon=new THREE.Color(),zenith=new THREE.Color(),sky=new THREE.Color(),soil=new THREE.Color();
       const b=S.biomeProfile(8),{day}=skyTint({y},b,horizon,zenith);

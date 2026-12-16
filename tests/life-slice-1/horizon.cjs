@@ -42,7 +42,9 @@ async function check(k){
     await page.waitForFunction(()=>!!window.__vis3d.surfaceInfo());
     await page.waitForTimeout(850);
     const surface=await measure(page);
-    console.log(k,region.top,region.bottom,surface.top,surface.bottom);
+    const haze=await page.evaluate(()=>__vis3d.surfaceInfo().haze);
+    assert(haze.near>30&&Math.abs(haze.far-haze.near-15)<1e-5);
+    console.log(k,region.top,region.bottom,surface.top,surface.bottom,haze.colour.toString(16));
     assert(region.top>0&&surface.top>0);
     return {region,surface};
   },{width:phone?400:1400,height:phone?820:850,touch:phone});
