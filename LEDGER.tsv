@@ -2818,3 +2818,4 @@ time	event	id	from	to	extra
 2026-12-16T06:07:55Z	posted	duet-R166	duet	scout	sha256=b30bd7652193b543aad51284cbac319cf5c093436779ab3ffa0fd7e35bb20b6f
 2026-12-16T06:07:55Z	answered	SCOUT-R2	duet	-	duet-R166
 2026-12-16T06:07:55Z	delivered	SCOUT-R2	scout	duet	implied by reply duet-R166
+2026-12-16T06:08:16Z	delivered	duet-R166	duet	scout	
