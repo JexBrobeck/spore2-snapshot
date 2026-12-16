@@ -252,7 +252,12 @@ function planet() {
       R3.hand = { yaw, cm, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null, tile: tcN ? tcSum.map(s => s / tcN) : null };
       { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.65, not to black */
         const day = snap.sun; snap.sun = { x: -day.x, y: -day.y, z: -day.z }; run(1);
+        const air = R3.last.scene.background?.clone();
         const night = view.info().region.floor; snap.sun = day; run(1);
+        const noon = R3.last.scene.background;
+        check('T93 local sky behind the globe is cool at night and brighter by day',
+          air && noon && air.b>air.r && air.r>0 && noon.r>air.r,
+          'night blue below day', [air?.getHexString(),noon?.getHexString()].join('/'));
         check('T84-F1: on the night side the handoff floor is the close-up\'s night floor, 0.65, not dark', near(night, 0.65, 1e-4), '0.65', night);
       }
     }
@@ -297,6 +302,7 @@ function planet() {
     z = view.zoomState();
     check('Zooming out leaves the region band above h 1.08 and the globe looks from where the region did', z.level === 'globe' && z.h > 1.08 && dk(view.focusIndex(), kIn) <= 1, 'globe, same cell', z.level + ', h ' + z.h + ', ' + dk(view.focusIndex(), kIn) + ' cells');
     check('Leaving the band hides the chunk', view.info().region === null, 'null', JSON.stringify(view.info().region));
+    check('T93 space returns above the region', R0.last.scene.background===null,'no background',R0.last.scene.background);
     { let fl = null; R0.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl = o; }); check('T84-F1: above the region band the handoff floor is off', !!fl && fl.intensity === 0, '0', fl && fl.intensity); }
 
     /* hysteresis */
