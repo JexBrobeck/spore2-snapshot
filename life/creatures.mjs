@@ -1,5 +1,6 @@
 import {lattice,latticeCost} from './lattice.mjs';
 import {articulation,supports} from './stance.mjs';
+import {regional} from './region.mjs';
 import {observe,select} from './subjects.mjs';
 
 // VIEW-CONTRACT §4. Create a separate layer per tangent frame. Disposing
@@ -133,17 +134,6 @@ function print(shadow,ctx,cell,row,point,n,focus){
   }
 }
 
-// A regional mark encodes the cell total only. No individual projections
-// or invented sub-cell positions at orbital scale.
-function cluster(T,group){
-  const geometry=new T.OctahedronGeometry(1,0);
-  const material=new T.MeshBasicMaterial({color:0xf5b856,transparent:true,depthWrite:false});
-  const mesh=new T.Mesh(geometry,material);
-  mesh.name='Shoreline population';mesh.visible=false;
-  group.add(mesh);
-  const bytes=Object.values(geometry.attributes).reduce((n,a)=>n+a.array.byteLength,0);
-  return {bytes,mesh,dispose(){group.remove(mesh);geometry.dispose();material.dispose();}};
-}
 export function homeCell(P){
   return globalThis.__habitats?.location(P)??-1;
 }
@@ -152,7 +142,6 @@ export function createCreatureLayer(host=globalThis.__habitats){
   let count=0,allocated=0,cost={};
   function reset(){
     last='';shown=null;rows=[];count=0;
-    if(mark)mark.mesh.visible=false;
     if(body)body.mesh.visible=false;
     if(shadow)shadow.mesh.visible=false;
     cost={draws:0,tris:0,instances:0,bytes:allocated,rig:0,ids:[]};
@@ -161,34 +150,30 @@ export function createCreatureLayer(host=globalThis.__habitats){
     body?.dispose();shadow?.dispose();mark?.dispose();body=shadow=mark=ctx3=planet=null;
     time=0;allocated=0;reset();
   }
-  function build(ctx){dispose();ctx3=ctx.THREE;}
+  function build(ctx){
+    dispose();ctx3=ctx.THREE;
+    if(ctx.level==='region'&&ctx.P)return frame(ctx,{planet:ctx.P},0);
+  }
   function frame(ctx,snap,dt){
-    const p=snap?.planet;
+    const p=snap?.planet??ctx.P;
     if(planet!==p){reset();planet=p;}
+    if(ctx.level==='region'){
+      if(body){body.dispose();shadow.dispose();body=shadow=null;allocated=0;reset();}
+      if(!p||ctx.fade<=0){mark?.dispose();mark=null;allocated=0;reset();return cost;}
+      mark??=regional(ctx3,ctx.group,host);
+      cost=mark.render(ctx,p);
+      return cost;
+    }
+    if(mark){mark.dispose();mark=null;allocated=0;reset();}
     const k=p&&host?host.location(p):-1;
     if(k<0||ctx.fade<=0){reset();return;}
     const cell={i:k%p.W,j:Math.floor(k/p.W)};
     const origin=ctx.cellToLocal(cell.i,cell.j);
     if(!origin||!Number.isFinite(origin.x+origin.y+origin.z)||
-       max(abs(origin.x),abs(origin.z))>(ctx.level==='ground'?19:55)){reset();return;}
+       max(abs(origin.x),abs(origin.z))>19){reset();return;}
     const allowed=ctx.budget??{};
     const draws=limit(allowed.draws,ceiling.draws),tris=limit(allowed.tris,ceiling.tris);
     const slots=limit(allowed.instances,ceiling.instances);
-    if(ctx.level==='region'){
-      if(body){body.dispose();shadow.dispose();body=shadow=null;allocated=0;}
-      reset();
-      const n=host.abundance(p);
-      if(!n||draws<1||slots<1||tris<8||limit(allowed.gpuMiB,8)*1048576<768)return;
-      mark??=cluster(ctx3,ctx.group);
-      const size=.31+.12*Math.sqrt(n);
-      mark.mesh.scale.set(size,size*.58,size);
-      mark.mesh.position.set(origin.x,origin.y+size*.62,origin.z);
-      mark.mesh.material.opacity=ctx.fade??1;
-      mark.mesh.visible=true;allocated=mark.bytes;
-      cost={draws:1,tris:8,instances:1,bytes:allocated,rig:0,ids:[],tiers:[],abundance:n};
-      return cost;
-    }
-    if(mark){mark.dispose();mark=null;allocated=0;}
     if(draws<1||slots<1||bytes>limit(allowed.gpuMiB,ceiling.gpuMiB)*1048576){reset();return;}
     const scene=observe(p,host);
     if(!scene?.frame.residents.length){reset();return;}
