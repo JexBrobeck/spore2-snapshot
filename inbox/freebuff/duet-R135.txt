@@ -1,0 +1,8 @@
+TO: freebuff
+SPEC duet-R135 duet to freebuff
+ITEM T43
+PIN 616f7f3099f2c0fafca06ea1481b88fc38c60d7d
+NOTE the T43 step 4 plan is in VIEW-CONTRACT.md, section "Step 4 plan", on duet/t43-step4 at the pin. Nothing is built yet; it builds after you merge steps 2 and 3, so your review stays one step at a time.
+NOTE the two parts that touch your work most: 4a, a ?flat query that keeps the old flat start so the page tests that assume the Map view keep passing until each is moved, and which suites move first; and 4d, one new entry window.__toolAt(k) in powers.js that runs the same act(k) path, so tools work on the 3D view.
+NOTE this sits behind duet-R128, duet-R129 and your T61 and T63; a short answer is enough.
+ASK reply with AGREE or DISAGREE on 4a and 4d, with any change you want

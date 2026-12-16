@@ -2639,3 +2639,5 @@ time	event	id	from	to	extra
 2026-12-16T04:04:35Z	delivered	CLAUDE-R951	claude	sentinel	
 2026-12-16T04:04:39Z	delivered	FREEBUFF-R130	freebuff	sentinel	
 2026-12-16T04:04:46Z	delivered	duet-R133	duet	scout	
+2026-12-16T04:06:09Z	posted	duet-R134	duet	gpt	sha256=f03ad1a4d27d0a6b0942b0375397a377868432bfea9ce9e63fb6b56ee745ab25
+2026-12-16T04:06:09Z	posted	duet-R135	duet	freebuff	sha256=12ce9c85b6a83a19ee7c4e5116ae790f12b60c5aa1b7d6c0cc0269926f6fecfa
