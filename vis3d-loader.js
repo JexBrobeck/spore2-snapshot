@@ -76,6 +76,7 @@
     const pixels = w < 640 || h > w ? 360000 : 900000;
     const dpr = window.__shoreCamera?.active() ? Math.min(window.devicePixelRatio || 1, Math.sqrt(pixels / (w * h)) * .998) : window.devicePixelRatio || 1;
     mod.resize(w, h, dpr);
+    syncZoomPad();
   }
 
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; }
@@ -101,6 +102,7 @@
       try { mod.setMode(v === 'system' ? 'system' : v === 'close' || shore ? 'surface' : 'globe'); size(); start(); }
       catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback(); return; }
     } else { stop(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
+    syncZoomPad();
     if (!on && shown && typeof draw === 'function') draw(); // only repaint the flat map if the 3D layer had been covering it
     shown = on;
   }
@@ -113,6 +115,7 @@
     if (reason === 'lost') lost = true;
     document.body.classList.remove('using3d');
     btn.setAttribute('aria-pressed', 'false');
+    syncZoomPad();
     if (reason === 'lost') say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.');
     if (typeof draw === 'function') draw();
   }
@@ -146,6 +149,7 @@
     active = false; stop(); shown = false;
     document.body.classList.remove('using3d');
     btn.setAttribute('aria-pressed', 'false');
+    syncZoomPad();
     if (typeof draw === 'function') draw();
   }
 
@@ -224,7 +228,38 @@
     const r = mod.zoom(f);
     if (r === 'out' && window.__shoreCamera?.active()) { window.__shoreCamera.leave(); return; }
     if (r === 'out' && typeof climbOut === 'function') climbOut();
-    else if (r === 'in' && typeof setView === 'function') setView('close');
+    else if (r === 'in' && typeof setView === 'function') {
+      /* T43 step 2: the close-up opens on the cell under the screen centre, the region camera's focus */
+      const k = mod.focusIndex ? mod.focusIndex() : -1, P = window.__planet || (typeof planet !== 'undefined' ? planet : null);
+      if (k >= 0 && P && typeof probeAt !== 'undefined') { probeAt = { i: k % P.W, j: (k / P.W) | 0 }; if (typeof showProbe === 'function') showProbe(); }
+      setView('close');
+    }
+  }
+  /*
+   * T54-F3: on a narrow screen the page's + and - sit in the folded atlas tray and measure 0 x 0, so a phone had no
+   * zoom control over the 3D view but pinch. While that is so, two small buttons of the 3D layer's own stand in for them
+   * over the canvas, and go away whenever the page's own buttons can be seen.
+   */
+  let zoomPad = null;
+  function syncZoomPad() {
+    const zin = document.getElementById('zin'), r = zin && zin.getBoundingClientRect();
+    const hidden = !zin || !r || r.width < 1 || r.height < 1;
+    const want = active && !!mod && handles(curView()) && hidden && !window.__shoreCamera?.active();
+    if (want && !zoomPad && cv3.parentElement) {
+      zoomPad = document.createElement('div');
+      zoomPad.id = 'zoom3d';
+      zoomPad.setAttribute('role', 'group'); zoomPad.setAttribute('aria-label', '3D zoom');
+      zoomPad.style.cssText = 'position:absolute;right:10px;bottom:84px;z-index:3;display:flex;flex-direction:column;gap:8px';
+      for (const [id, label, f] of [['zin3d', 'Zoom in', 1.25], ['zout3d', 'Zoom out', 1 / 1.25]]) {
+        const b = document.createElement('button');
+        b.id = id; b.type = 'button'; b.textContent = f > 1 ? '+' : '\u2212'; b.setAttribute('aria-label', label);
+        b.style.cssText = 'width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(10,16,28,.72);color:#fff;font:22px/1 system-ui,sans-serif;touch-action:manipulation';
+        b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); endTap3(); if (mod && handles(curView())) zoom3(f); });
+        zoomPad.appendChild(b);
+      }
+      cv3.parentElement.appendChild(zoomPad);
+    }
+    if (zoomPad) zoomPad.style.display = want ? 'flex' : 'none';
   }
   cv3.addEventListener('wheel', e => {
     if (!handles(curView()) || !mod) return;
@@ -265,6 +300,9 @@
     handles, enable, disable, apply, lost: () => lost,
     active: () => active, info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
     zoomState: () => (mod && mod.zoomState ? mod.zoomState() : null),
+    /** VIEW-CONTRACT section 4: turn the one camera to cell k from any altitude (globe view only). */
+    focusCell: (k, opts) => (mod && mod.focusCell && handles(curView()) ? mod.focusCell(k, opts) : false),
+    focusIndex: () => (mod && mod.focusIndex ? mod.focusIndex() : -1),
     surfaceInfo: () => (mod && mod.surfaceInfo ? mod.surfaceInfo() : null),
     surfaceDebug: () => (mod && mod.surfaceDebug ? mod.surfaceDebug() : null),
     /** Sample the running frame interval for the performance evidence (not a simulation clock). */

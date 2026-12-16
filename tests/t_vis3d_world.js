@@ -1,0 +1,279 @@
+// T43 step 2 (VIEW-CONTRACT.md sections 1 to 4): the region level and the one camera, checked without a browser.
+//  1. Units and relief: 1 R is about 112 close-up units; the sea stays at 0 at every scale; the blend reaches the
+//     close-up's 4.2 units for 5000 m at the handoff.
+//  2. Cells and frames: the region maths names the same cell as vis3d-core, and every tangent frame is right-handed.
+//  3. The region pose: h above the ground, straight down at h 1.0, 55 degrees at the handoff, where the camera is the
+//     close-up's 30 units from its subject.
+//  4. The region ctx's cellToLocal: +x east, +z south, a cell 44/9 units across at the equator, the ground falling away
+//     with the planet's curvature.
+//  5. Bands, panning and the phone fit (T43-F4).
+//  6. The view itself, with a stand-in renderer (Three.js scenes, picking and geometry need no WebGL): one zoom from
+//     orbit through the region band to the handoff and back, the spot under the centre kept, focusCell, town markers
+//     (T43-F4, F5), the region chunk and layers, the return from the close-up, and looking changes nothing.
+const path = require('path'), { pathToFileURL } = require('url'), Module = require('module');
+const T = require('./lib.js'), { check, num, done, GAME } = T;
+const M = require(path.join(GAME, 'vis3d-core.js'));
+const G = require(path.join(GAME, 'vis3d-globe-core.js'));
+const S = require(path.join(GAME, 'vis3d-surface-core.js'));
+const WD = require(path.join(GAME, 'vis3d-world-core.js'));
+const W = 144, H = 72, N = W * H;
+const near = (a, b, e) => Math.abs(a - b) <= e;
+const len = v => Math.hypot(v.x, v.y, v.z), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+
+/* 1 — units and relief */
+{
+  const U = WD.unitsPerR(W);
+  check('One planet radius in close-up units (44 units over 9 cells)', near(U, 112.05, 0.01), '112.05', U.toFixed(3));
+  check('The sea surface stays at 0 at globe scale, close-up scale and between', [0, 0.5, 1].every(t => WD.liftAt(-3000, t, W) === 0 && WD.liftAt(0, t, W) === 0), '0, 0, 0', [0, 0.5, 1].map(t => WD.liftAt(-3000, t, W)).join(', '));
+  check('Globe scale: 9000 m is 2.2 % of the radius (vis3d-globe-core reliefRadius)', near(WD.liftAt(9000, 0, W), G.reliefRadius(9000) - 1, 1e-12), (G.reliefRadius(9000) - 1).toFixed(5), WD.liftAt(9000, 0, W).toFixed(5));
+  check('Close-up scale: 5000 m is 4.2 units, as the surface scene draws it', near(WD.liftAt(5000, 1, W) * U, S.worldY(5000), 1e-9), S.worldY(5000), (WD.liftAt(5000, 1, W) * U).toFixed(4));
+  let mono = true;
+  for (let m = 0; m < 9000; m += 250) for (let t = 0; t < 1; t += 0.1) if (WD.liftAt(m, t + 0.1, W) < WD.liftAt(m, t, W) - 1e-15) mono = false;
+  check('Land rises steadily from globe relief to close-up relief as the blend goes 0 to 1', mono, 'monotone', mono);
+}
+
+/* 2 — cells and frames */
+{
+  let same = 0, n = 0, worst = 0, hand = 0;
+  for (let j = 0; j < H; j += 3) for (let i = 0; i < W; i += 5) {
+    const d = WD.dirFromCell(i, j, W, H), p = M.spherePointFromCell(i, j, W, H);
+    worst = Math.max(worst, len(sub(d, p)));
+    if (M.cellFromSpherePoint(d, W, H) === j * W + i) same++;
+    const c = WD.cellFromDir(d, W, H);
+    worst = Math.max(worst, Math.abs(WD.wrapDelta(c.ci - i, W)), Math.abs(c.cj - j));
+    const f = WD.frameAt(i, j, W, H), x = cross(f.east, f.up);
+    if (len(sub(x, f.south)) < 1e-12 && near(dot(f.east, f.up), 0, 1e-12) && near(dot(f.south, f.up), 0, 1e-12) && near(len(f.east), 1, 1e-12)) hand++;
+    n++;
+  }
+  check('Region cells are vis3d-core cells, both ways', same === n && worst < 1e-9, n + '/' + n + ', error < 1e-9', same + '/' + n + ', ' + worst.toExponential(2));
+  check('Every tangent frame is orthonormal and right-handed (east x up = south)', hand === n, n + '/' + n, hand + '/' + n);
+  const a = WD.dirFromCell(20, 30, W, H), b = WD.dirFromCell(21, 30, W, H), f = WD.frameAt(20, 30, W, H);
+  check('East is the way i grows, south the way j grows', dot(sub(b, a), f.east) > 0 && dot(sub(WD.dirFromCell(20, 31, W, H), a), f.south) > 0, 'both positive', 'east ' + dot(sub(b, a), f.east).toFixed(4));
+}
+
+/* 3 — the region pose */
+{
+  let ok = 0, n = 0;
+  for (const h of [0.27, 0.4, 0.6, 0.92, 1.0]) for (const heading of [0, 1.1, -2.5]) {
+    const st = { ci: 40.3, cj: 22.6, h, heading }, p = WD.regionPose(st, W, H, 0.01);
+    const view = sub(p.target, p.pos), up = WD.frameAt(st.ci, st.cj, W, H).up;
+    const tilt = Math.acos(Math.max(-1, Math.min(1, -dot(view, up) / len(view))));
+    if (near(len(view), h, 1e-9) && near(tilt, WD.tiltFor(h), 1e-6) && near(dot(p.up, view), 0, 1e-9) && near(len(p.up), 1, 1e-9)) ok++;
+    n++;
+  }
+  check('The region camera sits h above the ground at the curve\'s tilt, its up square to its view', ok === n, n + '/' + n, ok + '/' + n);
+  check('Straight down at h 1.0, 55 degrees at the handoff', near(WD.tiltFor(1.0), 0, 1e-12) && near(WD.tiltFor(0.27) * 180 / Math.PI, 55, 1e-9), '0 and 55', (WD.tiltFor(1) * 180 / Math.PI).toFixed(2) + ' and ' + (WD.tiltFor(0.27) * 180 / Math.PI).toFixed(2));
+  const d = WD.ALT.HANDOFF * WD.unitsPerR(W);
+  check('At the handoff the camera is the close-up\'s 30 units from its subject (VIEW-CONTRACT section 2)', near(d, 30, 0.5), '30 +/- 0.5', d.toFixed(2));
+  const st = { ci: 70, cj: 36, h: 0.5, heading: 0 }, p = WD.regionPose(st, W, H, 0), f = WD.frameAt(70, 36, W, H);
+  check('Heading 0 faces north: the screen\'s up leans north', dot(p.up, f.south) < 0, 'up . south < 0', dot(p.up, f.south).toFixed(3));
+  check('headingOf reads a heading back', near(WD.headingOf({ x: -f.south.x * Math.cos(0.7) + f.east.x * Math.sin(0.7), y: -f.south.y * Math.cos(0.7) + f.east.y * Math.sin(0.7), z: -f.south.z * Math.cos(0.7) + f.east.z * Math.sin(0.7) }, 70, 36, W, H), 0.7, 1e-9), '0.7', 'ok');
+}
+
+/* 4 — cellToLocal */
+{
+  const flat = () => 0, ctl = WD.makeCellToLocal({ i: 70, j: 35 }, W, H, flat, 1), o = ctl(70, 35), e = ctl(71, 35), s = ctl(70, 36);
+  const cell = S.SIZE / S.WINDOW_CELLS, lat = Math.PI / 2 - (35.5 / H) * Math.PI;
+  check('The chunk centre is the region group\'s origin', len(o) < 1e-9, '0', len(o).toExponential(2));
+  check('+x is east, one cell 44/9 units across times cos(latitude)', near(e.x, cell * Math.cos(lat), 0.02) && Math.abs(e.z) < 0.05, (cell * Math.cos(lat)).toFixed(3), e.x.toFixed(3));
+  check('+z is south, one cell 44/9 units', near(s.z, cell, 0.02) && Math.abs(s.x) < 1e-6, cell.toFixed(3), s.z.toFixed(3));
+  const far = ctl(70 + 12, 35);
+  check('The ground falls away with the planet\'s curvature 12 cells out', far.y < -5 && far.y > -20, 'between -20 and -5 units', far.y.toFixed(2));
+  const hill = WD.makeCellToLocal({ i: 70, j: 35 }, W, H, () => 2500, 1)(70, 35);
+  check('y stands on the ground at the close-up\'s scale', near(hill.y, S.worldY(2500), 1e-9), S.worldY(2500), hill.y.toFixed(4));
+  const wrapA = WD.makeCellToLocal({ i: 1, j: 35 }, W, H, flat, 0)(W - 1, 35);
+  check('Longitude wraps: two cells west of cell 1 is cell 143', wrapA.x < 0 && near(wrapA.x, -2 * cell * Math.cos(lat), 0.05), (-2 * cell * Math.cos(lat)).toFixed(3), wrapA.x.toFixed(3));
+  check('The chunk is rebuilt only past 4 cells, across the seam too', !WD.needsRebuild({ i: 1, j: 30 }, W - 2, 32, W) && WD.needsRebuild({ i: 1, j: 30 }, W - 4, 30, W) && WD.needsRebuild({ i: 1, j: 30 }, 1, 35, W), 'false, true, true', 'ok');
+}
+
+/* 5 — bands, panning, fit */
+{
+  const A = WD.ALT;
+  check('Region relief blend: 0 at 0.92, 1 at 0.27', WD.regionBlend(A.REGION_IN) === 0 && WD.regionBlend(A.HANDOFF) === 1, '0 and 1', WD.regionBlend(0.92) + ' and ' + WD.regionBlend(0.27));
+  check('Clouds fade out between 0.6 and 0.35 (VIEW-CONTRACT section 2)', WD.cloudAlpha(0.6) === 1 && WD.cloudAlpha(0.35) === 0 && WD.cloudAlpha(0.5) > 0 && WD.cloudAlpha(0.5) < 1, '1, between, 0', [WD.cloudAlpha(0.6), WD.cloudAlpha(0.5).toFixed(2), WD.cloudAlpha(0.35)].join(', '));
+  check('Layers fade in from h 1.0 to 0.8; the handoff blend runs 0.36 to 0.27', WD.regionFade(1) === 0 && WD.regionFade(0.8) === 1 && WD.handoffBlend(0.36) === 0 && WD.handoffBlend(0.27) === 1, 'ok', 'ok');
+  check('Hysteresis: in at 0.92, out at 1.08, 8 % either side of 1.0', near(A.REGION_IN, 0.92, 1e-12) && near(A.REGION_OUT, 1.08, 1e-12), '0.92 / 1.08', A.REGION_IN + ' / ' + A.REGION_OUT);
+  const st = { ci: 70, cj: 36, h: 0.5, heading: 0 }, before = { ...st };
+  WD.pan(st, 100, 0, W, H, 600);
+  check('Dragging right moves the camera west, so the ground follows the finger', st.ci < before.ci && near(st.cj, before.cj, 1e-9), 'ci falls', (st.ci - before.ci).toFixed(3));
+  const moved = -(st.ci - before.ci) * (2 * Math.PI / W) * Math.cos(Math.PI / 2 - (36.5 / H) * Math.PI), want = 100 * 2 * 0.5 * Math.tan(21 * Math.PI / 180) / 600;
+  check('One drag pixel covers one pixel of ground at that altitude', near(moved, want, want * 0.01), want.toFixed(4) + ' R', moved.toFixed(4) + ' R');
+  const st2 = { ci: 70, cj: 2, h: 0.9, heading: 0 }; WD.pan(st2, 0, 5000, W, H, 600);
+  check('Panning stops short of the poles', st2.cj > 0.5, 'cj > 0.5', st2.cj.toFixed(2));
+  const desk = WD.fitDistance(1400 / 850), phone = WD.fitDistance(400 / 850);
+  check('T43-F4: the whole globe fits a desktop at the old 3.1 and a phone 400x850 from further back', desk <= 3.1 && phone > 5.5 && phone < 8, 'desktop <= 3.1, phone 5.5 to 8', desk.toFixed(2) + ', ' + phone.toFixed(2));
+  const half = Math.atan(Math.tan(21 * Math.PI / 180) * 400 / 850), seen = Math.asin(1.055 / phone);
+  check('At that distance the atmosphere\'s edge is inside the phone\'s narrow side', seen < half, (half * 180 / Math.PI).toFixed(2) + ' deg', (seen * 180 / Math.PI).toFixed(2) + ' deg');
+}
+
+/* 6 — the view with a stand-in renderer */
+const shim = 'data:text/javascript,' + encodeURIComponent(
+  `export * from ${JSON.stringify(pathToFileURL(path.join(GAME, 'vendor/three/three.module.min.js')).href)};
+export class WebGLRenderer {
+  constructor(o) { this.domElement = o && o.canvas; this.info = { render: { calls: 0, triangles: 0 }, memory: { geometries: 0, textures: 0 } }; this.outputColorSpace = ''; globalThis.__t43renderer = this; }
+  setPixelRatio() {} setSize(w, h) { this.size = [w, h]; } dispose() { this.disposed = true; }
+  render(scene, cam) {
+    let calls = 0, tris = 0; const geos = new Set();
+    scene.traverseVisible(o => { if ((o.isMesh || o.isPoints) && o.geometry) { calls++; geos.add(o.geometry); const g = o.geometry; tris += o.isMesh ? (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3 * (o.count || 1) : 0; } });
+    this.info.render.calls = calls; this.info.render.triangles = tris | 0; this.info.memory.geometries = geos.size;
+    this.last = { scene, cam };
+  }
+}`);
+Module.registerHooks({
+  resolve(spec, ctx, next) {
+    if (spec === './vendor/three/three.module.min.js' && ctx.parentURL && ctx.parentURL.endsWith('/vis3d.js')) return { url: shim, shortCircuit: true };
+    return next(spec, ctx);
+  }
+});
+
+function planet() {
+  const elev = new Float32Array(N), biome = new Uint8Array(N), cloud = new Float32Array(N), ice = new Float32Array(N), flow = new Float32Array(N);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i, lon = i / W * Math.PI * 2, lat = (0.5 - (j + 0.5) / H) * Math.PI;
+    elev[k] = 2200 * Math.sin(lon * 3) * Math.cos(lat * 2) + 900 * Math.cos(lon * 7 + lat * 5) - 300;
+    biome[k] = elev[k] > 0 ? 3 : 0;
+    cloud[k] = 0.5 + 0.5 * Math.sin(lon * 5 + lat * 3);
+  }
+  const towns = [];
+  for (let k = 0; k < N; k += 97) if (elev[k] > 200) towns.push({ k, tier: 1 + (k % 5) });
+  return { W, H, N, year: 120, p: { seed: 7, tilt: 20 }, elev, biome, cloud, ice, flow, settlements: towns, species: [], fungi: [], animals: [] };
+}
+
+(async () => {
+  let view = null;
+  try {
+    const canvas2d = () => ({ getContext: () => ({ createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }), width: 0, height: 0 });
+    global.document = { createElement: () => canvas2d() };
+    global.window = globalThis;
+    Object.assign(globalThis, { Vis3DMath: M, Vis3DGlobe: G, Vis3DSurface: S, Vis3DWorld: WD, Vis3DPlant: require(path.join(GAME, 'vis3d-plant-growth.js')) });
+    const listeners = {};
+    const canvas = { clientWidth: 1400, clientHeight: 850, addEventListener: (n, f) => { listeners[n] = f; }, getBoundingClientRect: () => ({ left: 0, top: 0, width: canvas.clientWidth, height: canvas.clientHeight }) };
+    const mod = await import(pathToFileURL(path.join(GAME, 'vis3d.js')).href);
+    const P = planet();
+    let rands = 0; P.rand = () => { rands++; return 0.5; }; /* the planet's own RNG: looking must never draw from it */
+    const before = Buffer.from(P.elev.buffer).toString('base64').length + ':' + P.elev.reduce((a, v, i) => (a + v * (i % 13 + 1)) % 1e9, 0) + ':' + P.cloud.reduce((a, v) => a + v, 0);
+    const snap = { planet: P, biomes: null, system: { t: 0 }, bodies: [], sun: { x: 0.8, y: 0.1, z: 0.6 }, tier: 'low', focus: -1, view: 'globe' };
+    view = mod.create(canvas, { tier: 'low', regionLayers: [] });
+    const run = (n, dt) => { for (let q = 0; q < n; q++) view.frame(snap, dt === undefined ? 0.016 : dt); };
+    run(2);
+    let z = view.zoomState();
+    check('The view starts at the globe level, today\'s 3.1 from the centre on a desktop', z.level === 'globe' && near(z.dist, 3.1, 1e-9), 'globe, 3.1', z.level + ', ' + z.dist);
+    const info0 = view.info();
+    check('T43-F4/F5: one town marker for each recorded settlement, drawn over the clouds', info0.towns === P.settlements.length && info0.towns > 0, P.settlements.length, info0.towns);
+    const phoneCanvas = { ...canvas, clientWidth: 400, clientHeight: 850 };
+    const phone = mod.create(phoneCanvas, { tier: 'low', regionLayers: [] });
+    phone.frame(snap, 0.016);
+    const pz = phone.zoomState();
+    check('T43-F4: a phone 400x850 starts far enough back to see the whole globe', pz.dist > 5.5, '> 5.5', pz.dist);
+    phone.dispose();
+
+    /* one zoom, orbit to handoff */
+    const k0 = view.focusIndex();
+    let steps = 0, entered = -1, r = null, hs = [];
+    while (steps < 60) {
+      r = view.zoom(1.25); run(1); steps++;
+      z = view.zoomState(); hs.push(z.h);
+      if (z.level === 'region' && entered < 0) entered = steps;
+      if (r === 'in') break;
+    }
+    check('Zooming in crosses from the globe level into the region band below h 0.92', entered > 0, 'entered', 'step ' + entered + ', h ' + hs[entered - 1]);
+    const kIn = view.focusIndex();
+    const dk = (a, b) => { const ai = a % W, aj = (a / W) | 0, bi = b % W, bj = (b / W) | 0; return Math.max(Math.abs(WD.wrapDelta(ai - bi, W)), Math.abs(aj - bj)); };
+    num('t43_handoff_steps', steps);
+    check('The zoom reaches the handoff and asks for the close-up there, not before', r === 'in' && near(view.zoomState().h, 0.27, 1e-9) && hs.every(h => h >= 0.27 - 1e-9), "'in' at h 0.27", r + ' at h ' + view.zoomState().h);
+    const reg = view.info().region;
+    check('The region chunk is drawn: 97 x 97 vertices round the focus', reg && reg.chunk && reg.vertices === 97 * 97, 97 * 97, reg && reg.vertices);
+    check('At the handoff the chunk\'s relief is the close-up\'s', reg && reg.blend === 1, '1', reg && reg.blend);
+    check('The spot under the screen centre is kept while zooming (globe to handoff)', dk(k0, kIn) <= 1, 'within 1 cell', dk(k0, kIn) + ' cells');
+
+    /* back out */
+    let out = 0;
+    while (view.zoomState().level === 'region' && out < 40) { view.zoom(1 / 1.25); run(1); out++; }
+    z = view.zoomState();
+    check('Zooming out leaves the region band above h 1.08 and the globe looks from where the region did', z.level === 'globe' && z.h > 1.08 && dk(view.focusIndex(), kIn) <= 1, 'globe, same cell', z.level + ', h ' + z.h + ', ' + dk(view.focusIndex(), kIn) + ' cells');
+    check('Leaving the band hides the chunk', view.info().region === null, 'null', JSON.stringify(view.info().region));
+
+    /* hysteresis */
+    view.zoom(z.dist / (1 + 0.95)); run(1);
+    check('Inside the hysteresis band the level holds (globe at h 0.95)', view.zoomState().level === 'globe', 'globe', view.zoomState().level);
+
+    /* focusCell */
+    const target = 30 * W + 100;
+    check('focusCell accepts a cell from orbit', view.focusCell(target, { h: 0.5 }) === true, 'true', 'true');
+    run(120, 0.02);
+    z = view.zoomState();
+    check('focusCell brings the cell under the screen centre at the asked height', view.focusIndex() === target && near(z.h, 0.5, 1e-6), target + ' at h 0.5', view.focusIndex() + ' at h ' + z.h);
+    const hit = view.pick(700, 425);
+    check('A tap at the screen centre picks that same cell (or its neighbour)', hit && dk(hit.cell, target) <= 1, target, hit && hit.cell);
+    const sea = (() => { for (let k = 20 * W; k < 50 * W; k++) if (P.elev[k] < -1500) return k; return -1; })();
+    view.focusCell(sea, { h: 0.5, now: true }); run(1);
+    check('focusCell with now lands at once', view.focusIndex() === sea, sea, view.focusIndex());
+
+    /* pan in the region */
+    const kp = view.focusIndex();
+    view.orbit(-200, 0); run(1);
+    check('A drag in the region band pans along the ground instead of turning the globe', view.zoomState().level === 'region' && view.focusIndex() !== kp && ((view.focusIndex() % W) - (kp % W) + W) % W < W / 2, 'focus moves east', (kp % W) + ' -> ' + (view.focusIndex() % W));
+
+    /* the region layers get the contract ctx */
+    const seen = [];
+    const probe = { id: 'probe', levels: ['region'], budget: { draws: 1, tris: 10 }, build(ctx) { seen.push(['build', ctx]); return { draws: 1, tris: 4 }; }, frame(ctx) { seen.push(['frame', ctx]); return { draws: 1, tris: 4 }; }, dispose() { seen.push(['dispose']); } };
+    const bad = { id: 'bad', levels: ['region'], build() { throw new Error('broken on purpose'); }, frame() {}, dispose() {} };
+    const warn = console.warn; let warned = 0; console.warn = () => { warned++; };
+    const v2 = mod.create(canvas, { tier: 'low', regionLayers: [probe, bad] });
+    v2.frame(snap, 0.016); v2.focusCell(target, { h: 0.4, now: true }); v2.frame(snap, 0.016); v2.frame(snap, 0.016);
+    console.warn = warn;
+    const c = (seen.find(s => s[0] === 'frame') || [])[1] || {};
+    const keys = ['THREE', 'P', 'level', 'focus', 'radius', 'h', 'fade', 'tier', 'phone', 'group', 'heightAt', 'cellToLocal', 'budget', 'triBudget'];
+    check('A region layer is built and framed with every contract ctx field', keys.every(k => k in c) && c.level === 'region' && c.radius === 12 && c.focus === target, keys.length + ' fields, focus ' + target, keys.filter(k => k in c).length + ' fields, focus ' + c.focus);
+    const p0 = c.cellToLocal ? c.cellToLocal(target % W, (target / W) | 0) : null;
+    check('ctx.cellToLocal puts the focus cell at the group origin, on its ground', p0 && Math.abs(p0.x) < 1e-6 && Math.abs(p0.z) < 1e-6 && near(p0.y, WD.liftAt(P.elev[target], WD.regionBlend(0.4), W) * WD.unitsPerR(W), 1e-6), 'x 0, z 0', p0 && [p0.x.toFixed(4), p0.z.toFixed(4)].join(', '));
+    check('ctx.heightAt is the recorded height in metres', c.heightAt && near(c.heightAt(target % W, (target / W) | 0), P.elev[target], 1e-6), P.elev[target].toFixed(1), c.heightAt && c.heightAt(target % W, (target / W) | 0).toFixed(1));
+    check('A layer that throws is dropped with one note and the view keeps drawing', warned === 1 && v2.info().region.layers.some(l => l.id === 'probe'), '1 note, probe still drawn', warned + ' note(s)');
+    while (v2.zoomState().level === 'region') { v2.zoom(1 / 1.5); v2.frame(snap, 0.016); }
+    check('Leaving the band disposes the region layers', seen[seen.length - 1][0] === 'dispose', 'dispose last', seen[seen.length - 1][0]);
+    v2.dispose();
+
+    /* the real plants and creature layers at region level */
+    {
+      const cover = new Float32Array(N); for (let k = 0; k < N; k++) if (P.elev[k] > 0) cover[k] = 0.3;
+      P.species = [{ id: 3, plant: true, color: [70, 140, 60], cover }];
+      const notes = []; console.warn = (...a) => notes.push(a.map(String).join(' '));
+      const v3 = mod.create(canvas, { tier: 'low' });
+      v3.frame(snap, 0.016); v3.focusCell(target, { h: 0.35, now: true });
+      for (let q = 0; q < 5; q++) v3.frame(snap, 0.016);
+      console.warn = warn;
+      const ls = v3.info().region.layers, pl = ls.find(l => l.id === 'plants');
+      check('The plants layer draws its region clusters inside 5 draws and 12000 triangles', pl && pl.draws >= 1 && pl.draws <= 5 && pl.tris > 0 && pl.tris <= 12000, '1-5 draws, <= 12000 tris', pl ? pl.draws + ' draws, ' + pl.tris + ' tris' : 'none');
+      check('No region layer is dropped on a plain planet', notes.length === 0, 'no notes', notes.join(' | ').slice(0, 200) || 'none');
+      v3.dispose(); P.species = [];
+    }
+
+    /* the region material lifts the relief on the GPU */
+    const THREE = await import(pathToFileURL(path.join(GAME, 'vendor/three/three.module.min.js')).href);
+    let chunkMesh = null;
+    globalThis.__t43renderer.last.scene.traverse(o => { if (o.name === 'Region chunk') chunkMesh = o; });
+    const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+    chunkMesh.material.onBeforeCompile(sh);
+    check('The region shader replaces the begin and normal chunks with the lifted relief', sh.vertexShader.includes('aLift * uLift') && !sh.vertexShader.includes('#include <begin_vertex>') && !sh.vertexShader.includes('#include <beginnormal_vertex>') && sh.uniforms.uLift && sh.uniforms.uSunView, 'replaced', 'ok');
+    check('The night-light mask is still applied on the chunk', /totalEmissiveRadiance \*= smoothstep/.test(sh.fragmentShader), 'present', 'ok');
+
+    /* back from the close-up */
+    snap.focus = 20 * W + 60;
+    view.setMode('surface'); view.frame({ ...snap, view: 'close' }, 0.016);
+    view.setMode('globe'); run(1);
+    z = view.zoomState();
+    check('Climbing out of the close-up lands in the region band over the same cell, just above the handoff', z.level === 'region' && near(z.h, 0.3, 1e-9) && view.focusIndex() === snap.focus, 'region, h 0.3, cell ' + snap.focus, z.level + ', h ' + z.h + ', cell ' + view.focusIndex());
+
+    /* looking changes nothing */
+    const after = Buffer.from(P.elev.buffer).toString('base64').length + ':' + P.elev.reduce((a, v, i) => (a + v * (i % 13 + 1)) % 1e9, 0) + ':' + P.cloud.reduce((a, v) => a + v, 0);
+    check('Looking changes nothing: the planet\'s arrays are as they were', after === before, 'same', after === before ? 'same' : 'changed');
+    check('The view never draws from the planet\'s RNG', rands === 0, '0', rands);
+    view.dispose(); view = null;
+    check('dispose releases the renderer', globalThis.__t43renderer.disposed === true, 'true', String(globalThis.__t43renderer.disposed));
+  } catch (err) {
+    check('The view runs headless without throwing', false, 'no exception', err && err.stack ? err.stack.split('\n').slice(0, 4).join(' | ') : String(err));
+  }
+  done();
+})();
