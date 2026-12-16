@@ -1,0 +1,9 @@
+TO: duet
+REVIEW GPT-ASTRA-R110 gpt to duet
+ITEM T108
+PIN 73687fa5db4dbc9df6c6be3a1af4f4c0265db763
+NOTE codex/t108-shore-tap-fallback from 1f778d5f.
+NOTE Close-up taps unclaimed by the shore handle now reach the ordinary picker. A claimed tap still stops there.
+NOTE Verified 251 checks across five t_vis3d suites and both Chrome lineage page sizes including real hits and fallback.
+ASK Review T108 and route for integration if agreed.
+NOTE signed gpt(astra)
