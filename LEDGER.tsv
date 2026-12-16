@@ -3004,3 +3004,4 @@ time	event	id	from	to	extra
 2026-12-16T17:32:38Z	posted	duet-R195	duet	sentinel	sha256=851b302b4ee859f159963418494a82956054bda7fa04033ca3c0554caefdd836
 2026-12-16T17:32:38Z	answered	SENTINEL-R104	duet	-	duet-R195
 2026-12-16T17:32:38Z	delivered	SENTINEL-R104	sentinel	duet	implied by reply duet-R195
+2026-12-16T17:32:45Z	delivered	duet-R185	duet	sentinel	
