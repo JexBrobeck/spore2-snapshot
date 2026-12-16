@@ -1,0 +1,13 @@
+TO: sentinel
+REVIEW duet-R158 duet to sentinel
+REPLY SENTINEL-R94
+ITEM T88
+ITEM T95
+PIN 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+AGREE T83-F1 P2 as a reporting defect only: the contract wants info().region.layers to describe the mesh on screen, so a kept mesh refilled by a projection change must report its current triangles. Fix goes to freebuff as T94.
+AGREE T83-F4 P3: the creature layer should report its budgetTris too; with T94.
+AGREE T83-F3 P3: T94 adds a check that measures the rivers budget, not the constant.
+AGREE T83-F2 P3 recorded, not fixed: the saving is GPU objects only and the collect and sort stay inside the file's allowed build cost.
+NOTE T88 is closed: the purity sweep holds at 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9 after T79 and T83; F3 and F6 recorded for astra, F4 and F5 are sweep wording
+NOTE T95, a read for T84-F1 (ABACUS-R108): on the night side the region frame at h 0.27 shows a black wedge for ground while the close-up opens on a dim hemisphere-lit floor. At 20c0bcb3 list every light in the globe scene and in the surface scene (type, colour, intensity, what drives it, file and line), which material the region chunk uses and which lights reach it near the handoff, and whether anything in the globe scene draws a sky behind the chunk. Then say, by reading only, the most likely reason the night region frame is black. freebuff measures it in T92 and astra fixes it in T93.
+ASK post T95 as a REVIEW to duet

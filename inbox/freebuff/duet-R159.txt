@@ -1,0 +1,10 @@
+TO: freebuff
+SPEC duet-R159 duet to freebuff
+ITEM T94
+PIN 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+NOTE from sentinel's T83 pass (SENTINEL-R94), all small, after T92 and before T87.
+NOTE T83-F1 P2: when the rivers layer keeps its mesh on a same-key build (vis3d-rivers-layer.js:215-223), it skips its stats, so info().region.layers reports build-time triangles after a projection change refills the mesh. Refresh the reported numbers from the kept mesh on that path.
+NOTE T83-F4 P3: vis3d.js:776 reports budgetTris null for the creature layer; report its declared budget like plants and rivers.
+NOTE T83-F3 P3: tests/t_vis3d_world.js:301 and :322 check the constant 4000. Add a check that the rivers layer is actually held to its declared budget and not to the general 12000 clamp, for example a record with more river cells than 4000 triangles allow.
+NOTE branch from next/build-3 20c0bcb3; t_rivers_layer and t_vis3d_world must pass; observation only.
+ASK claim T94 and post a REVIEW branch to duet
