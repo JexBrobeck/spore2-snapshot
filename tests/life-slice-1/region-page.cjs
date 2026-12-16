@@ -66,6 +66,19 @@ async function probe(page){
       poses.push({altitude,pixels,calls:drawn.calls-bare.calls,tris:drawn.tris-bare.tris,reported:layer.info()});
       if(altitude===.28)image=renderer.domElement.toDataURL();
     }
+    const {familyPass}=await import('./life/handoff.mjs');
+    const pass=familyPass(T);
+    ctx.handoff=1;ctx.h=.27;layer.frame(ctx,{planet:P},.016);
+    const families=group.children.filter(m=>m.userData.familyPass);
+    let submissions=0;
+    for(const m of families)m.onBeforeRender=()=>submissions++;
+    pass(renderer,scene,camera,group,null);
+    if(submissions)throw Error('family frozen in snapshot');
+    for(let f=1;f<=16;f++){
+      pass(renderer,scene,camera,group,()=>{});
+      if(submissions!==3*f||!renderer.autoClear)throw Error('missing or duplicate family');
+    }
+    ctx.handoff=0;
     const kept=group.children.slice(),memory=renderer.info.memory.geometries;
     const capacity=layer.info().bytes;
     for(const fade of [0,1,0,.5,0,1]){

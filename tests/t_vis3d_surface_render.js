@@ -12,7 +12,14 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
   let surface = null;
   try {
     const models = await import(pathToFileURL(path.join(T.GAME, 'vis3d-models.js')).href);
-    const { tangentSun } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
+    const { windowLight } = await import(pathToFileURL(path.join(T.GAME,'vis3d-windows.js')).href);
+    {
+      const sky={W:1,H:1,cloud:[0]},star={x:0,y:0,z:-1};
+      const night=windowLight(sky,0,star);sky.cloud[0]=1;
+      check('T68 town glow follows night and the globe cloud mask',night===1&&windowLight(sky,0,star)===.4&&
+        windowLight(sky,0,{...star,z:1})===0,'1/.4/0',night);
+    }
+    const { tangentSun, skyTint, hemiFor, hazeRange } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
     const THREE = await import(pathToFileURL(path.join(T.GAME, 'vendor/three/three.module.min.js')).href);
     const M = require(path.join(T.GAME, 'vis3d-core.js'));
     const scene = await import(pathToFileURL(path.join(T.GAME, 'vis3d-surface.js')).href);
@@ -43,7 +50,92 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     }
     check('Local noon and terminator match the spinning tilted globe', error<1e-12, '<1e-12',error);
 
+    check('T71 haze keeps the subject clear at both zoom limits',[7,30.25].every(d=>{
+      const {near,far}=hazeRange(d);return near>d&&far-near===15&&far<d+22;
+    }),'3 to 18 beyond subject','tile rim 22');
+    const levels=[-.6,-.18,0,.15,.29,.7].map(y=>{
+      const horizon=new THREE.Color(),zenith=new THREE.Color(),sky=new THREE.Color(),soil=new THREE.Color();
+      const b=S.biomeProfile(8),{day}=skyTint({y},b,horizon,zenith);
+      const intensity=hemiFor(day,horizon,b,sky,soil);
+      return {intensity,cool:sky.b>sky.r&&sky.b>sky.g};
+    });
+    check('T86 cool moonlight, continuous rise and unchanged noon',levels[0].cool&&levels[0].intensity===.65&&
+      levels.every((x,i)=>!i||x.intensity>=levels[i-1].intensity)&&levels.at(-1).intensity===1.04,
+      '.65 to 1.04',levels.map(x=>x.intensity).join('/'));
+
+    {
+      const { createSettlementsLayer,lot }=await import(pathToFileURL(path.join(T.GAME,'vis3d-settlements-layer.js')).href);
+      window.Buildings=require(path.join(T.GAME,'buildings.js'));
+      const homes=createSettlementsLayer(),group=new THREE.Group();
+      const arch={styles:[{v:0,wall:'mud',roof:'flat',storeys:'s1',window:'none'},
+        {v:1,wall:'brick',roof:'tile',storeys:'s3',window:'glass'}]};
+      const st={k:K,sp:1,homes:[{s:0,v:1},{s:1,d:.5,v:0},{s:2,d:2,v:1},{s:3,d:3,v:1}]};
+      const world={W,H,seed:12,animals:[{id:1,arch}],settlements:[st]};
+      const ctx={P:world,focus:K,level:'ground',THREE,group,cellToLocal:()=>({x:0,z:0}),groundY:()=>.1};
+      const old=JSON.stringify(world),a=homes.build(ctx),g=group.children[0].geometry;
+      const pos=g.attributes.position.array.slice();
+      check('T66 four recorded homes include historical style, empty and ruin forms',
+        g.attributes.occupiedPane.array.reduce((a,b)=>a+b,0)===18&&
+        a.houses===4&&a.triangles===54&&a.draws===1&&pos.every(Number.isFinite),'54 triangles',a.triangles);
+      homes.frame(ctx);check('T66 stable lots and retained mesh',group.children[0].geometry===g&&
+        old===JSON.stringify(world),'same geometry and world',homes.stats().houses);
+      ctx.triBudget=8;homes.frame(ctx);
+      check('T66 keeps a footprint per home at a tight cap',homes.stats().triangles===8&&homes.stats().houses===4,'8',homes.stats().triangles);
+      world.settlements.push({k:K+1,sp:1,homes:[{s:0,v:1}]});
+      ctx.cellToLocal=i=>({x:(i-K%W)*44/9,z:0});ctx.triBudget=4;homes.frame(ctx);
+      const lots=homes.stats(),geo=group.children[0].geometry;
+      check('T104 tight allocation shares footprints across two towns',lots.footprints===2&&lots.detailed===0&&
+        lots.omitted===3&&geo.attributes.position.getX(6)>3&&!geo.attributes.occupiedPane.array.some(Boolean),
+        '2 footprints, 3 omitted, no panes',JSON.stringify(lots));
+      // The furthest eave is sqrt(.55^2+.47^2) lot units from its centre.
+      // This bound covers all headings, seeds, wall and pane vertices.
+      let extent=0;
+      for(let n=1;n<=window.Buildings.MAX_HOUSES;n++){
+        const q=lot(12,K,n-1,n);
+        extent=Math.max(extent,Math.hypot(q.x,q.z)+q.size*Math.hypot(.55,.47));
+      }
+      check('T104 every lot fits inside its cell at every recorded density',extent<22/9,'below 22/9',extent);
+      ctx.triBudget=0;homes.frame(ctx);
+      check('T66 zero budget releases all batches',!group.children.length,'no mesh',group.children.length);
+      homes.dispose();
+    }
+    {
+      const { createBoats }=await import(pathToFileURL(path.join(T.GAME,'vis3d-boats.js')).href);
+      window.Boats=require(path.join(T.GAME,'boats.js'));
+      const boat={form:3,len:20,sail:.6,outrig:1,twin:0,oars:0,power:0,nav:.2};
+      const world={W:16,H:12,elev:Array(192).fill(50),settlements:[{k:32,sp:7}],animals:[{id:7,boat}]};
+      world.elev[47]=-300;
+      const ctx={P:world,group:new THREE.Group(),focus:32,cellToLocal:()=>({x:-4.89,y:-.3,z:0})};
+      const fleet=createBoats(),old=JSON.stringify(world);
+      fleet.build(ctx);fleet.frame(ctx);
+      const pos=ctx.group.children[0].geometry.attributes.position.array,a=pos.slice();
+      ctx.time=1;fleet.frame(ctx);
+      check('T69 wrapped mooring pitches on T57 waves without a voyage',fleet.stats().count===1&&
+        pos.every(Number.isFinite)&&a.some((x,i)=>x!==pos[i])&&JSON.stringify(world)===old,'1',fleet.stats().count);
+      world.elev[47]=20;fleet.build(ctx);
+      check('T69 no boat on land',!ctx.group.children.length,'0',ctx.group.children.length);fleet.dispose();
+    }
+    {
+      const { sunShadows }=await import(pathToFileURL(path.join(T.GAME,'vis3d-shadows.js')).href);
+      const light=new THREE.DirectionalLight(),sh=sunShadows(light),floor={};
+      const f=(tier='high',phone=false,dt=.016)=>{sh.frame(tier,phone,dt,[],floor);return sh.info();};
+      const sizes=[f(),f('mid'),f('high',true),f('low'),f('high',false,.04),f()];
+      check('T70 tier limits and first late interval drop',sizes.join('/')==='1024/512/0/0/0/0','1024/512/0/0/0/0',sizes.join('/'));
+      for(let i=0;i<130;i++)f();
+      const r={shadowMap:{enabled:false}};
+      let enabled=false;sh.render(r,()=>{enabled=r.shadowMap.enabled;});
+      check('T70 recovers only after headroom and restores renderer',enabled&&!r.shadowMap.enabled&&
+        floor.receiveShadow,'on then off',enabled);
+      light.intensity=0;check('T70 no night map',!f()&&!light.castShadow,'0',sh.info());
+      sh.release();
+    }
     const { createWater } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-water.js')).href);
+    const { weatherAt } = await import(pathToFileURL(path.join(T.GAME,'vis3d-weather.js')).href);
+    const climate=Object.freeze({cloud:Object.freeze([0,1,2]),rain:Object.freeze([1800,200,1800])});
+    check('Rain requires both wet climate and cloud', !weatherAt(climate,0).lines && !weatherAt(climate,1).lines &&
+      !weatherAt({},0).lines,'dry','clear and arid cells');
+    check('Rain clamps cloud and caps lines by tier',weatherAt(climate,2).cloud===1 &&
+      weatherAt(climate,2).lines===768 && weatherAt(climate,2,true).lines===192,'768/192',weatherAt(climate,2).lines);
     const sea = createWater(), win = S.terrainWindow(P,K,64);
     const depth = (w,x,z) => .2*x-.1*z;
     for(const [tier,narrow,tris] of [['high',false,968],['mid',false,800],['low',false,288],['high',true,288]]){

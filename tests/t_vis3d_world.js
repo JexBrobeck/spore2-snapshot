@@ -239,7 +239,7 @@ function planet() {
       let fl0 = null; R3.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl0 = o; });
       const upW = cm.parent.localToWorld(new (R3.last.cam.position.constructor)(fr.up.x, fr.up.y, fr.up.z)).sub(cm.parent.localToWorld(new (R3.last.cam.position.constructor)(0, 0, 0))).normalize();
       const fdir = fl0 ? fl0.position.clone().normalize() : null;
-      check('T84-F1: at h 0.27 the chunk has the close-up\'s hemisphere floor, at least its night 0.35, sky side up over the cell', !!fl0 && reg.floor >= 0.35 - 1e-9 && near(fl0.intensity, reg.floor, 1e-4) && fdir.dot(upW) > 0.9999, 'floor >= 0.35, up', fl0 ? reg.floor + ', ' + fdir.dot(upW).toFixed(6) : 'no light');
+      check('T84-F1: at h 0.27 the chunk has the close-up\'s hemisphere floor, at least its night 0.65, sky side up over the cell', !!fl0 && reg.floor >= 0.65 - 1e-9 && near(fl0.intensity, reg.floor, 1e-4) && fdir.dot(upW) > 0.9999, 'floor >= 0.65, up', fl0 ? reg.floor + ', ' + fdir.dot(upW).toFixed(6) : 'no light');
       /* T100: the chunk carries the close-up's own tile colours for the handoff band to ease into */
       const tc = g.attributes.aTileCol; let tcN = 0, tcBlack = 0; const tcSum = [0, 0, 0];
       if (tc) for (let v = 0; v < tc.count; v++) {
@@ -249,11 +249,18 @@ function planet() {
         if (fw.getX(v) === 1 && Math.abs(x) <= 12.5 && Math.abs(z) <= 12.5) { tcN++; tcSum[0] += tc.getX(v); tcSum[1] += tc.getY(v); tcSum[2] += tc.getZ(v); }
       }
       check('T100: every chunk vertex has a tile colour, none left black', !!tc && tcBlack === 0, '0 black', tc ? tcBlack + ' of ' + tc.count : 'no attribute');
-      R3.hand = { yaw, cm, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null, tile: tcN ? tcSum.map(s => s / tcN) : null };
-      { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.35, not to black */
+      R3.hand = { yaw, cm, direct: reg.direct, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null, tile: tcN ? tcSum.map(s => s / tcN) : null };
+      { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.65, not to black */
         const day = snap.sun; snap.sun = { x: -day.x, y: -day.y, z: -day.z }; run(1);
-        const night = view.info().region.floor; snap.sun = day; run(1);
-        check('T84-F1: on the night side the handoff floor is the close-up\'s night floor, 0.35, not dark', near(night, 0.35, 1e-4), '0.35', night);
+        const air = R3.last.scene.background?.clone();
+        const night = view.info().region.floor;
+        check('T105 night has no direct sun at handoff', near(view.info().region.direct,0,1e-5),'0',view.info().region.direct);
+        snap.sun = day; run(1);
+        const noon = R3.last.scene.background;
+        check('T93 local sky behind the globe is cool at night and brighter by day',
+          air && noon && air.b>air.r && air.r>0 && noon.r>air.r,
+          'night blue below day', [air?.getHexString(),noon?.getHexString()].join('/'));
+        check('T84-F1: on the night side the handoff floor is the close-up\'s night floor, 0.65, not dark', near(night, 0.65, 1e-4), '0.65', night);
       }
     }
 
@@ -266,6 +273,10 @@ function planet() {
       {
         let hemi = null; R3.last.scene.traverse(o => { if (o.type === 'HemisphereLight') hemi = o; });
         const fl = R3.hand.floor;
+        let keyLight=null;
+        R3.last.scene.traverse(o=>{if(o.isDirectionalLight)keyLight=o;});
+        check('T105 direct sun matches through cloud on both sides',keyLight&&near(keyLight.intensity,R3.hand.direct,.01),
+          R3.hand.direct,keyLight?.intensity);
         /* T100: the close-up's own terrain colours over the same 25x25 tile, against the chunk's tile colours */
         let ter = null; R3.last.scene.traverse(o => { if (o.isMesh && o.material && o.material.vertexColors && o.geometry.attributes.color && (!ter || o.geometry.attributes.color.count > ter.geometry.attributes.color.count)) ter = o; });
         const tm = [0, 0, 0];
@@ -281,7 +292,7 @@ function planet() {
       for (let q = 0; q < 30; q++) view.frame({ ...snap, view: 'close' }, 0.016);
       const fadesAt = R3.fades;
       view.frame({ ...snap, view: 'close' }, 0.016);
-      check('Step 3: the fade is over within 250 ms', R3.fades === fadesAt && R3.fades - fades0 <= 17, 'at most 16 frames of 16 ms', (R3.fades - fades0) + ' frames');
+      check('Step 3: the fade is over within 250 ms', R3.fades === fadesAt && R3.fades - fades0 === 15, '15 overlay frames at 16 ms', (R3.fades - fades0) + ' frames');
       let back = view.zoom(1.25); back = view.zoom(1 / 1.25); back = view.zoom(1 / 1.25);
       let tries = 0; while (back !== 'out' && tries < 20) { back = view.zoom(1 / 1.25); tries++; }
       check('Step 3: zooming out in the close-up hands back at its far limit', back === 'out' && tries < 3, "'out'", back + ' after ' + (tries + 3) + ' steps');
@@ -297,6 +308,12 @@ function planet() {
     z = view.zoomState();
     check('Zooming out leaves the region band above h 1.08 and the globe looks from where the region did', z.level === 'globe' && z.h > 1.08 && dk(view.focusIndex(), kIn) <= 1, 'globe, same cell', z.level + ', h ' + z.h + ', ' + dk(view.focusIndex(), kIn) + ' cells');
     check('Leaving the band hides the chunk', view.info().region === null, 'null', JSON.stringify(view.info().region));
+    {
+      let strength;
+      R0.last.scene.traverse(o=>{if(o.isDirectionalLight)strength=o.intensity;});
+      check('T105 ascent restores the globe sun',strength===2.6,2.6,strength);
+    }
+    check('T93 space returns above the region', R0.last.scene.background===null,'no background',R0.last.scene.background);
     { let fl = null; R0.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl = o; }); check('T84-F1: above the region band the handoff floor is off', !!fl && fl.intensity === 0, '0', fl && fl.intensity); }
 
     /* hysteresis */
@@ -329,13 +346,17 @@ function planet() {
     v2.frame(snap, 0.016); v2.focusCell(target, { h: 0.4, now: true }); v2.frame(snap, 0.016); v2.frame(snap, 0.016);
     console.warn = warn;
     const c = (seen.find(s => s[0] === 'frame') || [])[1] || {};
-    const keys = ['THREE', 'P', 'level', 'focus', 'radius', 'h', 'fade', 'tier', 'phone', 'group', 'heightAt', 'cellToLocal', 'budget', 'triBudget'];
+    const keys = ['THREE', 'P', 'level', 'focus', 'radius', 'h', 'fade', 'handoff', 'tier', 'phone', 'group', 'heightAt', 'cellToLocal', 'budget', 'triBudget'];
     check('A region layer is built and framed with every contract ctx field', keys.every(k => k in c) && c.level === 'region' && c.radius === 12 && c.focus === target, keys.length + ' fields, focus ' + target, keys.filter(k => k in c).length + ' fields, focus ' + c.focus);
     check('T83: region ctx triBudget comes from the layer’s declared region budget, not the general 12000', c.triBudget === 4000, '4000', String(c.triBudget));
     const p0 = c.cellToLocal ? c.cellToLocal(target % W, (target / W) | 0) : null;
     check('ctx.cellToLocal puts the focus cell at the group origin, on its ground', p0 && Math.abs(p0.x) < 1e-6 && Math.abs(p0.z) < 1e-6 && near(p0.y, WD.liftAt(P.elev[target], WD.regionBlend(0.4), W) * WD.unitsPerR(W), 1e-6), 'x 0, z 0', p0 && [p0.x.toFixed(4), p0.z.toFixed(4)].join(', '));
     check('ctx.heightAt is the recorded height in metres', c.heightAt && near(c.heightAt(target % W, (target / W) | 0), P.elev[target], 1e-6), P.elev[target].toFixed(1), c.heightAt && c.heightAt(target % W, (target / W) | 0).toFixed(1));
     check('A layer that throws is dropped with one note and the view keeps drawing', warned === 1 && v2.info().region.layers.some(l => l.id === 'probe'), '1 note, probe still drawn', warned + ' note(s)');
+    v2.focusCell(target,{h:.27,now:true});v2.frame(snap,.016);
+    const cut=seen.filter(s=>s[0]==='frame').at(-1)[1];
+    check('T104 real region caller delivers full opacity and gather at the cut',
+      cut.fade===1&&cut.handoff===1&&cut.radius===12,'1/1/12',[cut.fade,cut.handoff,cut.radius].join('/'));
     while (v2.zoomState().level === 'region') { v2.zoom(1 / 1.5); v2.frame(snap, 0.016); }
     check('Leaving the band disposes the region layers', seen[seen.length - 1][0] === 'dispose', 'dispose last', seen[seen.length - 1][0]);
     v2.dispose();
@@ -363,6 +384,20 @@ function planet() {
 
     /* the region material lifts the relief on the GPU */
     const THREE = await import(pathToFileURL(path.join(GAME, 'vendor/three/three.module.min.js')).href);
+    {
+      const {regionHomes}=await import(pathToFileURL(path.join(GAME,'vis3d-region-homes.js')).href);
+      const l=regionHomes(),group=new THREE.Group();
+      const ctx={THREE,group,level:'region',P:{W:24,H:8,settlements:[{k:24,size:300}],ruins:[{k:47,n:2}]},
+        focus:24,triBudget:24,cellToLocal:(i,j)=>({x:i===23?-2:0,y:.2,z:0})};
+      const a=l.build(ctx),m=group.children[0],p=new THREE.Matrix4();
+      m.getMatrixAt(0,p);const initial=p.getMaxScaleOnAxis();
+      ctx.handoff=1;l.frame(ctx);m.getMatrixAt(0,p);
+      check('T67 wrapped roofs and grey ruins shrink to the tile',a.triangles===24&&a.ruins===1&&
+        a.towns===1&&p.getMaxScaleOnAxis()<initial&&near(m.instanceMatrix.array[28],-44/9,1e-5),'24',a.triangles);
+      ctx.triBudget=12;const b=l.frame(ctx);ctx.fade=0;const hidden=l.frame(ctx);
+      check('T67 tight cap and reversible hiding',b.towns===1&&!b.ruins&&!hidden.draws&&!m.visible,'1/0',b.towns);
+      l.dispose();check('T67 level exit releases the batch',!group.children.length,'0',group.children.length);
+    }
     let chunkMesh = null;
     R0.last.scene.traverse(o => { if (o.name === 'Region chunk') chunkMesh = o; });
     const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };

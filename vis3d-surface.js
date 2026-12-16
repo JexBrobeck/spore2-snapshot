@@ -9,10 +9,17 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { createWeather } from './vis3d-weather.js';
+import { groundRivers } from './vis3d-current.js';
+import { createSettlementsLayer } from './vis3d-settlements-layer.js';
+import { createBoats } from './vis3d-boats.js';
 import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
-import { createSky } from './vis3d-sky.js';
+import { lightWindows } from './vis3d-windows.js';
+import { sunShadows } from './vis3d-shadows.js';
+import { createSky, hazeRange } from './vis3d-sky.js';
+import { familyPass } from './life/handoff.mjs';
 import { shorebed } from './life/shorebed.mjs';
 
 const S = window.Vis3DSurface;
@@ -24,13 +31,15 @@ export function createSurface(opts) {
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(52, 1, 0.08, 180);
   const content = new THREE.Group();
+  const drawFamilies = familyPass(THREE);
+  let arriving = false;
   const animalGroup = new THREE.Group();
   scene.add(content, animalGroup);
   // VIEW-CONTRACT §4. Registrations survive a trip back to orbit. The
   // surface owns attachment and each layer owns its meshes and materials.
   const dropped = o.droppedLayers || new WeakSet();
   const ground = new Map();
-  for (const mod of o.layers || []) {
+  for (const mod of [...(o.layers || []), groundRivers(), createBoats(), createSettlementsLayer()]) {
     if (!mod.levels?.includes('ground') || ground.has(mod.id)) continue;
     const ctx = {
       THREE, group: content, level: 'ground',
@@ -62,16 +71,29 @@ export function createSurface(opts) {
   }
   function context(entry, sn) {
     const { mod, ctx } = entry;
-    ctx.P = P; ctx.focus = k; ctx.tier = tier;
+    ctx.P = P; ctx.focus = k; ctx.tier = tier; ctx.time = time;
     if (ctx.tile?.win !== win) ctx.tile = { win, size: SIZE, crop: CROP };
     ctx.h = camDist / 112; ctx.fade = sn.groundFade ?? 1;
     ctx.phone = ctx.narrow = narrow;
+    if (mod.id === 'creatures') ctx.handoff = arriving ? Math.max(0, 1 - time / .25) : 0;
     ctx.budget = mod.budget?.ground || mod.budget;
     if (mod.id === 'creatures' && sn.creatureBudget) ctx.budget = sn.creatureBudget;
+    if (mod.id === 'settlements') {
+      // Count actual submitted geometry, including animals and vegetation.
+      // Round room down to avoid rebuilding at every one-triangle change.
+      let room = Math.min(narrow ? 90000 : 240000, S.budget(tier).total[0]) - 80;
+      for (const group of [content, animalGroup]) for (const m of group.children) {
+        if (!m.visible || !m.isMesh || m.userData.layer === 'settlements') continue;
+        const g = m.geometry;
+        const count = Math.min(g.drawRange.count, g.index?.count ?? g.attributes.position.count);
+        room -= count / 3 * (m.isInstancedMesh ? m.count : 1);
+      }
+      ctx.triBudget = Math.max(0, Math.floor(room / 128) * 128);
+    }
     if (mod.id === 'plants') {
       // Reserve the terrain, sea, shore stones and full creature envelope.
       const room = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - (narrow ? 288 : 968) - 3900 - 40000;
-      ctx.triBudget = Math.max(1, room);
+      ctx.triBudget = Math.min(narrow ? 30000 : 64000, Math.max(1, room - 8000));
     }
     return ctx;
   }
@@ -90,7 +112,7 @@ export function createSurface(opts) {
       if (!entry.live) continue;
       try {
         mod.frame(context(entry, sn), sn, dt);
-        if (mod.id === 'creatures' && sn.shore) window.__shoreCamera?.present(content, mod, cam, P);
+        if (mod.id === 'creatures') window.__shoreCamera?.present(content, mod, cam, P);
       } catch (e) { dropLayer(entry, e); }
     }
   }
@@ -100,6 +122,7 @@ export function createSurface(opts) {
     if (sn.shore) {
       if (!bed) bed = shorebed(THREE, content);
       bed.update(win, P, biome, S.heightAtWorld, time, scene.fog.color, daylight);
+      weather.shade(bed.land);
       terrain.material = bed.land;
     } else if (bed) {
       bed.dispose(); bed = null;
@@ -111,10 +134,13 @@ export function createSurface(opts) {
   const hemi = new THREE.HemisphereLight(0x9db6d6, 0x4a4636, 0.62);
   scene.add(sun, hemi);
   const sky = createSky(scene, sun, hemi);
+  const shadows = sunShadows(sun);
   let daylight = 1;
 
   const matTerrain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
   const sea = createWater(), matWater = sea.mat;
+  const weather = createWeather(scene);
+  weather.shade(matTerrain); weather.shade(matWater);
   const matAnimal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 
   let tier = o.tier || 'high', prof = S.tierProfile(tier);
@@ -136,7 +162,7 @@ export function createSurface(opts) {
 
   function setSky(prof) {
     scene.background = new THREE.Color(prof.skyLow[0] / 255, prof.skyLow[1] / 255, prof.skyLow[2] / 255);
-    scene.fog = new THREE.FogExp2(new THREE.Color(prof.fog[0] / 255, prof.fog[1] / 255, prof.fog[2] / 255), 0.0105);
+    scene.fog = new THREE.Fog(scene.background, 3, 18);
   }
 
   function makeTerrain() {
@@ -311,6 +337,7 @@ export function createSurface(opts) {
   }
 
   function clearContent() {
+    shadows.release();
     for (const entry of ground.values()) detach(entry);
     if (terrain) { content.remove(terrain); terrain.geometry.dispose(); terrain = null; }
     if (water) { content.remove(water); sea.clear(); water = null; }
@@ -320,7 +347,7 @@ export function createSurface(opts) {
   function studyDistance() { return narrow ? Math.max(12, 6.8 / Math.max(.34, cam.aspect)) : 7.4; }
   function updateSky(direction) {
     daylight = sky.update(P, k, direction || snap?.sun, biome);
-    if (water) matWater.opacity = 0.78 + 0.025 * Math.sin(time * 0.8);
+    weather.frame(P, k, narrow || tier === 'low', time, sky, sun, hemi, daylight);
   }
 
   function updateCamera(dt) {
@@ -337,6 +364,7 @@ export function createSurface(opts) {
     /* T43 step 3 (duet): pose {yaw, pitch, dist} is the region camera handing over at h 0.27; the close-up opens in
        that pose with no fly-in, so nothing moves at the handoff. Without a pose it opens as before. */
     enter(sn, pose) {
+      arriving = !!pose;
       snap = sn || snap; active = true; entering = 0; time = 0; yaw = 0.62; pitch = 0.34; dist = 15.5;
       if (pose && Number.isFinite(pose.dist)) { yaw = pose.yaw; pitch = S.clamp(pose.pitch, 0.04, 1.18); dist = pose.dist; entering = 1; }
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
@@ -357,9 +385,13 @@ export function createSurface(opts) {
       shorelineFrame(sn);
       updateAnimals(dt);
       updateCamera(dt);
+      // Focus stays clear as the camera moves. The far rim reaches the sky.
+      Object.assign(scene.fog, hazeRange(camDist));
       groundFrame(sn, dt);
+      lightWindows(content, P, k, globeLight || sn.sun);
+      shadows.frame(tier, narrow || o.shadows === false, dt, [content, animalGroup], terrain);
     },
-    render(renderer) { renderer.render(scene, cam); },
+    render(renderer, overlay) { shadows.render(renderer, () => drawFamilies(renderer, scene, cam, content, overlay)); },
     resize(w, h) {
       const next = w < h * .94 || w < 640;
       const old = studyDistance();
@@ -403,6 +435,15 @@ export function createSurface(opts) {
       if (animals) for (const t of ANIMAL_PARTS) { const m = animals.meshes[t]; if (m.count > 0) add(m, m.count); }
       geoms = layerGeometry.size + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
       const flora = ground.get('plants');
+      const riverLayer = ground.get('rivers');
+      const rivers = riverLayer?.live ? riverLayer.mod.stats?.() : null;
+      if (rivers?.draws) { calls += rivers.draws; tris += rivers.triangles; geoms++; }
+      const towns = ground.get('settlements');
+      const homes = towns?.live ? towns.mod.stats?.() : null;
+      if (homes?.draws) { calls += homes.draws; tris += homes.triangles; geoms++; }
+      const fleet = ground.get('boats');
+      const boats = fleet?.live ? fleet.mod.stats?.() : null;
+      if (boats?.draws) { calls += boats.draws; tris += boats.triangles; geoms++; }
       const vegetation = flora?.live ? flora.mod.stats?.() : null;
       const creatures = ground.get('creatures');
       const study = (creatures?.live && creatures.mod.info?.()) || {};
@@ -410,7 +451,9 @@ export function createSurface(opts) {
       if (study.bytes) geoms += 2;
       geoms++; // sky dome
       if (bed) geoms++;
-      return { sky: sky.info(), study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      const climate = weather.info();
+      if (climate.lines) { calls++; geoms++; }
+      return { shadowSize: shadows.info(), haze: scene.fog && { near: scene.fog.near, far: scene.fog.far, colour: scene.fog.color.getHex() }, sky: sky.info(), weather: climate, study, vegetation, rivers, boats, homes, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {
@@ -425,7 +468,7 @@ export function createSurface(opts) {
     clear() { releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose() {
       releaseStudy(); clearContent(); dropAnimals(); recorder.clear();
-      sky.dispose(); sea.dispose();
+      weather.dispose(); sky.dispose(); sea.dispose();
       matTerrain.dispose(); matAnimal.dispose();
       scene.clear();
     }

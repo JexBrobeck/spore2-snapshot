@@ -8,10 +8,14 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
-import { tangentSun, skyTint, hemiFor } from './vis3d-sky.js';
+import { sunThroughCloud } from './vis3d-weather.js';
+import { tangentSun, skyTint, directFor, hemiFor } from './vis3d-sky.js';
+import { familyPass } from './life/handoff.mjs';
 import { createPlantsLayer } from './vis3d-plants-layer.js';
 import { createCreatureLayer } from './life/creatures.mjs';
 import { createRiversLayer } from './vis3d-rivers-layer.js';
+import { createSettlementsLayer } from './vis3d-settlements-layer.js';
+import { regionHomes } from './vis3d-region-homes.js';
 import './vis3d-globe-core.js';
 import './vis3d-world-core.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
@@ -60,13 +64,17 @@ export function create(canvas, opts) {
   const sun = new THREE.DirectionalLight(0xfff4e0, 2.6);
   sun.position.set(4, 1.2, 2);
   globeScene.add(sun);
-  globeScene.add(new THREE.AmbientLight(0x8fa6c8, 0.06)); // low, so the night side is dark and the city lights read
+  const globeFill = new THREE.AmbientLight(0x8fa6c8, 0.06);
+  const daylightColour = sun.color.clone(), daylightStrength = sun.intensity;
+  const localSun = new THREE.Color();
+  globeScene.add(globeFill); // low, so the night side is dark and the city lights read
   /* T84-F1: across the handoff band the region chunk takes on the close-up's own hemisphere floor (vis3d-sky.js hemiFor,
      the same sun, cell and biome), eased in with the handoff blend, so a night frame at h 0.27 is lit as the close-up it
      opens on. Always in the scene at intensity 0 elsewhere, so the light count never changes and no shader recompiles. */
   const handHemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0);
   handHemi.name = 'Handoff floor';
   globeScene.add(handHemi);
+  const localAir = new THREE.Color();
   const handStar = new THREE.Vector3(), handDir = new THREE.Vector3(), handHorizon = new THREE.Color(), handZenith = new THREE.Color();
   /* The sun's direction in view space, shared by the night-light mask and the atmosphere; set every globe frame. */
   const sunView = { value: new THREE.Vector3(0, 0, 1) };
@@ -285,7 +293,7 @@ export function create(canvas, opts) {
    * belongs to one tangent frame. build(ctx) on entering the region band or when the chunk moves; frame(ctx, snap, dt)
    * every frame with a fresh projection; dispose() on leaving. A layer that throws is dropped for the session.
    */
-  const regionLayers = (o.regionLayers || [createPlantsLayer(), createCreatureLayer(), createRiversLayer()]).filter(l => l && (l.levels || []).includes('region'));
+  const regionLayers = (o.regionLayers || [createPlantsLayer(), createCreatureLayer(), createRiversLayer(), createSettlementsLayer(regionHomes())] /* T67: astra's roof clusters at region level */).filter(l => l && (l.levels || []).includes('region'));
   const regionDropped = new WeakSet();
   let regionBuilt = false, regionBuiltT = -1, regionBuiltAt = -1e9, regionCost = {};
   function layerTris(l, phone) {
@@ -498,7 +506,7 @@ export function create(canvas, opts) {
       s.dist = 1 + h;
     }
     level = 'globe'; region = null; focusAnim = null;
-    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; setFov(WD.ALT.FOV);
+    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; globeScene.background = null; setFov(WD.ALT.FOV);
     disposeRegionLayers();
   }
   /** Ease the region camera toward a cell (focusCell). Longitude takes the short way round. */
@@ -548,13 +556,25 @@ export function create(canvas, opts) {
       sun and the recorded biome only. */
   function lightHandoff(snap, P, hb) {
     const S = window.Vis3DSurface;
-    if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; return; }
+    if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; globeScene.background = null; return; }
     spinGroup.getWorldQuaternion(globeTurn).invert();
     handDir.copy(sun.position).applyQuaternion(globeTurn).normalize(); // as the close-up is handed it (globeLight)
     tangentSun(handStar, handDir, P, chunk.k);
     const biome = S.biomeProfile(P.biome[chunk.k], snap.biomes);
-    const { day } = skyTint(handStar, biome, handHorizon, handZenith);
-    handHemi.intensity = hb * hemiFor(day, handHorizon, biome, handHemi.color, handHemi.groundColor);
+    const { day, dusk } = skyTint(handStar, biome, handHorizon, handZenith);
+    // T93. The top rays miss the globe here. They look below the
+    // tangent sky's horizon, so use its horizon colour, fading up from
+    // the renderer's black space clear. No geometry or lighting changes.
+    const cover = THREE.MathUtils.clamp(P.cloud?.[chunk.k] || 0, 0, 1);
+    // The close-up uses a hemisphere instead of the orbital ambient light.
+    // Match the lit cell without changing the global sun vector or its clock.
+    const direct = directFor(handStar.y, dusk, localSun) * sunThroughCloud(cover);
+    sun.intensity = THREE.MathUtils.lerp(daylightStrength, direct, hb);
+    sun.color.copy(daylightColour).lerp(localSun, hb);
+    globeFill.intensity = .06 * (1 - hb);
+    globeScene.background = localAir.copy(handHorizon).multiplyScalar(hb * (1 - .48 * cover));
+    // T58 seam: the close-up's weather dims its hemisphere by 1 - .16 x cloud x day (vis3d-weather.js frame); the floor does too
+    handHemi.intensity = hb * hemiFor(day, handHorizon, biome, handHemi.color, handHemi.groundColor) * (1 - .16 * cover * day);
     const f = WD.frameAt(chunk.centre.i, chunk.centre.j, P.W, P.H);
     handHemi.position.set(f.up.x, f.up.y, f.up.z).transformDirection(spinGroup.matrixWorld); // sky side up over the cell
   }
@@ -565,6 +585,7 @@ export function create(canvas, opts) {
    * old scene lies over the new one and fades out (VIEW-CONTRACT section 2 allows at most 250 ms). The camera is the
    * same on both sides, so what fades is only what differs: the ground beyond the tile, the sky, the layers' looks.
    */
+  const drawFamilies = familyPass(THREE);
   const FADE_S = 0.25;
   let fadeRT = null, fade = null;
   const fadeScene = new THREE.Scene(), fadeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -580,8 +601,8 @@ export function create(canvas, opts) {
       fadeRT = new THREE.WebGLRenderTarget(b.w, b.h, { samples: o.tier === 'low' ? 0 : 4 });
     }
     renderer.setRenderTarget(fadeRT);
-    if (mode === 'surface' && surface) surface.render(renderer);
-    else renderer.render(globeScene, globeCam);
+    if (mode === 'surface' && surface) surface.render(renderer, null);
+    else drawFamilies(renderer, globeScene, globeCam, regionGroup, null);
     renderer.setRenderTarget(null);
     fadeMat.map = fadeRT.texture; fadeMat.needsUpdate = true;
     fade = { t: 0 };
@@ -675,9 +696,11 @@ export function create(canvas, opts) {
         spinGroup.getWorldQuaternion(globeTurn).invert();
         globeLight.copy(sun.position).applyQuaternion(globeTurn).normalize();
         surface.frame(snap, dt, globeLight);
-        surface.render(renderer);
-        overlayFade(dt);
+        surface.render(renderer, fade ? () => overlayFade(dt) : undefined);
       } else if (mode === 'globe') {
+        // Each globe frame starts at orbital light. No accumulation on a
+        // held cell, and missing snapshots or ascent restore the default.
+        sun.color.copy(daylightColour); sun.intensity = daylightStrength; globeFill.intensity = .06;
         if (paintedP === P && (townsFor !== P || townsYear !== P.year)) buildTowns(P);
         stepFocus(dt || 0, P);
         const h = level === 'region' ? region.h : camState.globe.dist - 1;
@@ -690,8 +713,7 @@ export function create(canvas, opts) {
         else { globeCam.up.set(0, 1, 0); setFov(WD.ALT.FOV); placeCamera(globeCam, camState.globe); }
         globeCam.updateMatrixWorld();
         sunView.value.copy(sun.position).normalize().transformDirection(globeCam.matrixWorldInverse);
-        renderer.render(globeScene, globeCam);
-        overlayFade(dt);
+        drawFamilies(renderer, globeScene, globeCam, regionGroup, fade ? () => overlayFade(dt) : undefined);
       } else {
         buildSystem(snap);
         const t = snap.system.t;
@@ -821,7 +843,7 @@ export function create(canvas, opts) {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
         surface: surface ? surface.surfaceInfo() : null,
         region: level === 'region' && region ? { level, h: +region.h.toFixed(4), heading: +(region.heading || 0).toFixed(6), focus: chunk ? chunk.k : -1, chunk: regionMesh.visible,
-          vertices: regionMesh.geometry.attributes.position ? regionMesh.geometry.attributes.position.count : 0, blend: +regionT.value.toFixed(4), handoff: +handT.value.toFixed(4), floor: +handHemi.intensity.toFixed(4), fov: +globeCam.fov.toFixed(3), fade: fade ? +fade.t.toFixed(3) : null,
+          vertices: regionMesh.geometry.attributes.position ? regionMesh.geometry.attributes.position.count : 0, blend: +regionT.value.toFixed(4), handoff: +handT.value.toFixed(4), floor: +handHemi.intensity.toFixed(4), direct: sun.intensity, fov: +globeCam.fov.toFixed(3), fade: fade ? +fade.t.toFixed(3) : null,
           layers: Object.keys(regionCost).map(id => ({ id, draws: (regionCost[id] && regionCost[id].draws) || 0, tris: (regionCost[id] && (regionCost[id].tris ?? regionCost[id].triangles)) || 0, budgetTris: (regionCost[id] && regionCost[id].budgetTris) ?? null })) } : null,
         towns: towns.visible && towns.geometry.attributes.position ? towns.geometry.attributes.position.count : 0 };
     },

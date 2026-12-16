@@ -14,19 +14,34 @@ export function tangentSun(out,star,P,k){
 // the region camera so the frame at the handoff is lit as the close-up will be.
 const night=new T.Color(0x0b1738),twilight=new T.Color(0xda8375);
 const midnight=new T.Color(0x030923),bounce=new T.Color(0xabbce2);
+// T71. Match the atmosphere shader's orange-to-blue daylight ramp. The
+// T93 background and the ground fog both use this same linear colour.
+const amber=new T.Color(1,.45,.18),blue=new T.Color(.32,.58,1),air=new T.Color();
+export function hazeRange(distance){
+  return {near:distance+3,far:distance+18};
+}
 export function skyTint(star,biome,horizon,zenith){
   const day=T.MathUtils.smoothstep(star.y,-.18,.29);
   const dusk=1-T.MathUtils.smoothstep(Math.abs(star.y),.015,.26);
   const [r,g,b]=biome.skyLow;
   horizon.setRGB(r/255,g/255,b/255,T.SRGBColorSpace).lerp(night,1-day).lerp(twilight,.76*dusk);
+  air.copy(amber).lerp(blue,T.MathUtils.smoothstep(star.y,-.05,.45));
+  horizon.lerp(air,.08*T.MathUtils.smoothstep(star.y,-.3,.35));
   const [x,y,z]=biome.skyTop;
   zenith.setRGB(x/255,y/255,z/255,T.SRGBColorSpace).lerp(midnight,1-day);
   return {day,dusk};
 }
+// T105. The same altitude curve and sunset colour at both scales.
+export function directFor(altitude,dusk,color){
+  color.setRGB(1,.96-.38*dusk,.88-.53*dusk);
+  return 2.1*T.MathUtils.smoothstep(altitude,-.03,.26);
+}
 export function hemiFor(day,horizon,biome,color,groundColor){
   color.copy(horizon).lerp(bounce,.45);
   groundColor.setRGB(...biome.ground.map(v=>v/255),T.SRGBColorSpace);
-  return .35+.69*day;
+  // T86. Let the cool bounce carry silhouettes at midnight. Keep the
+  // same noon energy and a continuous twilight on both sides of the cut.
+  return .65+.39*day;
 }
 
 // A camera-centred closed dome. Normalised rays hide the edges of its 80
@@ -79,11 +94,10 @@ export function createSky(scene,sun,hemi){
     uniforms.daylight.value=day;uniforms.dusk.value=dusk;
     scene.background.copy(horizon);scene.fog.color.copy(horizon);
     sun.position.copy(star).multiplyScalar(40);
-    sun.intensity=2.1*T.MathUtils.smoothstep(star.y,-.03,.26);
-    sun.color.setRGB(1,.96-.38*dusk,.88-.53*dusk);
+    sun.intensity=directFor(star.y,dusk,sun.color);
     hemi.intensity=hemiFor(day,horizon,biome,hemi.color,hemi.groundColor);
     return day;
   }
   function dispose(){mesh.removeFromParent();mesh.geometry.dispose();material.dispose();}
-  return {mesh,update,dispose,info:()=>({altitude:star.y,day:uniforms.daylight.value,dusk:uniforms.dusk.value})};
+  return {mesh,update,dispose,info:()=>({altitude:star.y,direct:sun.intensity,day:uniforms.daylight.value,dusk:uniforms.dusk.value})};
 }
