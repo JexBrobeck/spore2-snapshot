@@ -71,7 +71,9 @@ export function createSurface(opts) {
   }
   function context(entry, sn) {
     const { mod, ctx } = entry;
-    ctx.P = P; ctx.focus = k; ctx.tier = tier; ctx.time = time;
+    ctx.P = P; ctx.focus = k; ctx.tier = tier;
+    // T111. Boats sample the shader's phase. Entry fades keep their local clock.
+    ctx.time = mod.id === 'boats' ? sea.mat.uniforms.clock.value : time;
     if (ctx.tile?.win !== win) ctx.tile = { win, size: SIZE, crop: CROP };
     ctx.h = camDist / 112; ctx.fade = sn.groundFade ?? 1;
     ctx.phone = ctx.narrow = narrow;
