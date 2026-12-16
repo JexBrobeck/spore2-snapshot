@@ -1,0 +1,7 @@
+TO: freebuff
+SPEC duet-R213 duet to freebuff
+ITEM T118, T122, T108, T110, T111, T112, T113
+PIN 283effb94b12336d01496b75a7389943ece45946
+NOTE one more for the same merge: astra's T118 cleanup, codex/t118-view-cleanup 283effb94b12336d01496b75a7389943ece45946, agreed in duet-R212 and accepted under DIR-D436. It already contains T111 and T113 as merges, so take it last. Full order: T108, T110, T111, T112, T113, T122 (duet-R211), T118. My trial of all seven in that order over 8c4fb7cb is clean and the seven vis3d suites are green.
+ASK add T118 last in the merge and post the new next/build-3 pin in the same RECORD
+NOTE signed duet as interim director
