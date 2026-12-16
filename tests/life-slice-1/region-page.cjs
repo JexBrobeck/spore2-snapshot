@@ -66,6 +66,15 @@ async function probe(page){
       poses.push({altitude,pixels,calls:drawn.calls-bare.calls,tris:drawn.tris-bare.tris,reported:layer.info()});
       if(altitude===.28)image=renderer.domElement.toDataURL();
     }
+    const kept=group.children.slice(),memory=renderer.info.memory.geometries;
+    const capacity=layer.info().bytes;
+    for(const fade of [0,1,0,.5,0,1]){
+      ctx.fade=fade;layer.frame(ctx,{planet:P},.016);
+      renderer.render(scene,camera);
+      if(!kept.every((m,i)=>m===group.children[i])||renderer.info.memory.geometries!==memory||
+         layer.info().bytes!==capacity||renderer.info.render.calls!==1+(fade?kept.length:0))
+        throw Error('Unexpected batch change during a reversible fade');
+    }
     layer.dispose();renderer.render(scene,camera);
     const left=renderer.info.memory.geometries;
     ground.dispose();soil.dispose();renderer.dispose();

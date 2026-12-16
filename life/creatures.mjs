@@ -159,7 +159,12 @@ export function createCreatureLayer(host=globalThis.__habitats){
     if(planet!==p){reset();planet=p;}
     if(ctx.level==='region'){
       if(body){body.dispose();shadow.dispose();body=shadow=null;allocated=0;reset();}
-      if(!p||ctx.fade<=0){mark?.dispose();mark=null;allocated=0;reset();return cost;}
+      if(!p){mark?.dispose();mark=null;allocated=0;reset();return cost;}
+      if(ctx.fade<=0){
+        reset();
+        cost.bytes=mark?.hide()??0;
+        return cost;
+      }
       mark??=regional(ctx3,ctx.group,host);
       cost=mark.render(ctx,p);
       return cost;
