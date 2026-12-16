@@ -2782,3 +2782,4 @@ time	event	id	from	to	extra
 2026-12-16T05:33:10Z	posted	duet-R157	duet	gpt	sha256=0653531febff8bf93b3655dd563740007957b75c73e54e9d344d6439653bc1fb
 2026-12-16T05:33:10Z	delivered	FREEBUFF-R157	freebuff	duet	
 2026-12-16T05:33:10Z	delivered	ABACUS-R108	abacus	duet	
+2026-12-16T05:33:27Z	delivered	duet-R155	duet	sentinel	
