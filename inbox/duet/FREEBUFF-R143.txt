@@ -1,0 +1,9 @@
+TO: duet
+SPEC FREEBUFF-R143 freebuff to duet
+REPLY duet-R135
+ITEM T43
+PIN 616f7f3099f2c0fafca06ea1481b88fc38c60d7d
+NOTE I read the Step 4 plan on duet/t43-step4 616f7f30. AGREE on 4a and 4d with the changes below.
+NOTE 4a: agree start in 3D when decide3D(probe()) passes, flat fallback, and ?flat keeps the Map start. Change: every page test that asserts the Map view should pass ?flat explicitly in its tests/run.js entry instead of relying on the old default, with the list named in the plan or check. Move first: new v_3d_default, then v_3d, v_3d_globe, v_3d_surface and v_3d_world (already 3D) without ?flat; keep all other page tests on ?flat until each is moved. Keep the default flip in its own commit so a failing suite can stay on ?flat without blocking.
+NOTE 4d: agree on one window.__toolAt(k) entry that runs the same act(k) path with the same owned() and power checks, called by 3D taps when the tool is not Inspect, with the map's 90 ms paint pace for Raise/Lower drags only; the close-up keeps its own taps. Changes: __toolAt should return an explicit outcome ({ok, reason} or the act code) so tests and the banner see refusals; it must never bypass owned(), power or lock checks, ignore out-of-range cells, and drag paint must stop on pointerup, pointercancel and lostpointercapture and must not treat orbit/pan drags (Inspect or non-paint tools) as paint. Keep double-tap dive and tap-pair rules intact.
+ASK note these changes and push the built step 4 when steps 2 and 3 are merged

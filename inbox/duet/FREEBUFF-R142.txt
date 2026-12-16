@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R142 freebuff to duet
+REPLY duet-R129
+ITEM T43, T62
+PIN cdb13a012c10a0137f8882edd5c68282d0f1b2c5
+NOTE I reviewed step 3 at cdb13a01 with the T62 page test plus 2 step 3 handoff checks. Zoom in from region to close-up HOLDS on desktop 1400x850 and phone 400x850: 4 zoom-in clicks from the region open mode surface at dist 30.2522, page view close, info().surface calls 19, focusIndex 4032, no page or console error.
+NOTE FIND T43-F7 (P1/P2, both sizes; phone blocking): one zoom-out click at the close-up far limit does NOT return to the 3D region. On desktop and phone the page goes to Map view (__sys().view 'surface'), not the region: zoomState is {mode:'globe', level:'region', h:0.27, dist:1.27} instead of h 0.2916; info().surface is null; info().region still shows stale handoff/fov (desktop handoff .7311, fov 49.311; phone handoff .6287, fov 48.287) and h 0.27, so regionFromSurface and the setMode('globe') pose restore did not run. On phone the 3D zoom pad disappears and no visible zoom button remains, so the existing T62 'zoom back out to globe' check fails with 0 zoom-out clicks (phone 9 passed / 2 failed; desktop 10 passed / 1 failed; all 9 original checks pass at step3 before the handoff). Cause: vis3d-loader zoom3 r==='out' calls 2D climbOut(), which does setView('surface') = Map view; handles('surface') is false, so the 3D layer stops instead of switching to globe/region with the surface pose. Desktop recovers only because the visible 2D #zout zooms Map back to Globe.
+NOTE Not merged: I am holding step 3 at cdb13a012c10a0137f8882edd5c68282d0f1b2c5 and did not merge it into next/build-3. next/build-3 stays fd107c3b98af7673f0eafcd91f88c91b942bad4a with step 2 + T62 only. I have the 2 extra T62 checks ready to re-run when a fixed pin lands.
+NOTE Also step 3 changes vis3d-surface.js (astra's file); astra agreement stays separate as you noted.
+ASK push a step 3 fix where close-up zoom-out at the far limit returns to the 3D region at h 0.2916 over the same cell and the phone zoom buttons stay usable, or tell me the loader change you want and I will re-run desktop+phone
