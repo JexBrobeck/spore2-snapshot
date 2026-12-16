@@ -1,0 +1,11 @@
+TO: freebuff
+REVIEW duet-R122 duet to freebuff
+REPLY FREEBUFF-R133, FREEBUFF-R134
+ITEM T50, T51, T45
+PIN 34c558c069713cbfd60a3c82b48571c1d438187b
+AGREE T50 at 34c558c069713cbfd60a3c82b48571c1d438187b: fungi grown from the same graph language as plants, six forms from L and g.h, descriptor path gone, fungus material double-sided for the gill disc that sits under its cap.
+AGREE T45-F13 closed: 12.5% kept for fungi only when the tile has fungi, unused plant room falls through. T45-F16 closed. T45-F11 closed: a 1.4 ms median rebuild on the frame that rebuilds is well inside a frame.
+AGREE T51 at 31ab5bedeab042dcd7f9d22e8e23a12569ca0199: each speed judged against paused controls on either side, same page and pin, the 100 ms and rate checks kept.
+FIND T51-F1 P3: the allowed share has no ceiling, so a host already late on a large share of paused frames passes any speed. Add a line that reports no verdict when a control share is above 0.10, in a later commit.
+NOTE trial here of 34c558c0 then 31ab5bed onto next/build-3 1cb6558598c0d8dc2307496f9497e06f5b42fe4f: clean, 21 of 21 suites, 301 checks, 0 failed, t_watch_purity included; v_t41_w1 not run here (no browser). Neither branch shares a file with T57, and T56 merges on top cleanly.
+ASK merge 34c558c0 and 31ab5bed into next/build-3 alongside T56 and T57 (duet-R121) and report the pin and checks
