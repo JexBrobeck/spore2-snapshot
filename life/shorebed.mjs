@@ -11,7 +11,7 @@ const vert=`
 const common=`
   varying vec3 ground;
   uniform vec3 earth,haze;
-  uniform float seconds;
+  uniform float seconds,daylight;
   float hash(vec2 p){
     vec3 q=fract(vec3(p.xyx)*vec3(.1013,.1137,.1175));
     q+=dot(q,q.yzx+31.7);
@@ -25,7 +25,7 @@ const common=`
   }
   vec3 air(vec3 c){
     float rim=max(abs(ground.x),abs(ground.z));
-    return mix(c,haze,smoothstep(6.,19.,rim));
+    return mix(c*mix(vec3(.22,.31,.48),vec3(1.),daylight),haze,smoothstep(6.,19.,rim));
   }
 `;
 const sediment=common+`
@@ -60,7 +60,7 @@ const sea=common+`
     gl_FragColor=vec4(air(blue),.68+sheen*.22);
   }`;
 export function shorebed(T,group){
-  const uniforms={earth:{value:new T.Vector3()},haze:{value:new T.Vector3(.71,.818,.84)},seconds:{value:0}};
+  const uniforms={earth:{value:new T.Vector3()},haze:{value:new T.Vector3(.71,.818,.84)},seconds:{value:0},daylight:{value:1}};
   const land=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:sediment});
   const surf=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:sea,
     transparent:true,depthWrite:false});
@@ -78,7 +78,13 @@ export function shorebed(T,group){
   group.add(rocks);
   let tile=null,base=null;
   const tmp=new T.Object3D(),color=new T.Color();
-  function update(win,p,profile,height,seconds){
+  const airColour=new T.Color();
+  function update(win,p,profile,height,seconds,fog,daylight=1){
+    uniforms.daylight.value=daylight;
+    if(fog){
+      airColour.copy(fog).convertLinearToSRGB();
+      uniforms.haze.value.set(airColour.r,airColour.g,airColour.b);
+    }
     uniforms.seconds.value=seconds;
     if(tile===win&&base===profile)return;
     tile=win;base=profile;

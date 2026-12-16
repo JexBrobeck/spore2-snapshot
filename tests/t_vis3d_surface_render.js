@@ -12,6 +12,9 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
   let surface = null;
   try {
     const models = await import(pathToFileURL(path.join(T.GAME, 'vis3d-models.js')).href);
+    const { tangentSun } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
+    const THREE = await import(pathToFileURL(path.join(T.GAME, 'vendor/three/three.module.min.js')).href);
+    const M = require(path.join(T.GAME, 'vis3d-core.js'));
     const scene = await import(pathToFileURL(path.join(T.GAME, 'vis3d-surface.js')).href);
 
     const elev = new Float32Array(N).fill(1000), biome = new Uint8Array(N).fill(8);
@@ -26,6 +29,18 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       plantTot: new Float32Array(N).fill(0.5), Tmean: new Float32Array(N).fill(12), rain: new Float32Array(N).fill(800),
       species: [], fungi: [], animals: [sp]
     };
+    let error = 0;
+    for (const angle of [0,.61,Math.PI,5.3]) for (const tilt of [-.6,.15]) {
+      const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,angle,tilt,'ZYX'));
+      const light = new THREE.Vector3(.6,.1,-.5).normalize();
+      const local = light.clone().applyQuaternion(turn.clone().invert());
+      for (let cell=0; cell<N; cell++) {
+        const normal = new THREE.Vector3().copy(M.spherePointFromCell(cell%W,Math.floor(cell/W),W,H)).applyQuaternion(turn);
+        const direction = tangentSun(new THREE.Vector3(),local,P,cell);
+        error = Math.max(error, Math.abs(normal.dot(light)-direction.y), Math.abs(direction.length()-1));
+      }
+    }
+    check('Local noon and terminator match the spinning tilted globe', error<1e-12, '<1e-12',error);
     const agent = { id: 1, alive: true, x: 300, y: 150, th: 0.4, thrust: 1, sick: 0, sp };
     const patch = { k: K, agents: [agent] };
     const snap = { planet: P, biomes: null, patch, focus: K, tier: 'high', sun: { x: 0.5, y: 0.8, z: 0.3 }, view: 'close' };
@@ -42,7 +57,7 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     check('The animal render path builds part matrices without throwing', true, 'no exception', 'rendered ' + info.animals);
     check('The rendered animal count resets each frame instead of accumulating', seen.join(',') === '1,1,1', '1,1,1', seen.join(','));
     check('Debug reports one visible agent and no hidden agent', dbg.animals === 1 && dbg.hidden === 0 && dbg.agents === 1, '1 / 0 / 1', [dbg.animals, dbg.hidden, dbg.agents].join(' / '));
-    check('Draw calls stay inside thirteen animal categories plus terrain and water', info.calls > 0 && info.calls <= 15, '<= 15 total calls', info.calls);
+    check('Draw calls stay inside thirteen animal categories plus terrain, water and sky', info.calls > 0 && info.calls <= 16, '<= 16 total calls', info.calls);
     check('The animal path draws triangles and creates the shared geometries', info.triangles > 0 && info.geometries >= 13, '> 0 and >= 13', info.triangles + ' tris, ' + info.geometries + ' geoms');
     check('No plants or fungi are invented for an animal-only tile', info.plants === 0 && info.fungi === 0, '0 / 0', info.plants + ' / ' + info.fungi);
 
