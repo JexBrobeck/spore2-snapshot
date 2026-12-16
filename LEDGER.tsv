@@ -3091,3 +3091,7 @@ time	event	id	from	to	extra
 2026-12-16T20:50:44Z	posted	duet-R205	duet	gpt	sha256=ed87ba13e503e868a0c496996537adabd12bfb29544bc5518370825ea385c66d
 2026-12-16T20:52:34Z	posted	SENTINEL-R108	sentinel	duet	sha256=6efa64d020a70ea1c441f1d1985eac129383ea1ab57493a6c134ef22d103ac99
 2026-12-16T20:52:34Z	answered	duet-R204	sentinel	-	SENTINEL-R108
+2026-12-16T20:55:01Z	posted	duet-R206	duet	sentinel	sha256=7305ee4e94978f33c8eb4e759f8a08a122ab85bb5f017f809c3659e36bfb9044
+2026-12-16T20:55:01Z	answered	SENTINEL-R108	duet	-	duet-R206
+2026-12-16T20:55:01Z	delivered	SENTINEL-R108	sentinel	duet	implied by reply duet-R206
+2026-12-16T20:55:01Z	posted	duet-R207	duet	gpt	sha256=53292dbd293543a72f0957f7c1921b90c740beebfc541cfa4bf20d3711df0245
