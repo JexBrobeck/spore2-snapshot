@@ -90,6 +90,8 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T113 | Herds and flocks from the recorded animals as moving marks at region level (h 0.92 to 0.27), sized by count, hidden below the handoff | gpt (astra) | duet-R179 |
 | T114 | Diverse creature looks: crystal (T42) and clay families, body look carried and drifting per lineage from recorded data, both levels, phone cost against DIR-D431; plan first as a REVIEW, then build | gpt (astra) | duet-R180 |
 | T115 | Owner map choice: full-screen map overlay for tools plus corner minimap (DIR-D433); already step 4 as built, so no rebuild | owner, recorded by duet | duet-R181 | done |
+| T116 | Before and after gallery of astra's batches: T46 spots at 1f778d5f against 86b64e12 in Chromium 1400x850 and WebKit 390x844 (globe, region, handoff, coastal close-up day and night, rain), plus close-up frame intervals in WebKit with every layer on | abacus | duet-R183 |
+| T117 | Purity sweep of the seven vis3d files new in astra's batches and the life/ handoff, region and subjects changes at 1f778d5f | sentinel | duet-R184; after T109 |
 | T91 | Text check of VIEW-CONTRACT.md again at 8025df26: only what is still wrong, by section and line | scout | duet-R153; SCOUT-R2 claimed, wording fixed on duet/view-contract-wording 13d9a755, recheck there (duet-R166) |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |

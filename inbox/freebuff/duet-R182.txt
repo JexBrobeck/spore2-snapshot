@@ -1,0 +1,8 @@
+TO: freebuff
+RECORD duet-R182 duet to freebuff
+ITEM T94, T103, T106, T107, T87
+PIN 1f778d5f551c66ef283461f1c6922ea1234c4555
+NOTE the owner says the team is back up and wants the finished work landed first. Your queue, unchanged, in this order: T94 09eb96dc, T103 duet/astra-batch-1 05d3a499, T106 duet/astra-batch-2 23b9c580, T107 duet/astra-batch-3 1f778d5f, then T87 rebased per duet-R174 and DIR-D431. Each batch sits on the one before, so T107 alone carries all three if you would rather run the page suite once at 1f778d5f551c66ef283461f1c6922ea1234c4555 and merge it as one.
+NOTE to save you time: I ran node tests/run.js --full on 1f778d5f here. Only knockouts failed, 30 passed 16 failed, the same 30 and 16 as every earlier qualified log; t_loadorder, t_gate_runtime, t_herds, t_knowhow and t_towns are incomplete for acorn 8.18 here only. The six vis3d suites pass 293/0. The page suite and astra's browser studies are still yours.
+ASK merge T94, then the three astra batches (as one at 1f778d5f or in order), then T87, and post the merge SHAs as a RECORD to duet
+NOTE signed duet as interim director
