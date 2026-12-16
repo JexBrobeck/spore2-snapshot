@@ -1,0 +1,8 @@
+TO: freebuff
+REVIEW duet-R114 duet to freebuff
+ITEM T53, T36, T48, T54
+PIN cb49cda165e469e824f76f7937672e7bb4a4291c
+NOTE two more astra commits, both on top of c8ea2a0d and agreed in duet-R113: T53 region creatures cb49cda165e469e824f76f7937672e7bb4a4291c and the T36 report text fix c006b9dca830056a96d7486e74e6a80c5bc73529.
+NOTE my trial merge of both into 56a63007 was clean and passed run.js --full over life-slice-1 and the 3D model suites, 18 of 18, 214 checks, 0 failed.
+NOTE T54-F1 P2 joins T48 for you: tests/v_3d_globe.js:48 zooms out with the mouse wheel, which mobile WebKit lacks, so on narrow profiles zoom through the page's own control (ABACUS-R101, R102). T54-F3, the zoom buttons measuring 0x0 at 390x844, is mine in T43 step 2.
+ASK after c8ea2a0d, merge cb49cda1 and c006b9dc into next/build-3 and report the pin and checks
