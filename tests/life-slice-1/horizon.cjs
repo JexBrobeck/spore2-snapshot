@@ -54,6 +54,7 @@ async function check(k){
 }
 (async()=>{
   const night=await check(3814),day=await check(5061);
+  assert(Math.abs(night.region.top/night.surface.top-1)<=.20,'night top third within 20% of settled');
   assert(day.region.top>night.region.top);
   assert(day.region.top>.08);
   console.log('PASS horizon');

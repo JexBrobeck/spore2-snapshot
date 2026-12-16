@@ -254,6 +254,8 @@ function planet() {
         const day = snap.sun; snap.sun = { x: -day.x, y: -day.y, z: -day.z }; run(1);
         const air = R3.last.scene.background?.clone();
         const night = view.info().region.floor;
+        const fog = R3.last.scene.fog;
+        check('T110 night haze meets the horizon', fog?.far > fog?.near && fog.color.equals(air), 'horizon', fog?.color);
         check('T105 night has no direct sun at handoff', near(view.info().region.direct,0,1e-5),'0',view.info().region.direct);
         snap.sun = day; run(1);
         const noon = R3.last.scene.background;
@@ -314,6 +316,7 @@ function planet() {
       check('T105 ascent restores the globe sun',strength===2.6,2.6,strength);
     }
     check('T93 space returns above the region', R0.last.scene.background===null,'no background',R0.last.scene.background);
+    check('T110 no night haze in orbit', R0.last.scene.fog == null, 'clear', R0.last.scene.fog);
     { let fl = null; R0.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl = o; }); check('T84-F1: above the region band the handoff floor is off', !!fl && fl.intensity === 0, '0', fl && fl.intensity); }
 
     /* hysteresis */
