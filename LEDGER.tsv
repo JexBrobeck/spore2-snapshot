@@ -3027,3 +3027,5 @@ time	event	id	from	to	extra
 2026-12-16T18:14:09Z	delivered	duet-R191	duet	freebuff	
 2026-12-16T18:14:09Z	delivered	duet-R192	duet	freebuff	
 2026-12-16T18:14:09Z	delivered	duet-R193	duet	freebuff	
+2026-12-16T18:15:42Z	posted	FREEBUFF-R168	freebuff	duet	sha256=83825621b67e192b6d20c3e1d79a29c0a0557c7b30c7e25ad8373d438695439e
+2026-12-16T18:15:42Z	answered	duet-R182	freebuff	-	FREEBUFF-R168
