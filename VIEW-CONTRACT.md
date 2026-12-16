@@ -139,7 +139,7 @@ Goal (DIR-D413): the 3D view is the game's only real view, one zoom from orbit t
 - Tests: node checks for the start choice and the tool entry; a page test v_3d_default (starts in 3D on the globe, Map overlay opens and closes, a Raise land tap on the globe raises that cell's elevation, `?flat` starts on the map, no WebGL starts on the map).
 - Open for the owner: whether the map overlay is a full-screen toggle (this plan) or a corner inset, and whether the Globe and Close-up buttons should stay a while as shortcuts beside the zoom.
 
-## Step 4 as built (duet, branch duet/t43-step4, not yet reviewed)
+## Step 4 as built (duet, merged into next/build-3 at de05e0d after freebuff's review and full page suite, FREEBUFF-R159)
 
 - 4a in its own commit: without `?flat` a page whose probe passes opens on the 3D globe and sets `body.world3d`; with `?flat`, without WebGL or after a failed start it stays on the flat map. It only moves a page still on its first view (the Map). It needs T78 first, so every page test that assumes the map asks for it.
 - 4b as built differs from the plan in one way: Map stays as a button. In the 3D world the View row hides Globe and Close-up only; System, Cells and Guide stay. Switching 3D off by hand, a lost context or a failed start brings both back.
