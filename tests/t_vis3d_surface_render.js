@@ -12,6 +12,13 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
   let surface = null;
   try {
     const models = await import(pathToFileURL(path.join(T.GAME, 'vis3d-models.js')).href);
+    const { windowLight } = await import(pathToFileURL(path.join(T.GAME,'vis3d-windows.js')).href);
+    {
+      const sky={W:1,H:1,cloud:[0]},star={x:0,y:0,z:-1};
+      const night=windowLight(sky,0,star);sky.cloud[0]=1;
+      check('T68 town glow follows night and the globe cloud mask',night===1&&windowLight(sky,0,star)===.4&&
+        windowLight(sky,0,{...star,z:1})===0,'1/.4/0',night);
+    }
     const { tangentSun } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-sky.js')).href);
     const THREE = await import(pathToFileURL(path.join(T.GAME, 'vendor/three/three.module.min.js')).href);
     const M = require(path.join(T.GAME, 'vis3d-core.js'));
