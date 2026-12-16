@@ -91,6 +91,8 @@ export function create(canvas, opts) {
    * (T43 step 2) uses a second copy that also lifts its relief from the globe scale to the close-up scale with uLift. */
   const regionT = { value: 0 };
   const handT = { value: 0 }; // T43 step 3: 0 above h 0.36, 1 at the handoff, where the chunk takes the close-up tile's flat shape
+  /* T120: the region cloud layer and the moving cloud shadow on the region ground share one drift and cover. */
+  const regionCloud = { map: { value: null }, shift: { value: 0 }, cover: { value: 0 }, time: { value: 0 } };
   function groundMaterial(region) {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: 0x000000, emissiveIntensity: 1.3 });
     m.onBeforeCompile = sh => {
@@ -100,16 +102,30 @@ export function create(canvas, opts) {
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= smoothstep( 0.12, -0.22, dot( normal, uSunView ) );');
       if (!region) return;
       sh.uniforms.uLift = regionT; sh.uniforms.uHand = handT;
+      sh.uniforms.uCloudMap = regionCloud.map; sh.uniforms.uCloudShift = regionCloud.shift;
+      sh.uniforms.uCloudCover = regionCloud.cover; sh.uniforms.uCloudTime = regionCloud.time;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uLift;\nuniform float uHand;\nattribute float aLift;\nattribute vec3 aNormalClose;\nattribute vec3 aFlat;\nattribute vec3 aNormalFlat;\nattribute float aFlatW;\nattribute vec3 aTileCol;\nvarying vec3 vTileCol;\nvarying float vTileW;')
+        .replace('#include <common>', '#include <common>\nuniform float uLift;\nuniform float uHand;\nuniform float uCloudShift;\nattribute float aLift;\nattribute vec3 aNormalClose;\nattribute vec3 aFlat;\nattribute vec3 aNormalFlat;\nattribute float aFlatW;\nattribute vec3 aTileCol;\nattribute vec2 aFlatXZ;\nvarying vec3 vTileCol;\nvarying float vTileW;\nvarying vec2 vCloudUv;\nvarying vec2 vFlatXZ;')
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize( mix( mix( normal, aNormalClose, uLift ), aNormalFlat, uHand * aFlatW ) );\n#ifdef USE_TANGENT\n\tvec3 objectTangent = vec3( tangent.xyz );\n#endif')
-        .replace('#include <begin_vertex>', 'vec3 transformed = mix( position + normalize( position ) * aLift * uLift, aFlat, uHand * aFlatW );\nvTileCol = aTileCol;\nvTileW = uHand * aFlatW;');
-      /* T100: across the handoff band the chunk's colour eases from the globe texture to the close-up tile's own colours */
+        .replace('#include <begin_vertex>', 'vec3 transformed = mix( position + normalize( position ) * aLift * uLift, aFlat, uHand * aFlatW );\nvTileCol = aTileCol;\nvTileW = uHand * aFlatW;\nvCloudUv = uv + vec2( uCloudShift, 0.0 );\nvFlatXZ = aFlatXZ;');
+      /* T100: across the handoff band the chunk's colour eases from the globe texture to the close-up tile's own colours.
+         T120: the recorded cloud cover casts a moving shadow on the ground; at the handoff it blends to T58 weather's
+         own transmittance for the focus cell, so the close-up opens under the same cloud. */
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTileCol;\nvarying float vTileW;')
-        .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, vTileCol, vTileW );');
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uCloudMap;\nuniform float uCloudCover;\nuniform float uCloudTime;\nuniform float uHand;\nvarying vec3 vTileCol;\nvarying float vTileW;\nvarying vec2 vCloudUv;\nvarying vec2 vFlatXZ;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, vTileCol, vTileW );')
+        .replace(/}\s*$/, `
+          float cloudTex = texture2D( uCloudMap, vCloudUv ).g;
+          float cloudRim = smoothstep( 14.0, 21.5, max( abs( vFlatXZ.x ), abs( vFlatXZ.y ) ) );
+          float cloudT = uCloudTime * ( 1.0 - clamp( uHand, 0.0, 1.0 ) );
+          vec2 cloudDrift = vFlatXZ - vec2( .83, .32 ) * cloudT;
+          float cloudBank = sin( .45 * cloudDrift.x + sin( .51 * cloudDrift.y ) ) + cos( .38 * cloudDrift.y - .14 * cloudDrift.x );
+          float cloudT58 = 1.0 - .34 * uCloudCover * smoothstep( -.8, 1.0, cloudBank ) * ( 1.0 - cloudRim );
+          float cloudShadow = 1.0 - .34 * cloudTex * ( 1.0 - cloudRim );
+          gl_FragColor.rgb *= mix( cloudShadow, cloudT58, clamp( uHand, 0.0, 1.0 ) );
+        }`);
     };
-    m.customProgramCacheKey = () => region ? 't43-region-ground-4' : 't43-globe-night';
+    m.customProgramCacheKey = () => region ? 't43-region-ground-5' : 't43-globe-night';
     if (region) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     return m;
   }
@@ -121,8 +137,26 @@ export function create(canvas, opts) {
   /* Clouds are lit, so they are bright by day and dark by night; their cover is grey pixels in the alpha map. */
   const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false, alphaMap: null });
   const cloudMesh = new THREE.Mesh(makeSphere(1.016, 96, 48), cloudMat);
-  cloudMesh.visible = false;
+  cloudMesh.visible = false; cloudMesh.name = 'Globe clouds';
   spinGroup.add(cloudMesh);
+  /* T120: the low cloud sheet over the region chunk. It samples the same recorded P.cloud texture as the globe clouds,
+     follows the chunk's shape morph and drifts at the globe clouds' own rate. */
+  let regionCloudTex = null;
+  const regionCloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false, alphaMap: null });
+  regionCloudMat.onBeforeCompile = sh => {
+    sh.uniforms.uLift = regionT; sh.uniforms.uHand = handT;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uLift;\nuniform float uHand;\nattribute float aLift;\nattribute vec3 aFlat;\nattribute float aFlatW;\nattribute vec3 aNormalFlat;\nattribute float aFade;\nvarying float vCloudFade;')
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize( mix( normal, aNormalFlat, uHand * aFlatW ) );\n#ifdef USE_TANGENT\n\tvec3 objectTangent = vec3( tangent.xyz );\n#endif')
+      .replace('#include <begin_vertex>', 'vec3 transformed = mix( position + normalize( position ) * aLift * uLift, aFlat, uHand * aFlatW );\nvCloudFade = aFade;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vCloudFade;')
+      .replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n\tdiffuseColor.a *= vCloudFade;');
+  };
+  regionCloudMat.customProgramCacheKey = () => 't120-region-cloud';
+  const regionCloudMesh = new THREE.Mesh(new THREE.BufferGeometry(), regionCloudMat);
+  regionCloudMesh.visible = false; regionCloudMesh.frustumCulled = false; regionCloudMesh.name = 'Region clouds';
+  spinGroup.add(regionCloudMesh);
 
   const atmoMat = new THREE.ShaderMaterial({
     uniforms: { uSunView: sunView },
@@ -191,6 +225,8 @@ export function create(canvas, opts) {
    * (vis3d-surface-core heightAtCell): reconstructed for looks, never reported as data.
    */
   const REGION_N = 96;
+  /* T120: region cloud sheet: 33 x 33 vertices, 2048 triangles, 1 draw; 1.8 close-up units above the ground. */
+  const CLOUD_N = 32, CLOUD_ALT = 1.8;
   const regionMesh = new THREE.Mesh(new THREE.BufferGeometry(), regionMat);
   regionMesh.visible = false; regionMesh.frustumCulled = false; regionMesh.name = 'Region chunk';
   spinGroup.add(regionMesh);
@@ -205,11 +241,55 @@ export function create(canvas, opts) {
     if (SC && SC.heightAtCell) return SC.heightAtCell(P, i, j);
     return G.sample(P.elev, i, j, P.W, P.H);
   }
+  function buildCloudGeometry(P, W, H, centre, fr, win) {
+    const R = WD.ALT.RADIUS_CELLS, n = CLOUD_N + 1, U = WD.unitsPerR(W), SC = window.Vis3DSurface;
+    const base = new Float32Array(n * n * 3), flat = new Float32Array(n * n * 3), norm = new Float32Array(n * n * 3), flatN = new Float32Array(n * n * 3);
+    const lift = new Float32Array(n * n), flatW = new Float32Array(n * n), xz = new Float32Array(n * n * 2), uv = new Float32Array(n * n * 2), fade = new Float32Array(n * n);
+    const d = {}, altR = CLOUD_ALT / U;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const v = r * n + c, x = centre.i - R - 0.5 + (2 * R + 1) * c / CLOUD_N, y = Math.max(-0.49, Math.min(H - 0.51, centre.j - R - 0.5 + (2 * R + 1) * r / CLOUD_N));
+      WD.dirFromCell(x, y, W, H, d);
+      const edge = r === 0 || c === 0 || r === n - 1 || c === n - 1, m = heightAtCell(P, x, y);
+      const rg = edge ? 0.996 : 1 + WD.liftAt(m, 0, W), rc = edge ? 0.996 : 1 + WD.liftAt(m, 1, W);
+      base[v * 3] = d.x * (rg + altR); base[v * 3 + 1] = d.y * (rg + altR); base[v * 3 + 2] = d.z * (rg + altR);
+      norm[v * 3] = d.x; norm[v * 3 + 1] = d.y; norm[v * 3 + 2] = d.z;
+      lift[v] = rc - rg;
+      const dx = WD.wrapDelta(x - centre.i, W) * WD.CELL, dz = (y - centre.j) * WD.CELL, w = edge ? 0 : WD.flatWeight(dx, dz);
+      flatW[v] = w;
+      const onTile = win && Math.abs(dx) <= WD.TILE_HALF && Math.abs(dz) <= WD.TILE_HALF;
+      const raw = onTile ? SC.heightAtWorld(win, dx, dz) : (WD.liftAt(m, 1, W) * U), fy = Math.max(0, raw), r1 = 1 + (fy + CLOUD_ALT) / U;
+      flat[v * 3] = fr.up.x * r1 + fr.east.x * dx / U + fr.south.x * dz / U;
+      flat[v * 3 + 1] = fr.up.y * r1 + fr.east.y * dx / U + fr.south.y * dz / U;
+      flat[v * 3 + 2] = fr.up.z * r1 + fr.east.z * dx / U + fr.south.z * dz / U;
+      flatN[v * 3] = fr.up.x; flatN[v * 3 + 1] = fr.up.y; flatN[v * 3 + 2] = fr.up.z;
+      xz[v * 2] = dx; xz[v * 2 + 1] = dz;
+      uv[v * 2] = (x + 0.5) / W; uv[v * 2 + 1] = 1 - (y + 0.5) / H;
+      const e = Math.min(r, c, n - 1 - r, n - 1 - c); fade[v] = e <= 0 ? 0 : (e >= 3 ? 1 : (e / 3) * (e / 3) * (3 - 2 * e / 3));
+    }
+    const index = [];
+    for (let r = 0; r < CLOUD_N; r++) for (let c = 0; c < CLOUD_N; c++) {
+      const a = r * n + c, b = a + 1, e = a + n, f = e + 1;
+      index.push(a, e, b, b, e, f);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setIndex(index);
+    g.setAttribute('position', new THREE.BufferAttribute(base, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+    g.setAttribute('aLift', new THREE.BufferAttribute(lift, 1));
+    g.setAttribute('aFlat', new THREE.BufferAttribute(flat, 3));
+    g.setAttribute('aFlatW', new THREE.BufferAttribute(flatW, 1));
+    g.setAttribute('aNormalFlat', new THREE.BufferAttribute(flatN, 3));
+    g.setAttribute('aFlatXZ', new THREE.BufferAttribute(xz, 2));
+    g.setAttribute('aFade', new THREE.BufferAttribute(fade, 1));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.computeBoundingSphere();
+    return g;
+  }
   function buildChunk(P, ci, cj, biomes) {
     const W = P.W, H = P.H, R = WD.ALT.RADIUS_CELLS, n = REGION_N + 1;
     const centre = { i: ((Math.round(ci) % W) + W) % W, j: Math.max(0, Math.min(H - 1, Math.round(cj))) };
     const base = new Float32Array(n * n * 3), close = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), lift = new Float32Array(n * n);
-    const flat = new Float32Array(n * n * 3), flatW = new Float32Array(n * n), tileCol = new Float32Array(n * n * 3), fx = new Float32Array(n * n * 3);
+    const flat = new Float32Array(n * n * 3), flatW = new Float32Array(n * n), tileCol = new Float32Array(n * n * 3), fx = new Float32Array(n * n * 3), fxXZ = new Float32Array(n * n * 2);
     /* T43 step 3: the close-up tile's own shape, in the same frame (x east, y up, z south, close-up units at the centre
        cell). On the tile it is the surface scene's heightAtWorld for the same tier and window; beyond it the plain
        recorded relief, fading back to the curved chunk by 40 units. The sea stays at 0, where the tile's water lies. */
@@ -228,6 +308,7 @@ export function create(canvas, opts) {
       flatW[v] = w;
       /* T100: every vertex keeps its tile-frame place, so the tile colour has no black neighbours to blend toward */
       fx[v * 3] = dx; fx[v * 3 + 1] = WD.liftAt(m, 1, W) * U; fx[v * 3 + 2] = dz;
+      fxXZ[v * 2] = dx; fxXZ[v * 2 + 1] = dz;
       if (w > 0) {
         const onTile = win && Math.abs(dx) <= WD.TILE_HALF && Math.abs(dz) <= WD.TILE_HALF;
         const raw = onTile ? SC.heightAtWorld(win, dx, dz) : (WD.liftAt(m, 1, W) * U), fy = Math.max(0, raw), r1 = 1 + fy / U;
@@ -275,10 +356,13 @@ export function create(canvas, opts) {
     g.setAttribute('aNormalFlat', new THREE.BufferAttribute(flatN, 3));
     g.setAttribute('aFlatW', new THREE.BufferAttribute(flatW, 1));
     g.setAttribute('aTileCol', new THREE.BufferAttribute(tileCol, 3));
+    g.setAttribute('aFlatXZ', new THREE.BufferAttribute(fxXZ, 2));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.computeBoundingSphere();
     regionMesh.geometry.dispose();
     regionMesh.geometry = g;
+    regionCloudMesh.geometry.dispose();
+    regionCloudMesh.geometry = buildCloudGeometry(P, W, H, centre, fr, win);
     /* the layers' group sits at the centre cell, radius 1, in the tangent frame, scaled to close-up units */
     const f = fr; // the same tangent frame as the flat shape above
     const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.east.x, f.east.y, f.east.z), new THREE.Vector3(f.up.x, f.up.y, f.up.z), new THREE.Vector3(f.south.x, f.south.y, f.south.z));
@@ -360,6 +444,12 @@ export function create(canvas, opts) {
     regionMat.map = colourT.tex; regionMat.roughnessMap = roughT.tex; regionMat.emissiveMap = lightT.tex;
     regionMat.emissive.setHex(0xffffff); regionMat.needsUpdate = true;
     cloudMat.alphaMap = cloudT.tex; cloudMat.needsUpdate = true;
+    if (regionCloudTex) regionCloudTex.dispose();
+    regionCloudTex = new THREE.CanvasTexture(cloudT.tex.image);
+    regionCloudTex.wrapS = THREE.RepeatWrapping; regionCloudTex.wrapT = THREE.ClampToEdgeWrapping;
+    regionCloudTex.needsUpdate = true;
+    regionCloudMat.alphaMap = regionCloudTex; regionCloudMat.needsUpdate = true;
+    regionCloud.map.value = cloudT.tex;
     paintedP = null; job = null;
   }
   function startJob(P, biomes) {
@@ -506,7 +596,7 @@ export function create(canvas, opts) {
       s.dist = 1 + h;
     }
     level = 'globe'; region = null; focusAnim = null;
-    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; globeScene.background = null; setFov(WD.ALT.FOV);
+    regionMesh.visible = false; regionGroup.visible = false; regionCloudMesh.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; globeScene.background = null; setFov(WD.ALT.FOV);
     disposeRegionLayers();
   }
   /** Ease the region camera toward a cell (focusCell). Longitude takes the short way round. */
@@ -537,6 +627,15 @@ export function create(canvas, opts) {
     }
     regionT.value = t; handT.value = hb;
     regionMesh.visible = true;
+    /* T120: the region cloud sheet fades in as the globe clouds fade out, drifts with them, and fades out across the
+       handoff band while its ground shadow hands over to T58 weather. */
+    const cloudOp = WD.regionCloudAlpha(h), drift = -(cloudSpin - spin) / TAU;
+    if (regionCloudTex) regionCloudTex.offset.x = drift;
+    regionCloud.shift.value = drift;
+    regionCloud.cover.value = THREE.MathUtils.clamp(P.cloud?.[rj * W + ri] || 0, 0, 1);
+    regionCloud.time.value = clock;
+    regionCloudMat.opacity = cloudOp;
+    regionCloudMesh.visible = !!P.cloud && !!paintedP && cloudOp > 0.001;
     /* T43 step 3: toward the handoff the camera's target eases onto the centre cell, 0.9 units above the tile's flattened
        centre, and its field of view onto the close-up's, so at h 0.27 it is the close-up camera (WD.surfacePose). */
     const st = hb > 0 ? WD.handoffFocus(region, chunk.centre, W) : region;
@@ -844,6 +943,7 @@ export function create(canvas, opts) {
         surface: surface ? surface.surfaceInfo() : null,
         region: level === 'region' && region ? { level, h: +region.h.toFixed(4), heading: +(region.heading || 0).toFixed(6), focus: chunk ? chunk.k : -1, chunk: regionMesh.visible,
           vertices: regionMesh.geometry.attributes.position ? regionMesh.geometry.attributes.position.count : 0, blend: +regionT.value.toFixed(4), handoff: +handT.value.toFixed(4), floor: +handHemi.intensity.toFixed(4), direct: sun.intensity, fov: +globeCam.fov.toFixed(3), fade: fade ? +fade.t.toFixed(3) : null,
+          clouds: { draws: regionCloudMesh.visible ? 1 : 0, tris: regionCloudMesh.visible && regionCloudMesh.geometry.index ? regionCloudMesh.geometry.index.count / 3 : 0, opacity: +regionCloudMat.opacity.toFixed(4), cover: +regionCloud.cover.value.toFixed(4), shadow: +regionCloud.cover.value.toFixed(4), drift: +regionCloud.shift.value.toFixed(6) },
           layers: Object.keys(regionCost).map(id => ({ id, draws: (regionCost[id] && regionCost[id].draws) || 0, tris: (regionCost[id] && (regionCost[id].tris ?? regionCost[id].triangles)) || 0, budgetTris: (regionCost[id] && regionCost[id].budgetTris) ?? null })) } : null,
         towns: towns.visible && towns.geometry.attributes.position ? towns.geometry.attributes.position.count : 0 };
     },
@@ -858,9 +958,9 @@ export function create(canvas, opts) {
       if (sphereGeo) sphereGeo.dispose();
       cloudMesh.geometry.dispose(); atmo.geometry.dispose(); starGeo.dispose();
       disposeRegionLayers();
-      regionMesh.geometry.dispose(); towns.geometry.dispose();
+      regionMesh.geometry.dispose(); regionCloudMesh.geometry.dispose(); towns.geometry.dispose();
       if (fadeRT) fadeRT.dispose(); fadeMat.dispose(); fadeQuad.geometry.dispose();
-      surfaceMat.dispose(); regionMat.dispose(); townMat.dispose(); cloudMat.dispose(); atmoMat.dispose(); starMat.dispose();
+      surfaceMat.dispose(); regionMat.dispose(); townMat.dispose(); cloudMat.dispose(); regionCloudMat.dispose(); if (regionCloudTex) regionCloudTex.dispose(); atmoMat.dispose(); starMat.dispose();
       renderer.dispose();
     }
   };

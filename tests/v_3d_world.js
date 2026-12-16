@@ -73,6 +73,33 @@ module.exports = async (page, log) => {
   check('The region layers draw inside their counts', !!reg && reg.layers.length >= 2 && reg.layers.some(l => l.draws > 0) && reg.layers.every(l => l.tris >= 0),
     '>= 1 drawing layer — ' + JSON.stringify(reg && reg.layers));
 
+  /* ---- T120: region cloud sheet at h 0.45 on a cloudy and a clear cell ---- */
+  const cloudCells = await page.evaluate(() => {
+    const P = window.__planet, W = P.W, H = P.H;
+    let cloudy = null, clear = null;
+    for (let j = 0; j < H && (!cloudy || !clear); j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i; if (P.elev[k] <= 0) continue;
+      const c = P.cloud ? P.cloud[k] : 0;
+      if (!cloudy && c > 0.9) cloudy = { k, cloud: c };
+      if (!clear && c < 0.22) clear = { k, cloud: c };
+    }
+    return { cloudy, clear };
+  });
+  check('T120: a cloudy and a clear land cell exist in the mature world', !!cloudCells.cloudy && !!cloudCells.clear,
+    cloudCells.cloudy && cloudCells.clear ? cloudCells.cloudy.cloud.toFixed(3) + ' / ' + cloudCells.clear.cloud.toFixed(3) : 'missing');
+  for (const [name, cell] of [['cloudy', cloudCells.cloudy], ['clear', cloudCells.clear]]) {
+    if (!cell) continue;
+    await page.evaluate(k => window.__vis3d.focusCell(k, { h: 0.45, now: true }), cell.k);
+    await s(350);
+    const fr = await page.evaluate(() => { const focus = window.__vis3d.focusIndex(); return { zoom: window.__vis3d.zoomState(), info: window.__vis3d.info(), focus, cloudNow: window.__planet && window.__planet.cloud ? window.__planet.cloud[focus] : -1 }; });
+    const rc = fr.info && fr.info.region && fr.info.region.clouds;
+    const coverOk = typeof fr.cloudNow === 'number' && Math.abs(rc.cover - fr.cloudNow) < 0.001 && Math.abs(rc.shadow - fr.cloudNow) < 0.001;
+    const bandOk = name === 'cloudy' ? fr.cloudNow > 0.5 : fr.cloudNow < 0.35;
+    const ok = !!fr.zoom && fr.zoom.level === 'region' && Math.abs(fr.zoom.h - 0.45) < 0.02 && fr.focus === cell.k && !!rc && rc.draws === 1 && rc.tris === 2048 && Math.abs(rc.opacity - 0.648) < 0.01 && coverOk && bandOk;
+    check('T120: page frame at h 0.45 on a ' + name + ' cell draws the region cloud sheet', ok,
+      rc ? rc.draws + ' draw, ' + rc.tris + ' tris, h ' + (fr.zoom && fr.zoom.h) + ', focus ' + fr.focus + ', opacity ' + rc.opacity + ', cover ' + rc.cover + ' vs recorded ' + fr.cloudNow + ', shadow ' + rc.shadow : 'none');
+  }
+
   /* ---- focusCell(k): cell k becomes the region focus and sits under the screen centre ---- */
   const target = await page.evaluate(() => {
     const P = window.__planet || (typeof planet !== 'undefined' ? planet : null);
