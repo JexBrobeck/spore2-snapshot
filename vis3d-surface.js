@@ -9,6 +9,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 import { shorebed } from './life/shorebed.mjs';
@@ -68,7 +69,7 @@ export function createSurface(opts) {
     if (mod.id === 'creatures' && sn.creatureBudget) ctx.budget = sn.creatureBudget;
     if (mod.id === 'plants') {
       // Reserve the terrain, sea, shore stones and full creature envelope.
-      const room = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - 2 - 3900 - 40000;
+      const room = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - (narrow ? 288 : 968) - 3900 - 40000;
       ctx.triBudget = Math.max(1, room);
     }
     return ctx;
@@ -93,13 +94,15 @@ export function createSurface(opts) {
     }
   }
   function shorelineFrame(sn) {
+    water.geometry = sea.update(win, SIZE, S.heightAtWorld, tier, narrow);
+    sea.frame(time, biome.sea, scene.fog.color, sun, !!sn.shore);
     if (sn.shore) {
       if (!bed) bed = shorebed(THREE, content);
       bed.update(win, P, biome, S.heightAtWorld, time);
-      terrain.material = bed.land; water.material = bed.surf;
+      terrain.material = bed.land;
     } else if (bed) {
       bed.dispose(); bed = null;
-      terrain.material = matTerrain; water.material = matWater;
+      terrain.material = matTerrain;
     }
   }
 
@@ -108,7 +111,7 @@ export function createSurface(opts) {
   scene.add(sun, hemi);
 
   const matTerrain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
-  const matWater = new THREE.MeshStandardMaterial({ color: 0x2f7fa8, roughness: 0.18, metalness: 0.08, transparent: true, opacity: 0.82, depthWrite: false });
+  const sea = createWater(), matWater = sea.mat;
   const matAnimal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 
   let tier = o.tier || 'high', prof = S.tierProfile(tier);
@@ -170,13 +173,11 @@ export function createSurface(opts) {
     g.computeBoundingSphere();
   }
   function makeWater() {
-    const g = new THREE.PlaneGeometry(SIZE, SIZE);
-    g.rotateX(-Math.PI / 2);
+    const g = sea.update(win, SIZE, S.heightAtWorld, tier, narrow);
     water = new THREE.Mesh(g, matWater);
-    water.position.y = 0.032;
+    water.position.y = sea.datum;
     water.frustumCulled = false;
     content.add(water);
-    matWater.color.setRGB(biome.sea[0] / 255, biome.sea[1] / 255, biome.sea[2] / 255);
   }
 
   function specFor(sp) { let d = specs.get(sp.id); if (!d) { d = S.modelSpec(sp); specs.set(sp.id, d); } return d; }
@@ -309,7 +310,7 @@ export function createSurface(opts) {
   function clearContent() {
     for (const entry of ground.values()) detach(entry);
     if (terrain) { content.remove(terrain); terrain.geometry.dispose(); terrain = null; }
-    if (water) { content.remove(water); water.geometry.dispose(); water = null; }
+    if (water) { content.remove(water); sea.clear(); water = null; }
     specs.clear();
   }
 
@@ -428,7 +429,7 @@ export function createSurface(opts) {
     clear() { releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose() {
       releaseStudy(); clearContent(); dropAnimals(); recorder.clear();
-      matTerrain.dispose(); matWater.dispose(); matAnimal.dispose();
+      matTerrain.dispose(); sea.dispose(); matAnimal.dispose();
       scene.clear();
     }
   };

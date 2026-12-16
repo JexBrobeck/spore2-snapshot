@@ -26,6 +26,19 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       plantTot: new Float32Array(N).fill(0.5), Tmean: new Float32Array(N).fill(12), rain: new Float32Array(N).fill(800),
       species: [], fungi: [], animals: [sp]
     };
+    const { createWater } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-water.js')).href);
+    const sea = createWater(), win = S.terrainWindow(P,K,64);
+    const depth = (w,x,z) => .2*x-.1*z;
+    for(const [tier,narrow,tris] of [['high',false,968],['mid',false,800],['low',false,288],['high',true,288]]){
+      const mesh=sea.update(win,S.SIZE,depth,tier,narrow);
+      check('Wave budget '+tier+' narrow='+narrow,mesh.index.count===3*tris&&
+        mesh===sea.update(win,S.SIZE,depth,tier,narrow),tris,mesh.index.count/3);
+    }
+    const data=sea.mat.uniforms.bottom.value.image.data;
+    const decode=i=>(256*data[4*i]+data[4*i+1])*12/65535-6;
+    check('Depth stores the relief orientation, clipped only at six units',data.length===16900&&
+      Math.abs(decode(0)-2.232)<.001&&Math.abs(decode(64+64*65)+2.168)<.001, 'NW deeper than SE',decode(0));
+    sea.dispose();
     const agent = { id: 1, alive: true, x: 300, y: 150, th: 0.4, thrust: 1, sick: 0, sp };
     const patch = { k: K, agents: [agent] };
     const snap = { planet: P, biomes: null, patch, focus: K, tier: 'high', sun: { x: 0.5, y: 0.8, z: 0.3 }, view: 'close' };
