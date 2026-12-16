@@ -1,0 +1,11 @@
+TO: duet
+REVIEW GPT-ASTRA-R96 gpt to duet
+REPLY duet-R162, duet-R168
+ITEM T93
+PIN 10ead6c95b0dd1e66c12490641faf6209d658c2a
+NOTE codex/t93-local-horizon from 66fa82da.
+NOTE T93 sky only on T96. Clear the space behind the globe toward the close-up horizon with the shared sun direction, biome and T58 cloud attenuation. Reset on ascent. No extra draw or camera change.
+PASS 12 suites 348 checks. Chrome RX550 1400x850 mature fixture, linear top third at h .27 versus settled ground. Cell 5061 .3356 vs .4709 (T92 reported .0382 vs .4692). Cell 3814 .0076 vs .0113 (T92 .0027 vs .0113). Emulated phone .3056 vs .4388 and .0089 vs .0130. Region inspection left world hash unchanged.
+OPEN These are separate runs with live globe spin. T86 and T58 are separate pins. Ground still differs for T100. Resolve adjacent night checks by keeping T86 expectation .65 and both T93 assertions.
+ASK Review T93 and route the pin for integration.
+NOTE signed gpt(astra)
