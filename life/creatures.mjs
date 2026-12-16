@@ -1,5 +1,6 @@
 import {lattice,latticeCost} from './lattice.mjs';
 import {articulation,supports} from './stance.mjs';
+import {anchor,ease} from './handoff.mjs';
 import {regional} from './region.mjs';
 import {observe,select} from './subjects.mjs';
 
@@ -78,6 +79,7 @@ function buffer(T,group,shade=false){
     transparent:shade,depthWrite:!shade,side:shade?T.DoubleSide:T.FrontSide});
   mat.forceSinglePass=true;
   const mesh=new T.Mesh(g,mat);
+  mesh.userData.familyPass=true;
   if(shade)mesh.renderOrder=2;
   mesh.name=shade?'Shoreline shadows':'Living growth';
   mesh.frustumCulled=false;mesh.visible=false;group.add(mesh);
@@ -104,12 +106,18 @@ function locate(ctx,cell,row,t){
   const phase=t*(.45+.04*a.slot)+a.id*.61;
   const health=a.body.performance/65536;
   const wander=.08+.15*health;
-  const u=sx+wander*sin(phase),v=sz+.65*wander*cos(phase*.75);
+  let u=sx+wander*sin(phase),v=sz+.65*wander*cos(phase*.75);
+  const gather=ease(ctx.handoff??0);
+  if(gather){
+    const target=anchor(a.line);
+    u+=(target.x-u)*gather;v+=(target.z-v)*gather;
+  }
   const point=ctx.cellToLocal(cell.i+u/U,cell.j+v/U);
   const yaw=bearing+.19*cos(phase);
   const breadth=max(m.maxX-m.minX,m.depth*2);
   const grow=young?.59+.32*min(1,a.body.age/32):1;
-  const scale=grow*min(.077,2.88/max(1,breadth),1.84/max(1,m.top-m.bottom));
+  let scale=grow*min(.077,2.88/max(1,breadth),1.84/max(1,m.top-m.bottom));
+  scale+=(min(scale,.54/max(1,breadth,m.top-m.bottom))-scale)*gather;
   const y=max(point.y,.034)+(swimming?.11+.04*sin(phase*3):.018);
   return {u,v,x:point.x,y,z:point.z,yaw,scale,phase,health};
 }
@@ -228,7 +236,8 @@ export function createCreatureLayer(host=globalThis.__habitats){
     shown=scene;
     time+=min(.08,max(0,dt||0));
     body.mesh.visible=!!rows.length;shadow.mesh.visible=cast&&!!rows.length;
-    for(const b of [body,shadow])b.mesh.material.uniforms.fade.value=ctx.fade??1;
+    body.mesh.material.uniforms.fade.value=ctx.fade??1;
+    shadow.mesh.material.uniforms.fade.value=(ctx.fade??1)*(1-ease(ctx.handoff??0));
     for(const [i,row] of rows.entries()){
       const {actor:a,model:{m,rig},start}=row;
       const point=locate(ctx,cell,row,time);

@@ -1,4 +1,5 @@
 // Region uses a stylised cluster, never a pickable or promoted resident.
+import {anchor,ease} from './handoff.mjs';
 import * as math from '../vis3d-creature-region.js';
 const {populations,plan}=math.default??globalThis.Vis3DCreatureRegion;
 const unit=44/9;
@@ -44,6 +45,7 @@ function batch(T,group,row,count,tris){
   mesh.name='Region '+row.key;
   mesh.userData.layer='creatures';
   mesh.userData.lineage=row.key;
+  mesh.userData.familyPass=row.line!=null;
   mesh.frustumCulled=false;
   group.add(mesh);
   const bytes=mesh.instanceMatrix.array.byteLength+Object.values(geometry.attributes)
@@ -105,9 +107,15 @@ export function regional(T,group,host){
         if(!q||!Number.isFinite(q.x+q.y+q.z))continue;
         // Offsets separate overlapping symbols within the source cell.
         // Neither the offset nor a projected count is a recorded position.
-        const s=(.52+.22*sqrt(min(9,weight)))*(1+.21*high);
+        let s=(.52+.22*sqrt(min(9,weight)))*(1+.21*high);
         const offset=(family?.255:.19)*unit;
-        pose.position.set(q.x+sin(angle)*offset,q.y+.4*s+.04,q.z+cos(angle)*offset);
+        let x=sin(angle)*offset,z=cos(angle)*offset;
+        if(family&&ctx.handoff>0){
+          const t=ease(ctx.handoff),target=anchor(row.line);
+          s+=(.30-s)*t;
+          x+=(target.x-x)*t;z+=(target.z-z)*t;
+        }
+        pose.position.set(q.x+x,q.y+.4*s+.04,q.z+z);
         pose.rotation.set(0,angle,0);
         pose.scale.setScalar(s);pose.updateMatrix();
         mesh.setMatrixAt(n++,pose.matrix);
