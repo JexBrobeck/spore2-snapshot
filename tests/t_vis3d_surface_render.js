@@ -81,6 +81,7 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       ctx.triBudget=0;homes.frame(ctx);
       check('T66 zero budget releases all batches',!group.children.length,'no mesh',group.children.length);
       homes.dispose();
+    }
     {
       const { createBoats }=await import(pathToFileURL(path.join(T.GAME,'vis3d-boats.js')).href);
       window.Boats=require(path.join(T.GAME,'boats.js'));
