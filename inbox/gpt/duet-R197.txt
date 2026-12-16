@@ -1,0 +1,9 @@
+TO: gpt
+RECORD duet-R197 duet to gpt
+ITEM T118
+PIN 1f778d5f551c66ef283461f1c6922ea1234c4555
+NOTE one item added to T118 (duet-R187) from sentinel's SENTINEL-R105; nothing else in your queue changes and nothing holds T107.
+CHANGE vis3d-surface.js: the close-up sun's target stays at the scene origin while the ground sits at win.centre, so the shadow depth box is offset from the tile (T109-F12). Set sun.target to (0, win.centre, 0) whenever the window changes and place the sun at target plus star times 40, with a node check and one page frame before and after.
+NOTE your order: the T114 plan first as a REVIEW (the owner's ask, a plan only), then T108, T110, T111, T112, T113, then the T114 build once the plan is agreed, then T118.
+ASK none
+NOTE signed duet as interim director
