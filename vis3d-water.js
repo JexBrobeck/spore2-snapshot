@@ -4,15 +4,16 @@
 // No reflection target. A single filtered read per fragment resolves shore.
 import * as T from './vendor/three/three.module.min.js';
 const datum=.032;
-export function createWater(){
+export function createWater(region=false){
   const field=new T.DataTexture(null,1,1,T.RGBAFormat,T.UnsignedByteType);
   field.minFilter=field.magFilter=T.LinearFilter;
-  const uniforms={bottom:{value:field},clock:{value:0},light:{value:1},rim:{value:new T.Color()},
+  const uniforms={blend:{value:1},bottom:{value:field},clock:{value:0},light:{value:1},rim:{value:new T.Color()},
     sunward:{value:new T.Vector3()},tint:{value:new T.Color()},grid:{value:1},study:{value:0}};
   const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
     vertexShader:`
       uniform float clock;
       attribute float depthBelow;
+      varying vec3 eyeRay;
       varying vec3 waterPoint;
       varying vec2 tileUV;
       void main(){
@@ -22,13 +23,24 @@ export function createWater(){
           wave+=.021*sin(dot(p.xz,vec2(-1.05,.38))-clock*1.82);
         #endif
         p.y+=wave*smoothstep(0.,.38,depthBelow);
+        #ifdef REGION_SEA
+          // The orbital mesh ends at sea level. Keep troughs just above it.
+          p.y=max(p.y,-.027);
+        #endif
         tileUV=uv;
         vec4 pt=modelMatrix*vec4(p,1.);
-        waterPoint=pt.xyz;
+        #ifdef REGION_SEA
+          waterPoint=p+vec3(0.,.032,0.);
+          eyeRay=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-p;
+        #else
+          waterPoint=pt.xyz;
+          eyeRay=cameraPosition-waterPoint;
+        #endif
         gl_Position=projectionMatrix*viewMatrix*pt;
       }`,
     fragmentShader:`
-      uniform float clock,grid,light,study;
+      uniform float clock,grid,light,study,blend;
+      varying vec3 eyeRay;
       uniform vec3 rim,sunward,tint;
       uniform sampler2D bottom;
       varying vec3 waterPoint;
@@ -48,7 +60,7 @@ export function createWater(){
         vec3 deep=mix(vec3(.025,.14,.25),tint,.12);
         vec3 c=mix(shallow,deep,1.-exp(-depth*2.5))+.032*crest;
         vec3 n=normalize(vec3(.13*chop,1.,.12*wave));
-        vec3 eye=normalize(cameraPosition-waterPoint);
+        vec3 eye=normalize(eyeRay);
         float glint=max(0.,dot(reflect(-eye,n),sunward));
         c+=vec3(.5,.44,.32)*pow(glint,64.)+vec3(.12,.17,.15)*smoothstep(.68,.99,crest);
         float foam=(1.-smoothstep(.003,.044+.022*crest,depth))*(.57+.31*crest);
@@ -56,6 +68,10 @@ export function createWater(){
         c*=mix(vec3(.24,.37,.54),vec3(1.),light);
         float fog=smoothstep(mix(11.,6.,study),20.,max(abs(p.x),abs(p.y)));
         gl_FragColor=vec4(mix(c,rim,fog),mix(.64,.97,max(foam,smoothstep(.01,.45,depth))));
+        #ifdef REGION_SEA
+          float edge=max(abs(p.x),abs(p.y));
+          gl_FragColor.a*=blend*(1.-smoothstep(18.,22.,edge))*smoothstep(0.,.008,depth);
+        #endif
       }`});
   let divisions=0,geometry,tile=null;
   function update(win,size,height,tier,narrow){
@@ -65,7 +81,9 @@ export function createWater(){
       geometry?.dispose();
       geometry=new T.PlaneGeometry(size,size,n,n).rotateX(-Math.PI/2);
       geometry.setAttribute('depthBelow',new T.BufferAttribute(new Float32Array((n+1)**2),1));
-      mat.defines=n===12?{LIGHT_PATH:1}:{};mat.needsUpdate=true;divisions=n;
+      mat.defines=n===12?{LIGHT_PATH:1}:{};
+      if(region)mat.defines.REGION_SEA=1;
+      mat.needsUpdate=true;divisions=n;
     }
     const pos=geometry.attributes.position,d=geometry.attributes.depthBelow;
     for(let i=0;i<d.count;i++)d.setX(i,datum-height(win,pos.getX(i),pos.getZ(i)));
