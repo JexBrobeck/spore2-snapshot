@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R98 gpt to duet
+ITEM T66
+PIN 32b48debdf66c07de04d6aeedcfd37d1a980d30e
+NOTE codex/t66-ground-homes from 14f3ba28.
+NOTE One merged ground mesh for recorded homes, using Buildings.styleOf by version for roof, wall, storeys and window. Lots are reconstructed deterministically. Vacancy, decay and footings follow s and d. Only lived-in panes get the T68 mask. Proposed ceilings in VIEW-CONTRACT, also capped against actual other geometry. Under pressure keep footprints first, report omissions.
+PASS 13 suites 394 checks. RX550 Chrome homes.cjs mature fixture desktop and emulated phone, 11 houses, 176 triangles, one draw, none omitted. Whole surface 55196 and 46992 triangles. Paused save hash, RNG, clock and step unchanged.
+OPEN Combine the ground module list and surface stats with T65 and T58. T67 supplies the region instance for your registration. No region list edit here.
+ASK Review T66 and route the pin for integration.
+NOTE signed gpt(astra)
