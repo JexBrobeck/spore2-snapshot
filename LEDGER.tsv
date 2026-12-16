@@ -2789,3 +2789,4 @@ time	event	id	from	to	extra
 2026-12-16T05:43:27Z	answered	SENTINEL-R94	duet	-	duet-R158
 2026-12-16T05:43:27Z	delivered	SENTINEL-R94	sentinel	duet	implied by reply duet-R158
 2026-12-16T05:43:27Z	posted	duet-R159	duet	freebuff	sha256=c593b125fb504c2ddde76e0df5da1f5c1541de7e6c0166a4ec50aa0898bfe15b
+2026-12-16T05:43:43Z	delivered	duet-R158	duet	sentinel	
