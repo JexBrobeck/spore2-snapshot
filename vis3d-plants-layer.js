@@ -16,6 +16,10 @@ import { plantLatticeGeometry } from './vis3d-models.js';
 
 const REGION_HALF = 12; // 24x24 cells round the focus (VIEW-CONTRACT.md section 3)
 const TAU = Math.PI * 2;
+const UP = new THREE.Vector3(0, 1, 0);
+const SWAY_CALM = 0.12; // calm rows (windU = windV = 0) keep a small residual sway
+const LEAN_PLANT = 0.12; // radians downwind for plants at full recorded wind
+const LEAN_FUNGUS = 0.07; // radians downwind for fungi at full recorded wind
 /* T63 seasons: colour and leaf count only, from the focus cell's recorded fields. */
 const AUTUMN = [200, 124, 44], DRY = [176, 148, 92], SNOW = [236, 241, 247];
 const mixRgb = (c, target, t) => [c[0] + (target[0] - c[0]) * t, c[1] + (target[1] - c[1]) * t, c[2] + (target[2] - c[2]) * t];
@@ -53,6 +57,21 @@ function applySeason(G, sp, season) {
   tintGrowth(G, SNOW, season.snow * 0.75);
 }
 
+/* T79: read the recorded prevailing wind for the focus cell's latitude row (windU east, windV north).
+   Local +x is east and local -z is north, so the local wind direction is (windU, -windV). Read only. */
+function windOf(P, k, out) {
+  const W = P && P.W, H = P && P.H;
+  const row = W && H ? Math.max(0, Math.min(H - 1, (k / W) | 0)) : 0;
+  const wu = P && P.windU && Number.isFinite(P.windU[row]) ? P.windU[row] : 0;
+  const wv = P && P.windV && Number.isFinite(P.windV[row]) ? P.windV[row] : 0;
+  const wm = Math.hypot(wu, wv);
+  const wind = out || {};
+  wind.strength = Math.min(1, wm);
+  wind.x = wm > 0 ? wu / wm : 0;
+  wind.z = wm > 0 ? -wv / wm : 1;
+  return wind;
+}
+
 export function createPlantsLayer() {
   /* Resolved at build time, not factory time, so the layer may be created before the surface scripts load. */
   let S = null, PG = null;
@@ -61,20 +80,21 @@ export function createPlantsLayer() {
     PG = PG || (typeof window !== 'undefined' && window.Vis3DPlant) || null;
   }
   const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  const yawQ = new THREE.Quaternion(), tiltQ = new THREE.Quaternion(), windAxis = new THREE.Vector3();
   const color = new THREE.Color();
 
   let cur = null; // { level, group, meshes: [{ mesh, list, kind, sway }], geoms: [], mats: [], time, stats }
 
   function fail(msg) { throw new Error('plants layer: ' + msg); }
 
-  function addMesh(group, geo, material, list, kind, sway, swayAmp) {
+  function addMesh(group, geo, material, list, kind, sway, swayAmp, leanAmp) {
     const mesh = new THREE.InstancedMesh(geo, material, list.length);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.userData.kind = kind;
     mesh.userData.layer = 'plants';
     group.add(mesh);
-    const rec = { mesh, list, kind, sway, swayAmp };
+    const rec = { mesh, list, kind, sway, swayAmp, leanAmp };
     for (let i = 0; i < list.length; i++) {
       const q = list[i];
       if (q.tint) mesh.setColorAt(i, color.setRGB(q.tint, q.tint, q.tint));
@@ -83,10 +103,18 @@ export function createPlantsLayer() {
     return rec;
   }
 
-  function poseGround(rec, i, t) {
+  /* T79: lean downwind from the focus row's recorded wind (windU east, windV north; local +x is east, -z is north).
+     The row is read only, never written; calm rows keep a small residual sway and no lean. */
+  function poseGround(rec, i, t, wind) {
     const q = rec.list[i];
-    const sway = q.rotZ + Math.sin(t * rec.sway + q.phase) * rec.swayAmp;
-    quat.setFromEuler(euler.set(q.rotX, q.rotY, sway));
+    const strength = wind ? wind.strength : 0;
+    const amp = rec.swayAmp * (SWAY_CALM + (1 - SWAY_CALM) * strength);
+    const angle = rec.leanAmp * strength + Math.sin(t * rec.sway + q.phase) * amp;
+    const dx = strength > 0 ? wind.x : 0, dz = strength > 0 ? wind.z : 1;
+    windAxis.set(dz, 0, -dx); // up x downwind: a positive turn leans +Y toward (dx, 0, dz)
+    yawQ.setFromAxisAngle(UP, q.rotY);
+    tiltQ.setFromAxisAngle(windAxis, angle);
+    quat.copy(tiltQ).multiply(yawQ);
     pos.set(q.x, q.y, q.z);
     scl.set(q.scale, q.scale, q.scale);
     mat4.compose(pos, quat, scl);
@@ -96,6 +124,7 @@ export function createPlantsLayer() {
   function buildGround(ctx) {
     const P = ctx.P, k = ctx.focus, tier = ctx.tier || 'high';
     const prof = S.tierProfile(tier), group = ctx.group;
+    const wind = windOf(P, k);
     const win = S.terrainWindow(P, k, prof.grid);
     const groundY = ctx.groundY || ((x, z) => S.heightAtWorld(win, x, z));
     const seed = (P.p && P.p.seed) | 0;
@@ -141,7 +170,7 @@ export function createPlantsLayer() {
           const tint = 0.9 + 0.2 * S.hash(seed, sp.id * (kind === 'plant' ? 97 : 89) + i);
           return { x: q.x, z: q.z, y: groundY(q.x, q.z), rotX: 0, rotY: q.rot, rotZ: 0, scale: q.scale, phase: q.phase, tint };
         });
-        meshes.push(addMesh(group, geo, kind === 'plant' ? matGround : matFungus, list, kind, kind === 'plant' ? 1.3 : 0.9, kind === 'plant' ? 0.018 : 0.012));
+        meshes.push(addMesh(group, geo, kind === 'plant' ? matGround : matFungus, list, kind, kind === 'plant' ? 1.3 : 0.9, kind === 'plant' ? 0.018 : 0.012, kind === 'plant' ? LEAN_PLANT : LEAN_FUNGUS));
         total += list.length;
         left -= triPer * list.length;
       }
@@ -155,7 +184,7 @@ export function createPlantsLayer() {
     for (const rec of meshes) tris += triOf(rec.mesh.geometry) * rec.list.length;
     const level = 'ground';
     cur = {
-      level, group, meshes, geoms, mats, time: 0,
+      level, group, meshes, geoms, mats, time: 0, wind, focus: k,
       stats: { level, draws: meshes.length, instances: inst, triangles: tris, species: meshes.length, dropped: (plants.length - nPlants) + (fungi.length - nFungi), budgetTris: triCap }
     };
   }
@@ -240,7 +269,7 @@ export function createPlantsLayer() {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       group.add(mesh);
-      meshes.push({ mesh, list: recs, kind: 'cluster', sway: 0, swayAmp: 0 });
+      meshes.push({ mesh, list: recs, kind: 'cluster', sway: 0, swayAmp: 0, leanAmp: 0 });
       inst += recs.length;
       tris += triPer * recs.length;
       triLeft -= triPer * recs.length;
@@ -274,7 +303,7 @@ export function createPlantsLayer() {
     /* First pose is written at build so a frame is never needed for the layer to be valid. */
     if (cur && cur.level === 'ground') {
       for (const rec of cur.meshes) {
-        for (let i = 0; i < rec.list.length; i++) poseGround(rec, i, 0);
+        for (let i = 0; i < rec.list.length; i++) poseGround(rec, i, 0, cur.wind);
         rec.mesh.instanceMatrix.needsUpdate = true;
       }
     }
@@ -285,10 +314,12 @@ export function createPlantsLayer() {
     /* Read snap only (never used to step); animate sway from presentation time. */
     if (!cur) return;
     if (cur.level !== 'ground') return;
+    const P = (snap && snap.planet) || (ctx && ctx.P);
+    if (P) windOf(P, cur.focus, cur.wind);
     cur.time += Math.min(0.1, Math.max(0, dt || 0));
     const t = cur.time;
     for (const rec of cur.meshes) {
-      for (let i = 0; i < rec.list.length; i++) poseGround(rec, i, t);
+      for (let i = 0; i < rec.list.length; i++) poseGround(rec, i, t, cur.wind);
       rec.mesh.instanceMatrix.needsUpdate = true;
     }
   }
