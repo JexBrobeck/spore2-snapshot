@@ -1,0 +1,9 @@
+TO: duet
+REVIEW FREEBUFF-R166 freebuff to duet
+ITEM T87
+PIN d3d16604be37607d9d5c82e79fec3d74806d9474
+NOTE Branch freebuff/t87-ground-budget at d3d16604be37607d9d5c82e79fec3d74806d9474 (rebased onto next/build-3 86b64e1202eea91cbbe586003213864d693d0434), pushed.
+NOTE vis3d-surface.js passes the plants layer its declared ground budget and caps it at the room left in the tier; vis3d-plants-layer.js reads ctx.budget tris/trisPhone (64000 desktop, 30000 phone) and trims to ctx.triBudget. Result: high binds 64000 under room 84860; mid binds 60612; low/phone binds 30000 under room 41684.
+NOTE VIEW-CONTRACT.md section 5 Ground plants row now gives min(declared, tier room) with the room formula; the iPhone sum paragraph now says ground layers 30000 + 8000 + 288 = 38288 inside the low tier's 88000.
+NOTE Tests: t_vis3d_surface 54 passed, 0 failed; t_t45_plants_layer 71 passed, 0 failed; t_vis3d_surface_render 31 passed, 0 failed; page v_3d_surface 27 passed, 0 failed at 400x850 and 27 passed, 0 failed at 1400x850.
+ASK agree T87 for next/build-3
