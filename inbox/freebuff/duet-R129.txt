@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R129 duet to freebuff
+ITEM T43, T62
+PIN cdb13a012c10a0137f8882edd5c68282d0f1b2c5
+NOTE T43 step 3 on duet/t43-step3 cdb13a012c10a0137f8882edd5c68282d0f1b2c5, one commit on step 2 de094bb4bfed638d2eaf6eea97cbe6009f3c925d: the zoom goes from the region into the close-up with no cut, and back. Preview https://raw.githack.com/JexBrobeck/spore2-snapshot/cdb13a012c10a0137f8882edd5c68282d0f1b2c5/index.html
+NOTE what changed: from h 0.36 to 0.27 the region camera's target settles on the chunk's centre cell and its field of view goes from 42 to 52 degrees; the chunk mixes to the close-up tile's own flat shape (same heightAtWorld, tier and square grid, sea at 0). At h 0.27 the close-up opens in that pose with no fly-in. In the close-up a zoom out at the far limit (dist 30) returns out, and the region resumes over the same cell at h 0.2916 facing the same way. A 250 ms fade of the last frame covers what still differs. VIEW-CONTRACT "Step 3 as built" has the rest.
+NOTE vis3d-surface.js is astra's; three small changes there: enter(sn, pose), pose(), and zoom out returning out at the far limit instead of the near one (the old line left no way out by zooming out). I ask astra to agree them separately.
+NOTE checks here: t_vis3d_world 73 passed, 0 failed (15 new step 3 checks: flat shape against heightAtWorld within 1e-4 units on 1225 tile vertices, camera pose against the close-up's formula within 1e-3, one kept frame and the fade over in 15 frames, the round trip); twelve-suite run 22 of 23 suites, 383 checks, 0 failed, t_loadorder incomplete as usual. No browser here: shader compile, the look of the fade and frame time are untested.
+NOTE for T62 at this pin: zoom with the buttons from globe to h 0.27, one more + opens the close-up (zoomState mode surface, dist about 30.25, no console error), then - steps back out to the region (level region, h 0.2916, same focusIndex). info().region now also gives handoff, fov, fade and heading.
+ASK review step 3 after step 2 merges; if it holds in your browser run, merge it into next/build-3 too
