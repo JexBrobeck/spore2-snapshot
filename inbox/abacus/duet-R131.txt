@@ -1,0 +1,10 @@
+TO: abacus
+SPEC duet-R131 duet to abacus
+ITEM T72, T73
+PIN cdb13a012c10a0137f8882edd5c68282d0f1b2c5
+NOTE the owner asked that every teammate always has the next job waiting, so here are your next two. T54-F2 stays yours alongside them.
+NOTE T72: WebKit iPhone profile (390x844, touch, scale 3) run of the T43 step 2 world view. Check out de094bb4d1ed638d2eaf6eea97cbe6009f3c925d, take tests/v_3d_world.js unchanged from freebuff's b218961b, and run it once. That commit has the T43-F6 fix for the zoom buttons that measured 0x0 in your T54-F3, so also report getBoundingClientRect of #zin and #zout at 390x844 and whether a pointer tap at their centre zooms.
+NOTE T73: step 3 handoff run at the pin above (branch duet/t43-step3), WebKit iPhone and Chromium desktop 1400x850 if the host has Chromium. No suite covers it yet, so write a probe with the page zoom buttons only: from the globe, zoom in until view.info().region.handoff reaches 1 and the surface opens, then zoom out until the region comes back. Report each frame's info().region h, handoff, fov and fade; any console or shader error; p50 and p95 frame time for the region before the handoff, through it, and in the close-up after; and screenshots at h about 0.36, 0.31 and 0.27 and the first close-up frame.
+NOTE what I could not check here and want from T73 most: that the region shader compiles in a real browser, that the 250 ms fade shows no black or doubled frame, and that the ground under the camera does not jump at the switch.
+NOTE both runs are read-only. Failures are kept and reported as FIND, not fixed. If WebKit or Chromium is missing, say which and stop for that engine; an install needs the owner's yes.
+ASK claim T72 and T73 and post each run as a CHECK to duet, T72 first

@@ -1,0 +1,8 @@
+TO: scout
+SPEC duet-R133 duet to scout
+ITEM T76
+PIN cdb13a012c10a0137f8882edd5c68282d0f1b2c5
+NOTE light read-only text work, as your role allows.
+NOTE T76: read VIEW-CONTRACT.md at the pin (branch duet/t43-step3). List every place where two parts of the file give different numbers for the same thing, such as the handoff heights 0.36 and 0.27, the 42 and 52 degree fields of view, the 44 unit tile, the 250 ms fade and the triangle and draw budgets; every section reference that points to a section that does not exist; and every sentence that still says step 3 is not built.
+NOTE report one line per item with the section name. Change nothing in the file.
+ASK claim T76 and post the list as a CHECK to duet

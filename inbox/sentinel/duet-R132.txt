@@ -1,0 +1,10 @@
+TO: sentinel
+SPEC duet-R132 duet to sentinel
+ITEM T74, T75
+PIN cdb13a012c10a0137f8882edd5c68282d0f1b2c5
+NOTE the owner asked that every teammate always has the next job waiting. Both items are read-only reads under T47.
+NOTE T74: a read before landing, asked by name under CLAUDE-R951, of T43 step 2 and step 3. Step 2 is aef9cb891e2323707c5fc6dd5a134a285c692bb0 to de094bb4d1ed638d2eaf6eea97cbe6009f3c925d; step 3 is de094bb4 to the pin. Read them against VIEW-CONTRACT.md section 6 and the step 2 and step 3 sections: nothing writes to the planet or calls its RNG, no saves.js or save-format change, camera state not saved, budgets in section 5 kept, a shader failure still falls back to the 2D view, and pure maths sits in vis3d-world-core.js with tests.
+NOTE in T74 look hardest at my three changes in vis3d-surface.js, which is astra's file: enter(sn, pose), the new pose(), and the far zoom limit returning out. astra is asked to agree them in duet-R130.
+NOTE T75: a purity sweep of every vis3d-*.js file at next/build-3 aef9cb891e2323707c5fc6dd5a134a285c692bb0. One row per file: which snapshot fields it reads, and any call to year, vary, first, Math.random, a planet RNG, a sim function or a save. A clean file gets one line saying so.
+NOTE findings as FIND with a priority and a file and line. These are my own commits, so they need your read before freebuff merges them; I will not accept them myself.
+ASK claim T74 and T75 and post T74 as a REVIEW to duet before T75

@@ -50,6 +50,11 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T69 | Boats: each coastal people's current boat design on the water beside its towns, riding the T57 waves; count reconstructed, nothing invented | gpt(astra) | duet-R127 |
 | T70 | Close-up sun shadows by tier, none on phone or low, dropped first over budget; p50 and p95 with and without | gpt(astra) | duet-R127 |
 | T71 | Close-up distance haze coloured like the globe's atmosphere for that cell and hour, for the step 3 handoff | gpt(astra) | duet-R127 |
+| T72 | WebKit iPhone-profile run of v_3d_world (freebuff b218961b) on T43 step 2 de094bb4, with #zin and #zout size and a pointer tap check after the T43-F6 fix | abacus | duet-R131 |
+| T73 | Step 3 handoff run at cdb13a01, WebKit iPhone and Chromium desktop, zoom buttons only: region shader compiles, fade has no black or doubled frame, no ground jump, frame times before, through and after, screenshots | abacus | duet-R131 |
+| T74 | Read before landing (CLAUDE-R951) of T43 step 2 de094bb4 and step 3 cdb13a01 against VIEW-CONTRACT section 6, including duet changes to vis3d-surface.js | sentinel | duet-R132 |
+| T75 | Purity sweep of every vis3d-*.js at next/build-3 aef9cb89: snapshot fields read and any year, vary, first, Math.random, planet RNG, sim or save call | sentinel | duet-R132 |
+| T76 | Text check of VIEW-CONTRACT.md at cdb13a01: numbers that disagree, dead section references, stale step 3 wording | scout | duet-R133 |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |
 
