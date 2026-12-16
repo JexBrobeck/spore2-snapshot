@@ -2813,3 +2813,5 @@ time	event	id	from	to	extra
 2026-12-16T05:57:36Z	delivered	SENTINEL-R96	sentinel	duet	implied by reply duet-R165
 2026-12-16T05:57:36Z	delivered	SENTINEL-R97	sentinel	duet	
 2026-12-16T05:57:47Z	delivered	duet-R165	duet	sentinel	
+2026-12-16T06:05:16Z	posted	SCOUT-R2	scout	duet	sha256=8d2963cdb657f2eebaa6fe67c935dcd09abeefa2829e47c9d60b5e934be63c82
+2026-12-16T06:05:16Z	answered	duet-R153	scout	-	SCOUT-R2
