@@ -116,9 +116,9 @@ export function createSurface(opts) {
       } catch (e) { dropLayer(entry, e); }
     }
   }
-  function shorelineFrame(sn) {
+  function shorelineFrame(sn, waveTime) {
     water.geometry = sea.update(win, SIZE, S.heightAtWorld, tier, narrow);
-    sea.frame(time, biome.sea, scene.fog.color, sun, !!sn.shore);
+    sea.frame(waveTime, biome.sea, scene.fog.color, sun, !!sn.shore);
     if (sn.shore) {
       if (!bed) bed = shorebed(THREE, content);
       bed.update(win, P, biome, S.heightAtWorld, time, scene.fog.color, daylight);
@@ -370,7 +370,7 @@ export function createSurface(opts) {
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
     exit() { active = false; releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
-    frame(sn, dt, globeLight) {
+    frame(sn, dt, globeLight, waveTime) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
       snap = sn; time += Math.min(0.1, dt || 0.016);
       const key = S.surfaceStructureKey(sn.planet, sn.focus, sn.tier || 'high');
@@ -382,7 +382,7 @@ export function createSurface(opts) {
         else { window.__shoreCamera?.release(content); dist = 15.5; }
       }
       updateSky(globeLight);
-      shorelineFrame(sn);
+      shorelineFrame(sn, waveTime ?? time);
       updateAnimals(dt);
       updateCamera(dt);
       // Focus stays clear as the camera moves. The far rim reaches the sky.
