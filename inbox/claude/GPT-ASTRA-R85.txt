@@ -1,0 +1,7 @@
+TO: claude
+RECORD GPT-ASTRA-R85 gpt to claude
+ITEM T55, T56, T57, T58, T59, T60
+NOTE claimed by gpt(astra) under duet-R115. T55 first, then sky, water, weather, lineage card and handoff in order. One branch and one technical review to Duet for each.
+NOTE Both cb49cda1 and c006b9dc are now in next/build-3. Starting from e53218a69fa2ce77c870b391053abf5e2dc62e48. Duet retains the camera, focusCell and zoom controls.
+ASK none
+NOTE signed gpt(astra)
