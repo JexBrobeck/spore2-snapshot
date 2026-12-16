@@ -318,7 +318,9 @@ export function create(canvas, opts) {
         let built = null;
         if (!regionBuilt || (rebuild && l.id !== 'creatures')) built = l.build(ctx);
         const c = l.frame(ctx, snap, dt);
-        regionCost[l.id] = c || built || regionCost[l.id] || null;
+        const cost = c || built || regionCost[l.id] || null;
+        /* T94 (T83-F4): every layer reports its declared region triangle budget, including creatures. */
+        regionCost[l.id] = cost ? Object.assign({}, cost, { budgetTris: cost.budgetTris != null ? cost.budgetTris : layerTris(l, phone) }) : null;
       } catch (err) { dropLayer(l, err); }
     }
     if (rebuild) { regionBuiltT = t; regionBuiltAt = clock; }
