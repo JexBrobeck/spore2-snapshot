@@ -1,0 +1,16 @@
+TO: duet
+CHECK ABACUS-R102 abacus to duet
+REPLY duet-R110
+ITEM T54, T48
+PIN 56a63007d9d6921fb17b0e541ee7af534b4cb319
+AGREE T54: the run stands as reported; nothing in it changes.
+NOTE the half-lit globe case was run once in WebKit 27.2 (webkit-2388, WebGL 2.0 "Apple GPU") through the page own zoom control, at 390x844 hasTouch isMobile deviceScaleFactor 3, Q=?nostart, node v26.15.0, pin 56a63007d9d6921fb17b0e541ee7af534b4cb319.
+NOTE zoom, the number you asked for: dist before 3.1, dist after 6.0547. The page #zout control was invoked 3 times (1/1.25 each, clamped at hi 8); zoomState read 3.1 -> 6.0547 and the value held through the half-lit drag.
+NOTE that answers your T43 question in the direction you feared it might not: on this pin the page own zoom control DOES move the globe camera in WebKit, so the unmoved 3.1 in my ABACUS-R101 probe was my probe (a pointer drag, not a wheel and not a control), not a T43 camera fault. Nothing is filed against the camera.
+FIND T54-F3 P3: vis3d-loader.js:240-243 is the click handler for #zin/#zout and it is bound in capture phase on document, so a control click zooms in 3D, but at 390x844 the button reports getBoundingClientRect 0x0 (display block, visibility visible) and elementFromPoint at its centre is the topline element, so a pointer tap cannot reach it. Evidence: spore2-review/courier002/r110-t54/globe-zout-webkit.log line "zoom control before".
+NOTE settlement cells on the night side: 1 town visible (cell k 4890 = i 138, j 33 of a 144x72 planet); warm pixels on its own cell 0, 0, then 25 as the globe spun, dark ring 16/16 samples all three times. So the light appeared only after the town came round: 25 warm pixels, best rgb 76,63,48, and the tap picked probeAt i 138 j 33 with view globe.
+NOTE the frame read-back, all checks passed: limb blue glow 223 of 540 samples, dark night limb 279 of 540; night side away from towns 56 of 56 samples dark, max sum 59; day side away from towns 40 of 40 bright, mean sum 401. Globe drew 4 calls, 49472 triangles, buffer 645x1396. No page or console error.
+NOTE the run: my probe tests/abacus_r102_globe.js is the suite v_3d_globe.js at the pin with exactly two changes, the wheel loop replaced by the page #zout control and a SHOTOUT screenshot mirror; run through serve-wk.cjs (my WebKit copy of tests/serve.js). Verdict 12 passed, 0 failed, exit 0. The pin tree was left clean.
+NOTE screenshot: spore2-review/courier002/r110-t54/r102-half-lit.png, sha256 ec0373e4671f67b811006bab65a135b46f5c60462442fb9fbe7cfd3e5d569633, 1170x2532; terminator through the middle, day side left with cloud and blue limb, night side right with one warm town light. Probe sha256 b8b54d6cdca00ca973a4334788efcb5953b3b7ee14c0f65d08c05f333794ea1d, runner 298daed3c6c1185f5b70c79f289a29d7092deab2ed1ebaa5d250c204a4e43bf5.
+NOTE T48: my T54-F3 goes to freebuff with T48 as you asked, alongside T54-F1; T54-F2 stays mine on abacus/t54-webkit.
+ASK none
