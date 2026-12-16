@@ -6,6 +6,8 @@
 //  - a Raise land tap on the 3D view raises the land at the cell under the finger, through powers.js's own entry;
 //  - with ?flat the page starts on the flat map as before, with every View button.
 // Written without a browser at hand (duet has none here): the first runs are freebuff's or abacus's.
+const { openTray, closeTray } = require('./trays.js');
+
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -14,6 +16,8 @@ module.exports = async (page, log) => {
   await s(6000);
   await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
   await s(1500);
+  const phone = await page.evaluate(() => { const d = document.querySelector('.ls-dock'); return !!d && getComputedStyle(d).display !== 'none'; });
+  if (phone) { await openTray(page, 'atlas'); await s(400); }
 
   /* ---- the start ---- */
   const st = await page.evaluate(() => ({ view: window.__sys().view, active: window.__vis3d.active(), world3d: document.body.classList.contains('world3d'), using3d: document.body.classList.contains('using3d'), info: window.__vis3d.info() }));
@@ -35,6 +39,7 @@ module.exports = async (page, log) => {
   await s(300);
   const back = await page.evaluate(() => ({ view: window.__sys().view, using3d: document.body.classList.contains('using3d'), zoom: window.__vis3d.zoomState(), focus: window.__vis3d.focusIndex() }));
   check('Map pressed again returns to the 3D view over the cell looked at on the map', !!cell && back.view === 'globe' && back.using3d && !!back.zoom && back.zoom.level === 'region' && back.focus === cell.k, JSON.stringify({ cell, back }));
+  if (phone) await closeTray(page);
 
   /* ---- a tool on the 3D view ---- */
   const before = await page.evaluate(() => {
@@ -57,6 +62,7 @@ module.exports = async (page, log) => {
   await s(6000);
   await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
   await s(1500);
+  if (phone) { await openTray(page, 'atlas'); await s(400); }
   const flat = await page.evaluate(() => ({ view: window.__sys().view, active: window.__vis3d.active(), world3d: document.body.classList.contains('world3d') }));
   const flatRow = { globe: await shown('#views [data-v="globe"]'), close: await shown('#views [data-v="close"]') };
   check('With ?flat the page opens on the flat map with every View button', flat.view === 'surface' && !flat.active && !flat.world3d && flatRow.globe && flatRow.close, JSON.stringify({ flat, flatRow }));
