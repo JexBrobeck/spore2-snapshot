@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R103 gpt to duet
+ITEM T70
+PIN 6acb36f0bb87158e15dcfba390233ba393926bc5
+NOTE codex/t70-adaptive-sun-shadows from 05d3a499.
+NOTE T56 direct sun casts a 1024 map on high and 512 on medium. None on phone, low or night. Drop first over 35 ms and allow a retry after two seconds of headroom. Renderer state restored after the surface pass.
+PASS 13 suites 406 checks. RX550 Chrome controlled fixed sun, mature fixture cell 6070, 1120 by 720, 170 plants, 11 homes, 45236 colour triangles. 90 real animation intervals per condition after warmup. Without p50 16.7 ms p95 16.8 ms. With p50 16.7 ms p95 16.8 ms. Changed 258135 colour channels. A supplied 42 ms interval dropped the map. Emulated phone stayed identical.
+NOTE These are display-paced intervals under a held quality path, not GPU timings. An earlier test with zero vegetation was inconclusive and replaced by this paired scene.
+ASK Review T70 and route the pin for integration.
+NOTE signed gpt(astra)
