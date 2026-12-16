@@ -11,6 +11,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
+import { createSky } from './vis3d-sky.js';
 import { shorebed } from './life/shorebed.mjs';
 
 const S = window.Vis3DSurface;
@@ -95,7 +96,7 @@ export function createSurface(opts) {
   function shorelineFrame(sn) {
     if (sn.shore) {
       if (!bed) bed = shorebed(THREE, content);
-      bed.update(win, P, biome, S.heightAtWorld, time);
+      bed.update(win, P, biome, S.heightAtWorld, time, scene.fog.color, daylight);
       terrain.material = bed.land; water.material = bed.surf;
     } else if (bed) {
       bed.dispose(); bed = null;
@@ -106,6 +107,8 @@ export function createSurface(opts) {
   const sun = new THREE.DirectionalLight(0xfff1da, 2.1);
   const hemi = new THREE.HemisphereLight(0x9db6d6, 0x4a4636, 0.62);
   scene.add(sun, hemi);
+  const sky = createSky(scene, sun, hemi);
+  let daylight = 1;
 
   const matTerrain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
   const matWater = new THREE.MeshStandardMaterial({ color: 0x2f7fa8, roughness: 0.18, metalness: 0.08, transparent: true, opacity: 0.82, depthWrite: false });
@@ -314,23 +317,8 @@ export function createSurface(opts) {
   }
 
   function studyDistance() { return narrow ? Math.max(12, 6.8 / Math.max(.34, cam.aspect)) : 7.4; }
-  function updateSky() {
-    if (reading) {
-      scene.background.setHex(0xb5d1d6);
-      if (scene.fog) scene.fog.color.copy(scene.background);
-      return;
-    }
-    const day = (time / 72) % 1, up = Math.sin((day - 0.25) * Math.PI * 2);
-    const lit = S.clamp(0.22 + up * 1.2, 0.1, 1.4), night = S.clamp(1 - lit * 1.15, 0, 0.82);
-    const hi = S.mix(biome.skyLow, biome.skyTop, S.clamp(up, 0, 1)), lo = S.mix(biome.skyLow, [12, 16, 30], night * 0.7);
-    scene.background.setRGB(hi[0] / 255, hi[1] / 255, hi[2] / 255);
-    if (scene.fog) scene.fog.color.setRGB(lo[0] / 255, lo[1] / 255, lo[2] / 255);
-    sun.intensity = 0.3 + 2.2 * lit;
-    hemi.intensity = 0.28 + 0.6 * lit;
-    hemi.color.setRGB(hi[0] / 255, hi[1] / 255, hi[2] / 255);
-    hemi.groundColor.setRGB(biome.ground[0] / 255, biome.ground[1] / 255, biome.ground[2] / 255);
-    const sd = (snap && snap.sun) || { x: 0.6, y: 0.7, z: 0.4 };
-    sun.position.set(sd.x * 40, Math.max(8, sd.y * 40), sd.z * 40);
+  function updateSky(direction) {
+    daylight = sky.update(P, k, direction || snap?.sun, biome);
     if (water) matWater.opacity = 0.78 + 0.025 * Math.sin(time * 0.8);
   }
 
@@ -350,7 +338,7 @@ export function createSurface(opts) {
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
     exit() { active = false; releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
-    frame(sn, dt) {
+    frame(sn, dt, globeLight) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
       snap = sn; time += Math.min(0.1, dt || 0.016);
       const key = S.surfaceStructureKey(sn.planet, sn.focus, sn.tier || 'high');
@@ -361,7 +349,7 @@ export function createSurface(opts) {
         if (reading) { entering = 0; yaw = -.17; pitch = .46; dist = studyDistance(); }
         else { window.__shoreCamera?.release(content); dist = 15.5; }
       }
-      updateSky();
+      updateSky(globeLight);
       shorelineFrame(sn);
       updateAnimals(dt);
       updateCamera(dt);
@@ -394,6 +382,7 @@ export function createSurface(opts) {
         const g = mesh.geometry, n = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
         tris += n * (count === undefined ? 1 : count); calls++;
       };
+      add(sky.mesh);
       if (terrain) add(terrain); if (water) add(water); if (bed) add(bed.rocks, bed.rocks.count);
       let plants = 0, fungi = 0;
       const layerGeometry = new Set();
@@ -412,8 +401,9 @@ export function createSurface(opts) {
       const study = (creatures?.live && creatures.mod.info?.()) || {};
       calls += study.draws || 0; tris += study.tris || 0;
       if (study.bytes) geoms += 2;
+      geoms++; // sky dome
       if (bed) geoms++;
-      return { study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      return { sky: sky.info(), study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {
@@ -428,6 +418,7 @@ export function createSurface(opts) {
     clear() { releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose() {
       releaseStudy(); clearContent(); dropAnimals(); recorder.clear();
+      sky.dispose();
       matTerrain.dispose(); matWater.dispose(); matAnimal.dispose();
       scene.clear();
     }

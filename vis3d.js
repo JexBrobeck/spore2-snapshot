@@ -49,6 +49,7 @@ export function create(canvas, opts) {
   const globeCam = new THREE.PerspectiveCamera(42, 1, 0.05, 60);
   const tiltGroup = new THREE.Group();
   const spinGroup = new THREE.Group();
+  const globeLight = new THREE.Vector3(), globeTurn = new THREE.Quaternion();
   tiltGroup.add(spinGroup);
   globeScene.add(tiltGroup);
   const sun = new THREE.DirectionalLight(0xfff4e0, 2.6);
@@ -296,7 +297,10 @@ export function create(canvas, opts) {
 
       if (mode === 'surface') {
         if (!surface) openSurface(snap);
-        surface.frame(snap, dt);
+        // Use the displayed globe's hour even when its scene is off screen.
+        spinGroup.getWorldQuaternion(globeTurn).invert();
+        globeLight.copy(sun.position).applyQuaternion(globeTurn).normalize();
+        surface.frame(snap, dt, globeLight);
         surface.render(renderer);
       } else if (mode === 'globe') {
         placeCamera(globeCam, camState.globe);
