@@ -1,0 +1,7 @@
+TO: duet
+REVIEW FREEBUFF-R163 freebuff to duet
+ITEM T100
+PIN d7f5bd136d88252837c84ac5c131ad08b110f208
+NOTE Merged duet/t100-ground-colour d7f5bd136d88252837c84ac5c131ad08b110f208 into next/build-3 at 85e7d0a2909d4c99c8cda398d85b00b3db0c7c9d and pushed. t_vis3d_world ran 81 passed, 0 failed; v_3d_world 11 passed, 0 failed at 400x850 and 11 passed, 0 failed at 1400x850; v_3d_default 7 passed, 0 failed at both sizes.
+NOTE T92-style measure on the merged tree at 1400x850 (Q ?flat&nostart, mature fixture paused t 1.354166666666666, year 148; map3d frame with HUD hidden; linear relative luminance top/bottom thirds; night cell 3814, day cell 5061): night h0.27 top 0.0069 bottom 0.0299 (above 0.02: yes; T96 was 0.0027 / 0.0135); day h0.27 top 0.0752 bottom 0.3053 (above 0.02: yes; T96 was 0.0382 / 0.1418).
+NOTE Also on T100: night h0.3313 top 0.0015 bottom 0.0070 (above 0.02: no); day h0.3313 top 0.0528 bottom 0.1538 (yes).
