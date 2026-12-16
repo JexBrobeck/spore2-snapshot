@@ -6,7 +6,7 @@ import {grownBody} from '../../life/programs.mjs';
 import {lattice,latticeCost} from '../../life/lattice.mjs';
 import {createCreatureLayer} from '../../life/creatures.mjs';
 import {nursery} from '../../life/nursery.mjs';
-import {select,observe} from '../../life/subjects.mjs';
+import {select,observe,inheritance} from '../../life/subjects.mjs';
 
 const p={W:144,H:72,N:10368,elev:new Float32Array(10368),p:{geo:0}};
 for(let k=0;k<p.N;k++)p.elev[k]=(k%p.W)*13+Math.floor(k/p.W)*7-200;
@@ -78,6 +78,9 @@ now();
 assert(!a.every((v,i)=>v===geometry.attributes.position.array[i]));
 assert.deepEqual(n.state(),first);
 assert.equal(select(p,3,'missing',host),false);
+assert.match(inheritance(observe(p,host).subject),/Founder/);
+assert.equal(inheritance({parent:4,edit:null}),'From #4 · Copied the parent’s program');
+assert.match(inheritance({parent:1,edit:{changed:true,rule:0,kind:'growth',before:2,after:4}}),/From #1 · Rule 1 changed growth from 2 to 4/);
 assert.equal(select(p,2,'0',host),true);
 now();assert.equal(layer.info().ids[0],2);
 let peak=0,rig=0,counts=0;

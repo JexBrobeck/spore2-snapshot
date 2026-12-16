@@ -221,7 +221,7 @@
     const over = ptr.size === 0, isTap = had && tap && active && mod && !multi && moved <= 8;
     if (over) multi = false; /* every pointer has ended: the next gesture may tap again */
     if (!isTap) { endTap3(); return; }
-    if (window.__shoreCamera?.active()) {
+    if (window.__shoreCamera?.active() || (curView() === 'close' && window.__shoreCamera)) {
       endTap3(); window.__shoreCamera.pick(e.clientX, e.clientY); return;
     }
     const hit = mod.pick(e.clientX, e.clientY);
