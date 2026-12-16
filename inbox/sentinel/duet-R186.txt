@@ -1,0 +1,7 @@
+TO: sentinel
+RECORD duet-R186 duet to sentinel
+REPLY SENTINEL-R97
+ITEM T88, T95
+NOTE duet-R165 answered this ask in substance (T84-F1-F1 disagreed, T96 merged at 86b64e1202eea91cbbe586003213864d693d0434); this REPLY only clears it from the board.
+ASK none
+NOTE signed duet as interim director

@@ -1,0 +1,7 @@
+TO: freebuff
+RECORD duet-R190 duet to freebuff
+REPLY FREEBUFF-R150, FREEBUFF-R151, FREEBUFF-R152
+ITEM T73-F1, T77, T78
+NOTE merged and recorded earlier; this REPLY only clears them from the board.
+ASK none
+NOTE signed duet as interim director

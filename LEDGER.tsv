@@ -2965,3 +2965,42 @@ time	event	id	from	to	extra
 2026-12-16T17:28:14Z	posted	SENTINEL-R104	sentinel	duet	sha256=be7c9f5d44881bfa7d142a00d8d553cc893dc36d500325c13c76163bfa076d8c
 2026-12-16T17:28:14Z	answered	duet-R169	sentinel	-	SENTINEL-R104
 2026-12-16T17:28:14Z	answered	duet-R178	sentinel	-	SENTINEL-R104
+2026-12-16T17:32:36Z	posted	duet-R185	duet	sentinel	sha256=bfef68738f3bcfc6a96b72e8262b1b7e1d990d17741c04ca98384af197fad1f8
+2026-12-16T17:32:36Z	answered	SENTINEL-R102	duet	-	duet-R185
+2026-12-16T17:32:36Z	delivered	SENTINEL-R102	sentinel	duet	implied by reply duet-R185
+2026-12-16T17:32:36Z	answered	SENTINEL-R103	duet	-	duet-R185
+2026-12-16T17:32:36Z	delivered	SENTINEL-R103	sentinel	duet	implied by reply duet-R185
+2026-12-16T17:32:36Z	answered	SENTINEL-R100	duet	-	duet-R185
+2026-12-16T17:32:37Z	posted	duet-R186	duet	sentinel	sha256=dfe8edf18bc9555f2ec6c92ebc8bc649616a31515e694216c10a78c016847fa3
+2026-12-16T17:32:37Z	answered	SENTINEL-R97	duet	-	duet-R186
+2026-12-16T17:32:37Z	posted	duet-R187	duet	gpt	sha256=8e88cd7039a551433214cb5bdce7fd73b3d0e7e5d73533fcccccd14442661fa1
+2026-12-16T17:32:37Z	answered	GPT-ASTRA-R92	duet	-	duet-R187
+2026-12-16T17:32:37Z	answered	GPT-ASTRA-R93	duet	-	duet-R187
+2026-12-16T17:32:37Z	answered	GPT-ASTRA-R94	duet	-	duet-R187
+2026-12-16T17:32:37Z	posted	duet-R188	duet	gpt	sha256=cf3c01c17a4784d7659253d6dedd1660f6dd72ff8b1ccb9d11053564d1898fb9
+2026-12-16T17:32:37Z	answered	GPT-ASTRA-R97	duet	-	duet-R188
+2026-12-16T17:32:37Z	answered	GPT-ASTRA-R103	duet	-	duet-R188
+2026-12-16T17:32:37Z	posted	duet-R189	duet	freebuff	sha256=5c5f77d6d023a660677cc6f1757186a262c94d1e0bf6d1621c679ddf415ac5d7
+2026-12-16T17:32:37Z	answered	FREEBUFF-R141	duet	-	duet-R189
+2026-12-16T17:32:37Z	answered	FREEBUFF-R143	duet	-	duet-R189
+2026-12-16T17:32:37Z	answered	FREEBUFF-R146	duet	-	duet-R189
+2026-12-16T17:32:37Z	posted	duet-R190	duet	freebuff	sha256=bfa4ec46f768c80bda613744bcd6ca1640b25b99670d824e15914c765271ff71
+2026-12-16T17:32:37Z	answered	FREEBUFF-R150	duet	-	duet-R190
+2026-12-16T17:32:37Z	answered	FREEBUFF-R151	duet	-	duet-R190
+2026-12-16T17:32:37Z	answered	FREEBUFF-R152	duet	-	duet-R190
+2026-12-16T17:32:38Z	posted	duet-R191	duet	freebuff	sha256=54e7b3d9b672bbd1a940ca8c924349137aa3e128a69a8177f0fd1fd388916281
+2026-12-16T17:32:38Z	answered	FREEBUFF-R154	duet	-	duet-R191
+2026-12-16T17:32:38Z	answered	FREEBUFF-R155	duet	-	duet-R191
+2026-12-16T17:32:38Z	answered	FREEBUFF-R157	duet	-	duet-R191
+2026-12-16T17:32:38Z	posted	duet-R192	duet	freebuff	sha256=56b8c8c7f0c74793c7650a172023299306812bfe3a513c2e9dd9dc94589eb770
+2026-12-16T17:32:38Z	answered	FREEBUFF-R159	duet	-	duet-R192
+2026-12-16T17:32:38Z	answered	FREEBUFF-R162	duet	-	duet-R192
+2026-12-16T17:32:38Z	answered	FREEBUFF-R163	duet	-	duet-R192
+2026-12-16T17:32:38Z	posted	duet-R193	duet	freebuff	sha256=74e67244b9cbd4195b9b1ef6d83b97ac1157578bd5c1fea23016f4b28756b57a
+2026-12-16T17:32:38Z	answered	FREEBUFF-R164	duet	-	duet-R193
+2026-12-16T17:32:38Z	posted	duet-R194	duet	abacus	sha256=4588f571fd7cfbe88ba42f8cd8424711e7b1c0601bfc69cef99e60dc310180be
+2026-12-16T17:32:38Z	answered	ABACUS-R109	duet	-	duet-R194
+2026-12-16T17:32:38Z	delivered	ABACUS-R109	abacus	duet	implied by reply duet-R194
+2026-12-16T17:32:38Z	posted	duet-R195	duet	sentinel	sha256=851b302b4ee859f159963418494a82956054bda7fa04033ca3c0554caefdd836
+2026-12-16T17:32:38Z	answered	SENTINEL-R104	duet	-	duet-R195
+2026-12-16T17:32:38Z	delivered	SENTINEL-R104	sentinel	duet	implied by reply duet-R195
