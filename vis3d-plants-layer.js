@@ -94,7 +94,7 @@ export function createPlantsLayer() {
         geoms.push(geo);
         const list = take.map((q, i) => {
           const tint = 0.9 + 0.2 * S.hash(seed, sp.id * (kind === 'plant' ? 97 : 89) + i);
-          return { x: q.x, z: q.z, y: groundY(q.x, q.z), rotX: 0, rotY: q.rot, rotZ: 0, scale: 0.72 + 0.55 * S.hash2(seed, i, k + 5), phase: q.phase, tint };
+          return { x: q.x, z: q.z, y: groundY(q.x, q.z), rotX: 0, rotY: q.rot, rotZ: 0, scale: q.scale, phase: q.phase, tint };
         });
         meshes.push(addMesh(group, geo, kind === 'plant' ? matGround : matFungus, list, kind, kind === 'plant' ? 1.3 : 0.9, kind === 'plant' ? 0.018 : 0.012));
         total += list.length;

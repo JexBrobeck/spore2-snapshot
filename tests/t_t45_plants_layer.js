@@ -123,6 +123,28 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       check('A tight triangle budget trims instances in build (triangles never exceed it)', ts.triangles > 0 && ts.triangles <= 1000 && ts.instances < placedPlants + placedFungi && ts.dropped > 0, '<= 1000 tris, fewer instances', ts.triangles + ' tris, ' + ts.instances + ' instances, ' + ts.dropped + ' dropped');
       layer.build(groundCtx(P, K, 'low', new THREE.Group()));
       check('Low tier reports the 30000-triangle phone budget', layer.stats().budgetTris <= 30000 && layer.stats().triangles <= 30000, '<= 30000', layer.stats().budgetTris + ' / ' + layer.stats().triangles);
+
+      /* T45-F12: each drawn plant and fungus keeps its own q.scale from placeVegetation / placeFungi, so trimming never re-rolls it. */
+      const scales = mesh => { const M = new THREE.Matrix4(), out = []; for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, M); out.push(Math.hypot(M.elements[0], M.elements[1], M.elements[2])); } return out; };
+      const near = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+      const one = world({ species: [plant(1, 0.8, 3)] });
+      const gFull = new THREE.Group();
+      layer.build(groundCtx(one, K, 'high', gFull));
+      const placed = S.placeVegetation(one, K, 'high'), pm = gFull.children.find(m => m.userData.kind === 'plant');
+      check('T45-F12: ground plants keep the scale placeVegetation gave them', !!pm && near(scales(pm), placed.slice(0, pm.count).map(q => q.scale)), 'q.scale', pm ? pm.count + ' plants' : 'no plant mesh');
+      const gTight = groundCtx(one, K, 'high', new THREE.Group()); gTight.triBudget = 2000;
+      layer.build(gTight);
+      const tm = gTight.group.children.find(m => m.userData.kind === 'plant');
+      check('T45-F12: trimming keeps each remaining plant’s own scale', !!tm && tm.count > 0 && tm.count < placed.length && near(scales(tm), placed.slice(0, tm.count).map(q => q.scale)), 'prefix scales', tm ? tm.count + ' of ' + placed.length : 'no plant mesh');
+      const fon = world({ fungi: [fungus(6, 0.8)] });
+      const gF = new THREE.Group();
+      layer.build(groundCtx(fon, K, 'high', gF));
+      const fplaced = S.placeFungi(fon, K, 'high'), fm = gF.children.find(m => m.userData.kind === 'fungus');
+      check('T45-F12: ground fungi keep the scale placeFungi gave them', !!fm && fm.count > 0 && near(scales(fm), fplaced.slice(0, fm.count).map(q => q.scale)), 'q.scale', fm ? fm.count + ' fungi' : 'no fungus mesh');
+      const fTight = groundCtx(fon, K, 'high', new THREE.Group()); fTight.triBudget = 250;
+      layer.build(fTight);
+      const ftm = fTight.group.children.find(m => m.userData.kind === 'fungus');
+      check('T45-F12: trimmed fungi keep their own scales', !!ftm && ftm.count > 0 && ftm.count < fplaced.length && near(scales(ftm), fplaced.slice(0, ftm.count).map(q => q.scale)), 'prefix scales', ftm ? ftm.count + ' of ' + fplaced.length : 'no fungus mesh');
     }
 
     /* 3 â€” determinism and low tier (phone budget) */

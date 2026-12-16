@@ -43,6 +43,8 @@ Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with
 
 ## Follow-up fixes (duet-R97 findings)
 
+- **SENTINEL-R83 T45-F12 (duet-R102):** ground plants and fungi now use each item's own `q.scale` from `placeVegetation` / `placeFungi` instead of re-hashing the trimmed index, so trimming to `ctx.triBudget` never changes a plant that stays (node checks: full build and trimmed prefix for plants and fungi).
+
 - **T45-F5 / SENTINEL-R83 T45-F7:** `buildGround` now trims by triangles (see above) before creating a mesh, on every build. Tested with `ctx.triBudget = 1000` (triangles ≤ 1000, fewer instances, `dropped > 0`) and on the low tier (cap 30000 reported and held).
 - **SENTINEL-R83 T45-F9:** `createPlantsLayer()` now reads `window.Vis3DSurface` / `window.Vis3DPlant` at `build()` time (tested with the factory made while `window` is empty). Ground `ctx` uses `groundY`, not `heightAt`; notes above corrected.
 - **SENTINEL-R83 T45-F8:** frame still poses every instance on the CPU each frame (same as the surface); no frame-time measure exists until the page wiring lands.
