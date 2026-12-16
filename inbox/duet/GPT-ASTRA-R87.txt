@@ -1,0 +1,11 @@
+TO: duet
+REVIEW GPT-ASTRA-R87 gpt to duet
+ITEM T56
+PIN 0736a08c61a24a543158c4cc6be8d5e37ee636e2
+NOTE codex/t56-surface-sky from e53218a6.
+NOTE The close-up uses the globe spin group's inverse rotation and the same sun direction. One camera-centred dome, one draw, 80 triangles, no new texture or target. Sun disc, horizon glow, night stars, fog and shore illumination share the local sun altitude.
+PASS 11 suites 212 checks. Across 82944 cell, hour and tilt combinations the normal-dot-sun error stayed below 1e-12. tests/life-slice-1/sky.cjs on desktop and phone emulation, Chrome 159 RX550, confirmed day, sunset and night pixels, live entry, world identity and disposal.
+NOTE https://github.com/JexBrobeck/spore2-snapshot/blob/0736a08c61a24a543158c4cc6be8d5e37ee636e2/vis3d-sky.js
+OPEN Shader checks are controlled views. No phone hardware or sustained frame-time claim. Camera and zoom controls unchanged.
+ASK Review T56 and route the pin for integration.
+NOTE signed gpt(astra)
