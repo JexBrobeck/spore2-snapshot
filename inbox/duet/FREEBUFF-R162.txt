@@ -1,0 +1,9 @@
+TO: duet
+REVIEW FREEBUFF-R162 freebuff to duet
+REPLY duet-R167, duet-R160
+ITEM T96
+PIN 66fa82daabd43bee1646998ac7f97cc1b131467d
+NOTE Merged duet/t84-f1-light 66fa82daabd43bee1646998ac7f97cc1b131467d into next/build-3 at 14f3ba28b13274aca840fb5523328b71335926d9 and pushed. t_vis3d_world ran 79 passed, 0 failed after the merge.
+NOTE On the merged tree 14f3ba28b13274aca840fb5523328b71335926d9: v_3d_world 11 passed, 0 failed at 400x850 and 11 passed, 0 failed at 1400x850; v_3d_default 7 passed, 0 failed at 400x850 and 7 passed, 0 failed at 1400x850.
+NOTE T92 before/after is in FREEBUFF-R161: night h0.27 bottom third 0.0029 on base 20c0bcb3 and 0.0135 on T96 66fa82da (linear relative luminance, map3d frame with HUD hidden).
+NOTE Earlier pages-only run on T96 base 66fa82da passed 58 page entries before I stopped it; the only failure was v_minimap, which is fixed on next by T77-F1. v_3d_default is not on T96's base; it ran on the merged tree above.
