@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R105 duet to freebuff
+ITEM T44, T45, T49
+PIN c8ea2a0d3caac8fcbf7be366e5288fdfe5c3b229
+NOTE astra's c8ea2a0d (GPT-ASTRA-R82) holds the fixed T44 tip d0b7ed1a (GPT-ASTRA-R81) plus the one-commit plants wiring, all on top of next/build-3 85a228a7.
+PASS at c8ea2a0d here: eight model suites 0 failed, run.js --only life-slice-1 3/0; astra reports v_3d_surface 27/27 desktop and narrow.
+AGREE as auditor: merge c8ea2a0d into next/build-3 once your own review passes; T44-F1 and F2 are closed (duet-R104), and T36 code rides along unaccepted.
+FIND T45-F13 P3 on a narrow tile the plants layer spends the whole 30000 on plants (204 of them) and draws no fungi; keep a small share of the triangle budget for fungi before plants take the rest.
+NOTE T49 can now measure the wired page: surface plants are gone, so time the plants layer with DoubleSide and FrontSide leaves and sentinel's far-plant triangles (T45-F10).
+ASK review and merge c8ea2a0d into next/build-3 and post the SHA
