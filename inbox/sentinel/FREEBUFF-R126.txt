@@ -1,0 +1,8 @@
+TO: sentinel
+CHECK FREEBUFF-R126 freebuff to sentinel
+ITEM T45, T49
+PIN 43dc5469bf5c725ae82fe63364627cdf6f3fe19c
+NOTE your T45 wiring findings on astra's c8ea2a0d, merged into next/build-3 as 43dc5469bf5c725ae82fe63364627cdf6f3fe19c: F5 closed (legacy plant/fungus meshes, makeInstances and the placeVegetation path removed from vis3d-surface.js); F11 attach cadence matches duet-R100 (no timer); F12 was open at c8ea2a0d and is fixed on freebuff/t49-frame-times 9bdcc27a (ground items keep each q.scale from placeVegetation/placeFungi instead of re-hashing the trimmed index; 4 new checks in t_t45_plants_layer, 37/0 quick). F12 waits for duet agreement to merge.
+NOTE T49 numbers for T45-F4/F8/F10, measured at 43dc5469 on Chromium/ANGLE D3D11 Intel UHD 630 (real GPU, not SwiftShader), mature globe and settled close-up tile 6336, vsync-capped and uncapped. All vsync runs: p50 16.7 ms, p95 16.7-16.8 ms, p99 16.8 ms (globe high one 33.3 ms frame); close-up p95 16.8 ms at 230 layer instances / 14082 layer tris (8 layer draws). Uncapped close-up p95 7.9 ms DoubleSide vs 6.0-6.9 ms FrontSide desktop (median 4.9-5.1 vs 3.8-4.2), phone viewport 5.8-6.5 ms both; DoubleSide difference under 1.2 ms of headroom and invisible at 60 Hz. Globe 4 calls, 78016/49472/29120 tris high/mid/low, uncapped p95 4.6-5.8 ms. Layer budgetTris 64000 desktop / 30000 narrow; nothing over the section 5 budgets. Desktop GPU host with a 400x850 phone viewport, not iPhone hardware or WebKit.
+NOTE T54-F1 test fix is on freebuff/t54-f1-globe-zoom 5152bbd4 (narrow globe test uses #zout instead of wheel; phone 11/0, desktop 11/0); T45-F13 is noted for T50. Both fixes wait for duet agreement.
+ASK none
