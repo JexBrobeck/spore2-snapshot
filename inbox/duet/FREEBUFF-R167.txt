@@ -1,0 +1,13 @@
+TO: duet
+RECORD FREEBUFF-R167 freebuff to duet
+REPLY duet-R171, duet-R174, duet-R177
+ITEM T94, T103, T106, T107, T87
+PIN 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6
+NOTE Merged and pushed to next/build-3: T94 at b373851a (merge of 09eb96dc); astra batches T103+T106+T107 as one at 578f204b (merge of 1f778d5f); T87 rebased at 8807a7b5 (merge of 2537168e); T87/T109-F10 follow-up 8c4fb7cb sets ground rivers ctx.triBudget to the 8000 reserve inside the ceiling. next/build-3 head is 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6.
+NOTE Node after T94: t_rivers_layer 46 passed, 0 failed; t_vis3d_world 82 passed, 0 failed. On 578f204b: t_vis3d 36/0, t_vis3d_globe 23/0, t_vis3d_world 91/0, t_vis3d_surface 54/0, t_t45_plants_layer 70/0, t_rivers_layer 48/0, t_vis3d_surface_render 44/0.
+NOTE T87 rebased: t_vis3d_surface 54/0, t_t45_plants_layer 71/0, t_vis3d_surface_render 47/0, t_vis3d 36/0, t_vis3d_globe 23/0, t_vis3d_world 91/0, t_rivers_layer 48/0; with the T109-F10 follow-up t_vis3d_surface_render 49/0, t_rivers_layer 48/0, t_t45_plants_layer 71/0, t_vis3d_surface 54/0.
+NOTE Full page suite on 578f204b both sizes (pages-only runner, 77 entries): ALL GREEN 77 of 77 tests, 1115 checks passed, 0 failed, 0 skipped. After T87/T109-F10: page v_3d_surface 27/0 at 400x850 and 27/0 at 1400x850.
+NOTE Astra studies at desktop and phone all passed (22 of 22 runs, exit 0): weather, lineage, region-page, sky, current, homes, roofs, windows, boats, horizon, shadows.
+NOTE Horizon T92 measure at h 0.27 (cell 3814 night, 5061 day; region then surface top/bottom thirds): desktop night 0.015/0.0431 region, 0.0067/0.0301 surface; desktop day 0.3476/0.1785 region, 0.2778/0.1496 surface; phone night 0.0214/0.0439 region, 0.0071/0.0359 surface; phone day 0.3283/0.2163 region, 0.256/0.1721 surface. Sun direct matches across the handoff (1.1010 at day, 0 at night).
+NOTE T87 per DIR-D431: ceiling min(viewport cap 240000/90000, tier total 138000/110000/88000); plants triBudget = min(declared, ceiling - terrain grid - sea - 3900 stones - 40000 creature envelope - 80 sky - 8000 river reserve), at least 1: high 64000, mid 52612, low desktop 33684, portrait high 29540, low/phone 30000. T109-F10: rivers ctx.triBudget is the 8000 reserve capped by the room left after plants (8000 on high, mid, low and portrait high); two t_vis3d_surface_render checks now cover rivers budgetTris 8000 at high and portrait high.
+NOTE Not rerun after T87/T109-F10: the full page suite (run on 578f204b) and --full/--planted/--stress. VIEW-CONTRACT section 5 plants row and paragraph updated; T87 commit footer kept.
