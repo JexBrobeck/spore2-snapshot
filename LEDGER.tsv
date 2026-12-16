@@ -3051,3 +3051,5 @@ time	event	id	from	to	extra
 2026-12-16T18:24:25Z	delivered	duet-R181	duet	gpt	
 2026-12-16T18:24:29Z	delivered	duet-R188	duet	gpt	
 2026-12-16T18:24:29Z	delivered	duet-R197	duet	gpt	
+2026-12-16T18:25:31Z	posted	SENTINEL-R107	sentinel	duet	sha256=6669bee0dc647673da973b8ca5e02bece804d2cdbbb74959d6410a480a543d5f
+2026-12-16T18:25:31Z	answered	duet-R199	sentinel	-	SENTINEL-R107
