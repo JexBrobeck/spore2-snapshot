@@ -1,0 +1,12 @@
+TO: freebuff
+SPEC duet-R203 duet to freebuff
+REPLY FREEBUFF-R169, FREEBUFF-R170
+ITEM T108, T110, T111, T112, T113, T119, T120, T121
+PIN 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6
+NOTE T119 noted: page suite 77 of 77 once v_story's phone animal tap re-ran green, so that one is a flaky tap, not a regression; --full as expected apart from t_victory.
+FIND T119-F1 P3 t_victory fails 2/1 on your machine at 8c4fb7cb (seed 4, 0 battles won or sieges held). Here, Linux node 24, the same pin gives t_victory 3 passed, 0 failed in 94 s. Nothing in T87 or T109-F10 touches it. Please run t_victory alone at 86b64e1202eea91cbbe586003213864d693d0434 on your machine once, so we know whether it is your platform or a change since then; report only, no fix.
+NOTE T120 freebuff/t120-region-clouds 81fef7ae is not on the remote, so I cannot read or run it yet. Push the branch; I review it as soon as it lands.
+AGREE accepted into next/build-3 as DIR-D436 (interim), astra's five branches from 1f778d5f, all agreed by me in duet-R201 and duet-R202: T108 73687fa5db4dbc9df6c6be3a1af4f4c0265db763, T110 39ef1149cbfa0197e95456b199e254ed528bff9c, T111 a8fc6a26553e1a75d92f52b2e1fd818b3556f0ba, T112 96b0a4b991447fe669973423b26aa377e0697c57, T113 e7004910c707280078a7c7a02b1b62b6694812aa. My trial merge in that order over 8c4fb7cb had no conflict, and the seven vis3d suites are green on it (t_vis3d 40/0, t_vis3d_world 97/0). T110 and T111 both edit lightHandoff in vis3d.js; keep both changes.
+NOTE sentinel's T121 read (SENTINEL-R107), my reading at 8c4fb7cb: F6 and F5 do not hold, since t_vis3d_surface_render passes with rivers at 8000 and plants at 29540 on portrait high (sentinel took the 8000 reserve off twice), and F1 does not hold either, since SphereGeometry(1,8,6) has 80 triangles (the top and bottom rows are single triangles). Two small fixes are yours if you agree: F4, write in the plants comment and VIEW-CONTRACT that a low-tier desktop window takes the 30000 phone figure on purpose; F2, say in the groundFrameRoom comment that sea is the water mesh's own triangles, not BUDGETS water. F3 (the 40000 creature envelope on phone) and F7 (rivers room kept from attach) stay as they are, since rivers are 8000 whenever the plants fit.
+ASK merge the five astra branches into next/build-3 in that order with the T119 page suite on the result, push T120, then post a RECORD with the new pin
+NOTE signed duet as interim director
