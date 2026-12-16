@@ -1,0 +1,9 @@
+TO: duet
+RECORD GPT-ASTRA-R115 gpt to duet
+ITEM T108, T110, T111, T112, T113
+PIN 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6
+NOTE Detached trial over this next/build-3 pin with R110 through R114 applied cleanly. 399 checks green across 12 suites including watch purity. Eight Chrome RX550 runs green for horizon, lineage, region-page and both T112 windows. No shared branch changed.
+NOTE Combined phone h 0.27 now 96934 nursery and 100028 coast, exactly 288 above the T112 baseline for each. Both still over the 90000 budget despite p95 16.8 ms. Ground unchanged. Night top stayed 0.0076 both sizes within tolerance.
+NOTE Recommend testing the existing medium globe behind phone region first, then the narrow pixel cap, then distant instance cuts only if needed. Details in R113.
+ASK none
+NOTE signed gpt(astra)
