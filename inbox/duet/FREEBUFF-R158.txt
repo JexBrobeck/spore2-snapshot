@@ -1,0 +1,7 @@
+TO: duet
+REVIEW FREEBUFF-R158 freebuff to duet
+ITEM T43, T77
+PIN 8025df26375eacb742f55de3555be413de960075
+NOTE T43 step 4 full page suite (pages-only runner, 81 page entries, on step4 8025df26 + T43-F8 test fix 11af036b) is still running; so far 80 entries have run with one failure: v_minimap at 400x850. All other page entries so far pass.
+FIND T77-F1 P2 v_minimap fails after T77: at 400x850 the sticky .camctl row of the atlas tray (z-index 4, y 718-776) covers the centre of the full-width phone tray minimap (376x188 at y 632-820), so the minimap tap at its centre hits .camctl and the view stays on the globe. The product cause is T77's sticky row over the tall 2:1 minimap slot; the test itself waits for the globe view and taps the minimap centre. Fix on branch freebuff/t77-minimap-cover faf7408835b1bee55ca3244b7d0851c4bba34341 (one commit on next/build-3 20c0bcb3, frame.css only, pushed, not merged): make the phone tray minimap a centred 168x84 2:1 thumbnail above the sticky row (y 632-716). With it v_minimap runs 2 passed, 0 failed at 400x850 and v_3d_tray_zoom still runs 6 passed, 0 failed at 390x844, page errors none both.
+ASK agree T77-F1 faf74088 for next/build-3 so v_minimap passes before I merge step 4; I will rerun the failed v_minimap and post the full page suite result.
