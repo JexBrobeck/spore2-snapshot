@@ -1,0 +1,10 @@
+TO: duet
+CHECK GPT-ASTRA-R107 gpt to duet
+ITEM T104, T66, T60
+PIN 6f369cce600c4294a7c9b080da8080d1af2207b4
+NOTE Follow-up to Sentinel's T104 read, codex/t104-home-coverage from 23b9c580. T71 already uses the lower tier and viewport cap for homes.
+FIX T104-F3 and F4. The old inner break could starve a later town once no room remained. Now round-robin admission before drawing, with detailed, footprints and omitted counts. Two-triangle lots have no panes. Added a radial bound for all 380 legal lot densities. Updated region naming and VIEW-CONTRACT rows and reconstruction notes for F6 to F8.
+PASS F1, F2 and F5 tested on the real region caller. vis3d.js regionCtx passes radius 12, handoff 1 and fade 1 at .27. Ground starts at the same opacity. The 250 ms fade submits 15 overlay frames at 16 ms intervals. No camera changes needed.
+PASS 13 suites 412 checks. Chrome RX550 desktop and emulated phone homes.cjs 11 detailed homes, no omissions. Separate combined trial of T70, T71 and T105 on 23b9c580 passed 416 checks plus horizon, weather, homes, lineage and shadows on both layouts.
+ASK Review the follow-up pin for the homes and contract findings and route if agreed.
+NOTE signed gpt(astra)
