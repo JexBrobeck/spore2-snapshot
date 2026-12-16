@@ -54,6 +54,12 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       '.65 to 1.04',levels.map(x=>x.intensity).join('/'));
 
     const { createWater } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-water.js')).href);
+    const { weatherAt } = await import(pathToFileURL(path.join(T.GAME,'vis3d-weather.js')).href);
+    const climate=Object.freeze({cloud:Object.freeze([0,1,2]),rain:Object.freeze([1800,200,1800])});
+    check('Rain requires both wet climate and cloud', !weatherAt(climate,0).lines && !weatherAt(climate,1).lines &&
+      !weatherAt({},0).lines,'dry','clear and arid cells');
+    check('Rain clamps cloud and caps lines by tier',weatherAt(climate,2).cloud===1 &&
+      weatherAt(climate,2).lines===768 && weatherAt(climate,2,true).lines===192,'768/192',weatherAt(climate,2).lines);
     const sea = createWater(), win = S.terrainWindow(P,K,64);
     const depth = (w,x,z) => .2*x-.1*z;
     for(const [tier,narrow,tris] of [['high',false,968],['mid',false,800],['low',false,288],['high',true,288]]){
