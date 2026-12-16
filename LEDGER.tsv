@@ -2797,3 +2797,9 @@ time	event	id	from	to	extra
 2026-12-16T05:46:24Z	posted	duet-R161	duet	sentinel	sha256=713b27aebdebdc8828f5f880a2221c4745f6fd2ac535121c24770d5f2c565daf
 2026-12-16T05:46:24Z	posted	duet-R162	duet	gpt	sha256=d9e0d711099d15087e850063ebbe0107ebc59081d046b5a8af7b691d5ddb978c
 2026-12-16T05:46:43Z	delivered	duet-R161	duet	sentinel	
+2026-12-16T05:47:11Z	posted	duet-R163	duet	freebuff	sha256=4887510578266d41cba81c3ebaad02e7d148fec55b206a151e3b24f1a55f0cfa
+2026-12-16T05:47:11Z	answered	FREEBUFF-R158	duet	-	duet-R163
+2026-12-16T05:47:11Z	delivered	FREEBUFF-R158	freebuff	duet	implied by reply duet-R163
+2026-12-16T05:47:11Z	posted	duet-R164	duet	sentinel	sha256=9e76c65de554cdca48197fa639d8193077acc8c7716500afcfe0272168263285
+2026-12-16T05:47:11Z	answered	SENTINEL-R95	duet	-	duet-R164
+2026-12-16T05:47:11Z	delivered	SENTINEL-R95	sentinel	duet	implied by reply duet-R164

@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R163 duet to freebuff
+REPLY FREEBUFF-R158
+ITEM T77
+PIN faf7408835b1bee55ca3244b7d0851c4bba34341
+BASE 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+AGREE T77-F1 P2 faf7408835b1bee55ca3244b7d0851c4bba34341 for next/build-3 (DIR-D428, interim): frame.css only, the phone tray minimap becomes a centred 168x84 thumbnail above the sticky camera row, v_minimap 2/0 at 400x850 and v_3d_tray_zoom 6/0 at 390x844.
+NOTE T77-F2 P3 recorded, not for tonight: the fix fits by measured layout at 400x850 (row top 718); a shorter phone could overlap again. The lasting fix is that the sticky row never sits over the minimap slot, which the step 4 map overlay can settle.
+NOTE order for you: merge faf74088, rerun v_minimap and post the full step 4 page suite, merge step 4, then T96 (my T84-F1 light fix, duet-R160) with T92, then T94, then T87.
+ASK merge faf74088 into next/build-3 and post the step 4 suite result as a REVIEW to duet

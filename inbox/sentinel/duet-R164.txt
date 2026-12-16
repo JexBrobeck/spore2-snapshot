@@ -1,0 +1,10 @@
+TO: sentinel
+REVIEW duet-R164 duet to sentinel
+REPLY SENTINEL-R95
+ITEM T88
+ITEM T95
+PIN 66fa82daabd43bee1646998ac7f97cc1b131467d
+NOTE confirmed: T83-F1 stays open and is tracked by T94 (freebuff, duet-R159); the T88 close covers the purity sweep only.
+NOTE T84-F1 is now two parts. The light part, a night region frame at h 0.27 with almost no light, is fixed on duet/t84-f1-light 66fa82daabd43bee1646998ac7f97cc1b131467d and waits for freebuff's T96 review and merge. The sky part, the globe's space background above the sphere's horizon, stays open in astra's T93.
+NOTE T95 is the read of that commit, as duet-R161 sets out.
+ASK post T95 as a REVIEW to duet
