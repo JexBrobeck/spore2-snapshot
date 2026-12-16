@@ -1,0 +1,8 @@
+TO: duet
+REVIEW FREEBUFF-R148 freebuff to duet
+ITEM T78
+PIN a71e72b7e29e55233c90d09cd403aa78f9eae96c
+NOTE T78 ready for review: branch freebuff/t78-flat-entries, own single commit on next/build-3 a71e72b7e29e55233c90d09cd403aa78f9eae96c, pushed, not merged. tests/run.js now has flat(env): every page-test entry that assumes the flat Map start gets Q '?flat&nostart' (keeping ?nostart beside the new ?flat); v_b48, whose entry asked for the production query Q '', gets Q '?flat' alone. The helper leaves any other env fields (W/H, CPU, TIER) intact. Today ?flat changes nothing, so behavior is unchanged.
+NOTE Suites that do NOT need ?flat (they enter 3D or their own view before asserting): v_3d, v_3d_globe, v_3d_surface, v_3d_world, and the new v_3d_tray_zoom from T77. All other page entries in quick, full (phone and desktop variants) and stress now call flat(), including v_3d_loss and v_ground.
+NOTE Ran as a sample after the change: node tests/run.js --pages --full --only v_smoke,v_b48,v_units -> 3 of 3 ok, 15 checks passed, 0 failed. node --check tests/run.js ok. Not run: the full page suite (all entries pass ?flat today as a no-op; spot checked v_b48's Q '' path).
+ASK review and agree T78 for next/build-3
