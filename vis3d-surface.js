@@ -11,6 +11,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
 import { createWeather } from './vis3d-weather.js';
 import { groundRivers } from './vis3d-current.js';
+import { createSettlementsLayer } from './vis3d-settlements-layer.js';
 import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
@@ -35,7 +36,7 @@ export function createSurface(opts) {
   // surface owns attachment and each layer owns its meshes and materials.
   const dropped = o.droppedLayers || new WeakSet();
   const ground = new Map();
-  for (const mod of [...(o.layers || []), groundRivers()]) {
+  for (const mod of [...(o.layers || []), groundRivers(), createSettlementsLayer()]) {
     if (!mod.levels?.includes('ground') || ground.has(mod.id)) continue;
     const ctx = {
       THREE, group: content, level: 'ground',
@@ -74,6 +75,18 @@ export function createSurface(opts) {
     if (mod.id === 'creatures') ctx.handoff = arriving ? Math.max(0, 1 - time / .25) : 0;
     ctx.budget = mod.budget?.ground || mod.budget;
     if (mod.id === 'creatures' && sn.creatureBudget) ctx.budget = sn.creatureBudget;
+    if (mod.id === 'settlements') {
+      // Count actual submitted geometry, including animals and vegetation.
+      // Round room down to avoid rebuilding at every one-triangle change.
+      let room = (narrow || tier === 'low' ? 90000 : 240000) - 80;
+      for (const group of [content, animalGroup]) for (const m of group.children) {
+        if (!m.visible || !m.isMesh || m.userData.layer === 'settlements') continue;
+        const g = m.geometry;
+        const count = Math.min(g.drawRange.count, g.index?.count ?? g.attributes.position.count);
+        room -= count / 3 * (m.isInstancedMesh ? m.count : 1);
+      }
+      ctx.triBudget = Math.max(0, Math.floor(room / 128) * 128);
+    }
     if (mod.id === 'plants') {
       // Reserve the terrain, sea, shore stones and full creature envelope.
       const room = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - (narrow ? 288 : 968) - 3900 - 40000;
@@ -416,6 +429,9 @@ export function createSurface(opts) {
       const riverLayer = ground.get('rivers');
       const rivers = riverLayer?.live ? riverLayer.mod.stats?.() : null;
       if (rivers?.draws) { calls += rivers.draws; tris += rivers.triangles; geoms++; }
+      const towns = ground.get('settlements');
+      const homes = towns?.live ? towns.mod.stats?.() : null;
+      if (homes?.draws) { calls += homes.draws; tris += homes.triangles; geoms++; }
       const vegetation = flora?.live ? flora.mod.stats?.() : null;
       const creatures = ground.get('creatures');
       const study = (creatures?.live && creatures.mod.info?.()) || {};
@@ -425,7 +441,7 @@ export function createSurface(opts) {
       if (bed) geoms++;
       const climate = weather.info();
       if (climate.lines) { calls++; geoms++; }
-      return { sky: sky.info(), weather: climate, study, vegetation, rivers, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      return { sky: sky.info(), weather: climate, study, vegetation, rivers, homes, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {

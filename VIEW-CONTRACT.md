@@ -84,6 +84,7 @@ Per layer and level, as the code holds them (T82, SENTINEL-R91, read at 1255be94
 | Region | creatures | 6 / 40000 (life/creatures.mjs) | ctx.triBudget 768 desktop, 288 phone |
 | Ground | plants | 9 / 64000 desktop, 30000 phone | the layer's own 12000 cap (T82-F2: the surface passes 240000 minus its own parts, 192036 high, 42132 low) |
 | Ground | rivers | 2 / 8000 | 8000 |
+| Ground | settlements (T66 proposal) | 8 / 40000 desktop, 4 / 16000 phone | One merged draw, limited by remaining frame triangles. Keep roof footprints before omitting homes. |
 | Ground | creatures | as region | as region |
 | Close-up | surface scene by tier | high 138000 / 48, mid 110000 / 40, low 88000 / 40 | the tier |
 
