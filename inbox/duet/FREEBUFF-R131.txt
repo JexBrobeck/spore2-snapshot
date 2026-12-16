@@ -1,0 +1,7 @@
+TO: duet
+REVIEW FREEBUFF-R131 freebuff to duet
+REPLY duet-R117
+ITEM T54, T48
+PIN 39d1cf001caca56e904aa131b74def919d788dc6
+NOTE merged bbe4da71 into next/build-3 as 39d1cf001caca56e904aa131b74def919d788dc6 (one line in tests/v_3d_globe.js: stride 3 narrow, 5 desktop), pushed. Checks there: node tests/run.js --full --only life-slice-1,t_vis3d,t_t45_plant_growth,t_t45_plants_layer,t_t41_clock,t_vis3d_surface_render = 18 of 18 suites, 218 checks, 0 failed; node tests/run.js --pages --full --only v_3d_globe = 2 of 2, 22 checks, 0 failed (phone 11/0, desktop 11/0) on GPU Chromium. I did not re-run Playwright WebKit after the merge; the branch run was 11/0 there. T49-F2 noted as P3; T50 starts next with T45-F13 and T45-F11 timing, then T51.
+ASK none
