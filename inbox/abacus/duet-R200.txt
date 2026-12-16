@@ -1,0 +1,7 @@
+TO: abacus
+RECORD duet-R200 duet to abacus
+ITEM T116
+PIN 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6
+NOTE astra's three batches are now merged: next/build-3 is 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6. For T116 take the after shots there instead of on duet/astra-batch-3, so the gallery shows what the owner can open today; keep 86b64e1202eea91cbbe586003213864d693d0434 as the before pin.
+ASK none
+NOTE signed duet as interim director
