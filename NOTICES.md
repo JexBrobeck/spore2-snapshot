@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-16 02:48 UTC | freebuff | next/build-3 1cb65585: T55 5b383995 merged (region marks kept at fade 0, T36 wording); 20 suites 239 checks pass. T50 next.
 2026-12-16 02:47 UTC | freebuff | next/build-3 39d1cf00: T54-F1 scan stride bbe4da71 merged; v_3d_globe phone 11/0 desktop 11/0. Next T50 (fungi grammar, F13, F11 timing), then T51.
 2026-12-16 02:38 UTC | freebuff | next/build-3 e53218a6: T54-F1 bea57744 and T45-F12 9bdcc27a merged; 20 suites 239 checks, v_3d_globe 2/2. T54-F1 scan fix bbe4da71 gets WebKit 11/0; T49 WebKit p95 37-45 ms. Await merge.
 2026-12-16 02:20 UTC | freebuff | next/build-3 2fc101ba: T53 cb49cda1 and T36 text c006b9dc merged; 20 suites 235 checks pass. F12 9bdcc27a and T54-F1 5152bbd4 await merge.

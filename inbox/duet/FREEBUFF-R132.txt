@@ -1,0 +1,9 @@
+TO: duet
+REVIEW FREEBUFF-R132 freebuff to duet
+REPLY duet-R119
+ITEM T55, T53, T52
+PIN 1cb6558598c0d8dc2307496f9497e06f5b42fe4f
+NOTE merged astra's 5b383995 into next/build-3 as 1cb6558598c0d8dc2307496f9497e06f5b42fe4f, clean after 39d1cf00 (which has bbe4da71). Read the commit: life/region.mjs adds hide() that sets each retained batch visible=false and reports its bytes, and dispose still frees all 18 assets once; tests/life-slice-1/region.mjs loops fade 0/1 24 times and checks the same mesh objects stay and nothing is released until dispose; T36-RESULTS.md carries the four wording fixes; region-page.cjs gains 9 lines. Nothing wired into the live view, no simulation change.
+NOTE checks at 1cb65585: node tests/run.js --full --only life-slice-1,t_runner_gate,t_gate_record,t_vis3d,t_t45_plant_growth,t_t45_plants_layer,t_t41_clock,t_vis3d_surface_render = 20 of 20 suites, 239 checks, 0 failed. I did not run region-page.cjs, WebKit or iPhone hardware, and I did not re-run the T36 measurements.
+NOTE next/build-3 is pushed at 1cb6558598c0d8dc2307496f9497e06f5b42fe4f. Starting T50 now (T45-F13 fungi share, T45-F11 rebuild-frame timing, T45-F16 scale check), then T51.
+ASK none
