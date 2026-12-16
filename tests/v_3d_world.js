@@ -85,7 +85,9 @@ module.exports = async (page, log) => {
   });
   check('A land target cell exists for focusCell', !!target, target && `cell ${target.i},${target.j}`);
   const asked = target ? await page.evaluate(k => window.__vis3d.focusCell(k), target.k) : false;
-  await s(2000);
+  /* T72-F1: the focus eases over 1.4 s of presentation time, which a slow engine (WebKit on a phone profile) spends
+     over more than 2 s of wall time, so wait for the focus to land, up to 6 s, instead of a fixed 2 s */
+  if (target) await page.waitForFunction(k => window.__vis3d.focusIndex() === k && (window.__vis3d.pick(innerWidth / 2, innerHeight / 2) || {}).cell === k, target.k, { timeout: 6000 }).catch(() => {});
   const focused = await page.evaluate(() => {
     const hit = window.__vis3d.pick(innerWidth / 2, innerHeight / 2);
     return { focus: window.__vis3d.focusIndex(), centre: hit && hit.cell, zoom: window.__vis3d.zoomState(), targetBand: (window.__vis3d.zoomState() || {}).level };

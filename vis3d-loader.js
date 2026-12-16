@@ -225,9 +225,13 @@
   cv3.addEventListener('pointercancel', e => lift(e, false));
   cv3.addEventListener('lostpointercapture', e => { const had = ptr.delete(e.pointerId); if (!had) return; /* the implicit event after every ordinary release is not a loss */ if (!ptr.size) pinch = 0; endTap3(); });
   function zoom3(f) {
+    const zs = mod.zoomState ? mod.zoomState() : null, closeUp3 = !!zs && zs.mode === 'surface' && curView() === 'close';
     const r = mod.zoom(f);
     if (r === 'out' && window.__shoreCamera?.active()) { window.__shoreCamera.leave(); return; }
-    if (r === 'out' && typeof climbOut === 'function') climbOut();
+    /* T43-F7: zooming out of the 3D close-up goes back up the same camera, to the region band over the same cell,
+       not to the flat map: the view switch to 'globe' lets the view take back the close-up's pose (setMode). */
+    if (r === 'out' && closeUp3 && typeof setView === 'function') setView('globe');
+    else if (r === 'out' && typeof climbOut === 'function') climbOut();
     else if (r === 'in' && typeof setView === 'function') {
       /* T43 step 2: the close-up opens on the cell under the screen centre, the region camera's focus */
       const k = mod.focusIndex ? mod.focusIndex() : -1, P = window.__planet || (typeof planet !== 'undefined' ? planet : null);
