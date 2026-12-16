@@ -59,6 +59,13 @@ export function createWater(region=false){
         #endif
         vec3 shallow=mix(vec3(.11,.65,.58),tint,.24);
         vec3 deep=mix(vec3(.025,.14,.25),tint,.12);
+        // T124. The same recorded RGB ramp as vis3d-globe-core. Keep
+        // shallow water legible and let ice cover the bloom afterwards.
+        if(record.a>0.){
+          float plank=clamp((record.a*255.-1.)/254.,0.,1.);
+          deep=(vec3(14.,40.,84.)+plank*vec3(30.,130.,40.))/255.;
+          shallow=mix(shallow,deep,.64);
+        }
         vec3 c=mix(shallow,deep,1.-exp(-depth*2.5))+.032*crest;
         vec3 n=normalize(vec3(.13*chop,1.,.12*wave));
         vec3 eye=normalize(eyeRay);
@@ -108,7 +115,7 @@ export function createWater(region=false){
         const offset=4*(j*g+i);
         data[offset]=code>>8;data[offset+1]=code&255;
         data[offset+2]=win.ice?.[j*g+i]||0;
-        data[offset+3]=255;
+        data[offset+3]=win.bloom?.[j*g+i]||0;
       }
       field.needsUpdate=true;uniforms.grid.value=g;tile=win;
     }

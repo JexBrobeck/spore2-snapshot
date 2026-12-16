@@ -92,12 +92,14 @@
     return lerp(lerp(at(x,y),at(x+1,y),i-x),lerp(at(x,y+1),at(x+1,y+1),i-x),j-y);
   }
   function coverKey(P,k) {
-    if (!P.ice) return '';
+    if (!P.ice && !P.plank) return '';
     let key = '';
     const radius = Math.ceil(WINDOW_CELLS / 2);
     for(let j=-radius;j<=radius;j++)for(let i=-radius;i<=radius;i++){
       const a=clamp(Math.floor(k/P.W)+j,0,P.H-1)*P.W+wrapI(k%P.W+i,P.W);
-      key+=String.fromCharCode(Math.round(clamp(P.ice[a]||0,0,1)*255));
+      const ice=Math.round(clamp(P.ice?.[a]||0,0,1)*255);
+      const bloom=P.plank ? 1+Math.round(clamp(P.plank[a]||0,0,1)*254) : 0;
+      key+=String.fromCharCode(ice+256*bloom);
     }
     return key;
   }
@@ -111,18 +113,21 @@
     const ki = k % W, kj = (k / W) | 0, half = (n - 1) / 2, pitch = WINDOW_CELLS / (n - 1);
     const heights = new Float32Array(n * n), metres = new Float32Array(n * n);
     const ice = P.ice ? new Uint8Array(n*n) : null;
+    // Alpha zero distinguishes a missing record from a recorded clear sea.
+    const bloom = P.plank ? new Uint8Array(n*n) : null;
     let min = Infinity, max = -Infinity;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const m = heightAtCell(P, ki + (c - half) * pitch, kj + (r - half) * pitch);
       metres[r * n + c] = m;
       if(ice)ice[r*n+c]=Math.round(255*coverAt(P,P.ice,ki+(c-half)*pitch,kj+(r-half)*pitch));
+      if(bloom)bloom[r*n+c]=1+Math.round(254*coverAt(P,P.plank,ki+(c-half)*pitch,kj+(r-half)*pitch));
       const y = worldY(m);
       heights[r * n + c] = y;
       if (y < min) min = y; if (y > max) max = y;
     }
     const centre = worldY(heightAtCell(P, ki, kj));
     return { n, cells: n - 1, size: SIZE, cell: SIZE / (n - 1), heights, metres, min, max, centre, ki, kj, k, seaLevel: 0,
-      ice, coverKey:coverKey(P,k) };
+      ice, bloom, coverKey:coverKey(P,k) };
   }
 
   function gridAt(win, x, z) {

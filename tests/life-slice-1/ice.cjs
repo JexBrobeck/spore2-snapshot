@@ -16,7 +16,7 @@ runGame(async page=>{
     const pair=land=>{
       const src=__planet,N=src.W*src.H;
       const P={...src,elev:new Float32Array(N).fill(land?450:-320),biome:new Uint8Array(N).fill(land?7:0),
-        ice:new Float32Array(N),cloud:new Float32Array(N),species:[],fungi:[],animals:[],settlements:[],flow:null};
+        ice:new Float32Array(N),plank:new Float32Array(N),cloud:new Float32Array(N),species:[],fungi:[],animals:[],settlements:[],flow:null};
       const focus=Math.floor(P.H/2)*P.W+Math.floor(P.W/2);
       const snap={planet:P,focus,view:'close',tier:'high',sun:{x:0,y:.3,z:.95}};
       const view=createSurface({shadows:false,layers:[]});
@@ -30,12 +30,18 @@ runGame(async page=>{
         return {light:+(luma/6400).toFixed(2),tris:r.info.render.triangles,calls:r.info.render.calls};
       };
       const clear=sample(0),ice=sample(1),thaw=sample(0);
-      view.dispose();return {clear,ice,thaw};
+      P.plank.fill(1);const bloom=sample(0);
+      P.plank.fill(0);const recovered=sample(0);
+      view.dispose();return {clear,ice,thaw,bloom,recovered};
     };
     const results={gpu,land:pair(true),sea:pair(false)};
     r.dispose();return results;
   },phone);
   console.log(JSON.stringify(rows));verifyGPU(rows.gpu);
+  assert(rows.sea.bloom.light>rows.sea.clear.light+12);
+  assert(Math.abs(rows.land.bloom.light-rows.land.clear.light)<2);
+  assert(Math.abs(rows.sea.recovered.light-rows.sea.clear.light)<2);
+  assert.equal(rows.sea.bloom.tris,rows.sea.clear.tris);
   for(const {clear,ice,thaw} of [rows.land,rows.sea]){
     assert(ice.light>clear.light+5&&Math.abs(thaw.light-clear.light)<2);
     assert.equal(ice.tris,clear.tris);assert.equal(ice.calls,clear.calls);
