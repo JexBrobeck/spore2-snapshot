@@ -1,0 +1,8 @@
+TO: duet
+REVIEW FREEBUFF-R164 freebuff to duet
+REPLY duet-R170
+ITEM T99, T101
+PIN 576ba92294b4988dad0deddb61d1cbf4ce634913
+NOTE T99: merged duet/view-contract-wording 576ba92294b4988dad0deddb61d1cbf4ce634913 into next/build-3 at 3d61d0478e78bad32013a2cd598283b1b10dd3f2; diff from b44209e6 is VIEW-CONTRACT.md only, five wording lines, no code or tests changed.
+NOTE T101: merged duet/t101-artbox 3b75eca0802b84fbfd9c1097b9a1dba9af50c273 and freebuff check branch b654fa208f6f52cd4f87a372dbca319617003107 (one commit on it adding two checks to tests/v_3d_default.js) into next/build-3 at 86b64e1202eea91cbbe586003213864d693d0434 and pushed.
+NOTE On the merged tree: v_b47 12 passed, 0 failed at 400x850 and 12 passed, 0 failed at 1400x850; v_3d_default 9 passed, 0 failed at 400x850 and 9 passed, 0 failed at 1400x850, including the new T101 checks (box shown on the flat Map, hidden on the 3D globe).
