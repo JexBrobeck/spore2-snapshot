@@ -221,6 +221,86 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       check('Region dispose empties the group', group.children.length === 0, 'empty', group.children.length);
       num('layer_region_draws', st.draws); num('layer_region_instances', st.instances); num('layer_region_tris', st.triangles);
     }
+    /* 5 — T63 seasons: colour and leaf count only, from the focus cell's recorded fields */
+    {
+      const seasonWorld = (sp, state) => {
+        const P = world({ species: [sp] });
+        P.Ts = new Float32Array(N).fill(state.ts);
+        P.Tmean.fill(state.tmean);
+        P.ice = new Float32Array(N).fill(state.ice || 0);
+        P.soil = new Float32Array(N).fill(state.soil === undefined ? 0.8 : state.soil);
+        return P;
+      };
+      const buildPlant = (sp, state) => {
+        const P = seasonWorld(sp, state);
+        P.rand = () => { throw new Error('planet RNG used'); };
+        const before = { flow: P.flow.slice(), ice: P.ice.slice(), soil: P.soil.slice(), Ts: P.Ts.slice(), Tmean: P.Tmean.slice() };
+        const g = new THREE.Group();
+        let threw = '';
+        try { layer.build(groundCtx(P, K, 'high', g)); } catch (e) { threw = e.message; }
+        const m = g.children.find(x => x.userData.kind === 'plant');
+        const pos = m ? Array.from(m.geometry.attributes.position.array) : [];
+        const col = m ? Array.from(m.geometry.attributes.color.array) : [];
+        const mats = [];
+        if (m) { const M = new THREE.Matrix4(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); mats.push(...M.elements); } }
+        const arraysSame = Object.keys(before).every(k => before[k].length === P[k].length && before[k].every((v, i) => v === P[k][i]));
+        return { P, g, threw, m, pos, col, mats, tris: pos.length / 9, arraysSame, st: layer.stats() };
+      };
+      const eq = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+      const colDiff = (a, b) => { if (a.length !== b.length) return Infinity; let d = 0; for (let i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i])); return d; };
+      const rgbMean = (a, c) => { let s = 0; for (let i = c; i < a.length; i += 3) s += a[i]; return s / (a.length / 3); };
+      const deciduous = plant(1, 0.5, 3, { leafType: 'deciduous' });
+      const warmState = { ts: 18, tmean: 15, ice: 0, soil: 0.8 };
+      const warm = buildPlant(deciduous, warmState);
+      const cold = buildPlant(deciduous, { ts: 5, tmean: 15, ice: 0, soil: 0.8 });
+      check('T63: warm and cold builds run without RNG and leave the recorded arrays unchanged', warm.threw === '' && cold.threw === '' && warm.arraysSame && cold.arraysSame, 'no RNG, arrays same', warm.threw || cold.threw || 'ok');
+      check('T63: warm and cold snapshots keep the same draws, instances and instance placement', warm.st.draws === cold.st.draws && warm.st.instances === cold.st.instances && warm.m.count === cold.m.count && eq(warm.mats, cold.mats), 'same instances and matrices', warm.st.instances + ' / ' + cold.st.instances);
+
+      const G = PG.plantGrowth(deciduous, 'high');
+      const leafTris = G.sheets.reduce((a, s) => a + (s.kind === 'needle' ? 3 : 2), 0), berryTris = G.berries.length * 8;
+      const nonLeafTris = G.triangles - leafTris - berryTris;
+      const warmLeafTris = warm.tris - nonLeafTris - berryTris, coldLeafTris = cold.tris - nonLeafTris - berryTris;
+      check('T63: deciduous leaves thin as Ts falls below Tmean (fewer leaf triangles only)', warmLeafTris === leafTris && coldLeafTris > 0 && coldLeafTris < warmLeafTris, 'leaf triangles drop', warmLeafTris + ' -> ' + coldLeafTris);
+      const prefixLen = nonLeafTris * 9, suffixLen = berryTris * 9;
+      const prefixSame = eq(warm.pos.slice(0, prefixLen), cold.pos.slice(0, prefixLen)) && eq(warm.col.slice(0, prefixLen), cold.col.slice(0, prefixLen));
+      const suffixSame = suffixLen === 0 || (eq(warm.pos.slice(-suffixLen), cold.pos.slice(-suffixLen)) && eq(warm.col.slice(-suffixLen), cold.col.slice(-suffixLen)));
+      const leafPosSame = eq(warm.pos.slice(prefixLen, prefixLen + coldLeafTris * 9), cold.pos.slice(prefixLen, prefixLen + coldLeafTris * 9));
+      const leafColDiff = colDiff(warm.col.slice(prefixLen, prefixLen + Math.min(warmLeafTris, coldLeafTris) * 9), cold.col.slice(prefixLen, prefixLen + Math.min(warmLeafTris, coldLeafTris) * 9));
+      check('T63: stems, knots, caps and berries are identical; only leaf colours and count change', prefixSame && suffixSame && leafPosSame && leafColDiff > 0.05, 'non-leaf same, leaves turned', 'leaf colour delta ' + leafColDiff.toFixed(3));
+      const models = await import(pathToFileURL(path.join(T.GAME, 'vis3d-models.js')).href);
+      const direct = models.plantLatticeGeometry(PG.plantGrowth(deciduous, 'high'));
+      check('T63: the warm snapshot leaves the plant geometry and colours unchanged', eq(warm.pos, Array.from(direct.attributes.position.array)) && eq(warm.col, Array.from(direct.attributes.color.array)), 'matches plantGrowth', warm.tris + ' tris');
+
+      const needle = plant(2, 0.5, 3, { leafType: 'needle' });
+      const nWarm = buildPlant(needle, warmState), nCold = buildPlant(needle, { ts: 5, tmean: 15, ice: 0, soil: 0.8 });
+      check('T63: evergreen needle leaves keep full count and colour in cold', nWarm.tris === nCold.tris && eq(nWarm.pos, nCold.pos) && eq(nWarm.col, nCold.col), 'unchanged', nWarm.tris + ' tris');
+
+      const snowBase = buildPlant(deciduous, { ts: 18, tmean: 15, ice: 0, soil: 0.8 });
+      const icyEdge = buildPlant(deciduous, { ts: 18, tmean: 15, ice: 0.3, soil: 0.8 });
+      const snowy = buildPlant(deciduous, { ts: 18, tmean: 15, ice: 0.8, soil: 0.8 });
+      check('T63: snow starts only above 0.3 ice; at 0.3 colours match the snow-free plant', eq(snowBase.col, icyEdge.col) && eq(snowBase.pos, icyEdge.pos), '0.3 no snow', 'delta ' + colDiff(snowBase.col, icyEdge.col));
+      check('T63: snow above 0.3 changes only vertex colours (same triangles and positions)', snowy.tris === snowBase.tris && eq(snowBase.pos, snowy.pos) && colDiff(snowBase.col, snowy.col) > 0.1, 'colour only, whiter', 'colour delta ' + colDiff(snowBase.col, snowy.col).toFixed(3));
+      check('T63: snow brightens the plant colours toward white', rgbMean(snowy.col, 0) + rgbMean(snowy.col, 1) + rgbMean(snowy.col, 2) > rgbMean(snowBase.col, 0) + rgbMean(snowBase.col, 1) + rgbMean(snowBase.col, 2) + 0.09, 'brighter', ['0', '1', '2'].map(c => rgbMean(snowBase.col, +c).toFixed(2) + '->' + rgbMean(snowy.col, +c).toFixed(2)).join(' '));
+
+      const dry = buildPlant(deciduous, { ts: 18, tmean: 15, ice: 0, soil: 0.05 });
+      check('T63: low soil dries the tint without changing triangles or positions', dry.tris === snowBase.tris && eq(dry.pos, snowBase.pos) && colDiff(dry.col, snowBase.col) > 0.1, 'colour only', 'colour delta ' + colDiff(dry.col, snowBase.col).toFixed(3));
+      check('T63: dry tint moves green toward straw', rgbMean(dry.col, 0) - rgbMean(dry.col, 1) > rgbMean(snowBase.col, 0) - rgbMean(snowBase.col, 1), 'drier, redder', 'R-G ' + (rgbMean(snowBase.col, 0) - rgbMean(snowBase.col, 1)).toFixed(3) + ' -> ' + (rgbMean(dry.col, 0) - rgbMean(dry.col, 1)).toFixed(3));
+
+      const cold2 = buildPlant(deciduous, { ts: 5, tmean: 15, ice: 0, soil: 0.8 });
+      check('T63: cold build is deterministic', cold2.tris === cold.tris && eq(cold2.pos, cold.pos) && eq(cold2.col, cold.col), 'identical', cold.tris + ' tris');
+      check('T63: seasonal plants stay inside the ground budgets', warm.st.triangles <= 64000 && cold.st.triangles <= 64000 && warm.st.triangles <= warm.st.budgetTris && cold.st.triangles <= cold.st.budgetTris && cold.m.count === warm.m.count, 'inside 64000', warm.st.triangles + ' / ' + cold.st.triangles);
+
+      const buildFungus = state => {
+        const P = world({ fungi: [fungus(4, 0.5)] });
+        P.Ts = new Float32Array(N).fill(state.ts); P.Tmean.fill(state.tmean);
+        P.ice = new Float32Array(N).fill(state.ice || 0); P.soil = new Float32Array(N).fill(state.soil === undefined ? 0.8 : state.soil);
+        const g = new THREE.Group(); layer.build(groundCtx(P, K, 'high', g));
+        const m = g.children.find(x => x.userData.kind === 'fungus');
+        return { pos: Array.from(m.geometry.attributes.position.array), col: Array.from(m.geometry.attributes.color.array) };
+      };
+      const fWarm = buildFungus(warmState), fCold = buildFungus({ ts: 5, tmean: 15, ice: 0.8, soil: 0.05 });
+      check('T63: fungi keep their geometry and colours through cold, snow and dry soil', eq(fWarm.pos, fCold.pos) && eq(fWarm.col, fCold.col), 'fungi unchanged', fCold.pos.length / 9 + ' tris');
+    }
   } catch (e) { check('No exception in the plants layer test', false, 'no error', e.stack || e.message); }
   done();
 })();

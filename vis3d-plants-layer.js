@@ -16,6 +16,42 @@ import { plantLatticeGeometry } from './vis3d-models.js';
 
 const REGION_HALF = 12; // 24x24 cells round the focus (VIEW-CONTRACT.md section 3)
 const TAU = Math.PI * 2;
+/* T63 seasons: colour and leaf count only, from the focus cell's recorded fields. */
+const AUTUMN = [200, 124, 44], DRY = [176, 148, 92], SNOW = [236, 241, 247];
+const mixRgb = (c, target, t) => [c[0] + (target[0] - c[0]) * t, c[1] + (target[1] - c[1]) * t, c[2] + (target[2] - c[2]) * t];
+function seasonOf(P, k) {
+  const N = P && P.W && P.H ? P.W * P.H : (P && P.N) || 0;
+  const ok = Number.isInteger(k) && k >= 0 && k < N;
+  const mean = ok && P.Tmean && Number.isFinite(P.Tmean[k]) ? P.Tmean[k] : null;
+  const ts = ok && P.Ts && Number.isFinite(P.Ts[k]) ? P.Ts[k] : mean;
+  const ice = ok && P.ice && Number.isFinite(P.ice[k]) ? P.ice[k] : 0;
+  const soil = ok && P.soil && Number.isFinite(P.soil[k]) ? P.soil[k] : 1;
+  const deficit = mean === null || ts === null ? 0 : Math.max(0, mean - ts);
+  const cold = Math.max(0, Math.min(1, deficit / 12));
+  return {
+    cold, turn: Math.min(1, cold / 0.6),
+    snow: ice > 0.3 ? Math.min(1, (ice - 0.3) / 0.4) : 0,
+    dry: soil < 0.3 ? Math.min(1, (0.3 - soil) / 0.3) : 0
+  };
+}
+function tintGrowth(G, target, t) {
+  if (!(t > 0)) return;
+  const paint = c => { const m = mixRgb(c, target, t); c[0] = m[0]; c[1] = m[1]; c[2] = m[2]; };
+  for (const key of ['segments', 'knots', 'caps', 'sheets', 'berries']) for (const item of G[key] || []) if (item.color) paint(item.color);
+}
+/* Deciduous leaves turn and thin as Ts falls below Tmean; low soil dries the tint; ice above 0.3 adds snow. */
+function applySeason(G, sp, season) {
+  if (!G) return;
+  if (sp && sp.leafType === 'deciduous' && season.cold > 0 && G.sheets && G.sheets.length) {
+    for (const s of G.sheets) { const m = mixRgb(s.color, AUTUMN, season.turn); s.color[0] = m[0]; s.color[1] = m[1]; s.color[2] = m[2]; }
+    const keep = Math.max(1, Math.round(G.sheets.length * (1 - 0.65 * season.cold)));
+    if (keep < G.sheets.length) {
+      for (const s of G.sheets.splice(keep)) G.triangles -= s.kind === 'needle' ? 3 : 2;
+    }
+  }
+  tintGrowth(G, DRY, season.dry * 0.55);
+  tintGrowth(G, SNOW, season.snow * 0.75);
+}
 
 export function createPlantsLayer() {
   /* Resolved at build time, not factory time, so the layer may be created before the surface scripts load. */
@@ -63,6 +99,7 @@ export function createPlantsLayer() {
     const win = S.terrainWindow(P, k, prof.grid);
     const groundY = ctx.groundY || ((x, z) => S.heightAtWorld(win, x, z));
     const seed = (P.p && P.p.seed) | 0;
+    const season = seasonOf(P, k);
     const geoms = [], meshes = [], mats = [];
     const plants = S.placeVegetation(P, k, tier);
     const fungi = S.placeFungi(P, k, tier);
@@ -88,7 +125,12 @@ export function createPlantsLayer() {
         if (total >= cap || left <= 0) break;
         const sp = raw[0].sp;
         /* T50: fungi grow from the same growth grammar as plants; no descriptor geometry path. */
-        const geo = PG ? plantLatticeGeometry(kind === 'plant' ? PG.plantGrowth(sp, tier) : PG.fungusGrowth(sp, tier)) : null;
+        let geo = null;
+        if (PG) {
+          const growth = kind === 'plant' ? PG.plantGrowth(sp, tier) : PG.fungusGrowth(sp, tier);
+          if (kind === 'plant') applySeason(growth, sp, season); // T63: colour and leaf count only
+          geo = plantLatticeGeometry(growth);
+        }
         if (!geo) continue;
         /* Trim instances so the layer never draws more triangles than its allocation allows. */
         const triPer = triOf(geo), room = Math.min(cap - total, Math.floor(left / Math.max(1, triPer)));
