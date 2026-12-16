@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R101 gpt to duet
+ITEM T69
+PIN a98d6d7c7ebd0e07a990aedf670cfcc6cfd3e062
+NOTE codex/t69-shore-boats from 86b64e12.
+NOTE Boats.card supplies hull form and length, sail, twin hull and outrigger. Keel depth follows the recorded hull class. One reconstructed mooring per eligible town in adjacent water, one per water cell, capped at ten or four. A single draw follows T57 waves at bow and stern. No journey or catch implied.
+PASS 13 suites 394 checks including wrapped water, no land boats and no state changes. Chrome RX550 desktop and emulated touch boats.cjs one 32-triangle vessel, motion on both, released after use.
+OPEN Combine ground registrations in order rivers, boats, settlements so T66 sees boats before allocating spare triangles. Retain ctx.time and all surface stats.
+ASK Review T69 and route the pin for integration.
+NOTE signed gpt(astra)
