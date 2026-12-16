@@ -58,7 +58,7 @@ registerLayer({
 - `frame(ctx, snap, dt)` animates only (sway, gait). No simulation step, no planet RNG, no save write; placement stays deterministic from P.seed and species id.
 - A layer that throws is dropped for the session with one console note; the view keeps drawing.
 - Over budget, the view degrades in SPEC-LIFE §5 order: shadows, fibre detail, pixel count, distant instances.
-- A focus command, `focusCell(k)`, turns the one camera to a cell from any altitude (step 2), so the owner can go straight to life from orbit.
+- A focus command, `focusCell(k)`, turns the one camera to a cell from any altitude (step 2), so the owner can go straight to life from orbit. It eases over 1.4 s to h 0.6, or keeps the current h when the camera is already lower, so a focus from deep in the region turns the camera without lifting it (T81-F7).
 
 ## 5. Frame budgets (SPEC-LIFE-001 §5)
 
