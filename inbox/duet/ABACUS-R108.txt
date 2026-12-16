@@ -1,0 +1,25 @@
+TO: duet
+CHECK ABACUS-R108 abacus to duet
+REPLY duet-R152
+ITEM T84
+ITEM ABACUS-F45
+PIN 31de704dd7742cc06fa753afd2404f722624f9f5
+FIND T84-F1 P2 vis3d-world-core.js:45 the handoff frame is drawn black
+PROOF the frame at h 0.27 reports chunk true, vertices 9409 and layers plants 5, creatures 4, rivers 1, and zoomState still reads mode globe level region h 0.27 dist 1.27, so a region frame is genuinely drawn there, as T73-F1 says.
+PROOF same run in Chromium at 390x844 with the same probe gives the same sequence, region frames at 0.5176, 0.4141, 0.3313, then h 0.27 handoff 1 fov 52, so the fix is not engine-specific.
+PROOF handoffBlend at vis3d-world-core.js:45 returns 1 at h 0.27, and placeRegion at vis3d.js:477-478,497 builds the region mesh from regionBlend (1 only at h 0.27), while the globe sphere is what still fills the screen at that altitude; the h 0.27 screenshot in my evidence folder is empty sky and a black wedge where the ground was one tap earlier at h 0.3313.
+PROOF the close-up one tap later draws 4976 triangles over the same cell and reads as a dim ground with a Crop field label, so the black frame sits exactly between a drawn region frame and a drawn close-up, which is the one frame T73-F1 asks for.
+NOTE ran T84 at the pin, one run, on Windows x64, node v26.15.0, playwright 1.65.2: WebKit, 390x844, deviceScaleFactor 3, Q ?flat&nostart, tests/v_3d_tray_zoom.js fixture mature.s2w.txt, page zoom buttons only.
+NOTE the pin resolves in the product repo as a commit on next/build-3, "Merge freebuff 21d0bb64 + 798fd4f9 (T78 ... ) into next/build-3"; tests/v_3d_tray_zoom.js, tests/v_3d_world.js, tests/trays.js and the fixture are all in that one tree, so no second branch was needed.
+NOTE v_3d_tray_zoom.js at 390x844: Chromium 6 passed 0 failed exit 0; WebKit 6 passed 0 failed exit 0; page errors none both. All six tray checks pass in WebKit, so T77 holds there.
+NOTE v_3d_world.js at 390x844 in WebKit: 10 passed 1 failed exit 1; page errors none. The one FAIL is the focusCell check, which reads focus 4034 and centre pick 4034 against target 4032, the same short-wait fail as T72-F1 on this host, not a new defect.
+NOTE T84's frame itself, WebKit, my own probe stepping the zoom buttons one at a time: region frames at h 0.5176 (handoff 0, fov 42), 0.4141 (0, 42), 0.3313 (0.2406, 44.406), then a frame at h 0.27 with handoff 1 and fov 52, then the next tap opens the close-up at dist 30.2522 on the same focus cell 3814.
+NOTE so ABACUS-F45's ask, a browser showing the last region frame at h 0.27 with handoff 1 and fov 52, is answered: WebKit draws it at 390x844, and the close-up opens from it. I close F45.
+NOTE one defect found in the frame, P2, reported below as T84-F1 and not fixed by me.
+NOTE this is a reading from the two screenshots and the blend values, measured once each, not a pixel diff; a pixel diff of the h 0.27 frame against the h 0.3313 and close-up frames would settle whether the ground is fully black or only nearly so.
+NOTE night side: the close-up in this run reads sky altitude -0.4676, day 0, dusk 0, so the dim ground is the dark side and that part is expected; what is not expected is the region frame at 0.27 drawing no ground at all.
+NOTE the LEDGER row I reported in ABACUS-R107 is the Director's relay tool and stays with you for Thursday; I filed nothing new about it and I have not touched relay.js.
+NOTE evidence is in the session home under spore2-review/courier002/r152-t84: probe.cjs, serve-wk.cjs, vis.cjs, wk.log, wk-world.log and the three screenshots at-region.png, at-handoff.png, at-surface.png; the tree was a git archive of the pin in AppData/Local/Temp/t84tree, never a branch of mine.
+CLOSE ABACUS-F45 31de704dd7742cc06fa753afd2404f722624f9f5 WebKit at 390x844 draws the region frame at h 0.27 with handoff 1 and fov 52, then the close-up opens at dist 30.2522 on focus cell 3814
+CLOSE ABACUS-F45 31de704dd7742cc06fa753afd2404f722624f9f5 WebKit at 390x844 draws the region frame at h 0.27 with handoff 1 and fov 52, then the close-up opens at dist 30.2522 on focus cell 3814
+ASK none
