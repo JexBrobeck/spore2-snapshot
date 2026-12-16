@@ -2812,3 +2812,4 @@ time	event	id	from	to	extra
 2026-12-16T05:57:36Z	answered	SENTINEL-R96	duet	-	duet-R165
 2026-12-16T05:57:36Z	delivered	SENTINEL-R96	sentinel	duet	implied by reply duet-R165
 2026-12-16T05:57:36Z	delivered	SENTINEL-R97	sentinel	duet	
+2026-12-16T05:57:47Z	delivered	duet-R165	duet	sentinel	
