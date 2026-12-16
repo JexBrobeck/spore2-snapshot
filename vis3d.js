@@ -10,6 +10,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
 import { createPlantsLayer } from './vis3d-plants-layer.js';
 import { createCreatureLayer } from './life/creatures.mjs';
+import { createRiversLayer } from './vis3d-rivers-layer.js';
 import './vis3d-globe-core.js';
 import './vis3d-world-core.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
@@ -252,7 +253,7 @@ export function create(canvas, opts) {
    * belongs to one tangent frame. build(ctx) on entering the region band or when the chunk moves; frame(ctx, snap, dt)
    * every frame with a fresh projection; dispose() on leaving. A layer that throws is dropped for the session.
    */
-  const regionLayers = (o.regionLayers || [createPlantsLayer(), createCreatureLayer()]).filter(l => l && (l.levels || []).includes('region'));
+  const regionLayers = (o.regionLayers || [createPlantsLayer(), createCreatureLayer(), createRiversLayer()]).filter(l => l && (l.levels || []).includes('region'));
   const regionDropped = new WeakSet();
   let regionBuilt = false, regionBuiltT = -1, regionBuiltAt = -1e9, regionCost = {};
   function layerTris(l, phone) { return l.id === 'creatures' ? (phone ? 288 : 768) : Math.min(12000, (l.budget && l.budget.region && l.budget.region.tris) || 12000); }

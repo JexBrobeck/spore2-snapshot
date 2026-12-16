@@ -317,6 +317,8 @@ function planet() {
       console.warn = warn;
       const ls = v3.info().region.layers, pl = ls.find(l => l.id === 'plants');
       check('The plants layer draws its region clusters inside 5 draws and 12000 triangles', pl && pl.draws >= 1 && pl.draws <= 5 && pl.tris > 0 && pl.tris <= 12000, '1-5 draws, <= 12000 tris', pl ? pl.draws + ' draws, ' + pl.tris + ' tris' : 'none');
+      const rv = ls.find(l => l.id === 'rivers');
+      check('The rivers layer is in the region list, inside 2 draws and 4000 triangles', !!rv && rv.draws <= 2 && rv.tris <= 4000, 'rivers, <= 2 draws, <= 4000 tris', rv ? rv.draws + ' draws, ' + rv.tris + ' tris' : 'none');
       check('No region layer is dropped on a plain planet', notes.length === 0, 'no notes', notes.join(' | ').slice(0, 200) || 'none');
       v3.dispose(); P.species = [];
     }
