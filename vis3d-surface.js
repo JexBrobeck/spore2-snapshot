@@ -9,6 +9,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { createWeather } from './vis3d-weather.js';
 import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
@@ -100,6 +101,7 @@ export function createSurface(opts) {
     if (sn.shore) {
       if (!bed) bed = shorebed(THREE, content);
       bed.update(win, P, biome, S.heightAtWorld, time, scene.fog.color, daylight);
+      weather.shade(bed.land);
       terrain.material = bed.land;
     } else if (bed) {
       bed.dispose(); bed = null;
@@ -115,6 +117,8 @@ export function createSurface(opts) {
 
   const matTerrain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
   const sea = createWater(), matWater = sea.mat;
+  const weather = createWeather(scene);
+  weather.shade(matTerrain); weather.shade(matWater);
   const matAnimal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 
   let tier = o.tier || 'high', prof = S.tierProfile(tier);
@@ -320,7 +324,7 @@ export function createSurface(opts) {
   function studyDistance() { return narrow ? Math.max(12, 6.8 / Math.max(.34, cam.aspect)) : 7.4; }
   function updateSky(direction) {
     daylight = sky.update(P, k, direction || snap?.sun, biome);
-    if (water) matWater.opacity = 0.78 + 0.025 * Math.sin(time * 0.8);
+    weather.frame(P, k, narrow || tier === 'low', time, sky, sun, hemi, daylight);
   }
 
   function updateCamera(dt) {
@@ -410,7 +414,9 @@ export function createSurface(opts) {
       if (study.bytes) geoms += 2;
       geoms++; // sky dome
       if (bed) geoms++;
-      return { sky: sky.info(), study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      const climate = weather.info();
+      if (climate.lines) { calls++; geoms++; }
+      return { sky: sky.info(), weather: climate, study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {
@@ -425,7 +431,7 @@ export function createSurface(opts) {
     clear() { releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose() {
       releaseStudy(); clearContent(); dropAnimals(); recorder.clear();
-      sky.dispose(); sea.dispose();
+      weather.dispose(); sky.dispose(); sea.dispose();
       matTerrain.dispose(); matAnimal.dispose();
       scene.clear();
     }
