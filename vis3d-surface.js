@@ -16,6 +16,7 @@ import { createBoats } from './vis3d-boats.js';
 import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
+import { lightWindows } from './vis3d-windows.js';
 import { createSky } from './vis3d-sky.js';
 import { familyPass } from './life/handoff.mjs';
 import { shorebed } from './life/shorebed.mjs';
@@ -382,6 +383,7 @@ export function createSurface(opts) {
       updateAnimals(dt);
       updateCamera(dt);
       groundFrame(sn, dt);
+      lightWindows(content, P, k, globeLight || sn.sun);
     },
     render(renderer, overlay) { drawFamilies(renderer, scene, cam, content, overlay); },
     resize(w, h) {
