@@ -334,8 +334,11 @@ export function createSurface(opts) {
   }
 
   const api = {
-    enter(sn) {
+    /* T43 step 3 (duet): pose {yaw, pitch, dist} is the region camera handing over at h 0.27; the close-up opens in
+       that pose with no fly-in, so nothing moves at the handoff. Without a pose it opens as before. */
+    enter(sn, pose) {
       snap = sn || snap; active = true; entering = 0; time = 0; yaw = 0.62; pitch = 0.34; dist = 15.5;
+      if (pose && Number.isFinite(pose.dist)) { yaw = pose.yaw; pitch = S.clamp(pose.pitch, 0.04, 1.18); dist = pose.dist; entering = 1; }
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
     exit() { active = false; releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
@@ -365,14 +368,17 @@ export function createSurface(opts) {
     },
     orbit(dx, dy) { yaw -= dx * 0.005; pitch = S.clamp(pitch + dy * 0.004, 0.04, 1.18); },
     zoomState() { return { mode: 'surface', dist: +dist.toFixed(4) }; },
+    /** The camera pose, for the region camera to take back at the handoff (T43 step 3). */
+    pose() { return { yaw, pitch, dist }; },
     zoom(f) {
       if (reading) {
         if (f < 1 && dist / f >= 30) return 'out';
         dist = S.clamp(dist / f, 3.2, 30);
         return null;
       }
-      if (f < 1 && dist <= 7.06) return 'out';
-      dist = S.clamp(dist / f, 7, 30);
+      /* T43 step 3: zooming out at the far limit hands back to the region camera (was: at the near limit) */
+      if (f < 1 && dist >= 29.99) return 'out';
+      dist = S.clamp(dist / f, 7, Math.max(30, dist));
       return null;
     },
     pick() { return null; },

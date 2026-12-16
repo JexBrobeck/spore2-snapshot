@@ -108,13 +108,29 @@ const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z
   check('At that distance the atmosphere\'s edge is inside the phone\'s narrow side', seen < half, (half * 180 / Math.PI).toFixed(2) + ' deg', (seen * 180 / Math.PI).toFixed(2) + ' deg');
 }
 
+/* 5b — step 3 maths: the handoff camera and the tile's flat shape */
+{
+  const U = WD.unitsPerR(W);
+  check('Step 3: the field of view eases from the globe\'s 42 to the close-up\'s 52 degrees over the handoff band', WD.fovFor(1) === 42 && WD.fovFor(0.4) === 42 && WD.fovFor(0.27) === 52, '42, 42, 52', [1, 0.4, 0.27].map(WD.fovFor).join(', '));
+  const sp = WD.surfacePose({ h: 0.27, heading: 0.8 }, W);
+  check('Step 3: the close-up pose at the handoff: yaw is minus the heading, pitch 35 degrees, distance h in close-up units', near(sp.yaw, -0.8, 1e-12) && near(sp.pitch, 35 * Math.PI / 180, 1e-12) && near(sp.dist, 0.27 * U, 1e-9), '-0.8, 0.6109, ' + (0.27 * U).toFixed(3), sp.yaw + ', ' + sp.pitch.toFixed(4) + ', ' + sp.dist.toFixed(3));
+  const back = WD.regionFromSurface(sp, 30 * W + 70, W, H);
+  check('Step 3: handing back keeps the cell and the heading, 8 % past the handoff', back.ci === 70 && back.cj === 30 && near(back.heading, 0.8, 1e-12) && near(back.h, 0.27 * 1.08, 1e-12), '70, 30, 0.8, 0.2916', [back.ci, back.cj, back.heading, back.h].join(', '));
+  check('Step 3: the flat shape covers the whole tile and fades out by 40 units', WD.flatWeight(22, -22) === 1 && WD.flatWeight(0, 0) === 1 && WD.flatWeight(40, 0) === 0 && WD.flatWeight(31, 5) > 0 && WD.flatWeight(31, 5) < 1, '1, 1, 0, between', [WD.flatWeight(22, -22), WD.flatWeight(0, 0), WD.flatWeight(40, 0), WD.flatWeight(31, 5).toFixed(3)].join(', '));
+  const hf = WD.handoffFocus({ ci: 70.4, cj: 30.3, h: 0.27, heading: 0 }, { i: 70, j: 30 }, W), hf2 = WD.handoffFocus({ ci: 70.4, cj: 30.3, h: 0.5, heading: 0 }, { i: 70, j: 30 }, W);
+  check('Step 3: the camera target settles on the centre cell at the handoff and is left alone above h 0.36', near(hf.ci, 70, 1e-12) && near(hf.cj, 30, 1e-12) && hf2.ci === 70.4 && hf2.cj === 30.3, '70, 30 then 70.4, 30.3', [hf.ci, hf.cj, hf2.ci, hf2.cj].join(', '));
+}
+
 /* 6 — the view with a stand-in renderer */
 const shim = 'data:text/javascript,' + encodeURIComponent(
   `export * from ${JSON.stringify(pathToFileURL(path.join(GAME, 'vendor/three/three.module.min.js')).href)};
 export class WebGLRenderer {
   constructor(o) { this.domElement = o && o.canvas; this.info = { render: { calls: 0, triangles: 0 }, memory: { geometries: 0, textures: 0 } }; this.outputColorSpace = ''; globalThis.__t43renderer = this; }
   setPixelRatio() {} setSize(w, h) { this.size = [w, h]; } dispose() { this.disposed = true; }
+  setRenderTarget(t) { this.target = t || null; }
   render(scene, cam) {
+    if (this.target) { this.rtRenders = (this.rtRenders || 0) + 1; return; }
+    if (scene.getObjectByName && scene.getObjectByName('Handoff fade')) { this.fades = (this.fades || 0) + 1; this.fadeOpacity = scene.getObjectByName('Handoff fade').material.opacity; return; }
     let calls = 0, tris = 0; const geos = new Set();
     scene.traverseVisible(o => { if ((o.isMesh || o.isPoints) && o.geometry) { calls++; geos.add(o.geometry); const g = o.geometry; tris += o.isMesh ? (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3 * (o.count || 1) : 0; } });
     this.info.render.calls = calls; this.info.render.triangles = tris | 0; this.info.memory.geometries = geos.size;
@@ -156,6 +172,7 @@ function planet() {
     const before = Buffer.from(P.elev.buffer).toString('base64').length + ':' + P.elev.reduce((a, v, i) => (a + v * (i % 13 + 1)) % 1e9, 0) + ':' + P.cloud.reduce((a, v) => a + v, 0);
     const snap = { planet: P, biomes: null, system: { t: 0 }, bodies: [], sun: { x: 0.8, y: 0.1, z: 0.6 }, tier: 'low', focus: -1, view: 'globe' };
     view = mod.create(canvas, { tier: 'low', regionLayers: [] });
+    const R0 = globalThis.__t43renderer; /* the desktop view's renderer; the phone view below makes its own */
     const run = (n, dt) => { for (let q = 0; q < n; q++) view.frame(snap, dt === undefined ? 0.016 : dt); };
     run(2);
     let z = view.zoomState();
@@ -187,6 +204,60 @@ function planet() {
     check('The region chunk is drawn: 97 x 97 vertices round the focus', reg && reg.chunk && reg.vertices === 97 * 97, 97 * 97, reg && reg.vertices);
     check('At the handoff the chunk\'s relief is the close-up\'s', reg && reg.blend === 1, '1', reg && reg.blend);
     check('The spot under the screen centre is kept while zooming (globe to handoff)', dk(k0, kIn) <= 1, 'within 1 cell', dk(k0, kIn) + ' cells');
+
+    /* T43 step 3: at the handoff the region camera is the close-up camera, over the close-up tile's own shape */
+    check('Step 3: at h 0.27 the handoff blend is 1 and the field of view is the close-up\'s 52 degrees', reg.handoff === 1 && near(reg.fov, 52, 1e-9), '1, 52', reg.handoff + ', ' + reg.fov);
+    check('Step 3: the chunk is centred on the cell the close-up opens on', reg.focus === kIn, kIn, reg.focus);
+    {
+      const R3 = R0;
+      let cm = null; R3.last.scene.traverse(o => { if (o.name === "Region chunk") cm = o; });
+      const g = cm.geometry, fl = g.attributes.aFlat, fw = g.attributes.aFlatW, U3 = WD.unitsPerR(W);
+      const ci = kIn % W, cj = (kIn / W) | 0, fr = WD.frameAt(ci, cj, W, H), win = S.terrainWindow(P, kIn, S.tierProfile('low').grid);
+      const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      let onTile = 0, worst = 0, beyond = 0, wBad = 0;
+      for (let v = 0; v < fl.count; v++) {
+        const p = { x: fl.getX(v) - fr.up.x, y: fl.getY(v) - fr.up.y, z: fl.getZ(v) - fr.up.z };
+        const x = dot(p, fr.east) * U3, y = dot(p, fr.up) * U3, z = dot(p, fr.south) * U3, w = fw.getX(v);
+        if (w === 1 && Math.abs(x) <= 22 && Math.abs(z) <= 22) {
+          onTile++;
+          worst = Math.max(worst, Math.abs(y - Math.max(0, S.heightAtWorld(win, x, z))));
+        }
+        if (Math.max(Math.abs(x), Math.abs(z)) > 40.5 && w > 0) beyond++;
+        if (Math.max(Math.abs(x), Math.abs(z)) <= 22 && w !== 1) wBad++;
+      }
+      check('Step 3: on the tile the chunk\'s flat shape is the close-up\'s heightAtWorld, the sea at 0', onTile > 1000 && worst < 1e-4 && wBad === 0, '> 1000 vertices, within 1e-4 units', onTile + ' vertices, ' + worst.toExponential(2) + ', ' + wBad + ' off');
+      check('Step 3: beyond 40 units the chunk keeps its curved shape, so it still meets the globe', beyond === 0, '0', beyond);
+      /* the camera, in the chunk's tangent frame, against the close-up camera's own formula */
+      const pose = WD.surfacePose({ h: 0.27, heading: reg.heading }, W);
+      const local = cm.parent.worldToLocal(R3.last.cam.position.clone());
+      const q = { x: local.x - fr.up.x, y: local.y - fr.up.y, z: local.z - fr.up.z };
+      const cx = dot(q, fr.east) * U3, cy = dot(q, fr.up) * U3, cz = dot(q, fr.south) * U3;
+      const ty = win.centre + 0.9, ox = cx, oy = cy - ty, oz = cz;
+      const dist = Math.hypot(ox, oy, oz), pitch = Math.asin(oy / dist), yaw = Math.atan2(ox, oz);
+      check('Step 3: the region camera sits where the close-up camera will: 30.25 units out, 35 degrees up, facing the same way, over the target 0.9 above the tile centre', near(dist, pose.dist, 1e-3) && near(pitch, pose.pitch, 1e-4) && near(yaw, -reg.heading, 1e-4), pose.dist.toFixed(3) + ', ' + pose.pitch.toFixed(4), dist.toFixed(3) + ', ' + pitch.toFixed(4) + ', yaw ' + yaw.toFixed(4) + ' vs ' + (-reg.heading).toFixed(4));
+      R3.hand = { yaw, cm };
+    }
+
+    /* into the close-up and back, the way the loader does it */
+    {
+      const R3 = R0, rt0 = R3.rtRenders || 0, fades0 = R3.fades || 0, yawIn = R3.hand.yaw;
+      snap.focus = kIn;
+      view.setMode('surface'); view.frame({ ...snap, view: 'close' }, 0.016);
+      const zs = view.zoomState();
+      check('Step 3: the close-up opens in the region camera\'s pose, with no fly-in', zs.mode === 'surface' && near(zs.dist, 0.27 * WD.unitsPerR(W), 1e-3), (0.27 * WD.unitsPerR(W)).toFixed(3), zs.dist);
+      check('Step 3: the last region frame is kept and laid over the close-up', (R3.rtRenders || 0) === rt0 + 1 && (R3.fades || 0) === fades0 + 1 && R3.fadeOpacity > 0.9, 'one kept frame, faded over', (R3.rtRenders - rt0) + ' kept, ' + (R3.fades - fades0) + ' faded at ' + (R3.fadeOpacity || 0).toFixed(3));
+      for (let q = 0; q < 30; q++) view.frame({ ...snap, view: 'close' }, 0.016);
+      const fadesAt = R3.fades;
+      view.frame({ ...snap, view: 'close' }, 0.016);
+      check('Step 3: the fade is over within 250 ms', R3.fades === fadesAt && R3.fades - fades0 <= 17, 'at most 16 frames of 16 ms', (R3.fades - fades0) + ' frames');
+      let back = view.zoom(1.25); back = view.zoom(1 / 1.25); back = view.zoom(1 / 1.25);
+      let tries = 0; while (back !== 'out' && tries < 20) { back = view.zoom(1 / 1.25); tries++; }
+      check('Step 3: zooming out in the close-up hands back at its far limit', back === 'out' && tries < 3, "'out'", back + ' after ' + (tries + 3) + ' steps');
+      view.setMode('globe'); run(1);
+      z = view.zoomState();
+      check('Step 3: back in the region band over the same cell, just past the handoff, facing the same way', z.level === 'region' && near(z.h, 0.27 * 1.08, 1e-9) && view.focusIndex() === kIn, 'region, h 0.2916, cell ' + kIn, z.level + ', h ' + z.h + ', cell ' + view.focusIndex());
+      snap.focus = -1;
+    }
 
     /* back out */
     let out = 0;
@@ -253,7 +324,7 @@ function planet() {
     /* the region material lifts the relief on the GPU */
     const THREE = await import(pathToFileURL(path.join(GAME, 'vendor/three/three.module.min.js')).href);
     let chunkMesh = null;
-    globalThis.__t43renderer.last.scene.traverse(o => { if (o.name === 'Region chunk') chunkMesh = o; });
+    R0.last.scene.traverse(o => { if (o.name === 'Region chunk') chunkMesh = o; });
     const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
     chunkMesh.material.onBeforeCompile(sh);
     check('The region shader replaces the begin and normal chunks with the lifted relief', sh.vertexShader.includes('aLift * uLift') && !sh.vertexShader.includes('#include <begin_vertex>') && !sh.vertexShader.includes('#include <beginnormal_vertex>') && sh.uniforms.uLift && sh.uniforms.uSunView, 'replaced', 'ok');
@@ -264,7 +335,7 @@ function planet() {
     view.setMode('surface'); view.frame({ ...snap, view: 'close' }, 0.016);
     view.setMode('globe'); run(1);
     z = view.zoomState();
-    check('Climbing out of the close-up lands in the region band over the same cell, just above the handoff', z.level === 'region' && near(z.h, 0.3, 1e-9) && view.focusIndex() === snap.focus, 'region, h 0.3, cell ' + snap.focus, z.level + ', h ' + z.h + ', cell ' + view.focusIndex());
+    check('Climbing out of the close-up lands in the region band over the same cell, just above the handoff', z.level === 'region' && near(z.h, 0.27 * 1.08, 1e-9) && view.focusIndex() === snap.focus, 'region, h 0.2916, cell ' + snap.focus, z.level + ', h ' + z.h + ', cell ' + view.focusIndex());
 
     /* looking changes nothing */
     const after = Buffer.from(P.elev.buffer).toString('base64').length + ':' + P.elev.reduce((a, v, i) => (a + v * (i % 13 + 1)) % 1e9, 0) + ':' + P.cloud.reduce((a, v) => a + v, 0);

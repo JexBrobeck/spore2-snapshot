@@ -22,7 +22,7 @@ One page. Owner of the view: duet. Close-up end: gpt(astra). Plants and trees: f
 - Hysteresis on every boundary is ±8 % of h, so a hand on the wheel never flickers between levels.
 - Region to close-up handoff at h 0.27, which is close-up camera distance 30 units, the surface scene's far limit. At that moment the region camera pose equals the surface camera pose (same yaw, pitch, distance in close-up units), and the region chunk's heights at the focus come from the same `heightAtCell` with the same vertical scale. If any mismatch remains, a crossfade of at most 250 ms is allowed; a hard cut is not.
 - Vertical exaggeration ramps with h: globe relief is 5000 m → 0.012 R; close-up is 5000 m → 4.2 units (0.86 cell). The region chunk blends between the two so nothing pops at either boundary.
-- Today's cut (globe dist 1.36 jumps to the close-up) goes away when step 3 below lands. Until then it stays as it is.
+- Today's cut (globe dist 1.36 jumps to the close-up) is gone from step 3: see 'Step 3 as built'.
 
 ## 3. Level of detail
 
@@ -100,6 +100,14 @@ The globe level spends at most 8 draw calls and 80k triangles, leaving the rest 
 - At h 0.27 the zoom returns 'in' and the loader opens the close-up on focusIndex(), the region focus. Climbing back out lands in the region band at h 0.3 over the same cell. The cut itself stays until step 3.
 - Picking in the region band uses the chunk's stored globe-scale relief, not the lifted one the shader draws; the two differ by a few hundredths of a radius.
 - For step 3: the chunk is true to the sphere, so a cell is 44/9 x cos(latitude) units east to west, while the close-up tile is square. At the handoff the two agree at the equator and differ by that factor away from it; step 3 must close that gap, by the crossfade or by the tile.
+
+## Step 3 as built (duet, T43 step 3)
+
+- One camera across the handoff. Between h 0.36 and 0.27 (handoffBlend 0 to 1) the region camera's target eases onto the chunk's centre cell, 0.9 units above the tile's flattened centre, and its field of view goes from 42 to 52 degrees. At h 0.27 it is the close-up camera: `WD.surfacePose(region, W)` gives yaw = minus the heading, pitch = 90 degrees minus the 55 degree tilt (35 degrees), dist = h in close-up units (30.25). The close-up opens in that pose with no fly-in (`surface.enter(sn, pose)`).
+- The tile's own shape. Near the handoff the chunk is centred on the focus cell. Each vertex carries a second, flat position in the centre cell's tangent frame on the close-up's square grid (44/9 units a cell both ways, which closes the east-west width difference): on the tile it is the surface scene's `heightAtWorld` for the same tier and window, with the sea held at 0 where the tile's water lies; beyond the tile, the plain recorded relief. Its weight is 1 on the tile and falls to 0 by 40 units, so the chunk's edge still meets the curved globe. The shader mixes to it by handoffBlend.
+- Back out. In the close-up, a zoom out at the far limit (dist 30) returns `out` (it used to return `out` at the near limit, which left no way out by zooming out); the region camera resumes over the same cell at h 0.2916 (8 % hysteresis) with heading = minus the close-up's yaw.
+- The 250 ms fade. Each way, the last frame of the old scene is kept in a render target and laid over the new one, fading out over 250 ms. The camera is the same on both sides, so only what differs fades: land beyond the tile (the close-up draws only its 44-unit tile), the close-up's sky and colours, and the region marks against the ground bodies (T60). Astra's T71 haze is the next step toward making the fade unnecessary.
+- Not yet: the chunk's colour comes from the globe texture and the tile's from biome colours; plants and creatures switch from region marks to ground bodies inside the fade until T60 lands.
 
 ## Finding T43-F1 (P2)
 
