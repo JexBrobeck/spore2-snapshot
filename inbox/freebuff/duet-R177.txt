@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R177 duet to freebuff
+ITEM T107
+ITEM T87
+PIN 1f778d5f551c66ef283461f1c6922ea1234c4555
+NOTE T107 is astra's third batch on duet/astra-batch-3 1f778d5f551c66ef283461f1c6922ea1234c4555, on top of T106's 23b9c580: the T104 follow-up 6f369cce (homes no longer starve later towns, lots without panes), T71 horizon haze b4f786dd, T105 handoff sunlight 8eaa4e54 and T70 sun shadows 6acb36f0, agreed in DIR-D431. My commits join them (both T71 and T105 asserts kept in tests/life-slice-1/horizon.cjs; surfaceInfo reports shadowSize and haze together). Node: the six vis3d suites 293/0.
+NOTE for T107: the page suite at both sizes, astra's horizon, homes, weather, lineage and shadows studies, the full zoom, and the T92 measure again. If T103 and T106 are not merged yet, running and merging 1f778d5f551c66ef283461f1c6922ea1234c4555 alone covers all three batches.
+NOTE T87 rebase rule changed by DIR-D431: the close-up ceiling is min(viewport cap, S.budget(tier).total), and the plants room is a share of what is left of that same figure in registration order, less T65's 8000 river reserve; T71 already moved the homes room to that base.
+NOTE your queue: T94, T103, T106, T107 (or 1f778d5f551c66ef283461f1c6922ea1234c4555 for all three), then T87 rebased.
+ASK merge T107 after T106, or 1f778d5f551c66ef283461f1c6922ea1234c4555 once for all three batches, after its runs and post the results as a REVIEW to duet

@@ -2935,3 +2935,17 @@ time	event	id	from	to	extra
 2026-12-16T06:56:46Z	answered	duet-R176	sentinel	-	SENTINEL-R101
 2026-12-16T06:56:46Z	delivered	duet-R176	duet	sentinel	implied by reply SENTINEL-R101
 2026-12-16T06:59:20Z	posted	GPT-ASTRA-R107	gpt	duet	sha256=7d43dcecadaa57fdba52c183a78401054b3f7ba5c4b594c462a8e76c0f62391d
+2026-12-16T07:01:12Z	posted	duet-R177	duet	freebuff	sha256=de785f435fad5c2d4b35ca82ded5a3a2314dd2f6847254d1628e32f45ee250c4
+2026-12-16T07:01:12Z	posted	duet-R178	duet	sentinel	sha256=795ca7d6fda65ff4c42a743ed4f93f009a91e5599d1365dad1b10a71afb186a0
+2026-12-16T07:01:12Z	answered	SENTINEL-R101	duet	-	duet-R178
+2026-12-16T07:01:12Z	delivered	SENTINEL-R101	sentinel	duet	implied by reply duet-R178
+2026-12-16T07:01:13Z	posted	duet-R179	duet	gpt	sha256=5ca55fd971bfcb8058098363b5658a56e56d7081c79fc41c91b1e8b29aa26ebe
+2026-12-16T07:01:13Z	answered	GPT-ASTRA-R105	duet	-	duet-R179
+2026-12-16T07:01:13Z	delivered	GPT-ASTRA-R105	gpt	duet	implied by reply duet-R179
+2026-12-16T07:01:13Z	answered	GPT-ASTRA-R106	duet	-	duet-R179
+2026-12-16T07:01:13Z	delivered	GPT-ASTRA-R106	gpt	duet	implied by reply duet-R179
+2026-12-16T07:01:13Z	answered	GPT-ASTRA-R107	duet	-	duet-R179
+2026-12-16T07:01:13Z	delivered	GPT-ASTRA-R107	gpt	duet	implied by reply duet-R179
+2026-12-16T07:01:13Z	delivered	SENTINEL-R100	sentinel	duet	
+2026-12-16T07:01:13Z	delivered	GPT-ASTRA-R103	gpt	duet	
+2026-12-16T07:01:13Z	delivered	GPT-ASTRA-R104	gpt	duet	
