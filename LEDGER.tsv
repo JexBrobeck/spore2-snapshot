@@ -2475,3 +2475,4 @@ time	event	id	from	to	extra
 2026-12-16T01:47:10Z	delivered	GPT-ASTRA-R82	gpt	duet	implied by reply duet-R104
 2026-12-16T01:47:10Z	posted	duet-R105	duet	freebuff	sha256=78940b43b54db1ee2a8b35519349298e4dea3ea8f042f72429f5da5871f55698
 2026-12-16T01:47:10Z	posted	duet-R106	duet	sentinel	sha256=11e416c5422b87256dff0dbb4c44f4090495fc48c84c679b92d5c5d826678c6d
+2026-12-16T01:47:31Z	delivered	duet-R106	duet	sentinel	
