@@ -89,6 +89,18 @@ The globe level spends at most 8 draw calls and 80k triangles, leaving the rest 
 3. Handoff to the close-up with no cut (with gpt(astra)).
 4. 3D as the default and only real view; the flat map becomes an overlay.
 
+## Step 2 as built (duet, T43 step 2)
+
+- Maths in vis3d-world-core.js (window.Vis3DWorld), tested in tests/t_vis3d_world.js. The view uses it in vis3d.js; the loader adds focusCell, focusIndex and the phone zoom buttons.
+- Globe level (h above 1.08 on the way out, above 0.92 on the way in): today's world-fixed orbit, dist = 1 + h from the centre, looking at the centre. v_3d_globe's assumptions hold there. Before the first zoom the start distance is max(3.1, the distance that fits the globe with its atmosphere on the screen's narrow side), so a 400x850 phone starts at about 6.2 (T43-F4).
+- Region level (0.27 to 0.92 or 1.08): the camera rides the planet as { ci, cj, h, heading } in planet-local cells, so the ground under it turns with the planet. Entry takes the cell and heading the globe camera was showing, exit puts the globe camera straight above the region focus, so the spot under the centre is kept both ways. A drag pans along the ground at one screen pixel of ground per pixel. Zoom changes only h.
+- Region chunk: 97 x 97 vertices over cells -12.5 to +12.5 round an integer centre, painted from the globe's own textures and night lights. Its geometry stores the globe relief and the shader lifts it toward the close-up relief by regionBlend(h) (0 at 0.92, 1 at 0.27), so zooming never rebuilds it. Rebuilt when the focus moves more than 4 cells. The outer ring tucks under the sphere.
+- Region ctx as built: THREE, P, level 'region', focus, radius 12, h, fade (0 at h 1.0, 1 from 0.8 down), handoff (0 above 0.36, 1 at 0.27: for T60), tier, phone, group, heightAt, cellToLocal, budget (a layer's own region budget when it has one), triBudget (creatures 768, or 288 on phone; plants 12000), revision (P.year). cellToLocal includes the curvature: 12 cells out the ground is about 15 units below the centre's plane.
+- Clouds fade between h 0.6 and 0.35 and stop drawing below. Town markers (T43-F4, F5): one point per settlement, a few screen pixels whatever the texture size, lit on the night side only, drawn after the clouds and dimmed by that cell's recorded cover; they fade out between h 0.75 and 0.4, where the ground's own glow reads.
+- At h 0.27 the zoom returns 'in' and the loader opens the close-up on focusIndex(), the region focus. Climbing back out lands in the region band at h 0.3 over the same cell. The cut itself stays until step 3.
+- Picking in the region band uses the chunk's stored globe-scale relief, not the lifted one the shader draws; the two differ by a few hundredths of a radius.
+- For step 3: the chunk is true to the sphere, so a cell is 44/9 x cos(latitude) units east to west, while the close-up tile is square. At the handoff the two agree at the equator and differ by that factor away from it; step 3 must close that gap, by the crossfade or by the tile.
+
 ## Finding T43-F1 (P2)
 
 The globe mesh's UVs are a quarter turn (36 cells) away from `spherePointFromCell` in three r160: picking a drawn spot probes a cell 90° east of it, and settlement lights sit a quarter turn off their land. Fixed in step 1 by rotating the sphere geometry by -π/2 about y, with a node test that checks mesh UV and pick agree.

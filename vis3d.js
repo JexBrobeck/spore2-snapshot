@@ -11,6 +11,7 @@ import { createSurface } from './vis3d-surface.js';
 import { createPlantsLayer } from './vis3d-plants-layer.js';
 import { createCreatureLayer } from './life/creatures.mjs';
 import './vis3d-globe-core.js';
+import './vis3d-world-core.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
 const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
@@ -19,6 +20,8 @@ const TAU = Math.PI * 2;
 /* T43 (VIEW-CONTRACT.md): the globe's pixels, relief and stars come from vis3d-globe-core.js, a pure UMD file this
  * import runs once; it publishes window.Vis3DGlobe. */
 const G = window.Vis3DGlobe;
+/* T43 step 2: the one camera, the region band and the region ctx come from vis3d-world-core.js (window.Vis3DWorld). */
+const WD = window.Vis3DWorld;
 const GRAIN_N = 256;
 let grain = null; // one tileable grain for every planet, built on first use
 
@@ -67,15 +70,29 @@ export function create(canvas, opts) {
     return g;
   }
   let globeTier = '', sphereGeo = null;
-  const surfaceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: 0x000000, emissiveIntensity: 1.3 });
-  /* Night lights show only where the ground faces away from the sun. */
-  surfaceMat.onBeforeCompile = sh => {
-    sh.uniforms.uSunView = sunView;
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uSunView;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= smoothstep( 0.12, -0.22, dot( normal, uSunView ) );');
-  };
-  surfaceMat.customProgramCacheKey = () => 't43-globe-night';
+  /* The globe's ground material. Night lights show only where the ground faces away from the sun. The region chunk
+   * (T43 step 2) uses a second copy that also lifts its relief from the globe scale to the close-up scale with uLift. */
+  const regionT = { value: 0 };
+  function groundMaterial(region) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: 0x000000, emissiveIntensity: 1.3 });
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uSunView = sunView;
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uSunView;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= smoothstep( 0.12, -0.22, dot( normal, uSunView ) );');
+      if (!region) return;
+      sh.uniforms.uLift = regionT;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uLift;\nattribute float aLift;\nattribute vec3 aNormalClose;')
+        .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize( mix( normal, aNormalClose, uLift ) );\n#ifdef USE_TANGENT\n\tvec3 objectTangent = vec3( tangent.xyz );\n#endif')
+        .replace('#include <begin_vertex>', 'vec3 transformed = position + normalize( position ) * aLift * uLift;');
+    };
+    m.customProgramCacheKey = () => region ? 't43-region-ground' : 't43-globe-night';
+    if (region) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
+    return m;
+  }
+  const surfaceMat = groundMaterial(false);
+  const regionMat = groundMaterial(true);
   const planetMesh = new THREE.Mesh(undefined, surfaceMat);
   spinGroup.add(planetMesh);
 
@@ -105,6 +122,147 @@ export function create(canvas, opts) {
   globeScene.add(new THREE.Points(starGeo, starMat));
 
   /*
+   * T43-F4 and T43-F5 (step 2): a town marker for each settlement, a few screen pixels whatever the globe's texture size,
+   * lit only on the night side like the glow in the light texture, and drawn after the clouds so a town under cloud
+   * still shows, dimmed by that cell's recorded cover. They fade out in the region band, where the ground's own glow is
+   * large enough. Presentation only: positions and sizes come from the recorded settlements, read-only.
+   */
+  const townUniforms = { uSunView: sunView, uPx: { value: 1 }, uAlpha: { value: 1 } };
+  const townMat = new THREE.ShaderMaterial({
+    uniforms: townUniforms,
+    vertexShader: 'uniform vec3 uSunView; uniform float uPx; attribute float aSize; attribute float aCloud; varying float vLit;' +
+      'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 c = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;' +
+      ' vec3 n = normalize(mv.xyz - c); vLit = smoothstep(0.12, -0.22, dot(n, uSunView)) * (1.0 - 0.6 * aCloud);' +
+      ' gl_PointSize = aSize * uPx; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform float uAlpha; varying float vLit; void main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q);' +
+      ' if (r > 1.0) discard; float a = vLit * uAlpha * (1.0 - smoothstep(0.15, 1.0, r)); gl_FragColor = vec4(vec3(1.0, 0.8, 0.5) * a, a); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const towns = new THREE.Points(new THREE.BufferGeometry(), townMat);
+  towns.renderOrder = 5; towns.frustumCulled = false; towns.visible = false;
+  spinGroup.add(towns);
+  let townsFor = null, townsYear = -1;
+  function buildTowns(P) {
+    const list = (P.settlements || []).filter(st => st && st.k >= 0 && st.k < P.W * P.H);
+    const pos = new Float32Array(list.length * 3), size = new Float32Array(list.length), cloud = new Float32Array(list.length);
+    list.forEach((st, n) => {
+      const i = st.k % P.W, j = (st.k / P.W) | 0, d = WD.dirFromCell(i, j, P.W, P.H), r = G.reliefRadius(P.elev[st.k]) + 0.004;
+      pos[n * 3] = d.x * r; pos[n * 3 + 1] = d.y * r; pos[n * 3 + 2] = d.z * r;
+      size[n] = 2.5 + 0.9 * Math.max(1, Math.min(6, st.tier || 1));
+      cloud[n] = P.cloud ? Math.max(0, Math.min(1, P.cloud[st.k] || 0)) : 0;
+    });
+    towns.geometry.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    g.setAttribute('aCloud', new THREE.BufferAttribute(cloud, 1));
+    towns.geometry = g;
+    townsFor = P; townsYear = P.year;
+  }
+
+  /*
+   * T43 step 2: the region chunk (VIEW-CONTRACT section 3). One curved sheet of REGION_N x REGION_N quads covering the
+   * cells within RADIUS_CELLS of an integer centre, painted from the globe's own textures (same UVs as the sphere), so the
+   * colours, roughness and night lights are the globe's. Its base positions carry the globe relief; aLift and
+   * aNormalClose carry the close-up relief, and uLift (the region blend) moves between them on the GPU, so zooming never
+   * rebuilds it. The outer ring tucks under the sphere as a skirt. Heights are the bilinear recorded grid
+   * (vis3d-surface-core heightAtCell): reconstructed for looks, never reported as data.
+   */
+  const REGION_N = 96;
+  const regionMesh = new THREE.Mesh(new THREE.BufferGeometry(), regionMat);
+  regionMesh.visible = false; regionMesh.frustumCulled = false; regionMesh.name = 'Region chunk';
+  spinGroup.add(regionMesh);
+  /* The focus-anchored group the region layers draw in: close-up units, +x east, +z south (VIEW-CONTRACT section 4). */
+  const regionGroup = new THREE.Group();
+  regionGroup.name = 'Region layers'; regionGroup.visible = false;
+  spinGroup.add(regionGroup);
+  let chunk = null; // { centre: {i, j}, k, P, year }
+  function heightAtCell(P, i, j) {
+    const SC = window.Vis3DSurface;
+    if (SC && SC.heightAtCell) return SC.heightAtCell(P, i, j);
+    return G.sample(P.elev, i, j, P.W, P.H);
+  }
+  function buildChunk(P, ci, cj) {
+    const W = P.W, H = P.H, R = WD.ALT.RADIUS_CELLS, n = REGION_N + 1;
+    const centre = { i: ((Math.round(ci) % W) + W) % W, j: Math.max(0, Math.min(H - 1, Math.round(cj))) };
+    const base = new Float32Array(n * n * 3), close = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), lift = new Float32Array(n * n);
+    const d = {};
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const v = r * n + c, x = centre.i - R - 0.5 + (2 * R + 1) * c / REGION_N, y = Math.max(-0.49, Math.min(H - 0.51, centre.j - R - 0.5 + (2 * R + 1) * r / REGION_N));
+      WD.dirFromCell(x, y, W, H, d);
+      const edge = r === 0 || c === 0 || r === n - 1 || c === n - 1, m = heightAtCell(P, x, y);
+      const rg = edge ? 0.996 : 1 + WD.liftAt(m, 0, W), rc = edge ? 0.996 : 1 + WD.liftAt(m, 1, W);
+      base[v * 3] = d.x * rg; base[v * 3 + 1] = d.y * rg; base[v * 3 + 2] = d.z * rg;
+      close[v * 3] = d.x * rc; close[v * 3 + 1] = d.y * rc; close[v * 3 + 2] = d.z * rc;
+      lift[v] = rc - rg;
+      uv[v * 2] = (x + 0.5) / W; uv[v * 2 + 1] = 1 - (y + 0.5) / H;
+    }
+    const index = [];
+    for (let r = 0; r < REGION_N; r++) for (let c = 0; c < REGION_N; c++) {
+      const a = r * n + c, b = a + 1, e = a + n, f = e + 1;
+      index.push(a, e, b, b, e, f);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setIndex(index);
+    g.setAttribute('position', new THREE.BufferAttribute(close, 3));
+    g.computeVertexNormals();
+    const closeN = g.attributes.normal.array.slice();
+    g.setAttribute('position', new THREE.BufferAttribute(base, 3));
+    g.computeVertexNormals();
+    g.setAttribute('aNormalClose', new THREE.BufferAttribute(closeN, 3));
+    g.setAttribute('aLift', new THREE.BufferAttribute(lift, 1));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.computeBoundingSphere();
+    regionMesh.geometry.dispose();
+    regionMesh.geometry = g;
+    /* the layers' group sits at the centre cell, radius 1, in the tangent frame, scaled to close-up units */
+    const f = WD.frameAt(centre.i, centre.j, W, H), U = WD.unitsPerR(W);
+    const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.east.x, f.east.y, f.east.z), new THREE.Vector3(f.up.x, f.up.y, f.up.z), new THREE.Vector3(f.south.x, f.south.y, f.south.z));
+    regionGroup.position.set(f.up.x, f.up.y, f.up.z);
+    regionGroup.quaternion.setFromRotationMatrix(basis);
+    regionGroup.scale.setScalar(1 / U);
+    chunk = { centre, k: centre.j * W + centre.i, P, year: P.year };
+  }
+
+  /*
+   * The region layers (VIEW-CONTRACT section 4): their own instances, apart from the close-up's, since each layer object
+   * belongs to one tangent frame. build(ctx) on entering the region band or when the chunk moves; frame(ctx, snap, dt)
+   * every frame with a fresh projection; dispose() on leaving. A layer that throws is dropped for the session.
+   */
+  const regionLayers = (o.regionLayers || [createPlantsLayer(), createCreatureLayer()]).filter(l => l && (l.levels || []).includes('region'));
+  const regionDropped = new WeakSet();
+  let regionBuilt = false, regionBuiltT = -1, regionBuiltAt = -1e9, regionCost = {};
+  function layerTris(l, phone) { return l.id === 'creatures' ? (phone ? 288 : 768) : Math.min(12000, (l.budget && l.budget.region && l.budget.region.tris) || 12000); }
+  function regionCtx(P, t, h, phone, tier) {
+    const W = P.W, H = P.H, at = (i, j) => heightAtCell(P, i, j);
+    return { THREE, P, level: 'region', focus: chunk.k, radius: WD.ALT.RADIUS_CELLS, h, fade: WD.regionFade(h), handoff: WD.handoffBlend(h),
+      tier, phone, group: regionGroup, heightAt: at, cellToLocal: WD.makeCellToLocal(chunk.centre, W, H, at, t), revision: P.year };
+  }
+  function dropLayer(l, err) { regionDropped.add(l); console.warn('3D region layer ' + l.id + ' failed and is off for this session:', err); try { l.dispose(); } catch (e) { /* already broken */ } }
+  function disposeRegionLayers() {
+    for (const l of regionLayers) if (!regionDropped.has(l)) { try { l.dispose(); } catch (e) { regionDropped.add(l); } }
+    regionBuilt = false; regionCost = {};
+  }
+  function regionFrame(snap, dt, t, h) {
+    const P = snap.planet, phone = (api.cssW || 640) < 640 || snap.tier === 'low', tier = snap.tier === 'medium' ? 'mid' : (snap.tier || 'high');
+    const base = regionCtx(P, t, h, phone, tier);
+    const rebuild = !regionBuilt || (Math.abs(t - regionBuiltT) > 0.06 && clock - regionBuiltAt > 0.3);
+    for (const l of regionLayers) {
+      if (regionDropped.has(l)) continue;
+      const ctx = Object.assign({}, base, { budget: (l.budget && l.budget.region) || l.budget, triBudget: layerTris(l, phone) });
+      try {
+        /* plants place their clusters once at build; a changed relief scale re-places them, a few times a zoom at most */
+        let built = null;
+        if (!regionBuilt || (rebuild && l.id !== 'creatures')) { if (regionBuilt) l.dispose(); built = l.build(ctx); }
+        const c = l.frame(ctx, snap, dt);
+        regionCost[l.id] = c || built || regionCost[l.id] || null;
+      } catch (err) { dropLayer(l, err); }
+    }
+    if (rebuild) { regionBuiltT = t; regionBuiltAt = clock; }
+    regionBuilt = true;
+  }
+
+  /*
    * The globe's paint job: colour, roughness, clouds, night lights and relief, rebuilt from the recorded grid. The first
    * build for a planet or tier is done at once; later ones (a new year) are spread over frames at a few ms a frame, and
    * the finished pixels replace the old ones in one step. Presentation only: the planet is read, never written.
@@ -126,6 +284,8 @@ export function create(canvas, opts) {
     cloudT = paintTarget(cw, cw / 2, false); lightT = paintTarget(lw, lw / 2, true);
     surfaceMat.map = colourT.tex; surfaceMat.roughnessMap = roughT.tex; surfaceMat.emissiveMap = lightT.tex;
     surfaceMat.emissive.setHex(0xffffff); surfaceMat.needsUpdate = true;
+    regionMat.map = colourT.tex; regionMat.roughnessMap = roughT.tex; regionMat.emissiveMap = lightT.tex;
+    regionMat.emissive.setHex(0xffffff); regionMat.needsUpdate = true;
     cloudMat.alphaMap = cloudT.tex; cloudMat.needsUpdate = true;
     paintedP = null; job = null;
   }
@@ -191,7 +351,7 @@ export function create(canvas, opts) {
     if (!g) return;
     for (const m of g.children.slice()) g.remove(m);
     sysScene.remove(g);
-    g.traverse(n => { if (n.geometry && n.geometry.dispose) n.geometry.dispose(); if (n.material && n.material.dispose && n.material !== surfaceMat) n.material.dispose(); });
+    g.traverse(n => { if (n.geometry && n.geometry.dispose) n.geometry.dispose(); if (n.material && n.material.dispose && n.material !== surfaceMat && n.material !== regionMat) n.material.dispose(); });
   }
   function buildSystem(snap) {
     /* Structural state only (see vis3d-core.systemStructureKey): claim, size and each moon's mass must rebuild; colour
@@ -239,6 +399,74 @@ export function create(canvas, opts) {
   /* ---------- camera state, per mode ---------- */
   const camState = { globe: { yaw: 0.5, pitch: 0.25, dist: 3.1 }, system: { yaw: 0.55, pitch: 0.42, dist: 15 } };
   let mode = 'globe', surface = null;
+  /*
+   * T43 step 2, the one camera below the globe level. Above h 1.08 the globe camera is today's world-fixed orbit (dist =
+   * 1 + h from the centre, looking at it), so the globe page test and every existing gesture keep their meaning. Below
+   * h 0.92 the camera rides the planet: region = { ci, cj, h, heading } in planet-local cells, posed by
+   * Vis3DWorld.regionPose and carried round by the planet's spin. The 0.92 / 1.08 pair is the contract's 8 % hysteresis.
+   */
+  let level = 'globe', region = null, focusAnim = null, userZoomed = false, fitDist = 3.1;
+  const v3a = new THREE.Vector3(), v3b = new THREE.Vector3(), v3c = new THREE.Vector3(), qTurn = new THREE.Quaternion();
+  /** Where the globe camera looks from, as a cell and a heading, so the region band starts where the globe left off. */
+  function enterRegion(h) {
+    const P = snapshot && snapshot.planet;
+    if (!P) return false;
+    placeCamera(globeCam, camState.globe);
+    spinGroup.updateMatrixWorld(true);
+    const local = spinGroup.worldToLocal(v3a.copy(globeCam.position));
+    const c = WD.cellFromDir(local, P.W, P.H);
+    spinGroup.getWorldQuaternion(qTurn).invert();
+    const upLocal = v3b.set(0, 1, 0).applyQuaternion(qTurn);
+    region = WD.clampCell({ ci: c.ci, cj: c.cj, h: Math.max(WD.ALT.HANDOFF, h), heading: WD.headingOf(upLocal, c.ci, c.cj, P.W, P.H) }, P.W, P.H);
+    level = 'region';
+    return true;
+  }
+  /** Back to the world-fixed globe camera, looking at the planet from straight above the region focus. */
+  function exitRegion(h) {
+    const P = snapshot && snapshot.planet;
+    if (region && P) {
+      spinGroup.updateMatrixWorld(true);
+      const d = WD.dirFromCell(region.ci, region.cj, P.W, P.H);
+      const w = spinGroup.localToWorld(v3a.set(d.x, d.y, d.z));
+      const s = camState.globe;
+      s.yaw = Math.atan2(w.x, w.z); s.pitch = Math.max(-1.25, Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, w.y / (w.length() || 1))))));
+      s.dist = 1 + h;
+    }
+    level = 'globe'; region = null; focusAnim = null;
+    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0;
+    disposeRegionLayers();
+  }
+  /** Ease the region camera toward a cell (focusCell). Longitude takes the short way round. */
+  function stepFocus(dt, P) {
+    if (!focusAnim || !region) return;
+    const a = focusAnim;
+    a.t = Math.min(1, a.t + dt / a.dur);
+    const e = a.t * a.t * (3 - 2 * a.t);
+    region.ci = a.from.ci + WD.wrapDelta(a.to.ci - a.from.ci, P.W) * e;
+    region.cj = a.from.cj + (a.to.cj - a.from.cj) * e;
+    region.h = Math.exp(Math.log(a.from.h) + (Math.log(a.to.h) - Math.log(a.from.h)) * e);
+    WD.clampCell(region, P.W, P.H);
+    if (a.t >= 1) focusAnim = null;
+  }
+  /** Pose the globe camera for the region band and keep the chunk and its layers under it. */
+  function placeRegion(snap, dt) {
+    const P = snap.planet, W = P.W, H = P.H, h = region.h, t = WD.regionBlend(h);
+    if (!chunk || chunk.P !== P || WD.needsRebuild(chunk.centre, region.ci, region.cj, W) || (chunk.year !== P.year && clock - (chunk.at || 0) > REPAINT_S)) {
+      const moved = !chunk || chunk.P !== P || WD.needsRebuild(chunk.centre, region.ci, region.cj, W);
+      buildChunk(P, region.ci, region.cj);
+      chunk.at = clock;
+      if (moved) disposeRegionLayers(); // a new centre invalidates every layer's distribution (VIEW-CONTRACT section 4)
+    }
+    regionT.value = t;
+    regionMesh.visible = true;
+    const pose = WD.regionPose(region, W, H, WD.liftAt(heightAtCell(P, region.ci, region.cj), t, W));
+    spinGroup.updateMatrixWorld(true);
+    globeCam.position.copy(spinGroup.localToWorld(v3a.set(pose.pos.x, pose.pos.y, pose.pos.z)));
+    globeCam.up.copy(v3b.set(pose.up.x, pose.up.y, pose.up.z).transformDirection(spinGroup.matrixWorld));
+    globeCam.lookAt(spinGroup.localToWorld(v3c.set(pose.target.x, pose.target.y, pose.target.z)));
+    regionGroup.visible = regionLayers.length > 0;
+    if (regionLayers.length) regionFrame(snap, dt, t, h);
+  }
   const layers = o.layers || [createPlantsLayer(), createCreatureLayer()];
   const droppedLayers = new WeakSet();
   function openSurface(sn) {
@@ -258,7 +486,13 @@ export function create(canvas, opts) {
     /** Which view the module is drawing: 'globe' or 'system'. */
     setMode(m) {
       if (m === mode) return;
+      const back = mode === 'surface' && m === 'globe' && snapshot && snapshot.planet && snapshot.focus >= 0 ? snapshot.focus : -1;
       if (mode === 'surface' && surface) { surface.dispose(); surface = null; }
+      if (back >= 0) { /* climbing out of the close-up: the region band at the same cell, just above the handoff */
+        const P = snapshot.planet;
+        region = WD.clampCell({ ci: back % P.W, cj: (back / P.W) | 0, h: 0.3, heading: region ? region.heading : 0 }, P.W, P.H);
+        level = 'region'; focusAnim = null;
+      }
       mode = m; focused = null; focusTarget.set(0, 0, 0);
       if (m === 'surface') {
         openSurface(snapshot);
@@ -271,6 +505,9 @@ export function create(canvas, opts) {
       renderer.setSize(s.w, s.h, false);
       api.buffer = { w: s.w, h: s.h };
       globeCam.aspect = s.w / Math.max(1, s.h); globeCam.updateProjectionMatrix();
+      /* T43-F4: before the owner zooms, the globe starts far enough back to fit a tall phone screen whole */
+      fitDist = WD.fitDistance(globeCam.aspect);
+      if (!userZoomed && level === 'globe') camState.globe.dist = Math.max(3.1, fitDist);
       sysCam.aspect = globeCam.aspect; sysCam.updateProjectionMatrix();
       if (surface) surface.resize(s.w, s.h);
     },
@@ -303,7 +540,16 @@ export function create(canvas, opts) {
         surface.frame(snap, dt, globeLight);
         surface.render(renderer);
       } else if (mode === 'globe') {
-        placeCamera(globeCam, camState.globe);
+        if (paintedP === P && (townsFor !== P || townsYear !== P.year)) buildTowns(P);
+        stepFocus(dt || 0, P);
+        const h = level === 'region' ? region.h : camState.globe.dist - 1;
+        cloudMat.opacity = WD.cloudAlpha(h);
+        cloudMesh.visible = !!P.cloud && !!paintedP && cloudMat.opacity > 0.001; // gone below h 0.35, so not drawn at all
+        townUniforms.uAlpha.value = WD.townAlpha(h);
+        townUniforms.uPx.value = (api.buffer ? api.buffer.h : 360) / Math.max(1, api.cssH || 360);
+        towns.visible = townsFor === P;
+        if (level === 'region') placeRegion(snap, dt || 0);
+        else { globeCam.up.set(0, 1, 0); placeCamera(globeCam, camState.globe); }
         globeCam.updateMatrixWorld();
         sunView.value.copy(sun.position).normalize().transformDirection(globeCam.matrixWorldInverse);
         renderer.render(globeScene, globeCam);
@@ -329,6 +575,11 @@ export function create(canvas, opts) {
     },
     orbit(dx, dy) {
       if (mode === 'surface' && surface) return surface.orbit(dx, dy);
+      if (mode === 'globe' && level === 'region' && snapshot && snapshot.planet) {
+        focusAnim = null;
+        WD.pan(region, dx, dy, snapshot.planet.W, snapshot.planet.H, api.cssH || 600);
+        return;
+      }
       const s = camState[mode];
       if (mode === 'system') { focused = null; focusTarget.set(0, 0, 0); }
       s.yaw -= dx * 0.006; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * 0.006));
@@ -344,15 +595,60 @@ export function create(canvas, opts) {
     /** Read-only: how far the 3D camera is from its subject, so a test can prove a wheel really zoomed. */
     zoomState() {
       if (mode === 'surface' && surface) return (surface.zoomState ? surface.zoomState() : null);
-      const s = camState[mode]; return s ? { mode, dist: +s.dist.toFixed(4) } : null;
+      if (mode === 'globe' && level === 'region') return { mode, level, h: +region.h.toFixed(4), dist: +(1 + region.h).toFixed(4) };
+      const s = camState[mode]; return s ? (mode === 'globe' ? { mode, level, h: +(s.dist - 1).toFixed(4), dist: +s.dist.toFixed(4) } : { mode, dist: +s.dist.toFixed(4) }) : null;
     },
+    /*
+     * Zoom changes only the altitude (log scale). Globe: dist from the centre, down to the region band at h 0.92.
+     * Region: h, back to the globe above 1.08, and 'in' at the handoff (h 0.27), where the loader opens the close-up on
+     * focusIndex(). Today's cut to the close-up at that point stays until step 3 (VIEW-CONTRACT section 2).
+     */
     zoom(f) {
       if (mode === 'surface' && surface) return surface.zoom(f);
+      if (mode === 'globe') {
+        userZoomed = true; focusAnim = null;
+        if (level === 'region') {
+          const h = region.h / f;
+          if (h > WD.ALT.REGION_OUT) { exitRegion(h); return null; }
+          if (h < WD.ALT.HANDOFF) { region.h = WD.ALT.HANDOFF; return f > 1 ? 'in' : null; }
+          region.h = h;
+          return null;
+        }
+        const s = camState.globe, hi = Math.max(8, fitDist * 1.3);
+        s.dist = Math.min(hi, s.dist / f);
+        if (s.dist - 1 < WD.ALT.REGION_IN && !enterRegion(s.dist - 1)) s.dist = 1 + WD.ALT.REGION_IN;
+        return null;
+      }
       const s = camState[mode];
-      const lo = mode === 'globe' ? 1.35 : 4.5, hi = mode === 'globe' ? 8 : 60;
-      s.dist = Math.max(lo, Math.min(hi, s.dist / f));
-      if (mode === 'globe' && f > 1 && s.dist <= 1.36) { s.dist = 2.6; return 'in'; }
+      s.dist = Math.max(4.5, Math.min(60, s.dist / f));
       return null;
+    },
+    /**
+     * VIEW-CONTRACT section 4: turn the one camera to cell k from any altitude, easing down to the region band (h at most
+     * opts.h, default 0.6) so the cell sits under the screen centre. Returns false outside the globe view.
+     */
+    focusCell(k, opts) {
+      const P = snapshot && snapshot.planet;
+      if (mode !== 'globe' || !P || !(k >= 0 && k < P.W * P.H)) return false;
+      const want = Math.max(WD.ALT.HANDOFF, Math.min(WD.ALT.REGION_IN - 0.02, (opts && opts.h) || 0.6));
+      if (level !== 'region' && !enterRegion(Math.min(camState.globe.dist - 1, WD.ALT.REGION_IN - 0.02))) return false;
+      const to = WD.clampCell({ ci: k % P.W, cj: (k / P.W) | 0 }, P.W, P.H);
+      focusAnim = { t: 0, dur: (opts && opts.seconds) || 1.4, from: { ci: region.ci, cj: region.cj, h: region.h }, to: { ci: to.ci, cj: to.cj, h: Math.min(region.h, want) } };
+      if (opts && opts.now) stepFocus(focusAnim.dur, P);
+      return true;
+    },
+    /** The cell under the screen centre: the region focus, or where the globe camera's line of sight meets the planet. */
+    focusIndex() {
+      const P = snapshot && snapshot.planet;
+      if (!P) return -1;
+      if (level === 'region' && region) {
+        const i = ((Math.round(region.ci) % P.W) + P.W) % P.W, j = Math.max(0, Math.min(P.H - 1, Math.round(region.cj)));
+        return j * P.W + i;
+      }
+      placeCamera(globeCam, camState.globe);
+      spinGroup.updateMatrixWorld(true);
+      const local = spinGroup.worldToLocal(v3a.copy(globeCam.position));
+      return cellFromSpherePoint({ x: local.x, y: local.y, z: local.z }, P.W, P.H, 1);
     },
     /** Picking: { body } in the system, { cell } on the globe, or null. */
     pick(clientX, clientY) {
@@ -366,16 +662,22 @@ export function create(canvas, opts) {
         const hit = rc.intersectObjects(bodyMeshes, false)[0];
         return hit ? { body: hit.object.userData.body } : null;
       }
-      const hit = rc.intersectObject(planetMesh, false)[0];
+      /* In the region band the chunk is tried first. Its pick uses the globe-scale relief the geometry stores, not the
+       * lifted relief the shader draws; the two differ by at most a few hundredths of a radius. */
+      const hit = (regionMesh.visible && rc.intersectObject(regionMesh, false)[0]) || rc.intersectObject(planetMesh, false)[0];
       if (!hit) return null;
-      const local = planetMesh.worldToLocal(hit.point.clone());
+      const local = spinGroup.worldToLocal(hit.point.clone());
       const P = snapshot.planet;
       const cell = cellFromSpherePoint({ x: local.x, y: local.y, z: local.z }, P.W, P.H, 1);
       return cell >= 0 ? { cell } : null;
     },
     info() {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-        surface: surface ? surface.surfaceInfo() : null };
+        surface: surface ? surface.surfaceInfo() : null,
+        region: level === 'region' && region ? { level, h: +region.h.toFixed(4), focus: chunk ? chunk.k : -1, chunk: regionMesh.visible,
+          vertices: regionMesh.geometry.attributes.position ? regionMesh.geometry.attributes.position.count : 0, blend: +regionT.value.toFixed(4),
+          layers: Object.keys(regionCost).map(id => ({ id, draws: (regionCost[id] && regionCost[id].draws) || 0, tris: (regionCost[id] && (regionCost[id].tris ?? regionCost[id].triangles)) || 0 })) } : null,
+        towns: towns.visible && towns.geometry.attributes.position ? towns.geometry.attributes.position.count : 0 };
     },
     /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
     surfaceInfo() { return surface ? surface.surfaceInfo() : null; },
@@ -387,7 +689,9 @@ export function create(canvas, opts) {
       disposeGroup(sysGroup);
       if (sphereGeo) sphereGeo.dispose();
       cloudMesh.geometry.dispose(); atmo.geometry.dispose(); starGeo.dispose();
-      surfaceMat.dispose(); cloudMat.dispose(); atmoMat.dispose(); starMat.dispose();
+      disposeRegionLayers();
+      regionMesh.geometry.dispose(); towns.geometry.dispose();
+      surfaceMat.dispose(); regionMat.dispose(); townMat.dispose(); cloudMat.dispose(); atmoMat.dispose(); starMat.dispose();
       renderer.dispose();
     }
   };
