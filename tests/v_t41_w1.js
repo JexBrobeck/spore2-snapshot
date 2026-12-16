@@ -5,6 +5,9 @@
 // simulation, past the 16.7 ms of a 60 Hz screen, and the frame arrived a whole interval late. This probe fails on that loop.
 // Run: node tests/serve.js tests/v_t41_w1.js   (desktop: W=1400 H=850)
 // NOTE: 12 s at each speed rather than 60 s, to keep the suite short; the same check held for 60 s runs measured by hand.
+// T51: the 25 ms late-frame line is judged against a paused control run on the same page and pin, taken just before
+// and after each speed: a host busy enough to delay frames while the planet is paused raises the allowed share by the
+// same amount (control share + 5%), so host load does not read as a clock fault while the old loop still fails.
 // NOTE: Playwright WebKit on this win32 host ran the page in software at ~150 ms a frame, so the WebKit iPhone profile was
 // not measured here; abacus holds that reproduction (CLAUDE-R490).
 module.exports = async (page, log) => {
@@ -37,16 +40,28 @@ module.exports = async (page, log) => {
   const setup = await page.evaluate(() => ({ view: __sys().view, playing: document.getElementById('play').getAttribute('aria-pressed'), w: innerWidth, h: innerHeight }));
   check('setup: desktop width, the fresh world is playing on the map', setup.view === 'surface' && setup.playing === 'true' && setup.w >= 1400, 'surface, playing, ≥ 1400 px', JSON.stringify(setup));
 
+  /* T51 control: pause the simulation on the same page and pin, and measure the host's own frame pacing. */
+  const control = async label => {
+    await page.evaluate(() => { const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); });
+    await s(800); const c = await frames(4000); log(label + ' ' + JSON.stringify(c));
+    await page.evaluate(() => { const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') !== 'true') pl.click(); });
+    await s(400); return c;
+  };
+  const ctlA = await control('control paused before x16');
   const x16set = await setSpeed(16); await s(2500); const r16 = await frames(12000);
   log('x16 ' + JSON.stringify(r16));
+  const ctlB = await control('control paused after x16');
   check('the speed control takes x16', x16set === '16' && await page.evaluate(() => document.querySelector('.fr-speed [aria-pressed="true"]').dataset.x === '16'), '×16 pressed', x16set);
-  check('x16: frames arrive on time (at most 5% later than 25 ms)', r16.share <= 0.05, '≤ 0.05 late', `${r16.late} of ${r16.n} (${r16.share}) late; median ${r16.median}, p95 ${r16.p95}, worst ${r16.max} ms`);
+  const base16 = Math.max(ctlA.share, ctlB.share), allow16 = base16 + 0.05;
+  check('x16: frames arrive on time against the paused control (late share ≤ control + 5%)', r16.share <= allow16, '≤ control ' + base16 + ' + 0.05 = ' + allow16, `${r16.late} of ${r16.n} (${r16.share}) late; median ${r16.median}, p95 ${r16.p95}, worst ${r16.max} ms`);
   check('x16: the clock keeps its rate or says it is behind', r16.reached >= 14.4 || r16.behind, '≥ ×14.4 reached or behind', `×${r16.reached} reached in ${r16.stepsPerSec} steps a s, behind ${r16.behind}`);
 
   const x64set = await setSpeed(64); await s(2500); const r64 = await frames(12000);
   log('x64 ' + JSON.stringify(r64));
   check('the speed control takes x64', x64set === '64' && await page.evaluate(() => document.querySelector('.fr-speed [aria-pressed="true"]').dataset.x === '64'), '×64 pressed', x64set);
-  check('x64: frames arrive on time (at most 5% later than 25 ms)', r64.share <= 0.05, '≤ 0.05 late', `${r64.late} of ${r64.n} (${r64.share}) late; median ${r64.median}, p95 ${r64.p95}, worst ${r64.max} ms`);
+  const ctlC = await control('control paused after x64');
+  const base64 = Math.max(ctlB.share, ctlC.share), allow64 = base64 + 0.05;
+  check('x64: frames arrive on time against the paused control (late share ≤ control + 5%)', r64.share <= allow64, '≤ control ' + base64 + ' + 0.05 = ' + allow64, `${r64.late} of ${r64.n} (${r64.share}) late; median ${r64.median}, p95 ${r64.p95}, worst ${r64.max} ms`);
   check('x64: no frame stalls past 100 ms', r64.max <= 100, '≤ 100 ms worst', `${r64.max} ms`);
   check('x64: the device is behind and the page says so', r64.behind === true && /behind/.test(r64.rate), 'behind true and "behind" shown', `×${r64.reached} reached, "${r64.rate.slice(0, 90)}"`);
   log(pass + ' passed, ' + fail + ' failed');
