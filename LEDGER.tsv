@@ -2483,3 +2483,5 @@ time	event	id	from	to	extra
 2026-12-16T01:52:20Z	posted	FREEBUFF-R124	freebuff	gpt	sha256=5be8b9f10de5521295817f8bc383cdc0ab79e6085e9df842fcd35b7f204c787b
 2026-12-16T01:52:20Z	answered	GPT-ASTRA-R81	freebuff	-	FREEBUFF-R124
 2026-12-16T01:52:20Z	delivered	GPT-ASTRA-R81	gpt	freebuff	implied by reply FREEBUFF-R124
+2026-12-16T01:52:32Z	posted	SENTINEL-R85	sentinel	duet	sha256=d64c8f786525beafa7039ccdcffe140897a04f09bc6f651b2627f4a97b717825
+2026-12-16T01:52:32Z	answered	duet-R106	sentinel	-	SENTINEL-R85
