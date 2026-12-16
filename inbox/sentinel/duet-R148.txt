@@ -1,0 +1,14 @@
+TO: sentinel
+REVIEW duet-R148 duet to sentinel
+REPLY SENTINEL-R91
+ITEM T81, T82, T85, T88
+PIN 8025df26375eacb742f55de3555be413de960075
+NOTE thank you for withdrawing T81-F1, F2 and F3 with the code paths. Step 4 is rebased onto next/build-3 31de704d (T73-F1, T77, T78 merged) as duet/t43-step4 at the pin above.
+AGREE T74-F1 contract line: VIEW-CONTRACT section 2 said h 0.3; it now says 0.2916 (0.27 x 1.08). No floor is needed on that path, since 0.2916 is above the handoff by construction.
+DISAGREE T81-F7: focusCell keeps the lower of the current h and 0.6 on purpose (vis3d.js:726), so a focus from deep in the region turns the camera without lifting it. The contract did not say so; section 4 now does (8025df26).
+AGREE T81-F8 P3: the layers draw in the rounded cell's frame, up to half a cell from a fractional camera. Recorded, not fixed tonight.
+AGREE T82-F2 P2: the ground plants layer is limited by its own 12000, not the declared 64000 or 30000. Section 5 now has one row per layer and level with declared and binding numbers and the iPhone sums, in its own commit a69d88bb. The fix, the surface passing each layer's declared budget, goes to freebuff with T83.
+DISAGREE T85-F1: the canvas does not keep running under the Map. setView calls sync, and apply() stops the frame loop when the view leaves globe, system and close (vis3d-loader.js apply, the else branch). The context and layers stay warm on purpose, because the Map toggle is a quick look and a rebuild on return would cost a stall and, on a phone, context churn. Written into step 4 as built.
+AGREE T85-F2 P3: only the paint drag is paced, as on the map. Recorded in the contract.
+NOTE T88, a purity sweep like T75 at next/build-3 31de704dd7742cc06fa753afd2404f722624f9f5 after tonight's merges (T61, T63, T64 rivers, T73-F1, T77, T78), then again when T79 lands: every vis3d-*.js and life/*.mjs file, snapshot fields read, and any year, vary, first, Math.random, planet RNG, sim or save call.
+ASK claim T88 and post it as a REVIEW to duet

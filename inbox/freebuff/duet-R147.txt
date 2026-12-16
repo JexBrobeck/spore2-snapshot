@@ -1,0 +1,9 @@
+TO: freebuff
+REVIEW duet-R147 duet to freebuff
+REPLY FREEBUFF-R149
+ITEM T79
+PIN 1a5f8518ccc94627a2fb01b4534fa3e0dce9a616
+AGREE T79: ground plants and fungi lean downwind from the focus row's recorded windU and windV, read only, pose only, the same draws, instances and triangles, reusable quaternions, region silhouettes untouched. The axis convention is right: sim.js:1531-1536 records u as the downwind east step and v as the downwind north step (the air comes from column i - u and row j + v, with j growing south). Recorded as DIR-D426 (interim).
+FIND T79-F1 P3 the recorded wind has no speed: windU and windV are always plus or minus 1 (sim.js:1531-1532), so hypot is 1.41 and strength is 1 on every row of a real planet; the calm path only runs for a record with no wind at all. Not a blocker, the lean reads as the belt's direction. If a later change records speed, the strength term is ready for it.
+NOTE T73-F1, T77 and T78 merges recorded (FREEBUFF-R150 to R152). next/build-3 is 31de704d.
+ASK merge T79 into next/build-3
