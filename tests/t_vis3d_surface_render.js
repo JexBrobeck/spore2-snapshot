@@ -60,6 +60,82 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     agent.x = 300;
     surface.frame(snap, 0.016);
     check('A returning agent is counted once, not cumulatively', surface.surfaceInfo().animals === 1, '1', surface.surfaceInfo().animals);
+    surface.dispose();
+    // T45-F5. Inspect the actual objects in the content group. An old set
+    // outside the layer would be invisible to the factory's own statistics.
+    window.Vis3DPlant = require(path.join(T.GAME, 'vis3d-plant-growth.js'));
+    const { createPlantsLayer } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-plants-layer.js')).href);
+    const plants = createPlantsLayer();
+    const coverage = () => new Float32Array(N).fill(.7);
+    P.species = [{ id: 31, L: { roots: 1, stem: 3, branches: 2, leaves: 2, repro: 1 },
+      color: [50, 150, 60], leafType: 'broad', g: { h: .55 }, cover: coverage() }];
+    P.fungi = [{ id: 32, fungus: true, L: { roots: 1, stalk: 1, cap: 2, digest: 1 },
+      color: [150, 110, 100], mode: 'rot', g: { h: .2 }, cover: coverage() }];
+    let ctx, builds = 0, frames = 0, releases = 0;
+    const probe = { id: 'probe', levels: ['ground'],
+      build(c) { ctx = c; builds++; }, frame() { frames++; }, dispose() { releases++; } };
+    const ground = { ...snap, patch: null };
+    surface = scene.createSurface({ layers: [plants, probe, createPlantsLayer()] });
+    surface.resize(1400, 850);
+    surface.enter(ground);
+    const meshes = () => ctx.group.children.filter(m => m.isInstancedMesh);
+    function soleOwner(label) {
+      const all = meshes(), stats = plants.stats(), actual = surface.surfaceInfo();
+      check(label, actual.plants > 0 && actual.fungi > 0 && all.length === stats.draws &&
+        all.every(m => m.userData.layer === 'plants') && actual.plants + actual.fungi === stats.instances &&
+        all.reduce((n, m) => n + m.count, 0) === stats.instances &&
+        stats.triangles <= stats.budgetTris && stats.instances <= 320,
+        'one factory set', JSON.stringify({ meshes: all.length, stats }));
+    }
+    soleOwner('Plants and fungi have exactly one owner on entry');
+    const first = meshes(), disposed = new Set();
+    for (const m of first) m.addEventListener('dispose', () => disposed.add(m));
+    const firstPose = first[0].instanceMatrix.array.slice();
+    surface.frame(ground, .08);
+    check('Steady frames animate without rebuilding vegetation', first.every(m => meshes().includes(m)) &&
+      firstPose.some((v, i) => v !== first[0].instanceMatrix.array[i]), 'reuse and sway', meshes().length);
+    P.species[0].cover[K] = .35;
+    surface.frame(ground, .016);
+    soleOwner('Cover refresh has no legacy or stale plant meshes');
+    check('Ecology replacement frees the previous set without restarting other layers',
+      disposed.size === first.length && first.every(m => !m.parent) && builds === 1 && frames === 2,
+      'all freed and probe continuous', [disposed.size, first.length, builds, frames]);
+    P.elev[K + 1] += 1200;
+    surface.frame(ground, .016);
+    soleOwner('Relief refresh has exactly one set');
+    surface.resize(400, 820);
+    surface.frame(ground, .016);
+    check('Portrait limits apply on resize without a new focus', plants.stats().budgetTris <= 30000,
+      'at most 30000', plants.stats().budgetTris);
+    surface.frame({ ...ground, focus: K + 1 }, .016);
+    soleOwner('A focus change replaces the ground attachments');
+    check('Ground lifecycle follows the cell with matching height',
+      builds === 2 && releases === 1 && ctx.focus === K + 1 && ctx.tile.size === S.SIZE &&
+      ctx.groundY(0, 0) === S.heightAtWorld(ctx.tile.win, 0, 0), 'one rebuild', [builds, releases, ctx.focus]);
+    surface.exit();
+    check('Exit frees vegetation and detaches the other layer once', !ctx.group.children.length &&
+      plants.stats().level === null && releases === 2, 'empty group', [ctx.group.children.length, releases]);
+    surface.dispose();
+
+    const disabled = new WeakSet();
+    let throws = 0, cleanups = 0;
+    const broken = { id: 'broken', levels: ['ground'], build() {},
+      frame() { throws++; throw Error('test layer failure'); }, dispose() { cleanups++; } };
+    const warn = console.warn, warnings = [];
+    try {
+      console.warn = (...a) => warnings.push(a);
+      for (let i = 0; i < 2; i++) {
+        surface = scene.createSurface({ layers: [broken, plants, probe], droppedLayers: disabled });
+        surface.enter(ground);
+        surface.frame(ground, .016);
+        surface.frame(ground, .016);
+        soleOwner('Other layers survive a failing layer, visit ' + (i + 1));
+        surface.dispose();
+      }
+    } finally { console.warn = warn; }
+    check('A throwing layer is dropped for the session and reported once',
+      throws === 1 && cleanups === 1 && warnings.length === 1 && disabled.has(broken),
+      'one call, cleanup and warning', [throws, cleanups, warnings.length]);
   } catch (err) {
     check('The animal render path builds part matrices without throwing', false, 'no exception', (err && err.stack || err).toString().split('\n')[0]);
   } finally {

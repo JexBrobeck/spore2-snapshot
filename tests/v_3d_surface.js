@@ -88,6 +88,11 @@ module.exports = async (page, log) => {
   check('The surface reads a live close-up patch', st.patch && st.agents > 0, 'a patch with agents', `${st.agents} live agents from ${st.lineages} lineages: ${st.names.join(', ')}`);
   check('The patch holds the lineages measured on the tile', st.lineages === tile.lineages, tile.lineages, st.lineages);
   check('The surface draws triangles and reports its categories', !!(st.info && st.info.triangles > 0 && st.info.calls > 0), '> 0', JSON.stringify(st.info && { calls: st.info.calls, tris: st.info.triangles }));
+  const flora = st.info?.vegetation;
+  check('The living tile uses the registered ground layer for every plant and fungus',
+    flora?.level === 'ground' && flora.instances > 0 && flora.instances === st.info.plants + st.info.fungi &&
+      flora.draws <= 9 && flora.triangles <= flora.budgetTris,
+    JSON.stringify({ plants: st.info?.plants, fungi: st.info?.fungi, flora }));
   /* ---- one coherent frame ---------------------------------------------------------------------------------------
      The rows the renderer reported and the agents they were drawn from are read in the same requestAnimationFrame
      callback. The gate used to read the rows in one evaluate() and the agents in a second; the page keeps animating
