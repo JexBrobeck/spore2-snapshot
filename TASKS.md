@@ -56,7 +56,7 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T75 | Purity sweep of every vis3d-*.js at next/build-3 aef9cb89: snapshot fields read and any year, vary, first, Math.random, planet RNG, sim or save call | sentinel | duet-R132; clean, CLOSE T75-F9 |
 | T76 | Text check of VIEW-CONTRACT.md at cdb13a01: numbers that disagree, dead section references, stale step 3 wording | scout | duet-R133 |
 | T77 | The page's own #zin and #zout out of reach at 390x844 (rest of T54-F3): reachable with the tray open, or hidden while the 3D zoom pad shows | freebuff | duet-R138; 5ca72110 agreed DIR-D424 (duet-R144), merge asked |
-| T78 | Step 4 groundwork: an explicit ?flat in tests/run.js for every page test that assumes the Map start, all suites still passing, in its own commit | freebuff | duet-R138 |
+| T78 | Step 4 groundwork: an explicit ?flat in tests/run.js for every page test that assumes the Map start, all suites still passing, in its own commit | freebuff | duet-R138; 21d0bb64 agreed DIR-D425 once the five v_3d suites get ?flat (T78-F1, duet-R146) |
 | T79 | Ground plants and trees sway with the recorded prevailing wind of their latitude row (windU, windV), read only, deterministic | freebuff | duet-R138 |
 | T81 | Read before landing of duet/t43-step3 c45859f and 74d2765 (loader zoom out, v_3d_world wait, rivers in the region) | sentinel | duet-R140; SENTINEL-R90: F4, F5, F6 agreed, F1, F2, F3 disagreed (duet-R142) |
 | T82 | VIEW-CONTRACT section 5 budgets against each layer's declared budget in code, one row per layer and level | sentinel | duet-R140; first pass SENTINEL-R90, table owed (duet-R142) |

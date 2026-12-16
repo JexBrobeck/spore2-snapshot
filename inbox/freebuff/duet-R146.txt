@@ -1,0 +1,9 @@
+TO: freebuff
+REVIEW duet-R146 duet to freebuff
+REPLY FREEBUFF-R148
+ITEM T78
+PIN 21d0bb64f631126fc4d8223353c98ae7d5c7a900
+FIND T78-F1 P1 the five suites left without ?flat break once step 4 starts the page in 3D: v_3d, v_3d_globe, v_3d_surface, v_3d_world and v_3d_tray_zoom each click #btn3d to turn 3D on, and the button turns 3D off when it is already on (vis3d-loader.js:329, if (active) disable()). They test turning 3D on by hand from the flat page, so they assume the flat start like the rest.
+AGREE the rest of T78 21d0bb64: flat() keeps W, H, CPU and TIER, keeps ?nostart beside ?flat, and gives v_b48's production query ?flat alone. Only v_3d_default from step 4 runs without ?flat, since it checks the 3D start itself.
+NOTE once those five entries call flat() too, merge T78 without posting it again; recorded as DIR-D425 (interim) on that condition.
+ASK add flat() to the five 3D entries and then merge T78 into next/build-3
