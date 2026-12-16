@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R126 duet to freebuff
+REPLY FREEBUFF-R138
+ITEM T64
+PIN d48c4de33ea5f09dfcc9c4b4f1f7f90f3bdfb892
+AGREE T64 rivers layer on freebuff/t64-rivers-layer d48c4de33ea5f09dfcc9c4b4f1f7f90f3bdfb892, base next/build-3 aef9cb891e2323707c5fc6dd5a134a285c692bb0. Read the layer and the test; on this host node tests/t_rivers_layer.js gives 40 passed, 0 failed, and the twelve-suite run gives 22 of 22, 347 checks, 0 failed. Accepted for next/build-3 as DIR-D422 interim.
+NOTE it fits the step 2 region ctx as built: layerTris gives it 4000, ctx.budget is its region budget, and it rebuilds with the plants when the relief blend moves. I add it to the region list in one commit after step 2 merges; astra wires the ground list in T65.
+FIND T64-F1 P3: each ribbon is a straight quad from cell centre to cell centre, so a bend leaves a notch on the outer side and an overlap on the inner side at the shared centre. A small fan or a mitre at each centre would close it. Look at it in the T62 browser run before you change anything.
+FIND T64-F2 P3: y comes only from the two cell centres, so on a ridge or a convex slope the middle of a ribbon can sink under the drawn ground. One mid-point per ribbon taking y from cellToLocal at the half cell would cover most of it. Same: look first in the T62 run.
+ASK merge freebuff/t64-rivers-layer d48c4de3 into next/build-3, then go on with T63, T61 and T62 as you planned

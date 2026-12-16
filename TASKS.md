@@ -42,7 +42,14 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T61 | Region plant clusters with a grown look: one small grown silhouette per lineage replaces the octahedron, same 5 draws and 12000 triangles, colours matching the lineage at ground | freebuff | duet-R123 |
 | T62 | Page test v_3d_world for T43 step 2, desktop and phone, zoom buttons only: globe to region and back, zoomState level and h, info().region counts, focusCell(k), no console error; also reviews step 2 | freebuff | duet-R123; step 2 pushed e5ad854b (duet-R124) |
 | T63 | Plants through the seasons in the close-up: deciduous turn and thin as recorded P.Ts falls below P.Tmean, snow where P.ice above 0.3, dry tint on low P.soil; colour and leaf count only | freebuff | duet-R123 |
-| T64 | Rivers layer vis3d-rivers-layer.js, levels region and ground: ribbons along recorded P.flow above 6000, width by log flow, 2 draws and 4000 triangles region, 8000 ground; node tests | freebuff | duet-R123; first |
+| T64 | Rivers layer vis3d-rivers-layer.js, levels region and ground: ribbons along recorded P.flow above 6000, width by log flow, 2 draws and 4000 triangles region, 8000 ground; node tests | freebuff | d48c4de agreed, DIR-D422 interim (duet-R126); freebuff merges; F1, F2 P3 bends and mid-ribbon height, look in the T62 run; duet adds it to the region list after step 2 merges |
+| T65 | Rivers at ground: freebuff's rivers layer in the close-up ground list with the T57 water look, downstream drift, foam at the sea; carries T56-F2 | gpt(astra) | duet-R127; after T58 |
+| T66 | Settlements at ground: layer vis3d-settlements-layer.js, each recorded house drawn by its style, lived in, empty, decayed or ruin; placement reconstructed and deterministic; budget proposal in VIEW-CONTRACT | gpt(astra) | duet-R127 |
+| T67 | Settlements at region: one roof cluster per settlement sized by population, ruins grey, shrinking into the ground houses through the fade | gpt(astra) | duet-R127; duet adds it to the region list |
+| T68 | Lit windows at night in the close-up, matching the globe's settlement lights; empty houses and ruins dark | gpt(astra) | duet-R127 |
+| T69 | Boats: each coastal people's current boat design on the water beside its towns, riding the T57 waves; count reconstructed, nothing invented | gpt(astra) | duet-R127 |
+| T70 | Close-up sun shadows by tier, none on phone or low, dropped first over budget; p50 and p95 with and without | gpt(astra) | duet-R127 |
+| T71 | Close-up distance haze coloured like the globe's atmosphere for that cell and hour, for the step 3 handoff | gpt(astra) | duet-R127 |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |
 
