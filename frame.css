@@ -540,8 +540,10 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   #stage.ls-phone .ls-tray .fr-layers[hidden] { display: none !important; }
   #stage.ls-phone .ls-tray .fr-layers #layergroups, #stage.ls-phone .ls-tray .fr-layers #layers { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
   #stage.ls-phone .ls-tray .fr-layers button { min-height: 40px; }
-  #stage.ls-phone .ls-tray .fr-mini { position: static !important; display: block !important; width: 100% !important; height: auto !important;
-    aspect-ratio: 2 / 1; min-height: 120px; max-height: 40vh; border-radius: 10px; border: 2px solid rgba(255,255,255,.7); margin: 0 0 10px !important; }
+  /* T77-F1: the sticky camera row covered the centre of a full-width minimap at 400x850 (v_minimap tapped it and hit
+     .camctl). Keep the minimap a 2:1 thumbnail above the row: 168x84 sits fully above the row's 718px top. */
+  #stage.ls-phone .ls-tray .fr-mini { position: static !important; display: block !important; width: auto !important; height: 84px !important;
+    aspect-ratio: 2 / 1; min-height: 0 !important; max-height: 84px !important; max-width: 100% !important; border-radius: 10px; border: 2px solid rgba(255,255,255,.7); margin: 4px auto 10px !important; }
   #stage.ls-phone .ls-tray .fr-mini[hidden] { display: none !important; }
   #stage.ls-phone .ls-tray .camctl { display: flex !important; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: center; }
   #stage.ls-phone .ls-tray .camctl button { width: 48px; height: 48px; }
