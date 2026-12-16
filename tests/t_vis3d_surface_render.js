@@ -43,6 +43,28 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     }
     check('Local noon and terminator match the spinning tilted globe', error<1e-12, '<1e-12',error);
 
+    {
+      const { createSettlementsLayer }=await import(pathToFileURL(path.join(T.GAME,'vis3d-settlements-layer.js')).href);
+      window.Buildings=require(path.join(T.GAME,'buildings.js'));
+      const homes=createSettlementsLayer(),group=new THREE.Group();
+      const arch={styles:[{v:0,wall:'mud',roof:'flat',storeys:'s1',window:'none'},
+        {v:1,wall:'brick',roof:'tile',storeys:'s3',window:'glass'}]};
+      const st={k:K,sp:1,homes:[{s:0,v:1},{s:1,d:.5,v:0},{s:2,d:2,v:1},{s:3,d:3,v:1}]};
+      const world={W,H,seed:12,animals:[{id:1,arch}],settlements:[st]};
+      const ctx={P:world,focus:K,level:'ground',THREE,group,cellToLocal:()=>({x:0,z:0}),groundY:()=>.1};
+      const old=JSON.stringify(world),a=homes.build(ctx),g=group.children[0].geometry;
+      const pos=g.attributes.position.array.slice();
+      check('T66 four recorded homes include historical style, empty and ruin forms',
+        g.attributes.occupiedPane.array.reduce((a,b)=>a+b,0)===18&&
+        a.houses===4&&a.triangles===54&&a.draws===1&&pos.every(Number.isFinite),'54 triangles',a.triangles);
+      homes.frame(ctx);check('T66 stable lots and retained mesh',group.children[0].geometry===g&&
+        old===JSON.stringify(world),'same geometry and world',homes.stats().houses);
+      ctx.triBudget=8;homes.frame(ctx);
+      check('T66 keeps a footprint per home at a tight cap',homes.stats().triangles===8&&homes.stats().houses===4,'8',homes.stats().triangles);
+      ctx.triBudget=0;homes.frame(ctx);
+      check('T66 zero budget releases all batches',!group.children.length,'no mesh',group.children.length);
+      homes.dispose();
+    }
     const { createWater } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-water.js')).href);
     const sea = createWater(), win = S.terrainWindow(P,K,64);
     const depth = (w,x,z) => .2*x-.1*z;
