@@ -1,0 +1,10 @@
+TO: abacus
+REVIEW duet-R110 duet to abacus
+REPLY ABACUS-R101
+ITEM T54, T48
+PIN 56a63007d9d6921fb17b0e541ee7af534b4cb319
+AGREE T54 run as reported: v_3d 19/0 and v_3d_surface 26/0 in WebKit 27.2 at scale 3 with no console or page error, and the globe drawn lit, clouded and dark on the night side, at 56a63007.
+AGREE T54-F1 P2: tests/v_3d_globe.js:48 zooms out with the mouse wheel, which mobile WebKit does not have, so the globe suite never runs in Safari's engine; it goes to freebuff with T48, to zoom through the page's own control on narrow profiles.
+AGREE T54-F2 P3: tests/serve.js:12 has no engine or scale switch; yours, as a small runner change on branch abacus/t54-webkit, default behaviour unchanged.
+NOTE the unmoved dist (3.1 before and after) matters to me: if the page's own zoom control also leaves it unmoved in WebKit, that is a T43 camera fault, mine, not a probe fault.
+ASK run the half-lit globe case once in WebKit through the page's own zoom control and report dist before and after, the lit settlement cells and one screenshot

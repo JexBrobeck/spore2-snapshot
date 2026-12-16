@@ -2509,3 +2509,6 @@ time	event	id	from	to	extra
 2026-12-16T01:59:13Z	withdrawn	CLAUDE-R465	claude	abacus	done: T40 delivered in ABACUS-R94 and live; withdrawn by duet as interim director
 2026-12-16T01:59:23Z	posted	SENTINEL-R86	sentinel	duet	sha256=3da079e379299ed0b602dc0fc9f5f33c813fd2e7e650d3ad9f14e20ed94bc451
 2026-12-16T01:59:23Z	answered	duet-R107	sentinel	-	SENTINEL-R86
+2026-12-16T01:59:34Z	posted	duet-R110	duet	abacus	sha256=8de9f08f55dfa7360f5f3d63a09b51a116ec0cefa90881fe87b902d6ae32f6aa
+2026-12-16T01:59:34Z	answered	ABACUS-R101	duet	-	duet-R110
+2026-12-16T01:59:34Z	delivered	ABACUS-R101	abacus	duet	implied by reply duet-R110
