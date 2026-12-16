@@ -214,11 +214,87 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       check('Region clusters are per cell, not single plants', st.instances <= (2 * 12 + 1) * (2 * 12 + 1) && st.instances > 100, '<= 625 cells', st.instances + ' clusters');
       check('Region clusters carry a species tint', group.children.every(m => m.instanceColor !== null && m.count === m.instanceMatrix.count), 'tinted', group.children.length);
       check('Extra lineages beyond five are dropped, not overdrawn', st.dropped > 0 && st.draws === 5, 'dropped > 0, 5 draws', st.dropped + ' dropped');
+      /* T61: region clusters are small grown silhouettes per lineage, not octahedra */
+      const modelsR = await import(pathToFileURL(path.join(T.GAME, 'vis3d-models.js')).href);
+      const eqR = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+      const grownClusters = group.children.length > 0 && group.children.every(m => m.isInstancedMesh && m.userData.kind === 'plantCluster' &&
+        m.geometry.index === null && m.geometry.attributes.color && m.geometry.attributes.normal &&
+        m.geometry.attributes.position.count === triCount(m.geometry) * 3);
+      const lowTris = new Set(species.map(sp => PG.plantGrowth(sp, 'low').triangles));
+      check('T61: region clusters are grown silhouettes from the growth grammar, not octahedra', grownClusters && group.children.every(m => lowTris.has(triCount(m.geometry)) && triCount(m.geometry) !== 8), 'grown lattice', group.children.map(m => triCount(m.geometry)).join(','));
+      const uniqGeo = new Set(group.children.map(m => m.geometry));
+      check('T61: one grown silhouette geometry per lineage', uniqGeo.size === group.children.length && group.children.length === st.species && st.draws === group.children.length, 'distinct per lineage', uniqGeo.size + ' geoms / ' + group.children.length + ' lineages');
+      let latticeMatch = 0, paletteMatch = 0;
+      for (const m of group.children) {
+        const mp = Array.from(m.geometry.attributes.position.array), mc = Array.from(m.geometry.attributes.color.array);
+        const rset = new Set();
+        for (let i = 0; i < mc.length; i += 3) rset.add([...mc.slice(i, i + 3)].map(v => v.toFixed(2)).join(','));
+        let lowSame = false, paletteSub = false;
+        for (const sp of species) {
+          const lowG = modelsR.plantLatticeGeometry(PG.plantGrowth(sp, 'low'));
+          if (eqR(mp, Array.from(lowG.attributes.position.array)) && eqR(mc, Array.from(lowG.attributes.color.array))) lowSame = true;
+          const highC = modelsR.plantLatticeGeometry(PG.plantGrowth(sp, 'high')).attributes.color.array;
+          const hset = new Set();
+          for (let i = 0; i < highC.length; i += 3) hset.add([...highC.slice(i, i + 3)].map(v => v.toFixed(2)).join(','));
+          if (lowSame && [...rset].every(c => hset.has(c))) paletteSub = true;
+        }
+        if (lowSame) latticeMatch++;
+        if (paletteSub) paletteMatch++;
+      }
+      check('T61: region silhouette geometry and base colours are the ground growth-grammar lattice', latticeMatch === group.children.length, 'matches ground plantGrowth', latticeMatch + '/' + group.children.length);
+      check('T61: region silhouette colour palette matches the same lineage at ground', paletteMatch === group.children.length, 'palette subset of ground lineage', paletteMatch + '/' + group.children.length);
+      const tintChecks = group.children.every(m => {
+        for (let n = 0; n < m.count; n++) {
+          const r = m.instanceColor.getX(n), g2 = m.instanceColor.getY(n), b2 = m.instanceColor.getZ(n);
+          if (Math.abs(r - g2) > 1e-5 || Math.abs(r - b2) > 1e-5 || r < 0.9 - 1e-5 || r > 1.1 + 1e-5) return false;
+        }
+        return true;
+      });
+      check('T61: region instance tints use the ground tint range (grey 0.9..1.1)', tintChecks, 'ground tint range', group.children.length + ' meshes');
+      const cellR = S.SIZE / 9, M4 = new THREE.Matrix4(), P4 = new THREE.Vector3(), Q4 = new THREE.Quaternion(), S4 = new THREE.Vector3();
+      let smallFit = true, fitCount = 0;
+      for (const m of group.children) {
+        m.geometry.computeBoundingBox();
+        const bb = m.geometry.boundingBox, bw = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), bh = bb.max.y - bb.min.y;
+        for (let n = 0; n < m.count; n++) {
+          m.getMatrixAt(n, M4); M4.decompose(P4, Q4, S4);
+          const fp = bw * S4.x, ht = bh * S4.y;
+          if (!(S4.x > 0) || Math.abs(S4.x - S4.y) > 1e-5 || Math.abs(S4.x - S4.z) > 1e-5 || fp > 0.9 * cellR + 1e-3 || ht > 1.8 * cellR + 1e-3) smallFit = false;
+          fitCount++;
+        }
+      }
+      check('T61: each region silhouette is small (fits 0.9 cell wide, 1.8 cells tall, uniform scale)', smallFit && fitCount === st.instances, 'fits per-cell bounds', fitCount + ' instances');
       const sea = world({ species, elev: new Float32Array(N).fill(-800) });
       layer.build(regionCtx(sea, K, group));
       check('A sea region draws no clusters', layer.stats().draws === 0 && group.children.length === 0, '0', layer.stats().draws);
       layer.dispose();
       check('Region dispose empties the group', group.children.length === 0, 'empty', group.children.length);
+      /* T61: region growth silhouettes obey triBudget and the 12000-triangle cap under a full tree cover */
+      {
+        const gTight = new THREE.Group();
+        const ctxTight = regionCtx(P, K, gTight);
+        ctxTight.triBudget = 40;
+        layer.build(ctxTight);
+        const ts = layer.stats();
+        check('T61: a tight triBudget trims region silhouettes without crossing the cap', ts.draws > 0 && ts.draws <= 5 && ts.triangles > 0 && ts.triangles <= 40 && ts.instances > 0 && gTight.children.length === ts.draws, '<= 40 tris', ts.draws + ' draws, ' + ts.instances + ' instances, ' + ts.triangles + ' tris');
+        layer.dispose();
+        const gZero = new THREE.Group();
+        const ctxZero = regionCtx(P, K, gZero);
+        ctxZero.triBudget = 0;
+        layer.build(ctxZero);
+        const zs = layer.stats();
+        check('T61: zero region triBudget draws nothing', zs.draws === 0 && zs.instances === 0 && zs.triangles === 0 && gZero.children.length === 0, '0 draws', zs.draws + ' draws');
+        layer.dispose();
+        const fullSp = plant(1, 1, 3);
+        for (let kk = 0; kk < N; kk++) fullSp.cover[kk] = 1;
+        const Pfull = world({ species: [fullSp] });
+        const gFull = new THREE.Group();
+        layer.build(regionCtx(Pfull, K, gFull));
+        const fs = layer.stats();
+        const fullTris = triCount(gFull.children[0].geometry);
+        check('T61: a full 25x25 mature tree region trims to the 12000-triangle cap', fullTris === PG.plantGrowth(fullSp, 'low').triangles && fs.instances === Math.floor(12000 / fullTris) && fs.triangles === fs.instances * fullTris && fs.triangles <= 12000 && fs.dropped === 625 - fs.instances && fs.draws === 1, 'capped at 12000', fs.instances + ' of 625, ' + fs.triangles + ' tris, ' + fs.dropped + ' dropped');
+        layer.dispose();
+      }
       num('layer_region_draws', st.draws); num('layer_region_instances', st.instances); num('layer_region_tris', st.triangles);
     }
     /* 5 — T63 seasons: colour and leaf count only, from the focus cell's recorded fields */
