@@ -9,7 +9,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
 import { sunThroughCloud } from './vis3d-weather.js';
-import { tangentSun, skyTint, directFor, hemiFor } from './vis3d-sky.js';
+import { tangentSun, skyTint, hazeRange, directFor, hemiFor } from './vis3d-sky.js';
 import { familyPass } from './life/handoff.mjs';
 import { createPlantsLayer } from './vis3d-plants-layer.js';
 import { createCreatureLayer } from './life/creatures.mjs';
@@ -72,6 +72,7 @@ export function create(canvas, opts) {
      the same sun, cell and biome), eased in with the handoff blend, so a night frame at h 0.27 is lit as the close-up it
      opens on. Always in the scene at intensity 0 elsewhere, so the light count never changes and no shader recompiles. */
   const handHemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0);
+  const nightFog = new THREE.Fog(0, 0, 1);
   handHemi.name = 'Handoff floor';
   globeScene.add(handHemi);
   const localAir = new THREE.Color();
@@ -506,7 +507,7 @@ export function create(canvas, opts) {
       s.dist = 1 + h;
     }
     level = 'globe'; region = null; focusAnim = null;
-    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; globeScene.background = null; setFov(WD.ALT.FOV);
+    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; globeScene.background = null; globeScene.fog = null; setFov(WD.ALT.FOV);
     disposeRegionLayers();
   }
   /** Ease the region camera toward a cell (focusCell). Longitude takes the short way round. */
@@ -556,7 +557,7 @@ export function create(canvas, opts) {
       sun and the recorded biome only. */
   function lightHandoff(snap, P, hb) {
     const S = window.Vis3DSurface;
-    if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; globeScene.background = null; return; }
+    if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; globeScene.background = null; globeScene.fog = null; return; }
     spinGroup.getWorldQuaternion(globeTurn).invert();
     handDir.copy(sun.position).applyQuaternion(globeTurn).normalize(); // as the close-up is handed it (globeLight)
     tangentSun(handStar, handDir, P, chunk.k);
@@ -573,6 +574,14 @@ export function create(canvas, opts) {
     sun.color.copy(daylightColour).lerp(localSun, hb);
     globeFill.intensity = .06 * (1 - hb);
     globeScene.background = localAir.copy(handHorizon).multiplyScalar(hb * (1 - .48 * cover));
+    // T110. Carry the close-up night haze over distant silhouettes.
+    // Three measures fog in camera depth, here in planet radii.
+    const strength = hb * (1 - day);
+    const units = WD.unitsPerR(P.W), { near, far } = hazeRange(region.h * units);
+    nightFog.color.copy(handHorizon).multiplyScalar(1 - .48 * cover);
+    nightFog.near = near / units;
+    nightFog.far = (near + (far - near) / Math.max(.001, strength)) / units;
+    globeScene.fog = strength > 0 ? nightFog : null;
     // T58 seam: the close-up's weather dims its hemisphere by 1 - .16 x cloud x day (vis3d-weather.js frame); the floor does too
     handHemi.intensity = hb * hemiFor(day, handHorizon, biome, handHemi.color, handHemi.groundColor) * (1 - .16 * cover * day);
     const f = WD.frameAt(chunk.centre.i, chunk.centre.j, P.W, P.H);
