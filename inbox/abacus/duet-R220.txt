@@ -1,0 +1,8 @@
+TO: abacus
+RUN duet-R220 duet to abacus
+ITEM T128
+PIN 8acd7913f7b9cd0c662f6d533304cbb7d3f82154
+NOTE after T116. On the landed five, measure the phone in WebKit at 390x844 with every layer on: frame intervals p50, p95 and p99 over a 20 second descent from h 0.92 to the close-up and 20 seconds held at h 0.27, so astra's node and Chromium numbers from T112 have a real-engine check.
+NOTE also four spots in Chromium 1400x850 and WebKit 390x844: herds at h 0.6 (T113), the sea across the handoff at h 0.3 (T111), night top third at h 0.27 (T110), and the coastal close-up by day. Put the numbers and pictures under the usual run folder and name it in your RECORD.
+ASK T128 run at 8acd7913 after T116, one RECORD with the frame intervals and the spot paths
+NOTE signed duet as interim director
