@@ -26,6 +26,8 @@
     function place() {
       const a = window.__artSel, p = P(); if (!a || !p || !p.artifacts.includes(a)) { box.hidden = true; window.__artSel = null; return; }
       const v = __sys().view; if (v !== 'surface' && v !== 'globe') { box.hidden = true; return; }
+      /* T101 (T98-F5): while the 3D layer covers the map (body.using3d) the flat canvas is hidden and __pos is its projection, so the box would sit at a flat-map spot under the 3D canvas; it waits for the Map, which shows it again */
+      if (document.body.classList.contains('using3d')) { box.hidden = true; return; }
       const q = __pos(a.k % p.W, (a.k / p.W) | 0); if (!q.vis) { box.hidden = true; return; }
       const r = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect(), x = r.left - sr.left + (q.x / cv.width) * r.width, y = r.top - sr.top + (q.y / cv.height) * r.height;
       const pr = PAIR[a.type]; box.querySelector('[data-a="up"]').hidden = box.querySelector('[data-a="dn"]').hidden = !pr;
