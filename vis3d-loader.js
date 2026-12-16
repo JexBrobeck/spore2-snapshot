@@ -2,8 +2,9 @@
  *
  * Contract — Owns: the separate 3D canvas's lifecycle, the capability probe, the 2D fallback switch, the frame loop and
  * pointer gestures. Reads: the game's globals (planet, system, view, sel, cur, probeAt, BIOMES, bodyColor, draw,
- * legendCard, showProbe, __banner). Writes: none of the simulation. The 2D context on #map is never touched: it was
- * acquired in game.js and stays valid for the whole life of the page.
+ * legendCard, showProbe, __banner). Writes: none of the simulation (a tool tap on the 3D view goes through powers.js's
+ * __toolAt, the player's own action, exactly as a tap on the flat map does). Starts the page in 3D unless ?flat (4a).
+ * The 2D context on #map is never touched: it was acquired in game.js and stays valid for the whole life of the page.
  */
 (function () {
   'use strict';
@@ -376,4 +377,24 @@
     /** Called by setView after the view changes. */
     sync: apply
   };
+
+  /*
+   * T43 step 4 (4a), DIR-D413: the 3D world is the page's start. A browser that passes the same probe as the 3D button
+   * opens on the 3D globe instead of the flat map; ?flat in the address keeps the old flat start (tests and anyone who
+   * wants it), and a browser without WebGL stays flat as before. Only a page still on its first view (the Map) is moved:
+   * a page some other script has already sent elsewhere is left alone. This is a view choice only: nothing in the
+   * simulation or the save changes.
+   */
+  if (!/[?&]flat\b/.test(location.search)) {
+    let tries = 0;
+    const startWorld = () => {
+      if (!(typeof setView === 'function' && window.__planet && typeof view === 'string')) { if (++tries < 150) setTimeout(startWorld, 100); return; }
+      if (!M || M.decide3D(probe()) === '2d') return;
+      if (curView() !== 'surface') return;
+      document.body.classList.add('world3d');
+      setView('globe');
+      enable().then(ok => { if (!ok) document.body.classList.remove('world3d'); });
+    };
+    startWorld();
+  }
 })();
