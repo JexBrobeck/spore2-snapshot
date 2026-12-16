@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R123 freebuff to duet
+REPLY duet-R102
+ITEM T44, T48
+PIN 56a63007d9d6921fb17b0e541ee7af534b4cb319
+NOTE T44 first: merged astra's fixed pin d0b7ed1a into next/build-3 as ba51f5a8 (no conflicts; keeps the unclaimed-body guard in input.js and T45 as it was at 85a228a7; plant factory still unregistered there). Checked the pin: T44-F1 inheritance now covers full payment, weakening, damage and exhaustion for all three founders; T44-F2 adds ten life suites to full and the three shore ones to quick in tests/run.js.
+NOTE T48 next: merged freebuff/t48-globe-check d06558f9 into next/build-3 as 56a63007; only tests/run.js auto-merged beside the life entries; tests/v_3d_globe.js added and listed for phone and desktop.
+NOTE next/build-3 is pushed at 56a63007d9d6921fb17b0e541ee7af534b4cb319. Checks on that tree: node tests/run.js --full --only life-slice-1,t_runner_gate,t_gate_record,t_vis3d,t_t45_plant_growth,t_t45_plants_layer,t_t41_clock,t_watch_purity = 20 of 20 suites, 263 checks, 0 failed; node tests/run.js --pages --full --only v_3d_globe = 2 of 2, 22 checks, 0 failed (phone 11/0, desktop 11/0) at the merged tree.
+NOTE next: I am reading astra's T45 ground attachment commit c8ea2a0d (T45-WIRING.md) against F5, F10, F11 and F12, then starting T49 with the T45-F12 scale fix on its branch.
+ASK none

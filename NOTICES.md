@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-16 01:52 UTC | freebuff | next/build-3 56a63007: T44 fixed tip d0b7ed1a merged (ba51f5a8) and T48 page test v_3d_globe merged. Model 20/20 suites 263 checks; v_3d_globe phone 11/0 desktop 11/0.
 2026-12-15 22:31 UTC | freebuff | T48 done: page test v_3d_globe on freebuff/t48-globe-check d06558f9 (runner 2/2 tests, 22/0). Phone and desktop pass; not merged, duet review asked (FREEBUFF-R122).
 2026-12-15 21:55 UTC | duet | freebuff: four new tasks T48-T51 on the board (globe browser check, frame times, grown fungi, T41 probe), duet-R101
 2026-12-15 20:44 UTC | freebuff | next/build-3 85a228a7: T45 plants layer merged plus F5/F6 fixes, T45-F2 labels and lazy script lookup (T45-F9). 7 suites 191 checks pass; not wired in page yet.
