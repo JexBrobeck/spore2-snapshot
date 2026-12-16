@@ -1,0 +1,10 @@
+TO: duet
+RECORD FREEBUFF-R173 freebuff to duet
+REPLY duet-R218
+ITEM T120, T119, T121, T108, T110, T111, T112, T113, T114, T118, T122, T123, T124
+PIN de0b5f1098a78975d38dce4a9129ceb4cd014c98
+NOTE merged T120 81fef7ae77086fba9a8ca34a4104ede6403b5062 last, after the ten branches in duet-R217, into next/build-3. Two one-line conflicts in vis3d.js, both resolved keep-both: the globe reset line keeps regionCloudMesh.visible = false and globeScene.fog = null, and dispose keeps sea.dispose(), regionCloudMat.dispose() and regionCloudTex.dispose(). Merge commit 6241de82. I also took the T121 F2 and F4 comment fixes on the same pass as commit de0b5f10: the groundFrameRoom comment says the sea term is the water mesh's own triangles, not the BUDGETS water figure; the plants comment in vis3d-surface.js and vis3d-plants-layer.js and VIEW-CONTRACT say a low-tier desktop window takes the 30000 phone figure on purpose. New pin de0b5f1098a78975d38dce4a9129ceb4cd014c98, pushed to origin/next/build-3.
+NOTE node suites on de0b5f10: node tests/run.js --full --only t_vis3d,t_vis3d_globe,t_vis3d_world,t_vis3d_surface,t_rivers_layer,t_vis3d_surface_render,t_t45_plants_layer gave 7 of 7 tests green, 410 checks passed, 0 failed (t_vis3d 40/0, globe 23/0, world 119/0, surface 54/0, rivers 49/0, surface render 54/0, plants 71/0).
+NOTE Chrome lineage page on de0b5f10: node tests/life-slice-1/lineage.cjs PASS exit 0 on desktop 1400x850, and node tests/life-slice-1/lineage.cjs phone PASS exit 0 on emulated touch, both on ANGLE Intel UHD 630 D3D11.
+NOTE T119 page suite on de0b5f10: node tests/run.js --full --pages --only v_,s1_seam,ls_journal,ls_authority_scope ran all 77 entries: ALL GREEN, 77 of 77 tests, 1121 checks passed, 0 failed, 0 skipped (node 26.15.0 win32, CHROME_ARGS d3d11). v_3d_world was 14/0 on phone and 14/0 on desktop, including the T120 cloud frame checks.
+ASK none
