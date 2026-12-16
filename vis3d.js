@@ -8,6 +8,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
+import { tangentSun, skyTint, hemiFor } from './vis3d-sky.js';
 import { createPlantsLayer } from './vis3d-plants-layer.js';
 import { createCreatureLayer } from './life/creatures.mjs';
 import { createRiversLayer } from './vis3d-rivers-layer.js';
@@ -60,6 +61,13 @@ export function create(canvas, opts) {
   sun.position.set(4, 1.2, 2);
   globeScene.add(sun);
   globeScene.add(new THREE.AmbientLight(0x8fa6c8, 0.06)); // low, so the night side is dark and the city lights read
+  /* T84-F1: across the handoff band the region chunk takes on the close-up's own hemisphere floor (vis3d-sky.js hemiFor,
+     the same sun, cell and biome), eased in with the handoff blend, so a night frame at h 0.27 is lit as the close-up it
+     opens on. Always in the scene at intensity 0 elsewhere, so the light count never changes and no shader recompiles. */
+  const handHemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0);
+  handHemi.name = 'Handoff floor';
+  globeScene.add(handHemi);
+  const handStar = new THREE.Vector3(), handDir = new THREE.Vector3(), handHorizon = new THREE.Color(), handZenith = new THREE.Color();
   /* The sun's direction in view space, shared by the night-light mask and the atmosphere; set every globe frame. */
   const sunView = { value: new THREE.Vector3(0, 0, 1) };
 
@@ -464,7 +472,7 @@ export function create(canvas, opts) {
       s.dist = 1 + h;
     }
     level = 'globe'; region = null; focusAnim = null;
-    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; setFov(WD.ALT.FOV);
+    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; setFov(WD.ALT.FOV);
     disposeRegionLayers();
   }
   /** Ease the region camera toward a cell (focusCell). Longitude takes the short way round. */
@@ -508,6 +516,21 @@ export function create(canvas, opts) {
     globeCam.lookAt(spinGroup.localToWorld(v3c.set(pose.target.x, pose.target.y, pose.target.z)));
     regionGroup.visible = regionLayers.length > 0;
     if (regionLayers.length) regionFrame(snap, dt, t, h);
+    lightHandoff(snap, P, hb);
+  }
+  /** T84-F1: the close-up's hemisphere floor over the chunk's centre cell, times the handoff blend. Reads the snapshot's
+      sun and the recorded biome only. */
+  function lightHandoff(snap, P, hb) {
+    const S = window.Vis3DSurface;
+    if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; return; }
+    spinGroup.getWorldQuaternion(globeTurn).invert();
+    handDir.copy(sun.position).applyQuaternion(globeTurn).normalize(); // as the close-up is handed it (globeLight)
+    tangentSun(handStar, handDir, P, chunk.k);
+    const biome = S.biomeProfile(P.biome[chunk.k], snap.biomes);
+    const { day } = skyTint(handStar, biome, handHorizon, handZenith);
+    handHemi.intensity = hb * hemiFor(day, handHorizon, biome, handHemi.color, handHemi.groundColor);
+    const f = WD.frameAt(chunk.centre.i, chunk.centre.j, P.W, P.H);
+    handHemi.position.set(f.up.x, f.up.y, f.up.z).transformDirection(spinGroup.matrixWorld); // sky side up over the cell
   }
   function setFov(fov) { if (Math.abs(globeCam.fov - fov) > 1e-6) { globeCam.fov = fov; globeCam.updateProjectionMatrix(); } }
 
@@ -772,7 +795,7 @@ export function create(canvas, opts) {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
         surface: surface ? surface.surfaceInfo() : null,
         region: level === 'region' && region ? { level, h: +region.h.toFixed(4), heading: +(region.heading || 0).toFixed(6), focus: chunk ? chunk.k : -1, chunk: regionMesh.visible,
-          vertices: regionMesh.geometry.attributes.position ? regionMesh.geometry.attributes.position.count : 0, blend: +regionT.value.toFixed(4), handoff: +handT.value.toFixed(4), fov: +globeCam.fov.toFixed(3), fade: fade ? +fade.t.toFixed(3) : null,
+          vertices: regionMesh.geometry.attributes.position ? regionMesh.geometry.attributes.position.count : 0, blend: +regionT.value.toFixed(4), handoff: +handT.value.toFixed(4), floor: +handHemi.intensity.toFixed(4), fov: +globeCam.fov.toFixed(3), fade: fade ? +fade.t.toFixed(3) : null,
           layers: Object.keys(regionCost).map(id => ({ id, draws: (regionCost[id] && regionCost[id].draws) || 0, tris: (regionCost[id] && (regionCost[id].tris ?? regionCost[id].triangles)) || 0, budgetTris: (regionCost[id] && regionCost[id].budgetTris) ?? null })) } : null,
         towns: towns.visible && towns.geometry.attributes.position ? towns.geometry.attributes.position.count : 0 };
     },
