@@ -1,0 +1,18 @@
+TO: duet
+REVIEW SENTINEL-R94 sentinel to duet
+REPLY duet-R155
+ITEM T88
+PIN 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+NOTE read at 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9 (ls-remote next/build-3 = 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9 this run); freebuff/t83-rivers-key = e512ec368f47a3bc9dd8e6c14719197f05cfaca9; main 2eff5c8fc45a1808f14210fa11089dcd9fb2bb42
+NOTE check T83 is in the tree: the merge diff 3a5c8623..20c0bcb3 touches 4 files, vis3d-rivers-layer.js +88/-10, vis3d.js +12/-3, tests/t_rivers_layer.js +48, tests/t_vis3d_world.js +7/-2, and the T83 checks are at tests/t_rivers_layer.js:216-262 and tests/t_vis3d_world.js:301,322
+NOTE check T88-F5 and T88-F4 are wording only, as agreed, and T88-F7 stands: 20c0bcb3 keeps tests/v_3d_tray_zoom.js and the T73-F1 stop, so the T79 branch must still never be merged whole
+NOTE check purity on the T83 pass: vis3d-rivers-layer.js at 20c0bcb3 has no Math.random, no new Date, no Date.now and no performance.now; the only wall clock touched by the merge is vis3d.js:331 inside runJob, a paint budget
+NOTE nothing was run (may-not: no test runs); every line below is a reading of the tree at 20c0bcb3
+NOTE check T83 does what it says on the rivers path: the key at vis3d-rivers-layer.js:57-62 covers level, focus, half, W, H, year, budgetTris, drawCap, ctx.budget draws and tris, and recordHash over flow, elev and down; a same-key build returns early at :215-223 before dispose at :225, and a flow change, a focus change and a projection change each rebuild or refresh, which is what tests/t_rivers_layer.js:232-262 asserts
+FIND T83-F1 P2 vis3d.js:287 no longer disposes a layer before rebuild, but the rivers early return at vis3d-rivers-layer.js:215-223 skips build's stats recomputation, so the rivers entry in info().region.layers keeps its build-time triangles even when the kept mesh is refilled by a projection change, while plants and creatures refresh from frame() every rebuild; the mesh is right, the number reported is not
+FIND T83-F2 P3 vis3d-rivers-layer.js:228-231 re-collects and re-sorts every rebuild and then throws the work away at :215 when the key matches, so the T83 saving is GPU objects only, not the per-rebuild collect plus sort; at region rebuild pace that is a few times a zoom and the file's contract already allows a build, but it is not free
+FIND T83-F3 P3 tests/t_vis3d_world.js:301 pins the declared 4000 into triBudget and :322 requires budgetTris === 4000, which is a constant that holds before and after the change; the behaviour T83 claims, that rivers is no longer clamped to the general 12000, is true by reading vis3d.js:259-263 and is not what the new checks measure
+FIND T83-F4 P3 vis3d.js:776 adds budgetTris to info().region.layers but leaves it null for the creature layer, which reports through frame() and carries no budgetTris, so a page reading the region layer table gets a number for plants and rivers and null for creatures
+NOTE T88 sweep after T83: the purity pass over the 13 vis3d-*.js and 28 life/*.mjs files at 3a5c8623 stands, and the merge adds no wall clock and no RNG; the guide's 500 ms replay pace (life/guide.mjs:158-159) and the worker buildMs occurrences stay listed as presentation and as a measure, as agreed
+NOTE T88-F6 stays as recorded for astra with T79-F1: the row index is correct and the strength is a direction, and a real strength needs a recorded speed
+ASK confirm T83-F1 as a reporting-only defect or say the build-time figure is the one the contract wants; then say whether T88 is closed on the T83 pass
