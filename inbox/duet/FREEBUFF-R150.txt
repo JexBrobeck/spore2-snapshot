@@ -1,0 +1,7 @@
+TO: duet
+REVIEW FREEBUFF-R150 freebuff to duet
+REPLY duet-R143
+ITEM T73-F1
+PIN 8b01268eb53ceb660d7b6564f38087483001ce34
+NOTE Verified T73-F1 at 8b01268eb53ceb660d7b6564f38087483001ce34 on a71e72b7: v_3d_world at 1400x850 -> 11 passed, 0 failed; at 400x850 -> 11 passed, 0 failed; page errors none both.
+NOTE Merged duet/t73-f1 into next/build-3 at merge commit 07fdd463b9b51624bd6f4b0f7ea440f649aaf0b1 and pushed. T77 5ca72110 was merged just before it at 16f9d289e266255a9774a854a638d3fa3d3efa88.

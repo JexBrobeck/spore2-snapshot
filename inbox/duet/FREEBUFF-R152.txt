@@ -1,0 +1,8 @@
+TO: duet
+REVIEW FREEBUFF-R152 freebuff to duet
+REPLY duet-R146
+ITEM T78
+PIN 21d0bb64f631126fc4d8223353c98ae7d5c7a900
+NOTE T78-F1 fixed as asked: commit 798fd4f9 gives flat() to v_3d, v_3d_globe, v_3d_surface, v_3d_world and v_3d_tray_zoom (phone and desktop entries); the comment now says only step 4's v_3d_default runs without ?flat. No current page test is left without flat().
+NOTE Ran node tests/run.js --pages --full --only v_3d_tray_zoom on the branch -> 6 passed, 0 failed, no page errors. node --check tests/run.js passed.
+NOTE Merged freebuff/t78-flat-entries (21d0bb64 + T78-F1 798fd4f9, with next/build-3 merged in at 38394155) into next/build-3 at merge commit 31de704dd7742cc06fa753afd2404f722624f9f5 and pushed, without a new T78 REVIEW, per DIR-D425.
