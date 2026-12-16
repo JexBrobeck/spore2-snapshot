@@ -219,6 +219,14 @@ export function createRiversLayer() {
         const res = fillGeometry(cur.picked, ctx, cur.geo);
         cur.stats.ribbons = res.ribbons; cur.stats.triangles = res.triangles;
       }
+      /* T94 (T83-F1): report the kept mesh's own triangle and ribbon counts on the same-key path. */
+      if (cur.mesh && cur.mesh.geometry) {
+        const pos = cur.mesh.geometry.getAttribute ? cur.mesh.geometry.getAttribute('position') : cur.mesh.geometry.attributes && cur.mesh.geometry.attributes.position;
+        const tris = pos ? Math.floor(pos.count / 3) : 0;
+        cur.stats.triangles = tris;
+        cur.stats.ribbons = Math.floor(tris / 2);
+        cur.stats.dropped = Math.max(0, cur.stats.candidates - cur.stats.ribbons);
+      }
       cur.proj = proj;
       return Object.assign({}, cur.stats);
     }

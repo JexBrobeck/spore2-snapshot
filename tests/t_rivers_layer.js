@@ -238,12 +238,18 @@ const srcCell = (rib, P, k) => {
       const posB = Array.from(geo1.attributes.position.array);
       const moved = posB.some((v, i) => Math.abs(v - posA[i]) > 1e-6);
       const keptMesh = g.children.length === 1 && g.children[0] === m1 && m1.material === mat1 && m1.geometry === geo1 && matDisposed === 0;
+      const keptStats = layer.stats();
       const fresh = new THREE.Group();
       try { layer.build(ctxWith(fresh, 0.25)); } catch (e) { err = e.message; }
       const posF = Array.from(fresh.children[0].geometry.attributes.position.array);
       const sameFresh = posB.length === posF.length && posB.every((v, i) => Math.abs(v - posF[i]) < 1e-6);
       check('T83: a same-key rebuild updates vertex heights in place when the projection changes, matching a fresh build',
         err === '' && moved && keptMesh && sameFresh, 'mesh kept, heights match fresh', err || ('moved ' + moved + ', kept ' + keptMesh + ', match ' + sameFresh));
+      const freshStats = layer.stats();
+      check('T83-F1: a same-key projection refresh reports the kept mesh triangle and ribbon counts',
+        keptStats.triangles === keptStats.ribbons * 2 && keptStats.triangles === geo1.attributes.position.count / 3 &&
+        freshStats.triangles === keptStats.triangles && freshStats.ribbons === keptStats.ribbons,
+        'kept mesh counts match fresh build', keptStats.ribbons + ' ribbons / ' + keptStats.triangles + ' tris, mesh ' + geo1.attributes.position.count / 3 + ', fresh ' + freshStats.triangles);
 
       const m2 = fresh.children[0], mat2 = m2.material, geo2 = m2.geometry;
       P.flow[3 * W + 1] += 500;
@@ -259,6 +265,25 @@ const srcCell = (rib, P, k) => {
       check('T83: a changed window position (focus) changes the key and rebuilds the mesh',
         err === '' && fresh.children.length === 1 && fresh.children[0] !== m4 && layer.stats().ribbons > 0,
         'new mesh after focus change', err || ('children ' + fresh.children.length + ', ribbons ' + layer.stats().ribbons));
+      layer.dispose();
+    }
+    /* T83-F3 / T94: a dense record over a wide region window exceeds 2000 ribbons; the rivers layer holds its own
+       declared 4000-triangle budget even when the caller allows the general 12000 clamp. */
+    {
+      const bW = 80, bH = 40, bN = bW * bH;
+      const dense = blank({ W: bW, H: bH, N: bN });
+      dense.flow = new Float32Array(bN).fill(9000);
+      dense.elev = new Float32Array(bN).fill(500);
+      dense.down = new Int32Array(bN).fill(-1);
+      for (let j = 0; j < bH; j++) for (let i = 0; i < bW - 1; i++) dense.down[j * bW + i] = j * bW + i + 1;
+      const gD = new THREE.Group(), kD = 20 * bW + 20;
+      let errD = '';
+      try { layer.build(ctxFor(dense, kD, 'region', gD, { radius: 30, triBudget: 12000 })); } catch (e) { errD = e.message; }
+      const sD = layer.stats();
+      check('T83-F3: a dense region record is held to the rivers declared 4000-triangle budget, not the general 12000 clamp',
+        errD === '' && gD.children.length === 1 && sD.candidates > 2000 && sD.ribbons === 2000 && sD.triangles === 4000 &&
+        sD.dropped > 0 && sD.budgetTris === 4000 && sD.triangles <= 4000,
+        'candidates > 2000, 2000 ribbons / 4000 tris', errD || ('candidates ' + sD.candidates + ', ' + sD.ribbons + ' ribbons, ' + sD.triangles + ' tris, budget ' + sD.budgetTris + ', dropped ' + sD.dropped));
       layer.dispose();
     }
     layer.dispose();

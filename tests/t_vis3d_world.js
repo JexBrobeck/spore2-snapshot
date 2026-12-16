@@ -353,6 +353,10 @@ function planet() {
       check('The plants layer draws its region clusters inside 5 draws and 12000 triangles', pl && pl.draws >= 1 && pl.draws <= 5 && pl.tris > 0 && pl.tris <= 12000, '1-5 draws, <= 12000 tris', pl ? pl.draws + ' draws, ' + pl.tris + ' tris' : 'none');
       const rv = ls.find(l => l.id === 'rivers'), rvBudget = rv && rv.budgetTris;
       check('The rivers layer is in the region list, inside 2 draws and its declared 4000-triangle budget', !!rv && rv.draws <= 2 && rvBudget === 4000 && rv.tris >= 0 && rv.tris <= rvBudget, 'rivers, <= 2 draws, tris <= declared 4000', rv ? rv.draws + ' draws, ' + rv.tris + ' tris, budget ' + rvBudget : 'none');
+      const cr = ls.find(l => l.id === 'creatures');
+      check('T83-F4: the creature layer reports its declared region budget (288 on the low tier) like plants and rivers',
+        !!cr && cr.budgetTris === 288 && pl && pl.budgetTris === 12000 && rv && rv.budgetTris === 4000,
+        'creatures 288, plants 12000, rivers 4000', cr ? 'creatures ' + cr.budgetTris + ', plants ' + (pl && pl.budgetTris) + ', rivers ' + (rv && rv.budgetTris) : 'none');
       check('No region layer is dropped on a plain planet', notes.length === 0, 'no notes', notes.join(' | ').slice(0, 200) || 'none');
       v3.dispose(); P.species = [];
     }
