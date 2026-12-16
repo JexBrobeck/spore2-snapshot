@@ -158,6 +158,32 @@
       return { x: dot(p, f.east) * U, y: dot(p, f.up) * U, z: dot(p, f.south) * U };
     };
   }
+  /*
+   * T43 step 3: the handoff to the close-up with no cut. The close-up camera (vis3d-surface.js) orbits a target 0.9
+   * units above the tile's flattened centre at (yaw, pitch, dist), x east and z south; its forward heading is -yaw.
+   * At h = HANDOFF the region camera is the same camera: dist = h in close-up units, pitch = 90 deg minus the tilt,
+   * and its field of view has eased from the globe's 42 deg to the close-up's 52 deg.
+   */
+  const SURFACE_FOV = 52, TARGET_UP = 0.9, CELL = SIZE / WINDOW_CELLS, TILE_HALF = SIZE / 2, FLAT_OUT = 40;
+  function fovFor(h) { return ALT.FOV + (SURFACE_FOV - ALT.FOV) * handoffBlend(h); }
+  /** The close-up camera that continues the region camera at this state. */
+  function surfacePose(state, W) {
+    return { yaw: -(state.heading || 0), pitch: Math.PI / 2 - tiltFor(state.h), dist: state.h * unitsPerR(W) };
+  }
+  /** Where the region camera resumes after the close-up hands back at its far limit: just past the handoff (8 % hysteresis). */
+  function regionFromSurface(pose, k, W, H) {
+    return clampCell({ ci: k % W, cj: (k / W) | 0, h: ALT.HANDOFF * 1.08, heading: -((pose && pose.yaw) || 0) }, W, H);
+  }
+  /** How far a chunk vertex (dx, dz close-up units from the centre cell) takes the tile's flat shape at the handoff:
+      all of it on the tile, none beyond FLAT_OUT, so the chunk still meets the curved globe at its edge. */
+  function flatWeight(dx, dz) { return 1 - smooth(TILE_HALF, FLAT_OUT, Math.max(Math.abs(dx), Math.abs(dz))); }
+  /** The focus the region camera looks at: eased onto the chunk's centre cell as the handoff nears, so the close-up
+      opens on the same spot. */
+  function handoffFocus(state, centre, W) {
+    const b = handoffBlend(state.h);
+    return { ci: state.ci + wrapDelta(centre.i - state.ci, W) * b, cj: state.cj + (centre.j - state.cj) * b, h: state.h, heading: state.heading };
+  }
+
   /** Rebuild the chunk once the focus has moved more than REBUILD_CELLS from the chunk's centre. */
   function needsRebuild(centre, ci, cj, W) {
     if (!centre) return true;
@@ -168,7 +194,7 @@
     ALT, RELIEF, RELIEF_M, SIZE, WINDOW_CELLS, TERRAIN_H, CLOSE_M, smooth,
     unitsPerR, regionBlend, tiltFor, cloudAlpha, townAlpha, regionFade, handoffBlend, liftAt,
     dirFromCell, cellFromDir, frameAt, clampCell, regionPose, headingOf, panRate, pan, fitDistance, wrapDelta,
-    makeCellToLocal, needsRebuild
+    makeCellToLocal, needsRebuild, SURFACE_FOV, TARGET_UP, CELL, TILE_HALF, FLAT_OUT, fovFor, surfacePose, regionFromSurface, flatWeight, handoffFocus
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Vis3DWorld = api;
