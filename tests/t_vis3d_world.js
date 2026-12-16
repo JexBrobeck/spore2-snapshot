@@ -289,7 +289,7 @@ function planet() {
 
     /* the region layers get the contract ctx */
     const seen = [];
-    const probe = { id: 'probe', levels: ['region'], budget: { draws: 1, tris: 10 }, build(ctx) { seen.push(['build', ctx]); return { draws: 1, tris: 4 }; }, frame(ctx) { seen.push(['frame', ctx]); return { draws: 1, tris: 4 }; }, dispose() { seen.push(['dispose']); } };
+    const probe = { id: 'probe', levels: ['region'], budget: { draws: 1, tris: 10, region: { draws: 1, tris: 4000 } }, build(ctx) { seen.push(['build', ctx]); return { draws: 1, tris: 4 }; }, frame(ctx) { seen.push(['frame', ctx]); return { draws: 1, tris: 4 }; }, dispose() { seen.push(['dispose']); } };
     const bad = { id: 'bad', levels: ['region'], build() { throw new Error('broken on purpose'); }, frame() {}, dispose() {} };
     const warn = console.warn; let warned = 0; console.warn = () => { warned++; };
     const v2 = mod.create(canvas, { tier: 'low', regionLayers: [probe, bad] });
@@ -298,6 +298,7 @@ function planet() {
     const c = (seen.find(s => s[0] === 'frame') || [])[1] || {};
     const keys = ['THREE', 'P', 'level', 'focus', 'radius', 'h', 'fade', 'tier', 'phone', 'group', 'heightAt', 'cellToLocal', 'budget', 'triBudget'];
     check('A region layer is built and framed with every contract ctx field', keys.every(k => k in c) && c.level === 'region' && c.radius === 12 && c.focus === target, keys.length + ' fields, focus ' + target, keys.filter(k => k in c).length + ' fields, focus ' + c.focus);
+    check('T83: region ctx triBudget comes from the layer’s declared region budget, not the general 12000', c.triBudget === 4000, '4000', String(c.triBudget));
     const p0 = c.cellToLocal ? c.cellToLocal(target % W, (target / W) | 0) : null;
     check('ctx.cellToLocal puts the focus cell at the group origin, on its ground', p0 && Math.abs(p0.x) < 1e-6 && Math.abs(p0.z) < 1e-6 && near(p0.y, WD.liftAt(P.elev[target], WD.regionBlend(0.4), W) * WD.unitsPerR(W), 1e-6), 'x 0, z 0', p0 && [p0.x.toFixed(4), p0.z.toFixed(4)].join(', '));
     check('ctx.heightAt is the recorded height in metres', c.heightAt && near(c.heightAt(target % W, (target / W) | 0), P.elev[target], 1e-6), P.elev[target].toFixed(1), c.heightAt && c.heightAt(target % W, (target / W) | 0).toFixed(1));
@@ -317,8 +318,8 @@ function planet() {
       console.warn = warn;
       const ls = v3.info().region.layers, pl = ls.find(l => l.id === 'plants');
       check('The plants layer draws its region clusters inside 5 draws and 12000 triangles', pl && pl.draws >= 1 && pl.draws <= 5 && pl.tris > 0 && pl.tris <= 12000, '1-5 draws, <= 12000 tris', pl ? pl.draws + ' draws, ' + pl.tris + ' tris' : 'none');
-      const rv = ls.find(l => l.id === 'rivers');
-      check('The rivers layer is in the region list, inside 2 draws and 4000 triangles', !!rv && rv.draws <= 2 && rv.tris <= 4000, 'rivers, <= 2 draws, <= 4000 tris', rv ? rv.draws + ' draws, ' + rv.tris + ' tris' : 'none');
+      const rv = ls.find(l => l.id === 'rivers'), rvBudget = rv && rv.budgetTris;
+      check('The rivers layer is in the region list, inside 2 draws and its declared 4000-triangle budget', !!rv && rv.draws <= 2 && rvBudget === 4000 && rv.tris >= 0 && rv.tris <= rvBudget, 'rivers, <= 2 draws, tris <= declared 4000', rv ? rv.draws + ' draws, ' + rv.tris + ' tris, budget ' + rvBudget : 'none');
       check('No region layer is dropped on a plain planet', notes.length === 0, 'no notes', notes.join(' | ').slice(0, 200) || 'none');
       v3.dispose(); P.species = [];
     }

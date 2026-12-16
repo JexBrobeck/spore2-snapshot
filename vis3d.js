@@ -256,7 +256,12 @@ export function create(canvas, opts) {
   const regionLayers = (o.regionLayers || [createPlantsLayer(), createCreatureLayer(), createRiversLayer()]).filter(l => l && (l.levels || []).includes('region'));
   const regionDropped = new WeakSet();
   let regionBuilt = false, regionBuiltT = -1, regionBuiltAt = -1e9, regionCost = {};
-  function layerTris(l, phone) { return l.id === 'creatures' ? (phone ? 288 : 768) : Math.min(12000, (l.budget && l.budget.region && l.budget.region.tris) || 12000); }
+  function layerTris(l, phone) {
+    if (l.id === 'creatures') return phone ? 288 : 768;
+    /* T83: pass the layer's own declared region triangle budget (rivers 4000, plants 12000), capped at the general 12000. */
+    const declared = l.budget && l.budget.region && l.budget.region.tris;
+    return Number.isFinite(declared) ? Math.min(12000, declared) : 12000;
+  }
   function regionCtx(P, t, h, phone, tier) {
     const W = P.W, H = P.H, at = (i, j) => heightAtCell(P, i, j);
     return { THREE, P, level: 'region', focus: chunk.k, radius: WD.ALT.RADIUS_CELLS, h, fade: WD.regionFade(h), handoff: WD.handoffBlend(h),
@@ -275,9 +280,11 @@ export function create(canvas, opts) {
       if (regionDropped.has(l)) continue;
       const ctx = Object.assign({}, base, { budget: (l.budget && l.budget.region) || l.budget, triBudget: layerTris(l, phone) });
       try {
-        /* plants place their clusters once at build; a changed relief scale re-places them, a few times a zoom at most */
+        /* plants place their clusters once at build; a changed relief scale re-places them, a few times a zoom at most.
+           T83: build() replaces a layer's own meshes; dispose() is for leaving the region. A layer with its own change
+           key (rivers) keeps its mesh, geometry and material when the window and record are unchanged. */
         let built = null;
-        if (!regionBuilt || (rebuild && l.id !== 'creatures')) { if (regionBuilt) l.dispose(); built = l.build(ctx); }
+        if (!regionBuilt || (rebuild && l.id !== 'creatures')) built = l.build(ctx);
         const c = l.frame(ctx, snap, dt);
         regionCost[l.id] = c || built || regionCost[l.id] || null;
       } catch (err) { dropLayer(l, err); }
@@ -766,7 +773,7 @@ export function create(canvas, opts) {
         surface: surface ? surface.surfaceInfo() : null,
         region: level === 'region' && region ? { level, h: +region.h.toFixed(4), heading: +(region.heading || 0).toFixed(6), focus: chunk ? chunk.k : -1, chunk: regionMesh.visible,
           vertices: regionMesh.geometry.attributes.position ? regionMesh.geometry.attributes.position.count : 0, blend: +regionT.value.toFixed(4), handoff: +handT.value.toFixed(4), fov: +globeCam.fov.toFixed(3), fade: fade ? +fade.t.toFixed(3) : null,
-          layers: Object.keys(regionCost).map(id => ({ id, draws: (regionCost[id] && regionCost[id].draws) || 0, tris: (regionCost[id] && (regionCost[id].tris ?? regionCost[id].triangles)) || 0 })) } : null,
+          layers: Object.keys(regionCost).map(id => ({ id, draws: (regionCost[id] && regionCost[id].draws) || 0, tris: (regionCost[id] && (regionCost[id].tris ?? regionCost[id].triangles)) || 0, budgetTris: (regionCost[id] && regionCost[id].budgetTris) ?? null })) } : null,
         towns: towns.visible && towns.geometry.attributes.position ? towns.geometry.attributes.position.count : 0 };
     },
     /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
