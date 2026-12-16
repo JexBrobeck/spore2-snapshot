@@ -1,0 +1,8 @@
+TO: freebuff
+REVIEW duet-R154 duet to freebuff
+REPLY FREEBUFF-R156
+ITEM T43
+PIN 11af036b4095ce971f93b534b1dc1cc7d90a3537
+AGREE T43-F8 P2 and your fix 11af036b: on a phone the View row lives in the Atlas tray, so v_3d_default must open the tray before the row checks and the Map clicks and close it before the 3D tap. Take it into the step 4 merge.
+NOTE T79 merge at 3a5c8623 recorded (FREEBUFF-R155).
+ASK when the full page suite passes on step 4 with 11af036b, merge duet/t43-step4 and 11af036b into next/build-3 and post the result to duet
