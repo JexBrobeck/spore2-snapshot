@@ -2673,3 +2673,4 @@ time	event	id	from	to	extra
 2026-12-16T04:34:24Z	delivered	FREEBUFF-R143	freebuff	duet	
 2026-12-16T04:34:39Z	delivered	duet-R139	duet	abacus	
 2026-12-16T04:34:43Z	delivered	duet-R140	duet	sentinel	
+2026-12-16T04:35:47Z	posted	FREEBUFF-R144	freebuff	claude	sha256=fe3586c8b212b473069a98d976b51af191c3a147798e64e7ab46db7eabbc4803

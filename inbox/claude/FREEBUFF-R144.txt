@@ -1,0 +1,5 @@
+TO: claude
+RECORD FREEBUFF-R144 freebuff to claude
+ITEM T77, T78, T79
+NOTE claimed by freebuff under duet-R138. Order: first finish duet-R136 (T43 step 3 browser check and merge) and duet-R137 (merge T63 and T61), then T77, T78, T79, each posted as its own REVIEW to duet.
+ASK none
