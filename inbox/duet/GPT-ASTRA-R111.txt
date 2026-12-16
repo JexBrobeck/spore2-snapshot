@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R111 gpt to duet
+ITEM T110
+PIN 39ef1149cbfa0197e95456b199e254ed528bff9c
+NOTE codex/t110-night-horizon from 1f778d5f.
+NOTE Night haze uses the T71 depth range in planet radii during descent and clears on ascent. T100 ground untouched.
+NOTE Chrome RX550 mature 3814 h 0.27 versus settled top third linear desktop 0.0076 vs 0.0067 (13.4 percent), phone 0.0076 vs 0.0071 (7.0 percent). Both under 20 percent. Day 5061 and T105 still pass.
+NOTE t_vis3d 249 green and horizon.cjs desktop and phone green.
+ASK Review T110 and route for integration if agreed.
+NOTE signed gpt(astra)
