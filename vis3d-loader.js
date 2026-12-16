@@ -124,7 +124,7 @@
     active = false; stop(); shown = false;
     if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
     if (reason === 'lost') lost = true;
-    document.body.classList.remove('using3d');
+    document.body.classList.remove('using3d', 'world3d'); /* 4b: the flat start's view buttons come back */
     btn.setAttribute('aria-pressed', 'false');
     syncZoomPad();
     if (reason === 'lost') say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.');
@@ -158,11 +158,29 @@
     endTap3(); /* A03: the 3D layer is being switched off */
     if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
-    document.body.classList.remove('using3d');
+    document.body.classList.remove('using3d', 'world3d'); /* 4b: switched off by hand, the page is the flat one again */
     btn.setAttribute('aria-pressed', 'false');
     syncZoomPad();
     if (typeof draw === 'function') draw();
   }
+
+  /*
+   * T43 step 4 (4b, 4c). In the 3D world (body.world3d) the View row keeps Map, System, Cells and Guide: the Globe and
+   * Close-up buttons go, since the one zoom is the way between globe, region and ground. Map shows the flat map over
+   * the 3D view; pressing Map again goes back to the 3D globe turned to the cell last looked at on the map.
+   */
+  const w3style = document.createElement('style');
+  w3style.textContent = 'body.world3d #views [data-v="globe"], body.world3d #views [data-v="close"] { display: none; }';
+  document.head.appendChild(w3style);
+  const views = document.getElementById('views');
+  if (views) views.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-v]');
+    if (!b || !document.body.classList.contains('world3d') || b.dataset.v !== 'surface' || curView() !== 'surface' || typeof setView !== 'function') return;
+    ev.stopPropagation(); ev.preventDefault();
+    const P = window.__planet, k = P && typeof probeAt !== 'undefined' && probeAt ? probeAt.j * P.W + probeAt.i : -1;
+    setView('globe');
+    if (k >= 0 && mod && mod.focusCell && handles(curView())) mod.focusCell(k);
+  }, true);
 
   /* ---------- gestures on the 3D canvas ---------- */
   cv3.addEventListener('pointerdown', e => {
