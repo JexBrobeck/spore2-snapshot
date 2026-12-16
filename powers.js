@@ -107,6 +107,26 @@
     else if (tool === 'design') { const r = KING[dKing].design(k, +$('dparent').value); if (r.ok) spend(DESIGN_COST); say(!r.ok ? '<b>Not set down.</b> ' + r.why : `<b>${r.name}</b> (${r.kind}) set down, using ${r.cost} of its ${r.cap} energy. ` + (r.suit > 0.02 ? `It earns ${Math.round(r.suit * 100)}% of a perfect living here. Watch whether it spreads.` : `This spot does not pay for it. It will die out here.`)); linYear = -1; lineageList(); }
     readouts(); draw();
   }
+  /* T43 step 4 (4d): the 3D view's way in to the tools, the same path as a tap on the map (pick above). The cell is
+     checked, Inspect does nothing here, a locked power and an unclaimed planet refuse, then act(k) runs exactly as on the
+     map. phase 'paint' is the brush's drag: Raise land and Lower land only, at the map's 90 ms pace. It returns what
+     happened, so the view and the page tests can see a refusal. */
+  function toolAt(k, phase) {
+    if (!planet || !(Number.isInteger(k) && k >= 0 && k < planet.W * planet.H)) return { ok: false, reason: 'cell' };
+    if (tool === 'inspect') return { ok: false, reason: 'inspect' };
+    const b = document.querySelector('[data-tool="' + tool + '"]'), need = b && b.dataset.need;
+    if (need && !has(need)) return { ok: false, reason: 'locked' };
+    const brush = tool === 'raise' || tool === 'lower';
+    if (phase === 'paint' && !brush) return { ok: false, reason: 'not-brush' };
+    if (!owned()) { if (phase !== 'paint') say('This planet is not yours yet. Open <b>Solar system</b>, select it and claim it first.'); return { ok: false, reason: 'unowned' }; }
+    const now = performance.now();
+    if (phase === 'paint' && now - lastBrush <= 90) return { ok: false, reason: 'pace' };
+    lastBrush = now; probeAt = { i: k % planet.W, j: (k / planet.W) | 0 };
+    act(k);
+    return { ok: true, tool, brush };
+  }
+  window.__toolAt = toolAt;
+  window.__toolName = () => tool;
   const ARTNOTE = { heat: 'Warms the surrounding region by up to 12 °C.', cool: 'Chills the surrounding region by up to 12 °C.', co2up: 'Adds carbon dioxide to the air every year.', co2dn: 'Removes carbon dioxide from the air every year.', o2up: 'Adds oxygen to the air every year.', o2dn: 'Removes oxygen from the air every year.', mutup: 'Life nearby changes up to five times as often.', mutdn: 'Life nearby changes far less often.', repup: 'Life nearby grows and spreads up to 2.5 times as fast.', shield: 'Meteors that arrive on their own over deep time are stopped.', energy: 'Collects about 7 extra energy a year.', peace: 'Peoples nearby lean toward trade and alliance, and raid less. A hungry people may still go to war.', war: 'Peoples nearby grow bolder: they raid more, and war leaders gain power. It cannot make them win.', repdn: 'Life nearby grows and spreads far more slowly.' };
   if (window.Omens) { $('omentype').innerHTML = Omens.OMENS.map(o => `<option value="${o.id}">${o.name}</option>`).join(''); $('dreamtype').innerHTML = Omens.DREAMS.map(d => `<option value="${d.id}">Dream ${d.name}</option>`).join(''); }
   $('arttype').innerHTML = Object.keys(ARTIFACTS).map(t => `<option value="${t}">${ARTIFACTS[t].name}</option>`).join('');

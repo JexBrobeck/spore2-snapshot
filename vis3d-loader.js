@@ -13,7 +13,7 @@
   const M = window.Vis3DMath;
   let mod = null, starting = null, active = false, raf = 0, last = 0, cap = null, lost = false, shown = false;
   const ptr = new Map();
-  let pinch = 0, moved = 0, multi = false; /* A02 (DIR-D211): this gesture has held two or more pointers */
+  let pinch = 0, moved = 0, multi = false, painting = false; /* T43 step 4 (4d): a Raise or Lower land drag on the globe paints */ /* A02 (DIR-D211): this gesture has held two or more pointers */
   /* F05 (DIR-D204): the 3D canvas keeps the map's contract on its own record — the same pair window and radius, the
      FIRST tap's identity as the target, the pair lives inside one gesture, and only a committed change of scale counts.
      It used to borrow the map's double-tap timestamp, which meant a tap on one canvas could answer a tap on the other. */
@@ -90,6 +90,17 @@
     try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); }
   }
 
+  /* T43 step 4 (4d): tools on the 3D view go through powers.js's own entry (window.__toolAt), never around it */
+  const toolName = () => (typeof window.__toolName === 'function' ? window.__toolName() : 'inspect');
+  const isBrush = () => { const t = toolName(); return t === 'raise' || t === 'lower'; };
+  const toolsHere = () => curView() === 'globe' && typeof window.__toolAt === 'function' && !window.__shoreCamera?.active();
+  function paintAt(x, y, phase) {
+    const hit = mod && mod.pick(x, y);
+    if (!hit || !(hit.cell >= 0)) return null;
+    const r = window.__toolAt(hit.cell, phase);
+    if (typeof showProbe === 'function') showProbe();
+    return r;
+  }
   function start() { if (!raf && mod && handles(curView())) { last = 0; raf = requestAnimationFrame(tick); } }
 
   /* Shows whichever layer the current view needs. Never destroys the 2D canvas. */
@@ -159,7 +170,8 @@
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { cv3.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
     if (ptr.size === 1) { moved = 0; multi = false; } /* a fresh gesture */
-    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); endTap3(); multi = true; } /* F05: a pinch is not a tap; A02: neither is any release in this gesture */
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); endTap3(); multi = true; painting = false; } /* F05: a pinch is not a tap; A02: neither is any release in this gesture */
+    if (ptr.size === 1 && active && mod && isBrush() && toolsHere()) { painting = true; endTap3(); paintAt(e.clientX, e.clientY, 'down'); }
   });
   cv3.addEventListener('pointermove', e => {
     const p = ptr.get(e.pointerId);
@@ -173,6 +185,7 @@
     }
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (painting) { paintAt(e.clientX, e.clientY, 'paint'); return; } /* the brush paints instead of turning the camera */
     mod.orbit(dx, dy);
   });
   /* F05: the same contract as the map, on this canvas's own record. The pair is decided by the FIRST tap's identity,
@@ -182,6 +195,7 @@
     if (window.__planet !== undefined) noteWorld(window.__planet);
     const had = ptr.delete(e.pointerId);
     if (ptr.size < 2) pinch = 0;
+    if (painting && ptr.size === 0) { painting = false; endTap3(); return; } /* a brush stroke is never a tap or a dive */
     /* A01/A02 (DIR-D211): a release is a tap only when nothing else happened in its gesture. A drag past the slop ends
        the pair (it used to return with the pair still live), and a gesture that has held two pointers never produces a
        tap on any release — one pinch move adds exactly 8 to `moved`, which the old `> 8` test called a tap. */
@@ -193,6 +207,7 @@
     }
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) { endTap3(); return; }
+    if (hit.cell >= 0 && toolName() !== 'inspect' && toolsHere()) { endTap3(); window.__toolAt(hit.cell, 'tap'); if (typeof showProbe === 'function') showProbe(); return; } /* 4d: a tool tap uses the tool, as on the map */
     const now = e.timeStamp;
     const twice = now - tap3.ts >= 0 && now - tap3.ts < pairMs3() && Math.hypot(e.clientX - tap3.x, e.clientY - tap3.y) <= pairPx3();
     const one = () => { if (typeof activated === 'function') activated('tap'); };
@@ -223,7 +238,7 @@
   }
   cv3.addEventListener('pointerup', e => lift(e, true));
   cv3.addEventListener('pointercancel', e => lift(e, false));
-  cv3.addEventListener('lostpointercapture', e => { const had = ptr.delete(e.pointerId); if (!had) return; /* the implicit event after every ordinary release is not a loss */ if (!ptr.size) pinch = 0; endTap3(); });
+  cv3.addEventListener('lostpointercapture', e => { const had = ptr.delete(e.pointerId); if (!had) return; /* the implicit event after every ordinary release is not a loss */ if (!ptr.size) { pinch = 0; painting = false; } endTap3(); });
   function zoom3(f) {
     const zs = mod.zoomState ? mod.zoomState() : null, closeUp3 = !!zs && zs.mode === 'surface' && curView() === 'close';
     const r = mod.zoom(f);
