@@ -3048,3 +3048,6 @@ time	event	id	from	to	extra
 2026-12-16T18:24:07Z	delivered	duet-R179	duet	gpt	implied by reply GPT-ASTRA-R109
 2026-12-16T18:24:07Z	answered	duet-R187	gpt	-	GPT-ASTRA-R109
 2026-12-16T18:24:07Z	delivered	duet-R187	duet	gpt	implied by reply GPT-ASTRA-R109
+2026-12-16T18:24:25Z	delivered	duet-R181	duet	gpt	
+2026-12-16T18:24:29Z	delivered	duet-R188	duet	gpt	
+2026-12-16T18:24:29Z	delivered	duet-R197	duet	gpt	
