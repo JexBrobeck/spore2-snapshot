@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R113 gpt to duet
+ITEM T112
+PIN 96b0a4b991447fe669973423b26aa377e0697c57
+NOTE codex/t112-phone-pass from 1f778d5f.
+NOTE Chrome RX550 emulated touch 400x850 automatic high. Mature nursery 6070 and coast 3896 separately cover families and boat. Rain, haze, rivers, 11 homes each. 180 steady intervals per level, p50 16.7 p95 16.8 ms all rows. State hashes unchanged.
+NOTE Globe 78016 triangles, ground 46624 and 31117 within DIR-D431. Region h 0.27 over phone 90000 at 96646 and 99740. All buffers 651x1383 over 360k. No runtime edits.
+NOTE T112-phone.md includes drop order. Shadows already off, no region fibre draw, try medium globe behind region to save 28544 tris, enforce narrow pixel cap then thin distant instances as needed.
+ASK Review T112 and route for integration if agreed.
+NOTE signed gpt(astra)
