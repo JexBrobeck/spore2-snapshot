@@ -16,7 +16,7 @@ One page. Owner of the view: duet. Close-up end: gpt(astra). Plants and trees: f
 |---|---|---|
 | System | h > 7 | today's system scene, unchanged |
 | Globe (orbit) | 1.0 ≤ h ≤ 7 | whole sphere: relief, oceans, clouds, atmosphere, day and night, settlement lights |
-| Region | 0.27 ≤ h < 1.0 | globe plus a curved terrain chunk round the focus; tilt eases from straight down at h 1.0 to 55° at h 0.27; clouds fade out between h 0.6 and 0.35 |
+| Region | 0.27 ≤ h < 1.0 | globe plus a curved terrain chunk round the focus; tilt eases from straight down at h 1.0 to 55° at h 0.27; globe clouds fade out from h 0.6 while a region cloud sheet fades in over them and fades out again across the handoff band (T120) |
 | Close-up (ground) | h < 0.27 | gpt(astra)'s surface scene (vis3d-surface.js) |
 
 - Hysteresis on every boundary is ±8 % of h, so a hand on the wheel never flickers between levels.
@@ -81,6 +81,7 @@ Per layer and level, as the code holds them (T82, SENTINEL-R91, read at 1255be94
 | Level | Layer | Declared draws / triangles | Binds today |
 |---|---|---|---|
 | Globe | globe, clouds, towns | 8 / 80k | 8 / 80k |
+| Region | clouds (T120) | 1 / 2048 | 2048 (one 32×32-quad sheet, one draw) |
 | Region | plants | 5 / 12000 | 12000 |
 | Region | rivers | 2 / 4000 (one mesh drawn) | 4000 |
 | Region | creatures | 6 / 40000 (life/creatures.mjs) | ctx.triBudget 768 desktop, 288 phone |
@@ -119,10 +120,10 @@ The surface passes the plants layer its declared ground budget through ctx.budge
 
 - Maths in vis3d-world-core.js (window.Vis3DWorld), tested in tests/t_vis3d_world.js. The view uses it in vis3d.js; the loader adds focusCell, focusIndex and the phone zoom buttons.
 - Globe level (h above 1.08 on the way out, above 0.92 on the way in): today's world-fixed orbit, dist = 1 + h from the centre, looking at the centre. v_3d_globe's assumptions hold there. Before the first zoom the start distance is max(3.1, the distance that fits the globe with its atmosphere on the screen's narrow side), so a 400x850 phone starts at about 6.2 (T43-F4).
-- Region level (0.27 to 0.92 or 1.08): the camera rides the planet as { ci, cj, h, heading } in planet-local cells, so the ground under it turns with the planet. Entry takes the cell and heading the globe camera was showing, exit puts the globe camera straight above the region focus, so the spot under the centre is kept both ways. A drag pans along the ground at one screen pixel of ground per pixel. Zoom changes only h.
+- Region level (0.27 to 0.92 or 1.08): the camera rides the planet as { ci, cj, h, heading } in planet-local cells, so the ground under it turns with the planet. The region cloud sheet (T120) is drawn over the chunk from h 0.6 down to the handoff; its cover and shadows read only the snapshot's recorded `P.cloud`. Entry takes the cell and heading the globe camera was showing, exit puts the globe camera straight above the region focus, so the spot under the centre is kept both ways. A drag pans along the ground at one screen pixel of ground per pixel. Zoom changes only h.
 - Region chunk: 97 x 97 vertices over cells -12.5 to +12.5 round an integer centre, painted from the globe's own textures and night lights. Its geometry stores the globe relief and the shader lifts it toward the close-up relief by regionBlend(h) (0 at 0.92, 1 at 0.27), so zooming never rebuilds it. Rebuilt when the focus moves more than 4 cells. The outer ring tucks under the sphere.
 - Region ctx as built: THREE, P, level 'region', focus, radius 12, h, fade (0 at h 1.0, 1 from 0.8 down), handoff (0 above 0.36, 1 at 0.27: for T60), tier, phone, group, heightAt, cellToLocal, budget (a layer's own region budget when it has one), triBudget (creatures 768, or 288 on phone; plants 12000), revision (P.year). cellToLocal includes the curvature: 12 cells out the ground is about 15 units below the centre's plane.
-- Clouds fade between h 0.6 and 0.35 and stop drawing below. Town markers (T43-F4, F5): one point per settlement, a few screen pixels whatever the texture size, lit on the night side only, drawn after the clouds and dimmed by that cell's recorded cover; they fade out between h 0.75 and 0.4, where the ground's own glow reads.
+- Clouds (T120): globe clouds fade out between h 0.6 and 0.35; at the same time a region cloud sheet (one 32×32-quad mesh, 2048 triangles, one draw, at 1.8 close-up units over the chunk) fades in from the same recorded `P.cloud` canvas, so their opacities sum to 1 from h 0.6 to 0.36; the sheet stays down to h 0.27 and fades out across the handoff band. Its cover is the focus cell's recorded `P.cloud`, it drifts with the globe cloud spin, and the region ground shader casts the same recorded cloud map as a moving cloud shadow, blending to T58 weather's ground shadow at the handoff. Town markers (T43-F4, F5): one point per settlement, a few screen pixels whatever the texture size, lit on the night side only, drawn after the clouds and dimmed by that cell's recorded cover; they fade out between h 0.75 and 0.4, where the ground's own glow reads.
 - At h 0.27 the zoom returns 'in' and the loader opens the close-up on focusIndex(), the region focus. Climbing back out lands in the region band at h 0.2916 (0.27 x 1.08) over the same cell (step 3; T74-F1, SENTINEL-R91).
 - Picking in the region band uses the chunk's stored globe-scale relief, not the lifted one the shader draws; the two differ by a few hundredths of a radius.
 - For step 3: the chunk is true to the sphere, so a cell is 44/9 x cos(latitude) units east to west, while the close-up tile is square. Step 3 closed that gap by the tile: across the handoff band the chunk takes the close-up tile's own square shape (a cell is 44/9 units at every latitude), so at h 0.27 the two agree everywhere; above h 0.36 the chunk is true to the sphere again.

@@ -442,6 +442,62 @@ function planet() {
 
     /* the region material lifts the relief on the GPU */
     const THREE = await import(pathToFileURL(path.join(GAME, 'vendor/three/three.module.min.js')).href);
+    /* T120: region cloud layer and moving ground shadow */
+    {
+      const cA = WD.cloudAlpha, rA = WD.regionCloudAlpha;
+      const vals = [0.6, 0.5, 0.45, 0.4, 0.36].map(h => rA(h) + cA(h));
+      check('T120: region clouds fade in as globe clouds fade out, so their opacities sum to 1 from h 0.6 to 0.36', vals.every(v => near(v, 1, 1e-12)) && rA(0.6) === 0 && rA(0.27) === 0, '1 and 0 at 0.6/0.27', vals.map(v => v.toFixed(4)).join(', '));
+      let cloudy = -1, clear = -1;
+      for (let j = 20; j < 50 && (cloudy < 0 || clear < 0); j++) for (let i = 0; i < W; i++) { const k = j * W + i; if (cloudy < 0 && P.cloud[k] > 0.9) cloudy = k; if (clear < 0 && P.cloud[k] < 0.05) clear = k; }
+      check('T120: the test planet has a cloudy and a clear cell', cloudy >= 0 && clear >= 0, 'both', P.cloud[cloudy]?.toFixed(3) + ' / ' + P.cloud[clear]?.toFixed(3));
+      const v4 = mod.create(canvas, { tier: 'low', regionLayers: [] });
+      const R4 = globalThis.__t43renderer;
+      v4.frame(snap, 0.016);
+      v4.focusCell(cloudy, { h: 0.6, now: true }); v4.frame(snap, 0.016);
+      {
+        let gc0 = null; R4.last.scene.traverse(o => { if (o.name === 'Globe clouds') gc0 = o; });
+        const c60 = v4.info().region.clouds;
+        check('T120: at h 0.6 the region sheet is off and the globe clouds are whole', c60 && c60.opacity === 0 && c60.draws === 0 && near(gc0.material.opacity, 1, 1e-3), 'region 0 / globe 1', c60 ? c60.opacity + ' / ' + gc0.material.opacity.toFixed(3) : 'none');
+      }
+      v4.focusCell(cloudy, { h: 0.45, now: true }); v4.frame(snap, 0.016); v4.frame(snap, 0.016);
+      let rcMesh = null, gcMesh = null, chunkM = null;
+      R4.last.scene.traverse(o => { if (o.name === 'Region clouds') rcMesh = o; if (o.name === 'Globe clouds') gcMesh = o; if (o.name === 'Region chunk') chunkM = o; });
+      const cl = v4.info().region.clouds;
+      {
+        let rcF = null; R4.last.scene.traverse(o => { if (o.name === 'Region clouds') rcF = o; });
+        const fa = rcF && rcF.geometry.attributes.aFade;
+        let fmin = 9, fmax = -9; if (fa) for (let q = 0; q < fa.array.length; q++) { fmin = Math.min(fmin, fa.array[q]); fmax = Math.max(fmax, fa.array[q]); }
+        const cs = rcF && rcF.material; let fd = '';
+        if (cs && cs.onBeforeCompile) { const sh = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>\n#include <alphamap_fragment>' }; cs.onBeforeCompile(sh); fd = sh.fragmentShader; }
+        check('T120: the cloud sheet fades to zero at its chunk edges and the alpha shader applies that fade', !!fa && fmin === 0 && fmax === 1 && fd.includes('vCloudFade') && fd.includes('diffuseColor.a *= vCloudFade'), 'edge 0, interior 1, alpha fade', fa ? fmin + ' / ' + fmax : 'none');
+      }
+      check('T120: at h 0.45 a cloudy region draws one low cloud sheet (2048 triangles) over the chunk', rcMesh && rcMesh.visible && rcMesh.geometry.index.count / 3 === 2048 && cl && cl.draws === 1 && cl.tris === 2048 && near(cl.opacity, rA(0.45), 1e-3) && near(cl.cover, P.cloud[cloudy], 1e-3),
+        '1 draw, 2048 tris, opacity ' + rA(0.45).toFixed(3) + ', cover ' + P.cloud[cloudy].toFixed(3), cl ? cl.draws + ' draw, ' + cl.tris + ' tris, ' + cl.opacity + ', ' + cl.cover : 'none');
+      check('T120: globe clouds and region clouds crossfade at h 0.45, opacities summing to 1', gcMesh && gcMesh.visible && near(gcMesh.material.opacity + cl.opacity, 1, 1e-3), '1', gcMesh ? (gcMesh.material.opacity + cl.opacity).toFixed(4) : 'none');
+      const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+      chunkM.material.onBeforeCompile(sh);
+      check('T120: the region ground carries the recorded cover and moving cloud shadow', sh.uniforms.uCloudMap && sh.uniforms.uCloudCover && near(sh.uniforms.uCloudCover.value, P.cloud[cloudy], 1e-6) && sh.fragmentShader.includes('cloudShadow') && sh.vertexShader.includes('vCloudUv'), 'cover ' + P.cloud[cloudy].toFixed(3) + ' and shadow shader', 'present');
+      const d0 = cl.drift, t0 = sh.uniforms.uCloudTime.value, off0 = rcMesh.material.alphaMap ? rcMesh.material.alphaMap.offset.x : 0;
+      for (let q = 0; q < 5; q++) v4.frame(snap, 0.2);
+      const cl2 = v4.info().region.clouds;
+      check('T120: the cloud sheet and its ground shadow drift with presentation time', cl2.drift !== d0 && rcMesh.material.alphaMap && near(rcMesh.material.alphaMap.offset.x, cl2.drift, 1e-5) && off0 !== rcMesh.material.alphaMap.offset.x && sh.uniforms.uCloudTime.value > t0, 'drift moves and shadow time advances', d0 + ' -> ' + cl2.drift + ', offset ' + (rcMesh.material.alphaMap ? rcMesh.material.alphaMap.offset.x.toFixed(5) : 'none'));
+      check('T120: the region cloud texture is the same recorded P.cloud canvas as the globe clouds', rcMesh.material.alphaMap && gcMesh.material.alphaMap && rcMesh.material.alphaMap.image === gcMesh.material.alphaMap.image, 'same canvas', rcMesh.material.alphaMap && gcMesh.material.alphaMap ? 'same' : 'different');
+      v4.focusCell(clear, { h: 0.45, now: true }); v4.frame(snap, 0.016); v4.frame(snap, 0.016);
+      const cc = v4.info().region.clouds;
+      check('T120: at h 0.45 a clear cell reports near-zero recorded cover on the cloud layer and ground shadow', cc && cc.cover < 0.1 && cc.shadow < 0.1 && cc.draws === 1 && sh.uniforms.uCloudCover.value < 0.1, 'cover < 0.1', cc ? cc.cover + ' / ' + cc.shadow : 'none');
+      v4.focusCell(cloudy, { h: 0.35, now: true }); v4.frame(snap, 0.016);
+      const c35 = v4.info().region.clouds;
+      check('T120: at h 0.35 the region cloud sheet is on and the globe clouds are off', c35 && c35.draws === 1 && c35.opacity > 0.9 && near(gcMesh.material.opacity, 0, 1e-3), 'region on, globe 0', c35 ? c35.opacity + ' / ' + gcMesh.material.opacity.toFixed(3) : 'none');
+      v4.focusCell(cloudy, { h: 0.27, now: true }); v4.frame(snap, 0.016);
+      const c27 = v4.info().region.clouds;
+      check('T120: at the handoff the cloud sheet fades out and the ground shadow keeps the focus cell cover for T58 weather', c27 && c27.opacity === 0 && c27.draws === 0 && !rcMesh.visible && near(sh.uniforms.uCloudCover.value, P.cloud[cloudy], 1e-6) && near(sh.uniforms.uHand.value, 1, 1e-6), 'sheet 0, shadow cover ' + P.cloud[cloudy].toFixed(3), c27 ? c27.opacity + ', ' + sh.uniforms.uCloudCover.value.toFixed(3) + ', hand ' + sh.uniforms.uHand.value : 'none');
+      const v5 = mod.create(phoneCanvas, { tier: 'low', regionLayers: [] });
+      v5.frame(snap, 0.016); v5.focusCell(cloudy, { h: 0.45, now: true }); v5.frame(snap, 0.016); v5.frame(snap, 0.016);
+      const pcl = v5.info().region.clouds;
+      check('T120: the phone view draws the same one-draw 2048-triangle region cloud sheet', pcl && pcl.draws === 1 && pcl.tris === 2048 && near(pcl.opacity, rA(0.45), 1e-3), '1 draw, 2048 tris', pcl ? pcl.draws + ' draw, ' + pcl.tris + ' tris' : 'none');
+      v4.dispose(); v5.dispose();
+    }
+
     {
       const {regionHomes}=await import(pathToFileURL(path.join(GAME,'vis3d-region-homes.js')).href);
       const l=regionHomes(),group=new THREE.Group();

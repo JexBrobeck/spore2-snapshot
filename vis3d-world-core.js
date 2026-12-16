@@ -37,6 +37,8 @@
   function tiltFor(h) { return ALT.TILT_MAX * smooth(1.0, ALT.HANDOFF, h); }
   /** Cloud opacity: whole above 0.6, gone below 0.35. */
   function cloudAlpha(h) { return smooth(ALT.CLOUD_OUT[1], ALT.CLOUD_OUT[0], h); }
+  /** T120 region cloud layer: fades in as the globe clouds fade out (0.6 to 0.35), then out across the handoff band (0.36 to 0.27). */
+  function regionCloudAlpha(h) { return (1 - cloudAlpha(h)) * smooth(ALT.HANDOFF, ALT.HANDOFF + 0.09, h); }
   /** Town markers: whole above 0.75, gone below 0.4, where the ground's own night glow is large enough to read. */
   function townAlpha(h) { return smooth(ALT.TOWNS_OUT[1], ALT.TOWNS_OUT[0], h); }
   /** The region layers' fade: 0 at the top of the band, 1 from 0.8 down (ctx.fade). */
@@ -192,7 +194,7 @@
 
   const api = {
     ALT, RELIEF, RELIEF_M, SIZE, WINDOW_CELLS, TERRAIN_H, CLOSE_M, smooth,
-    unitsPerR, regionBlend, tiltFor, cloudAlpha, townAlpha, regionFade, handoffBlend, liftAt,
+    unitsPerR, regionBlend, tiltFor, cloudAlpha, regionCloudAlpha, townAlpha, regionFade, handoffBlend, liftAt,
     dirFromCell, cellFromDir, frameAt, clampCell, regionPose, headingOf, panRate, pan, fitDistance, wrapDelta,
     makeCellToLocal, needsRebuild, SURFACE_FOV, TARGET_UP, CELL, TILE_HALF, FLAT_OUT, fovFor, surfacePose, regionFromSurface, flatWeight, handoffFocus
   };
