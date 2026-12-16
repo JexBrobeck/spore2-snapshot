@@ -49,7 +49,7 @@ function check(){
   assert.deepEqual(info.ids,[]);
   return info;
 }
-const run=()=>{layer.frame(ctx,{planet:p},.016);return check();};
+const run=(dt=.016)=>{layer.frame(ctx,{planet:p},dt);return check();};
 const transforms=()=>group.children.map(m=>[m.name,...m.instanceMatrix.array]);
 const key=()=>JSON.stringify([p,host.snapshot(p)]);
 const initial=key();
@@ -106,10 +106,27 @@ const find=info=>info.lineages.find(v=>v.key==='animal/41');
 assert.deepEqual(find(run()),{key:'animal/41',cells:2,count:12,shown:2});
 const mesh=group.children.find(m=>m.userData.lineage==='animal/41');
 assert(Math.abs(mesh.instanceMatrix.array[12]-mesh.instanceMatrix.array[28]-44/9)<1e-5);
+const still=key(),prior=mesh.instanceMatrix.array.slice(),scale=m=>Math.hypot(...m.instanceMatrix.array.slice(0,3));
+const small=scale(mesh);
+for(let i=0;i<12;i++)run(.08);
+assert.notDeepEqual(mesh.instanceMatrix.array,prior);
+assert.equal(key(),still);
+for(const h of [.269,.921,.27,.92]){
+  ctx.h=h;run();assert.equal(mesh.visible,h>=.27&&h<=.92);
+}
+ctx.h=.63;run();
+const walker=mesh.instanceMatrix.array[13];
+a.L.limbs=3;p.step_++;run();
+const flock=group.children.find(m=>m.userData.lineage==='animal/41');
+assert(flock.instanceMatrix.array[13]>walker+.5);
+const air=flock.instanceMatrix.array.slice();
+run(.1);assert.notDeepEqual(flock.instanceMatrix.array,air);
+a.L.limbs=2;p.step_++;
 a.cover[west]=0;p.step_++;
 assert.equal(find(run()).cells,1);
 p.settlements.push({k,sp:41,tier:2});p.step_++;
 assert.equal(find(run()).count,14);
+assert(scale(group.children.find(m=>m.userData.lineage==='animal/41'))>small);
 ctx.focus=k+5;assert.equal(run().abundance,0);
 assert.equal(find(run()).count,6);
 ctx.focus=0;ctx.radius=2;
@@ -125,7 +142,7 @@ p.animals=Array.from({length:10},(_,id)=>({...sea,id}));p.step_++;
 const before=key();
 assert.equal(run().draws,6);
 const order=transforms();
-p.animals.reverse();p.step_++;run();assert.deepEqual(transforms(),order);
+p.animals.reverse();p.step_++;run(0);assert.deepEqual(transforms(),order);
 p.animals.reverse();p.step_--;assert.equal(key(),before);
 for(const n of [0,1,7,8,15,16,23,24,48,60,72,144,256,768]){
   ctx.triBudget=n;const info=run();
@@ -136,6 +153,7 @@ for(const budget of [{draws:0},{instances:0},{tris:7},{gpuMiB:0},{gpuMiB:.003},{
 }
 ctx.budget={};ctx.fade=.5;run();
 const held=group.children.slice(),retained=layer.info().bytes;
+const paused=transforms();
 let released=0;
 for(const m of group.children)for(const asset of [m,m.geometry,m.material])
   asset.addEventListener('dispose',()=>released++);
@@ -144,7 +162,7 @@ for(let i=0;i<24;i++){
   const hidden=run();
   assert.equal(hidden.draws,0);assert.equal(hidden.bytes,retained);
   assert(group.children.every(m=>!m.visible));
-  ctx.fade=1;run();assert.deepEqual(transforms(),order);
+  ctx.fade=1;run(0);assert.deepEqual(transforms(),paused);
   assert(held.every((m,j)=>m===group.children[j]));
   assert.equal(released,0);
 }

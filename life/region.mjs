@@ -27,8 +27,16 @@ function silhouette(T,row,tris){
     }
   }
   const shape=row.shape;
-  taper(0,shape===0?.94:.7,0,shape===1?-1.45:-1.72,[.4,.24,.55][shape],.34);
-  if(tris>8)for(const sign of [-1,1]){
+  if(row.line==null&&tris>8){
+    // Three swept shapes per group, sharing the old 24-triangle allowance.
+    // Wings form a broad V, swimmers a narrow school, walkers a loose wedge.
+    const [spread,trail,width]=[[.64,.52,.27],[.46,.4,.16],[.81,.74,.32]][shape];
+    taper(0,.18,0,-1.15,width,.23);
+    for(const sign of [-1,1])taper(sign*spread,.18+trail,-sign*.16,-.97,width*.9,.19);
+  }else{
+    taper(0,shape===0?.94:.7,0,shape===1?-1.45:-1.72,[.4,.24,.55][shape],.34);
+  }
+  if(row.line!=null&&tris>8)for(const sign of [-1,1]){
     const [start,dx,dz,w]=[[.22,.82,-.66,.23],[-.23,1.12,.96,.32],[.32,.69,-1.12,.27]][shape];
     taper(0,start,sign*dx,dz,w,.23);
   }
@@ -55,12 +63,13 @@ function batch(T,group,row,count,tris){
 
 export function regional(T,group,host){
   const placed=new Map(),pose=new T.Object3D();
-  let previous=null,rows=[],batches=[],layout='';
+  let previous=null,rows=[],batches=[],layout='',time=0;
   function dispose(){
     for(const b of placed.values())b.dispose();
     placed.clear();previous=null;rows=[];batches=[];layout='';
   }
-  function render(ctx,p){
+  function render(ctx,p,dt=0){
+    if(Number.isFinite(dt))time+=min(.1,max(0,dt));
     const focus=ctx.focus??host?.location(p),radius=ctx.radius??12;
     const home=host?.location(p)??-1;
     // Only recompute cover on a new simulation revision or window. Always
@@ -99,6 +108,7 @@ export function regional(T,group,host){
     for(const {row,count,tris,item} of batches){
       const {mesh}=item;
       const family=row.line!=null;
+      if(!family&&(ctx.h<.27||ctx.h>.92)){mesh.visible=false;cost.bytes+=item.bytes;continue;}
       const angle=family?row.line*2*PI/3:(row.id*.381966%1)*2*PI;
       let n=0;
       for(let i=0;i<count;i++){
@@ -115,8 +125,22 @@ export function regional(T,group,host){
           s+=(.30-s)*t;
           x+=(target.x-x)*t;z+=(target.z-z)*t;
         }
-        pose.position.set(q.x+x,q.y+.4*s+.04,q.z+z);
-        pose.rotation.set(0,angle,0);
+        let lift=0,bank=0,yaw=angle;
+        if(!family){
+          // T113. An animated symbol, always inside the source cell. The
+          // shared phase keeps neighbouring marks of one species together.
+          const flying=row.shape===2,swimming=row.shape===1;
+          const phase=time*(flying?1.48:swimming?1.1:.87)+angle;
+          const stride=sin(phase)*(flying?.68:.47);
+          x+=stride*cos(angle);z-=stride*sin(angle);
+          yaw+=.38*cos(phase);
+          if(flying){lift=.94+.26*sin(phase*2);bank=.32*cos(phase*2);}
+          else if(swimming)bank=.18*sin(phase*3);
+          else lift=.105*Math.abs(sin(phase*5));
+          s=(.44+.19*sqrt(min(22,weight)))*(1+.21*high);
+        }
+        pose.position.set(q.x+x,q.y+.4*s+.04+lift,q.z+z);
+        pose.rotation.set(0,yaw,bank,'YXZ');
         pose.scale.setScalar(s);pose.updateMatrix();
         mesh.setMatrixAt(n++,pose.matrix);
       }
