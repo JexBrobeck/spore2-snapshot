@@ -144,10 +144,11 @@ export function regional(T,group,host){
         pose.scale.setScalar(s);pose.updateMatrix();
         mesh.setMatrixAt(n++,pose.matrix);
       }
-      mesh.count=n;mesh.visible=n>0;
-      mesh.material.opacity=min(1,max(0,ctx.fade??1));
+      const visibility=family?1:1-min(1,max(0,ctx.handoff??0));
+      mesh.count=n;mesh.visible=n>0&&visibility>0;
+      mesh.material.opacity=min(1,max(0,ctx.fade??1))*visibility;
       cost.bytes+=item.bytes;
-      if(!n)continue;
+      if(!mesh.visible)continue;
       mesh.instanceMatrix.needsUpdate=true;
       cost.draws++;cost.instances+=n;cost.tris+=tris*n;
       if(family)cost.abundance+=row.total;else cost.projected+=row.total;

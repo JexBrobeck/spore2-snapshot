@@ -87,6 +87,10 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       check('T104 tight allocation shares footprints across two towns',lots.footprints===2&&lots.detailed===0&&
         lots.omitted===3&&geo.attributes.position.getX(6)>3&&!geo.attributes.occupiedPane.array.some(Boolean),
         '2 footprints, 3 omitted, no panes',JSON.stringify(lots));
+      world.settlements=[];
+      homes.frame(ctx);
+      check('T118 replaced town list invalidates lots at the same step',
+        homes.stats().houses===0&&group.children.length===0,'no lots',homes.stats().houses);
       // The furthest eave is sqrt(.55^2+.47^2) lot units from its centre.
       // This bound covers all headings, seeds, wall and pane vertices.
       let extent=0;

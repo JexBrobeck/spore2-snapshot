@@ -7,8 +7,10 @@ export function groundRivers(){
   function build(ctx){
     const p=ctx.P;
     step=p.step_;year=p.year;win=ctx.tile?.win;
-    if(!p.flow){source.dispose();mesh=null;return;}
+    function clear(){mesh?.removeFromParent();source.dispose();mesh=null;}
+    if(!p.flow){clear();return;}
     const stats=source.build(ctx);
+    if(!stats?.draws){mesh?.removeFromParent();mesh=null;return stats;}
     const next=ctx.group.children.find(m=>m.userData.layer==='rivers');
     if(next&&next!==mesh){
       const mat=next.material;

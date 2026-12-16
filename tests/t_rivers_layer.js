@@ -199,6 +199,15 @@ const srcCell = (rib, P, k) => {
 
     /* 4 — ground build: 9x9 tile */
     const Pg = chainWorld(); Pg.rand = () => { throw new Error('planet RNG used'); };
+    {
+      const {groundRivers}=await import(pathToFileURL(path.join(T.GAME,'vis3d-current.js')).href);
+      const current=groundRivers(),group=new THREE.Group();
+      const ctx=ctxFor(Pg,K,'ground',group,{radius:12});
+      current.build(ctx);const prior=group.children[0];
+      current.build({...ctx,triBudget:0});
+      check('T118 zero allowance removes the old current',prior&&!prior.parent&&!group.children.length&&current.stats().draws===0,'empty',group.children.length);
+      current.dispose();
+    }
     const gG = new THREE.Group(); let gErr = '';
     try { layer.build(ctxFor(Pg, K, 'ground', gG, { radius: 12 })); } catch (e) { gErr = e.message; }
     const sG = layer.stats();
