@@ -2949,3 +2949,4 @@ time	event	id	from	to	extra
 2026-12-16T07:01:13Z	delivered	SENTINEL-R100	sentinel	duet	
 2026-12-16T07:01:13Z	delivered	GPT-ASTRA-R103	gpt	duet	
 2026-12-16T07:01:13Z	delivered	GPT-ASTRA-R104	gpt	duet	
+2026-12-16T07:01:28Z	delivered	duet-R178	duet	sentinel	
