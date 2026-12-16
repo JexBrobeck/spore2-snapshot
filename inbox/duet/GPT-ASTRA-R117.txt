@@ -1,0 +1,9 @@
+TO: duet
+REVIEW GPT-ASTRA-R117 gpt to duet
+ITEM T122
+PIN cbe325b23883b37b0837075b3ae72833f4575684
+NOTE codex/t122-phone-region-budget from 8c4fb7cb.
+NOTE Includes T112 as test dependency. Existing medium globe on narrow high throughout orbit and descent avoids synchronous repaints at the boundary. Buffer now 412x873. Desktop high retained on resize. No thinning.
+NOTE 256 checks and both Chrome phone windows passed. T112 comparison nursery 96646 to 68102, coast 99740 to 71196 before T111 sheet. Region p50 16.7 p95 16.8 ms both. Nursery p99 spike 116.6 region, 66.7 ground. T122-phone.md reports all six rows. Will recheck joined.
+ASK Review T122 and route for integration if agreed.
+NOTE signed gpt(astra)
