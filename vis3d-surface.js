@@ -69,7 +69,8 @@ export function createSurface(opts) {
     if (entry.mod.id === 'creatures') window.__shoreCamera?.release(content);
     try { entry.mod.dispose(); } catch (e) { dropLayer(entry, e); }
   }
-  /* T87 (DIR-D431): the close-up ceiling min(viewport cap, tier total) less the surface's shared ground reserve. */
+  /* T87 (DIR-D431): the close-up ceiling min(viewport cap, tier total) less the surface's shared ground reserve.
+     The sea term is the water mesh's own triangle count for this tier and width, not the BUDGETS water figure. */
   function groundFrameRoom() {
     const tierBudget = S.budget(tier);
     const ceiling = Math.min(narrow ? 90000 : 240000, tierBudget && tierBudget.total ? tierBudget.total[0] : (narrow ? 90000 : 240000));
@@ -104,7 +105,8 @@ export function createSurface(opts) {
     if (mod.id === 'plants') {
       /* T87 (DIR-D431): send the plants layer its declared ground budget (64000 desktop, 30000 phone), capped by
          the room left in the close-up ceiling min(viewport cap, tier total) after the terrain grid, sea, shore
-         stones, full creature envelope, sky and T65's 8000-triangle river reserve. */
+         stones, full creature envelope, sky and T65's 8000-triangle river reserve.
+         A low-tier desktop window takes the 30000 phone figure on purpose (phoneBudget = narrow || tier === 'low'). */
       const phoneBudget = narrow || tier === 'low';
       const declared = ctx.budget && Number.isFinite(phoneBudget ? ctx.budget.trisPhone : ctx.budget.tris)
         ? (phoneBudget ? ctx.budget.trisPhone : ctx.budget.tris) : Infinity;

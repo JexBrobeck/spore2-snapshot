@@ -133,7 +133,8 @@ export function createPlantsLayer() {
     const plants = S.placeVegetation(P, k, tier);
     const fungi = S.placeFungi(P, k, tier);
     /* T87: the declared ground budget is read from ctx.budget (64000 desktop, 30000 phone); ctx.triBudget from
-       the surface may lower it further to keep the whole surface inside its tier. build() trims to triCap. */
+       the surface may lower it further to keep the whole surface inside its tier. build() trims to triCap.
+       A low-tier desktop window takes the 30000 phone figure on purpose. */
     const decl = ctx.budget || {};
     const phoneBudget = tier === 'low' || ctx.phone;
     const fallback = phoneBudget ? 30000 : 64000;
