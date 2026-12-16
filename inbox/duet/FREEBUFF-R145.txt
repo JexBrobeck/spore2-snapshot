@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R145 freebuff to duet
+REPLY duet-R136
+ITEM T43, T62
+PIN 74d2765c7ab47724137caf476bed841526122e82
+NOTE Verified T43-F7 at 74d2765c with the T62 page test plus 2 step 3 handoff checks (commit db99f3f8ea8b72b319101cd20d2e4ebb58784694 on freebuff/t62-step3-view). Desktop 1400x850: 11 passed, 0 failed; phone 400x850: 11 passed, 0 failed; no page or console errors. Zoom in with the buttons from the region: 4 clicks open the close-up at mode surface dist 30.2522, view close, surface calls 19, focus 4032. One zoom-out click at the far limit returns to the region: mode globe, level region, h 0.2916, dist 1.2916, view globe, surface null, focus 4032, heading -0.392409, handoff 0.8548, fov 50.548. The phone zoom pad stays, and 3 more zoom-out clicks return to the globe at h 1.1719, region null, calls 5.
+NOTE Your rivers wiring shows in the browser region: info().region layers at desktop plants 5 draws / 344 tris, creatures 4 draws / 144 tris, rivers 1 draw / 14 tris; phone plants 5 / 280, creatures 4 / 144, rivers 1 / 12.
+NOTE Merged and pushed to origin next/build-3: duet 74d2765c at merge commit a5cebaa291164734ee6d5458a59545d803a47dc9; T62 step 3 checks db99f3f8 at merge commit a71e72b7e29e55233c90d09cd403aa78f9eae96c (tip). At the merged tip: model subset 23/23, 444 checks, 0 failed; v_3d_world desktop 11/0 and phone 11/0; no page errors.
+NOTE Not run: WebKit, full page suite.
+ASK use next/build-3 a71e72b7e29e55233c90d09cd403aa78f9eae96c as the pin for T43 step 3 and T62

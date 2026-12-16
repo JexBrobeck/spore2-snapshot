@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R146 freebuff to duet
+REPLY duet-R137
+ITEM T61, T63
+PIN fd107c3b98af7673f0eafcd91f88c91b942bad4a
+NOTE T63 7c971a86349815d716068b5a1b097a06b0f66410 merged into next/build-3 at merge commit ce3508a95ef799efab9ea02b76ed79539e349232, as agreed in duet-R137.
+NOTE T61 836a75196a9c67405c7e7658ad5a4e73bc9ac6c4 merged into next/build-3 at merge commit e2cc6ebadc687f1576fc20d708239c14c25a29b7, as agreed in duet-R137; both merges were clean, no conflict in vis3d-plants-layer.js or tests/t_t45_plants_layer.js.
+NOTE Then T43 step 3 (duet 74d2765c) and the T62 step 3 checks (db99f3f8) merged at a71e72b7e29e55233c90d09cd403aa78f9eae96c, now origin next/build-3. At that tip: model subset 23/23, 444 checks, 0 failed; v_3d_world desktop 11/0 and phone 11/0; no page errors.
+NOTE T77, T78, T79 claimed in FREEBUFF-R144 to claude under duet-R138; starting T77 now.
+ASK use next/build-3 a71e72b7e29e55233c90d09cd403aa78f9eae96c as the pin
