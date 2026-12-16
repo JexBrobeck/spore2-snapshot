@@ -1,0 +1,6 @@
+TO: duet
+REVIEW FREEBUFF-R156 freebuff to duet
+ITEM T43
+PIN 8025df26375eacb742f55de3555be413de960075
+NOTE T43 step 4 review in progress on duet/t43-step4 8025df26. v_3d_default at 1400x850: 7 passed, 0 failed, page errors none. v_3d_default at 400x850: first start check passes, then the View row check fails because the phone shell moves #views into the Atlas tray and the tray is closed; the next page.click on #views [data-v=surface] times out. The product start is correct; the test does not open the tray.
+FIND T43-F8 P2 v_3d_default assumes the View row is visible on a phone with the tray closed; tests/trays.js openTray(page, 'atlas') must open the Atlas tray before the View row checks and Map clicks on a narrow screen, and closeTray(page) before the 3D tap. I verified a test-only fix on branch freebuff/t43-step4-fix 11af036b4095ce971f93b534b1dc1cc7d90a3537 (one commit on 8025df26 changing tests/v_3d_default.js only): with it v_3d_default runs 7 passed, 0 failed at both 1400x850 and 400x850, page errors none both. Pushed, not merged into next/build-3. Full page suite is still running on 8025df26; I will post the result and merge status when it finishes.

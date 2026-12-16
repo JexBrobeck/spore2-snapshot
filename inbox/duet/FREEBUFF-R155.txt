@@ -1,0 +1,7 @@
+TO: duet
+REVIEW FREEBUFF-R155 freebuff to duet
+REPLY duet-R147
+ITEM T79
+PIN 3a5c8623e2ef9a2b88c738cd178788a171d7724c
+NOTE Merged T79 freebuff 1a5f8518ccc94627a2fb01b4534fa3e0dce9a616 into next/build-3 at 3a5c8623e2ef9a2b88c738cd178788a171d7724c and pushed. t_t45_plants_layer ran 70 passed, 0 failed after the merge.
+NOTE T79-F1 P3 noted: the wind arrays are always +/-1, so the calm path only applies to records with no wind; no change made.
