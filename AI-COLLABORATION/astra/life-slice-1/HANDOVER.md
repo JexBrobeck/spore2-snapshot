@@ -1,8 +1,12 @@
 # LIFE-SLICE-1 · Astra handoff · R463
 
+## T44 review and T45 ground attachment
+
+[Integration order and verification](T45-WIRING.md). T44-F1/F2 ready at d0b7ed1a on the 85a228a7 team base. The next commit wires T45 in one change. Both pins are for review. Duet owns focusCell and the continuous approach. Coordinate with Freebuff before changing the narrow plant allocation.
+
 ## T44 · first playable shoreline
 
-[Play, inspect and verify the living shore](T44.md). [Results and first-run archive](T44-RESULTS.md) cover the 120 cohorts and four browser checks at 6f1f487a. R80 filed. Next, check the relay for the T43 handoff, run the legacy surface, Guide and performance checks, and preserve keys 25–48 unopened. The shortcut enters the main 3D surface on the home planet. Preserve the T45 plant changes when integrating. T43 owns the continuous approach. This is a session study with a fixed population cap.
+[Play, inspect and verify the living shore](T44.md). [Results and first-run archive](T44-RESULTS.md) cover the 120 cohorts and four browser checks at 6f1f487a. R80 filed. Guide and legacy suites passed at 764bb6a6. Preserve keys 25–48 unopened. The shortcut enters the main 3D surface on the home planet. Preserve the T45 plant changes when integrating. T43 owns the continuous approach. This is a session study with a fixed population cap.
 
 ## T36 → T44 · visible shoreline work
 

@@ -8,6 +8,8 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
+import { createPlantsLayer } from './vis3d-plants-layer.js';
+import { createCreatureLayer } from './life/creatures.mjs';
 import './vis3d-globe-core.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
 const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
@@ -236,6 +238,13 @@ export function create(canvas, opts) {
   /* ---------- camera state, per mode ---------- */
   const camState = { globe: { yaw: 0.5, pitch: 0.25, dist: 3.1 }, system: { yaw: 0.55, pitch: 0.42, dist: 15 } };
   let mode = 'globe', surface = null;
+  const layers = o.layers || [createPlantsLayer(), createCreatureLayer()];
+  const droppedLayers = new WeakSet();
+  function openSurface(sn) {
+    surface = createSurface({ tier: sn?.tier || o.tier || 'high', layers, droppedLayers });
+    surface.resize(api.cssW || 640, api.cssH || 360);
+    surface.enter(sn);
+  }
   function placeCamera(cam, s, target) {
     const cp = Math.cos(s.pitch);
     cam.position.set(s.dist * cp * Math.sin(s.yaw), s.dist * Math.sin(s.pitch), s.dist * cp * Math.cos(s.yaw));
@@ -251,9 +260,7 @@ export function create(canvas, opts) {
       if (mode === 'surface' && surface) { surface.dispose(); surface = null; }
       mode = m; focused = null; focusTarget.set(0, 0, 0);
       if (m === 'surface') {
-        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high' });
-        surface.enter(snapshot);
-        surface.resize(api.cssW || 640, api.cssH || 360);
+        openSurface(snapshot);
       }
       api.resize(api.cssW, api.cssH, api.dpr);
     },
@@ -288,7 +295,7 @@ export function create(canvas, opts) {
       if (snap.sun) sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
 
       if (mode === 'surface') {
-        if (!surface) { surface = createSurface({ tier: snap.tier }); surface.enter(snap); }
+        if (!surface) openSurface(snap);
         surface.frame(snap, dt);
         surface.render(renderer);
       } else if (mode === 'globe') {

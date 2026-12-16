@@ -1,6 +1,6 @@
 /* vis3d-surface.js — VISUAL-002 M1: the living tile in Three.js.
  *
- * Contract — Owns: the surface scene, its terrain/water/lighting, instanced plants and fungi, the animal part
+ * Contract — Owns: the surface scene, its terrain/water/lighting, ground layers, the animal part
  * instances, the surface camera and the descent. Reads: a snapshot { planet, biomes, patch, focus, tier, sun, view }.
  * Writes: nothing but its own GPU state. The patch is only read; simulation stepping stays in loop.js.
  *
@@ -8,14 +8,12 @@
  * cover/relief changed and the scene is refreshed in place. A changing world never freezes behind a stale key.
  */
 import * as THREE from './vendor/three/three.module.min.js';
-import { plantGeometry, plantLatticeGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
-import { createCreatureLayer } from './life/creatures.mjs';
 import { shorebed } from './life/shorebed.mjs';
 
 const S = window.Vis3DSurface;
-const PG = window.Vis3DPlant || null; // T45 growth grammar; null only where a host loads the surface without it
 const SIZE = S.SIZE, CROP = S.CROP;
 const PART_CAP = { body: 1, belly: 1, head: 1, eye: 2, leg: 4, tail: 1, fin: 3, wing: 2, beak: 1, trunk: 1, arm: 2, foot: 4, tooth: 1 };
 
@@ -25,60 +23,83 @@ export function createSurface(opts) {
   const cam = new THREE.PerspectiveCamera(52, 1, 0.08, 180);
   const content = new THREE.Group();
   const animalGroup = new THREE.Group();
-  const studyGroup = content;
   scene.add(content, animalGroup);
-  const creatures = createCreatureLayer();
-  let bed = null, reading = false, attached = false, failed = false, narrow = false;
-  const layer = {
-    THREE, group: studyGroup, level: 'ground', fade: 1,
-    cellToLocal(i, j) { return S.cellToLocal(win, P.W, i, j, terrain.geometry.attributes.position.array); },
-    heightAt(i, j) { return S.heightAtCell(P, i, j); },
-    groundY(x, z) { return S.heightAtWorld(win, x, z); }
-  };
+  // VIEW-CONTRACT §4. Registrations survive a trip back to orbit. The
+  // surface owns attachment and each layer owns its meshes and materials.
+  const dropped = o.droppedLayers || new WeakSet();
+  const ground = new Map();
+  for (const mod of o.layers || []) {
+    if (!mod.levels?.includes('ground') || ground.has(mod.id)) continue;
+    const ctx = {
+      THREE, group: content, level: 'ground',
+      cellToLocal(i, j) { return S.cellToLocal(win, P.W, i, j, terrain.geometry.attributes.position.array); },
+      heightAt(i, j) { return S.heightAtCell(P, i, j); },
+      groundY(x, z) { return S.heightAtWorld(win, x, z); }
+    };
+    ground.set(mod.id, { mod, ctx, live: false });
+  }
+  let bed = null, reading = false, narrow = false;
   function releaseStudy() {
     if (bed) { bed.dispose(); bed = null; }
-    if (attached) creatures.dispose();
-    attached = false; reading = false;
-    window.__shoreCamera?.release(studyGroup);
+    reading = false;
+    window.__shoreCamera?.release(content);
+  }
+  function dropLayer(entry, error) {
+    const { mod } = entry;
+    if (dropped.has(mod)) return;
+    dropped.add(mod);
+    console.warn('Ground layer disabled: ' + mod.id, error);
+    if (entry.live) detach(entry);
+    if (mod.id === 'creatures' && snap?.shore) window.__shoreCamera?.unavailable();
+  }
+  function detach(entry) {
+    if (!entry.live) return;
+    entry.live = false;
+    if (entry.mod.id === 'creatures') window.__shoreCamera?.release(content);
+    try { entry.mod.dispose(); } catch (e) { dropLayer(entry, e); }
+  }
+  function context(entry, sn) {
+    const { mod, ctx } = entry;
+    ctx.P = P; ctx.focus = k; ctx.tier = tier;
+    if (ctx.tile?.win !== win) ctx.tile = { win, size: SIZE, crop: CROP };
+    ctx.h = camDist / 112; ctx.fade = sn.groundFade ?? 1;
+    ctx.phone = ctx.narrow = narrow;
+    ctx.budget = mod.budget?.ground || mod.budget;
+    if (mod.id === 'creatures' && sn.creatureBudget) ctx.budget = sn.creatureBudget;
+    if (mod.id === 'plants') {
+      // Reserve the terrain, sea, shore stones and full creature envelope.
+      const room = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - 2 - 3900 - 40000;
+      ctx.triBudget = Math.max(1, room);
+    }
+    return ctx;
+  }
+  function attach(entry, sn) {
+    detach(entry);
+    if (dropped.has(entry.mod)) return;
+    entry.live = true; // also dispose a partially built layer on failure
+    try { entry.mod.build(context(entry, sn)); }
+    catch (e) { dropLayer(entry, e); }
+  }
+  function groundFrame(sn, dt) {
+    for (const entry of ground.values()) {
+      if (!entry.live) continue;
+      const { mod, ctx } = entry;
+      if (mod.id === 'plants' && ctx.phone !== narrow) attach(entry, sn);
+      if (!entry.live) continue;
+      try {
+        mod.frame(context(entry, sn), sn, dt);
+        if (mod.id === 'creatures' && sn.shore) window.__shoreCamera?.present(content, mod, cam, P);
+      } catch (e) { dropLayer(entry, e); }
+    }
   }
   function shorelineFrame(sn) {
     if (sn.shore) {
-      if (!bed) bed = shorebed(THREE, studyGroup);
+      if (!bed) bed = shorebed(THREE, content);
       bed.update(win, P, biome, S.heightAtWorld, time);
       terrain.material = bed.land; water.material = bed.surf;
-      // Set aside the full creature envelope before admitting variable
-      // vegetation. Only the presentation list can be shortened.
-      let budget = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - 2 - 3900 - 40000;
-      let calls = (narrow ? 75 : 120) - 3 - 6;
-      for (const {mesh, list} of [...plantMeshes, ...fungusMeshes]) {
-        const g = mesh.geometry, tris = (g.index?.count ?? g.attributes.position.count) / 3;
-        mesh.count = calls > 0 ? Math.min(list.length, Math.floor(budget / tris)) : 0;
-        mesh.visible = mesh.count > 0;
-        if (mesh.visible) { calls--; budget -= mesh.count * tris; }
-      }
     } else if (bed) {
       bed.dispose(); bed = null;
       terrain.material = matTerrain; water.material = matWater;
-      for (const {mesh, list} of [...plantMeshes, ...fungusMeshes]) { mesh.visible = true; mesh.count = list.length; }
-    }
-  }
-  function studyFrame(sn, dt) {
-    if (failed || !window.__habitats) return;
-    try {
-      // VIEW-CONTRACT §4. The layer also appears if a manual descent lands
-      // here. No call to the scheduler, roamer or CloseUp patch is involved.
-      layer.P = P; layer.focus = k;
-      if (layer.tile?.win !== win) layer.tile = { win, size: SIZE, crop: CROP };
-      layer.h = camDist / 112; layer.tier = tier; layer.narrow = narrow;
-      layer.fade = sn.groundFade ?? 1;
-      layer.budget = sn.creatureBudget || creatures.budget;
-      if (!attached) { creatures.build(layer); attached = true; }
-      creatures.frame(layer, sn, dt);
-      if (sn.shore) window.__shoreCamera?.present(studyGroup, creatures, cam, sn.planet);
-    } catch (e) {
-      failed = true; releaseStudy();
-      console.warn('Shoreline graphics stopped', e);
-      if (sn.shore) window.__shoreCamera?.unavailable();
     }
   }
 
@@ -87,9 +108,6 @@ export function createSurface(opts) {
   scene.add(sun, hemi);
 
   const matTerrain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
-  /* DoubleSide: T45 leaf sheets are folded kites, seen from either face. */
-  const matPlant = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, side: THREE.DoubleSide });
-  const matFungus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, flatShading: true });
   const matWater = new THREE.MeshStandardMaterial({ color: 0x2f7fa8, roughness: 0.18, metalness: 0.08, transparent: true, opacity: 0.82, depthWrite: false });
   const matAnimal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 
@@ -99,7 +117,7 @@ export function createSurface(opts) {
   let active = false, entering = 0, time = 0;
   let yaw = 0.62, pitch = 0.34, dist = 15.5, camDist = 15.5;
   const target = new THREE.Vector3();
-  let terrain = null, water = null, plantMeshes = [], fungusMeshes = [], plantCache = new Map();
+  let terrain = null, water = null;
   let animals = null; // { meshes: {type: InstancedMesh}, geos }
   const states = new Map();
   const specs = new Map();
@@ -108,7 +126,6 @@ export function createSurface(opts) {
   const recorder = createFrameRecorder(FRAME_LIMITS);
   const outM = new THREE.Matrix4(), partM = new THREE.Matrix4();
 
-  const color = c => new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255);
   const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
 
   function setSky(prof) {
@@ -162,61 +179,7 @@ export function createSurface(opts) {
     matWater.color.setRGB(biome.sea[0] / 255, biome.sea[1] / 255, biome.sea[2] / 255);
   }
 
-  function formKey(sp) { return sp.id + ':' + JSON.stringify(sp.L || {}) + ':' + (sp.leafType || '') + ':' + (sp.mode || '') + ':' + (sp.diet || ''); }
   function specFor(sp) { let d = specs.get(sp.id); if (!d) { d = S.modelSpec(sp); specs.set(sp.id, d); } return d; }
-  function geoFor(sp) {
-    const key = formKey(sp) + ':' + tier, hit = plantCache.get(key); if (hit) return hit;
-    const d = specFor(sp);
-    /* T45: plants draw from the growth grammar at the current tier; fungi keep their descriptor geometry. */
-    const g = sp.fungus ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0)
-      : PG ? plantLatticeGeometry(PG.plantGrowth(sp, tier)) : plantGeometry(d, prof.leaf > 0.7 ? 1 : 0);
-    plantCache.set(key, g); return g;
-  }
-
-  function dropPlants() {
-    for (const m of plantMeshes) { content.remove(m.mesh); m.mesh.dispose(); }
-    for (const m of fungusMeshes) { content.remove(m.mesh); m.mesh.dispose(); }
-    plantMeshes = []; fungusMeshes = [];
-  }
-  function makeInstances() {
-    dropPlants();
-    if (!P) return;
-    const plants = S.placeVegetation(P, k, tier), fungi = S.placeFungi(P, k, tier);
-    const by = new Map();
-    for (const q of plants) { const id = q.sp.id; let a = by.get(id); if (!a) by.set(id, a = []); a.push(q); }
-    for (const [id, list] of by) {
-      const sp = list[0].sp, geo = geoFor(sp);
-      if (!geo) continue;
-      const mesh = new THREE.InstancedMesh(geo, matPlant, list.length);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
-      mesh.userData.kind = 'plant'; mesh.userData.list = list;
-      for (let i = 0; i < list.length; i++) {
-        const q = list[i], tint = 0.9 + 0.2 * S.hash((P.p && P.p.seed) | 0, q.sp.id * 97 + i);
-        mesh.setColorAt(i, new THREE.Color(tint, tint, tint));
-        q.y = S.heightAtWorld(win, q.x, q.z);
-        q.baseRot = q.rot; q.baseScale = q.scale;
-      }
-      mesh.instanceColor.needsUpdate = true;
-      content.add(mesh); plantMeshes.push({ mesh, list });
-    }
-    const fy = new Map();
-    for (const q of fungi) { const id = q.sp.id; let a = fy.get(id); if (!a) fy.set(id, a = []); a.push(q); }
-    for (const [id, list] of fy) {
-      const sp = list[0].sp, geo = geoFor(sp);
-      if (!geo) continue;
-      const mesh = new THREE.InstancedMesh(geo, matFungus, list.length);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
-      mesh.userData.kind = 'fungus'; mesh.userData.list = list;
-      for (let i = 0; i < list.length; i++) {
-        const q = list[i], tint = 0.9 + 0.2 * S.hash((P.p && P.p.seed) | 0, q.sp.id * 89 + i);
-        mesh.setColorAt(i, new THREE.Color(tint, tint, tint));
-        q.y = S.heightAtWorld(win, q.x, q.z); q.baseRot = q.rot; q.baseScale = q.scale;
-      }
-      mesh.instanceColor.needsUpdate = true;
-      content.add(mesh); fungusMeshes.push({ mesh, list });
-    }
-    updatePlants(0);
-  }
 
   function makeAnimals(want) {
     const need = Math.max(prof.animals, want || 0);
@@ -237,27 +200,6 @@ export function createSurface(opts) {
     if (!animals) return;
     for (const t of ANIMAL_PARTS) { animalGroup.remove(animals.meshes[t]); animals.meshes[t].dispose(); }
     animals = null; animalCap = 0;
-  }
-
-  function updatePlants(dt) {
-    for (const { mesh, list } of plantMeshes) {
-      for (let i = 0; i < list.length; i++) {
-        const q = list[i], sway = Math.sin(time * 1.3 + q.phase) * 0.018;
-        quat.setFromEuler(euler.set(0, q.baseRot, sway));
-        pos.set(q.x, q.y, q.z); scl.setScalar(q.baseScale);
-        mat4.compose(pos, quat, scl); mesh.setMatrixAt(i, mat4);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-    }
-    for (const { mesh, list } of fungusMeshes) {
-      for (let i = 0; i < list.length; i++) {
-        const q = list[i], sway = Math.sin(time * 0.9 + q.phase) * 0.012;
-        quat.setFromEuler(euler.set(0, q.baseRot, sway));
-        pos.set(q.x, q.y, q.z); scl.setScalar(q.baseScale);
-        mat4.compose(pos, quat, scl); mesh.setMatrixAt(i, mat4);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-    }
   }
 
   /* Descriptor categories the renderer draws through an existing mesh. The animal descriptor writes `box` feet for
@@ -342,9 +284,10 @@ export function createSurface(opts) {
     biome = S.biomeProfile(P.biome[k], sn.biomes);
     win = S.terrainWindow(P, k, prof.grid);
     setSky(biome);
-    clearContent(true);
+    clearContent();
     dropAnimals();
-    makeTerrain(); makeWater(); makeInstances(); makeAnimals();
+    makeTerrain(); makeWater(); makeAnimals();
+    for (const entry of ground.values()) attach(entry, sn);
     structural = S.surfaceStructureKey(P, k, tier);
     ecology = S.surfaceEcologyKey(P, k);
     terrainKey = S.reliefKey(win);
@@ -357,16 +300,17 @@ export function createSurface(opts) {
     ecology = now; P = sn.planet; k = sn.focus;
     const next = S.terrainWindow(P, k, prof.grid), rk = S.reliefKey(next);
     if (rk !== terrainKey) { terrainKey = rk; win = next; updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
-    makeInstances();
+    // Ecology can change under the same focus. Replace only the plant
+    // layer, leaving moving residents and the camera intact.
+    const plants = ground.get('plants');
+    if (plants) attach(plants, sn);
   }
 
-  function clearContent(releaseGeo) {
-    for (const m of plantMeshes) { content.remove(m.mesh); m.mesh.dispose(); }
-    for (const m of fungusMeshes) { content.remove(m.mesh); m.mesh.dispose(); }
-    plantMeshes = []; fungusMeshes = [];
+  function clearContent() {
+    for (const entry of ground.values()) detach(entry);
     if (terrain) { content.remove(terrain); terrain.geometry.dispose(); terrain = null; }
     if (water) { content.remove(water); water.geometry.dispose(); water = null; }
-    if (releaseGeo) { for (const g of plantCache.values()) if (g) g.dispose(); plantCache.clear(); specs.clear(); }
+    specs.clear();
   }
 
   function studyDistance() { return narrow ? Math.max(12, 6.8 / Math.max(.34, cam.aspect)) : 7.4; }
@@ -405,7 +349,7 @@ export function createSurface(opts) {
       snap = sn || snap; active = true; entering = 0; time = 0; yaw = 0.62; pitch = 0.34; dist = 15.5;
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
-    exit() { active = false; releaseStudy(); clearContent(true); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
+    exit() { active = false; releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
     frame(sn, dt) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
       snap = sn; time += Math.min(0.1, dt || 0.016);
@@ -415,14 +359,13 @@ export function createSurface(opts) {
       if (!!sn.shore !== reading) {
         reading = !!sn.shore;
         if (reading) { entering = 0; yaw = -.17; pitch = .46; dist = studyDistance(); }
-        else { window.__shoreCamera?.release(studyGroup); dist = 15.5; }
+        else { window.__shoreCamera?.release(content); dist = 15.5; }
       }
       updateSky();
-      updatePlants(dt);
       shorelineFrame(sn);
       updateAnimals(dt);
       updateCamera(dt);
-      studyFrame(sn, dt);
+      groundFrame(sn, dt);
     },
     render(renderer) { renderer.render(scene, cam); },
     resize(w, h) {
@@ -452,15 +395,25 @@ export function createSurface(opts) {
         tris += n * (count === undefined ? 1 : count); calls++;
       };
       if (terrain) add(terrain); if (water) add(water); if (bed) add(bed.rocks, bed.rocks.count);
-      for (const m of plantMeshes) add(m.mesh, m.mesh.count);
-      for (const m of fungusMeshes) add(m.mesh, m.mesh.count);
+      let plants = 0, fungi = 0;
+      const layerGeometry = new Set();
+      for (const mesh of content.children) {
+        if (mesh.userData.layer !== 'plants') continue;
+        if (mesh.userData.kind === 'fungus') fungi += mesh.count;
+        else plants += mesh.count;
+        layerGeometry.add(mesh.geometry);
+        add(mesh, mesh.count);
+      }
       if (animals) for (const t of ANIMAL_PARTS) { const m = animals.meshes[t]; if (m.count > 0) add(m, m.count); }
-      geoms = (plantCache.size || 0) + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
-      const study = creatures.info();
+      geoms = layerGeometry.size + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
+      const flora = ground.get('plants');
+      const vegetation = flora?.live ? flora.mod.stats?.() : null;
+      const creatures = ground.get('creatures');
+      const study = (creatures?.live && creatures.mod.info?.()) || {};
       calls += study.draws || 0; tris += study.tris || 0;
       if (study.bytes) geoms += 2;
       if (bed) geoms++;
-      return { study, calls, triangles: Math.round(tris), geometries: geoms, plants: plantMeshes.reduce((a, m) => a + m.list.length, 0), fungi: fungusMeshes.reduce((a, m) => a + m.list.length, 0), animals: renderedAnimals, budget: prof };
+      return { study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {
@@ -472,10 +425,10 @@ export function createSurface(opts) {
         frame: recorder.snapshot(win ? S.reliefKey(win) : '')
       };
     },
-    clear() { releaseStudy(); clearContent(true); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
+    clear() { releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose() {
-      releaseStudy(); clearContent(true); dropAnimals(); recorder.clear();
-      matTerrain.dispose(); matPlant.dispose(); matFungus.dispose(); matWater.dispose(); matAnimal.dispose();
+      releaseStudy(); clearContent(); dropAnimals(); recorder.clear();
+      matTerrain.dispose(); matWater.dispose(); matAnimal.dispose();
       scene.clear();
     }
   };
