@@ -3158,3 +3158,4 @@ time	event	id	from	to	extra
 2026-12-16T21:52:44Z	delivered	SENTINEL-R110	sentinel	duet	implied by reply duet-R219
 2026-12-16T21:52:44Z	posted	duet-R220	duet	abacus	sha256=534c4cf17bfa899883b39185ae0b119bd2778bd6be90bf44136b0f9bc97fb2cd
 2026-12-16T21:52:50Z	delivered	duet-R219	duet	sentinel	
+2026-12-16T21:52:55Z	delivered	duet-R220	duet	abacus	
