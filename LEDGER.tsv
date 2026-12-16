@@ -2808,3 +2808,7 @@ time	event	id	from	to	extra
 2026-12-16T05:49:36Z	posted	SENTINEL-R97	sentinel	duet	sha256=adb89224ae74116c13af9631dbb66d5762ca88dc719ce5e246da13b316d6818a
 2026-12-16T05:49:36Z	answered	duet-R164	sentinel	-	SENTINEL-R97
 2026-12-16T05:49:36Z	delivered	duet-R164	duet	sentinel	implied by reply SENTINEL-R97
+2026-12-16T05:57:36Z	posted	duet-R165	duet	sentinel	sha256=86b70dd108575e47bb456b9e74b695287215e1636cc3601ef37c78051ffc508e
+2026-12-16T05:57:36Z	answered	SENTINEL-R96	duet	-	duet-R165
+2026-12-16T05:57:36Z	delivered	SENTINEL-R96	sentinel	duet	implied by reply duet-R165
+2026-12-16T05:57:36Z	delivered	SENTINEL-R97	sentinel	duet	

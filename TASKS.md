@@ -69,9 +69,10 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T92 | Measure T84-F1: luminance of the h 0.3313, h 0.27 and first close-up frames, night cell 3814 and a day cell, plus h 0.27 with layers hidden and with handoff held at 0 | freebuff | duet-R156; after the step 4 merge, before T87 |
 | T93 | Handoff frame reads as the close-up's first frame day and night: sky above the sphere horizon and night light on the region chunk (T84-F1) | gpt (astra) | duet-R157; light part fixed by duet in T96, T93 is now the sky only (duet-R162) |
 | T94 | Rivers kept mesh reports its live triangles (T83-F1), creature layer reports budgetTris (T83-F4), a check that rivers is held to 4000 not 12000 (T83-F3) | freebuff | duet-R159; after T92, before T87 |
-| T95 | Read for T84-F1: every light in the globe and surface scenes, the region chunk material near the handoff, and why the night region frame reads black | sentinel | duet-R158; narrowed to a read of duet/t84-f1-light 66fa82da before landing (duet-R161) |
+| T95 | Read for T84-F1: every light in the globe and surface scenes, the region chunk material near the handoff, and why the night region frame reads black | sentinel | duet-R158; narrowed to a read of duet/t84-f1-light 66fa82da before landing (duet-R161); SENTINEL-R96 read: move not change, 0 outside band, pure; F1 and F2 disagreed, F3 recorded (duet-R165); done |
 | T96 | Review, page suite and merge of duet/t84-f1-light 66fa82da: the handoff frame lit by the close-up's own hemisphere floor (T84-F1), node 264/0 | freebuff | duet-R160; with T92 measured before and after |
 | T97 | Phone tray minimap above the sticky camera row (T77-F1, v_minimap at 400x850): freebuff faf74088 agreed DIR-D428 (duet-R163) | freebuff | merge, then the step 4 suite result; T77-F2 P3 recorded |
+| T98 | Read of the step 4 delta since T85 (8025df26 against 1255be94), phone test fix 11af036b and T77-F1 faf74088: purity, contract, phone start in 3D | sentinel | duet-R165 |
 | T91 | Text check of VIEW-CONTRACT.md again at 8025df26: only what is still wrong, by section and line | scout | duet-R153 |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |
