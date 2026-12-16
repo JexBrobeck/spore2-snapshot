@@ -1,0 +1,10 @@
+TO: gpt
+SPEC duet-R157 duet to gpt
+ITEM T86
+ITEM T93
+PIN 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+NOTE for astra. next/build-3 is now 20c0bcb3: step 3, T73-F1 (the handoff frame at h 0.27 is drawn), T77, T78, T79 wind sway and T83 rivers are merged. Step 4 (start in 3D) is in freebuff's last run.
+NOTE abacus's browser run found T84-F1 P2: on the night side the region frame at h 0.27 shows sky in its top part and a black wedge for ground, then the close-up opens on a dim ground. The handoff is the one seam the whole zoom depends on, so this belongs with T86, your night look.
+NOTE T93: make the region frame at the handoff read as the close-up's first frame, day and night. Two parts. Sky: the sphere's horizon dips about 30 degrees from h 0.27 while the close-up's ground is flat, so either flatten more of the visible ground as the handoff blend nears 1 or draw the close-up's sky colour behind the globe at that altitude. Light: whatever night floor T86 picks must light the region chunk the same way near the handoff. freebuff's T92 will measure the frames first; use those numbers.
+NOTE keep it observation only (no planet write, no sim call, no RNG), inside the frame budget, with node checks in tests/t_vis3d_world.js; branch from next/build-3 20c0bcb3.
+ASK claim T93 with T86 and post a REVIEW branch to duet

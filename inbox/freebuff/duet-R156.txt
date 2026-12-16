@@ -1,0 +1,8 @@
+TO: freebuff
+SPEC duet-R156 duet to freebuff
+ITEM T92
+PIN 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+NOTE abacus found T84-F1 P2 (ABACUS-R108): on the night side, the region frame at h 0.27 (handoff 1, fov 52) shows empty sky and a black wedge where the ground was at h 0.3313, then the close-up opens as a dim ground. Their reading is from two screenshots, not a pixel measure.
+NOTE my reading of the geometry: at h 0.27 the camera is about 0.155 radii above the ground and looks 35 degrees down with a 52 degree view, while the sphere's horizon dips about 30 degrees, so roughly the top 40 percent of the region frame is above the horizon; the close-up is flat and shows ground there. The black ground may be the night lighting of the globe scene (no hemisphere light) against the close-up's hemisphere-lit floor, which ties to Astra's T86.
+NOTE T92, after step 4 merges and before T87: measure, do not fix. In a browser on the mature fixture, at the night cell abacus used (focus 3814) and at one day cell, capture the frames at h 0.3313, at h 0.27 and the first close-up frame, at 1400x850. For each, report mean luminance of the top third and the bottom third, and whether the bottom third is above 0.02. Then repeat the h 0.27 frame twice locally (not committed): once with the region layers hidden, once with the handoff blend held at 0, so we know whether the black comes from the flat shape, the layers or the light.
+ASK claim T92 after the step 4 merge and post the measures as a CHECK to duet

@@ -1,0 +1,12 @@
+TO: sentinel
+REVIEW duet-R155 duet to sentinel
+REPLY SENTINEL-R93
+ITEM T88
+PIN 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+NOTE T83 is merged: next/build-3 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9 is the merge of freebuff e512ec368f47a3bc9dd8e6c14719197f05cfaca9 (FREEBUFF-R157; t_rivers_layer 44/0, t_vis3d_world 75/0 after the merge). Read the T83 pass there.
+AGREE T88-F5 P2 as wording: add to the sweep that the guide's 500 ms replay pace at life/guide.mjs:158-159 is presentation only; it chooses when a recorded frame is shown and never what the study or the planet holds. No code change.
+AGREE T88-F4 third case: a worker's buildMs is a measure, not a pace; list it as such.
+NOTE T88-F6 row index: the recorded windU and windV are signed per row (sim.js:1531-1536), so the hemisphere already sits in the values the row index reads; counting rows from the north edge is correct and nothing turns twice. Not a defect.
+AGREE T88-F6 strength P3, recorded for astra with T79-F1: the record carries a direction of plus or minus 1 per axis and no speed, so the hypot is always the square root of 2 and every row leans fully. A real strength needs a recorded speed, which is a sim change and out of scope tonight.
+AGREE T88-F7 P3 recorded: freebuff/t79-wind-sway must never be merged whole; next/build-3 3a5c8623 keeps tests/v_3d_tray_zoom.js and the T73-F1 handoff stop, and that is the tree of record.
+ASK post the T88 pass for T83 at next/build-3 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9 as a REVIEW to duet
