@@ -377,6 +377,102 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       const fWarm = buildFungus(warmState), fCold = buildFungus({ ts: 5, tmean: 15, ice: 0.8, soil: 0.05 });
       check('T63: fungi keep their geometry and colours through cold, snow and dry soil', eq(fWarm.pos, fCold.pos) && eq(fWarm.col, fCold.col), 'fungi unchanged', fCold.pos.length / 9 + ' tris');
     }
+    /* 6 — T79: ground sway follows the focus latitude row's recorded wind; region silhouettes stay still */
+    {
+      const windRow = (K / W) | 0;
+      const makeWind = (wu, wv, rowOnly) => {
+        const P = world({ species: [plant(1, 0.7, 3), plant(2, 0.5, 2)], fungi: [fungus(3, 0.4)] });
+        P.windU = new Int8Array(H); P.windV = new Int8Array(H);
+        for (let j = 0; j < H; j++) {
+          if (!rowOnly || j === windRow) { P.windU[j] = wu; P.windV[j] = wv; }
+          else { P.windU[j] = wu ? -wu : 0; P.windV[j] = wv ? -wv : 0; }
+        }
+        return P;
+      };
+      const plantPose = group => {
+        let n = 0, sx = 0, sz = 0, maxTilt = 0;
+        const M = new THREE.Matrix4();
+        for (const m of group.children) {
+          if (m.userData.kind !== 'plant') continue;
+          for (let i = 0; i < m.count; i++) {
+            m.getMatrixAt(i, M);
+            const e = M.elements, sc = Math.hypot(e[4], e[5], e[6]) || 1;
+            const hx = e[4] / sc, hz = e[6] / sc, hy = Math.max(-1, Math.min(1, e[5] / sc));
+            sx += hx; sz += hz; maxTilt = Math.max(maxTilt, Math.acos(hy)); n++;
+          }
+        }
+        return { n, hx: n ? sx / n : 0, hz: n ? sz / n : 0, maxTilt };
+      };
+      const snapshot = group => {
+        const out = [];
+        const M = new THREE.Matrix4();
+        for (const m of group.children) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); out.push(...M.elements); }
+        return out;
+      };
+      const eq = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+
+      const dirs = [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, -1], [0, -1, 0, 1]]; // windU, windV -> local x east, -z north
+      let cardinalOk = true, cardDetail = [];
+      for (const [wu, wv, ex, ez] of dirs) {
+        const P = makeWind(wu, wv, true);
+        const g = new THREE.Group();
+        layer.build(groundCtx(P, K, 'high', g));
+        const s = plantPose(g);
+        const along = s.hx * ex + s.hz * ez, across = Math.abs(s.hx * ez - s.hz * ex);
+        if (!(s.n > 0 && along > 0.08 && across < 0.04)) cardinalOk = false;
+        cardDetail.push(`${wu},${wv}:${along.toFixed(3)}/${across.toFixed(3)}`);
+      }
+      check('T79: ground plants lean downwind for all four recorded wind directions on their latitude row', cardinalOk, 'along > 0.08, across < 0.04', cardDetail.join(' '));
+
+      const calmP = makeWind(0, 0, true);
+      const calmG = new THREE.Group();
+      layer.build(groundCtx(calmP, K, 'high', calmG));
+      const calmStats = layer.stats();
+      const calm0 = snapshot(calmG);
+      let calmMax = plantPose(calmG).maxTilt;
+      for (let n = 0; n < 12; n++) { layer.frame(null, { planet: calmP }, 0.1); calmMax = Math.max(calmMax, plantPose(calmG).maxTilt); }
+      const calmMoved = snapshot(calmG).some((v, i) => Math.abs(v - calm0[i]) > 1e-6);
+      const calmChildren = calmG.children.length;
+      const windP = makeWind(1, 0, true);
+      const windG = new THREE.Group();
+      layer.build(groundCtx(windP, K, 'high', windG));
+      const windStats = layer.stats();
+      let windMax = plantPose(windG).maxTilt;
+      for (let n = 0; n < 12; n++) { layer.frame(null, { planet: windP }, 0.1); windMax = Math.max(windMax, plantPose(windG).maxTilt); }
+      check('T79: calm rows are nearly still while the same plants sway under wind', calmMax < 0.01 && windMax > 0.08 && calmMax < windMax * 0.2 && calmMoved, 'calm max tilt < 0.01, windy max > 0.08', `calm ${calmMax.toFixed(4)} / windy ${windMax.toFixed(4)} / moved ${calmMoved}`);
+      check('T79: wind changes pose only, inside the same layer frame cost and budgets', calmStats.draws === windStats.draws && calmStats.instances === windStats.instances && calmStats.triangles === windStats.triangles && calmChildren === calmStats.draws && windG.children.length === windStats.draws, 'same draws, instances and triangles', `${calmStats.draws}/${calmStats.instances}/${calmStats.triangles}`);
+      windP.windU[windRow] = 0; windP.windV[windRow] = 1; // recorded row turns north: frame picks it up without a rebuild
+      layer.frame(null, { planet: windP }, 0.1);
+      const turned = plantPose(windG);
+      check('T79: frame reads the current recorded row wind without rebuilding', turned.n > 0 && turned.hz < -0.08 && Math.abs(turned.hx) < 0.04 && windG.children.length === windStats.draws, 'north lean after row update', `hx ${turned.hx.toFixed(3)} hz ${turned.hz.toFixed(3)}`);
+
+      const detP = makeWind(-1, 1, true);
+      detP.rand = () => { throw new Error('planet RNG used'); };
+      detP.species.forEach(sp => Object.freeze(sp));
+      detP.fungi.forEach(sp => Object.freeze(sp));
+      const wu0 = Array.from(detP.windU), wv0 = Array.from(detP.windV);
+      const d1 = new THREE.Group(), d2 = new THREE.Group();
+      let threw = '';
+      let pose1 = null;
+      try {
+        layer.build(groundCtx(detP, K, 'high', d1)); layer.frame(null, { planet: detP }, 0.1);
+        pose1 = snapshot(d1);
+        layer.build(groundCtx(detP, K, 'high', d2)); layer.frame(null, { planet: detP }, 0.1);
+      } catch (e) { threw = e.message; }
+      const windSame = detP.windU.every((v, i) => v === wu0[i]) && detP.windV.every((v, i) => v === wv0[i]);
+      check('T79: wind sway uses no planet RNG, leaves windU/windV unchanged and is deterministic', threw === '' && windSame && pose1 && pose1.length > 0 && eq(pose1, snapshot(d2)), 'no RNG, same poses', threw || (windSame ? 'read only' : 'wind changed'));
+
+      const regP = makeWind(1, 1, true);
+      regP.rand = () => { throw new Error('planet RNG used'); };
+      const rG = new THREE.Group();
+      layer.build(regionCtx(regP, K, rG));
+      const rMats = snapshot(rG), rStats = layer.stats();
+      layer.frame(null, { planet: regP }, 0.2);
+      layer.frame(null, { planet: regP }, 0.4);
+      const rAfter = snapshot(rG), rStats2 = layer.stats();
+      check('T79: region silhouettes stay still under recorded wind', rMats.length > 0 && eq(rMats, rAfter) && rStats.draws === rStats2.draws && rStats.instances === rStats2.instances, 'region matrices unchanged', rStats.instances + ' clusters');
+      layer.dispose();
+    }
   } catch (e) { check('No exception in the plants layer test', false, 'no error', e.stack || e.message); }
   done();
 })();
