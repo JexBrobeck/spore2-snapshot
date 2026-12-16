@@ -29,6 +29,16 @@ module.exports = async (page, log) => {
   await page.click('#views [data-v="surface"]'); await s(800);
   const onMap = await page.evaluate(() => ({ view: window.__sys().view, using3d: document.body.classList.contains('using3d') }));
   check('Map shows the flat map', onMap.view === 'surface' && !onMap.using3d, JSON.stringify(onMap));
+  /* T101: a selected artifact's box shows on the flat Map and hides again while the 3D globe covers the map */
+  const art = await page.evaluate(() => {
+    const p = window.__planet; let k = -1;
+    for (let j = 0; j < p.H && k < 0; j++) for (let i = 0; i < p.W; i++) { const q = window.__pos(i, j); if (q && q.vis) { k = j * p.W + i; break; } }
+    if (k < 0) return null;
+    const a = { type: 'heat', k }; p.artifacts.push(a); p.rebuildArtifacts(); window.__artSel = a; return k;
+  });
+  await s(300);
+  const mapBox = await page.evaluate(() => !document.body.classList.contains('using3d') && !!window.__artSel && !document.querySelector('.fr-artbox').hidden);
+  check('T101: an artifact selected on the flat Map shows its box', art !== null && mapBox, JSON.stringify({ art, mapBox }));
   const cell = await page.evaluate(() => {
     const P = window.__planet, W = P.W, H = P.H;
     for (let j = Math.floor(H * 0.35); j < Math.ceil(H * 0.65); j++) for (let i = Math.floor(W * 0.6); i < W; i++) { const k = j * W + i; if (P.elev[k] > 100) { eval('probeAt = { i: ' + i + ', j: ' + j + ' }'); return { k, i, j }; } }
@@ -39,6 +49,9 @@ module.exports = async (page, log) => {
   await s(300);
   const back = await page.evaluate(() => ({ view: window.__sys().view, using3d: document.body.classList.contains('using3d'), zoom: window.__vis3d.zoomState(), focus: window.__vis3d.focusIndex() }));
   check('Map pressed again returns to the 3D view over the cell looked at on the map', !!cell && back.view === 'globe' && back.using3d && !!back.zoom && back.zoom.level === 'region' && back.focus === cell.k, JSON.stringify({ cell, back }));
+  const globeBox = await page.evaluate(() => { const b = document.querySelector('.fr-artbox'); return document.body.classList.contains('using3d') && !!b && b.hidden; });
+  check('T101: the artifact box stays hidden on the 3D globe', globeBox, JSON.stringify({ globeBox }));
+  await page.evaluate(() => { const p = window.__planet, a = window.__artSel, i = a ? p.artifacts.indexOf(a) : -1; if (i >= 0) { p.artifacts.splice(i, 1); p.rebuildArtifacts(); } window.__artSel = null; });
   if (phone) await closeTray(page);
 
   /* ---- a tool on the 3D view ---- */
