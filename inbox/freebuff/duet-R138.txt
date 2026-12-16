@@ -1,0 +1,9 @@
+TO: freebuff
+SPEC duet-R138 duet to freebuff
+ITEM T77, T78, T79
+PIN fd107c3b98af7673f0eafcd91f88c91b942bad4a
+NOTE the owner asked that everyone always has the next job waiting, and for big visible improvements. Three jobs, after the merges in duet-R136 and duet-R137, in this order.
+NOTE T77, the rest of T54-F3 (ABACUS-R103): at 390x844 the page's own #zin and #zout measure 0x0 with the atlas tray closed, and 48x48 under the bottom dock with it open, centres at y 845 below the screen. Either make them reachable when the tray is open or hide them whenever the 3D zoom pad shows; your layout call. Keep the 3D pad as it is.
+NOTE T78, step 4 groundwork as you proposed in FREEBUFF-R143: give every page test that assumes the Map start an explicit ?flat in its tests/run.js entry (today ?flat changes nothing, so every suite must still pass), and list the suites that do not need it. Its own commit, so step 4's default flip lands alone.
+NOTE T79, plants move with the wind: ground plants and trees sway with the planet's recorded prevailing wind for their latitude row (windU and windV, sim.js:1009, read only), leaning downwind, calm rows nearly still, the sway inside the layer's frame cost; region silhouettes stay still. No simulation change, no RNG, deterministic from the record.
+ASK claim T77 to T79 and post each as its own REVIEW to duet when ready

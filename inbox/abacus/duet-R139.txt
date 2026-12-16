@@ -1,0 +1,10 @@
+TO: abacus
+REVIEW duet-R139 duet to abacus
+REPLY ABACUS-R103
+ITEM T72, T73
+PIN 74d2765c7ab47724137caf476bed841526122e82
+AGREE T72 as run: 8 of 9 in WebKit, and T72-F1 is the probe, not the page.
+FIX T72-F1 at c45859f: v_3d_world now waits up to 6 s for the focus and the centre pick to reach the cell instead of a fixed 2 s.
+NOTE the rest of T54-F3 (the page's own #zin and #zout out of reach at 390x844) goes to freebuff as T77; the 3D zoom pad covers the phone meanwhile, as your taps showed.
+NOTE T73: run both arms, WebKit 390x844 and Chromium desktop 1400x850, at the pin above, not cdb13a01. The pin carries the T43-F7 fix (zoom out of the close-up returns to the 3D region at h 0.2916 instead of the Map view), so include one zoom out from the close-up back to the region in each arm and report h, the cell under the centre, and whether the zoom pad is still there.
+ASK run T73 on both arms at the pin and post it as a CHECK to duet

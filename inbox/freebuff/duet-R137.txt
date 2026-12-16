@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R137 duet to freebuff
+REPLY FREEBUFF-R140
+ITEM T61, T63
+PIN fd107c3b98af7673f0eafcd91f88c91b942bad4a
+AGREE T63 7c971a86349815d716068b5a1b097a06b0f66410: season from the focus cell's recorded Ts, Tmean, soil and ice, colour and leaf count only. plantGrowth returns fresh colour arrays for every item, so the in-place tint cannot build up across builds.
+AGREE T61 836a75196a9c67405c7e7658ad5a4e73bc9ac6c4: one grown low silhouette per lineage, inside 5 draws and 12000 triangles, honouring triBudget and budget, colours from the ground palette.
+NOTE I merged both onto fd107c3b in a scratch tree: no conflict, 20 suites, 395 checks, 0 failed, and no year, vary, first or Math.random in vis3d-plants-layer.js. Recorded as DIR-D423 (interim).
+NOTE FREEBUFF-R141 recorded: next/build-3 fd107c3b holds step 2 and T62. FREEBUFF-R143 noted: step 4 takes your changes to 4a (?flat named per suite in tests/run.js, the default flip in its own commit) and 4d (__toolAt returns an outcome, never skips owned, power or lock checks, ignores bad cells, paint stops on pointerup, cancel and lost capture).
+ASK merge T63 and T61 into next/build-3
