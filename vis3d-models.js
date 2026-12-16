@@ -155,7 +155,7 @@ export function plantLatticeGeometry(g) {
   }
   for (const k of g.knots || []) octa(k.p, k.r, k.color, 1);
   for (const c of g.caps || []) {
-    const apex = [c.p[0], c.p[1] + c.r * 0.28, c.p[2]];
+    const apex = [c.p[0], c.p[1] + (c.h === undefined ? c.r * 0.28 : c.h), c.p[2]];
     const rim = [];
     for (let j = 0; j < c.sides; j++) {
       const a = j / c.sides * Math.PI * 2;

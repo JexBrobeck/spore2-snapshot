@@ -8,10 +8,11 @@
  * gpt(astra) wires the ground attachment in vis3d-surface.js and retires its built-in plant and fungus instancing.
  * Ground budgets: 9 draws (<= 5 plant + <= 3 fungus species, 1 spare), 64000 triangles desktop / 30000 phone,
  * 320 instances, 16 MiB. Region budgets: 5 draws, 12000 triangles. Placement is deterministic from P.seed and the
- * species id (S.placeVegetation / S.placeFungi); frame() only sways, with no simulation step.
+ * species id (S.placeVegetation / S.placeFungi); frame() only sways, with no simulation step. T50: both plants
+ * and fungi are drawn from the grown growth graph (PG.plantGrowth / PG.fungusGrowth); no descriptor geometry.
  */
 import * as THREE from './vendor/three/three.module.min.js';
-import { plantLatticeGeometry, fungusGeometry } from './vis3d-models.js';
+import { plantLatticeGeometry } from './vis3d-models.js';
 
 const REGION_HALF = 12; // 24x24 cells round the focus (VIEW-CONTRACT.md section 3)
 const TAU = Math.PI * 2;
@@ -68,27 +69,29 @@ export function createPlantsLayer() {
     /* Triangle budget: 64000 desktop, 30000 on the low (phone) tier; ctx.triBudget may lower it further. build() trims. */
     const hardCap = (tier === 'low' || ctx.phone) ? 30000 : 64000;
     const triCap = Math.max(1, Math.min(hardCap, Math.floor(ctx.triBudget || hardCap)));
-    let triLeft = triCap;
+    /* T45-F13: keep a small share of the triangle budget for fungi before plants take the rest; unused plant
+       budget falls through to fungi. A fungi-free tile gives plants the whole budget. */
+    const fungiReserve = fungi.length ? Math.max(1, Math.floor(triCap * 0.125)) : 0;
+    const plantAlloc = Math.max(0, triCap - fungiReserve);
     const matGround = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, side: THREE.DoubleSide });
-    const matFungus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, flatShading: true });
+    const matFungus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, flatShading: true, side: THREE.DoubleSide });
     mats.push(matGround, matFungus);
     const triOf = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
 
-    const build = (items, cap, kind, maxSpecies) => {
+    const build = (items, cap, kind, maxSpecies, triAlloc) => {
       const by = new Map();
       for (const q of items) { const id = q.sp.id; let a = by.get(id); if (!a) by.set(id, a = []); a.push(q); }
       /* Highest instance counts first, at most maxSpecies meshes, so the draw budget holds in a species-rich world. */
       const groups = [...by.entries()].sort((a, b) => (b[1].length - a[1].length) || (a[0] - b[0])).slice(0, maxSpecies);
-      let total = 0;
+      let total = 0, left = Math.max(0, triAlloc);
       for (const [id, raw] of groups) {
-        if (total >= cap || triLeft <= 0) break;
+        if (total >= cap || left <= 0) break;
         const sp = raw[0].sp;
-        const geo = kind === 'plant'
-          ? (PG ? plantLatticeGeometry(PG.plantGrowth(sp, tier)) : null)
-          : (() => { const d = S.modelSpec(sp); return d ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0) : null; })();
+        /* T50: fungi grow from the same growth grammar as plants; no descriptor geometry path. */
+        const geo = PG ? plantLatticeGeometry(kind === 'plant' ? PG.plantGrowth(sp, tier) : PG.fungusGrowth(sp, tier)) : null;
         if (!geo) continue;
-        /* Trim instances so the layer never draws more triangles than the tier budget allows. */
-        const triPer = triOf(geo), room = Math.min(cap - total, Math.floor(triLeft / Math.max(1, triPer)));
+        /* Trim instances so the layer never draws more triangles than its allocation allows. */
+        const triPer = triOf(geo), room = Math.min(cap - total, Math.floor(left / Math.max(1, triPer)));
         if (room <= 0) { geo.dispose(); continue; }
         const take = raw.slice(0, room);
         geoms.push(geo);
@@ -98,12 +101,13 @@ export function createPlantsLayer() {
         });
         meshes.push(addMesh(group, geo, kind === 'plant' ? matGround : matFungus, list, kind, kind === 'plant' ? 1.3 : 0.9, kind === 'plant' ? 0.018 : 0.012));
         total += list.length;
-        triLeft -= triPer * list.length;
+        left -= triPer * list.length;
       }
-      return total;
+      return { n: total, tris: Math.max(0, triAlloc) - left };
     };
-    const nPlants = build(plants, 260, 'plant', 5);
-    const nFungi = build(fungi, 60, 'fungus', 3);
+    const bp = build(plants, 260, 'plant', 5, plantAlloc);
+    const bf = build(fungi, 60, 'fungus', 3, Math.max(0, triCap - bp.tris));
+    const nPlants = bp.n, nFungi = bf.n;
     const inst = nPlants + nFungi;
     let tris = 0;
     for (const rec of meshes) tris += triOf(rec.mesh.geometry) * rec.list.length;

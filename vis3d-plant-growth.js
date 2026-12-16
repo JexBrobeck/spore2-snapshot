@@ -1,7 +1,7 @@
 /* vis3d-plant-growth.js — T45 (VISIBLE-001, CLAUDE-R500): the growth grammar that draws 3D trees and plants.
  *
  * Contract — Owns: one species' deterministic growth graph (tapered segments, join knots, leaf sheets, berries, mound
- * cap) for a tier, and its exact triangle count. Reads: a species record (L traits, g.h, colour, leafType, id) and a
+ * cap; T50 adds fungus bodies: stalk, domed cap, gill disc, fringe blades) for a tier, and its exact triangle count. Reads: a species record (L traits, g.h, colour, leafType, id) and a
  * tier name. Writes: nothing. No RNG, no DOM, no Three.js, no simulation state. Node-testable (tests/t_t45_plant_growth.js).
  * Drawing only: the simulation, placement (placeVegetation) and recorded cover are untouched.
  *
@@ -31,11 +31,14 @@
      the declared vegetation budgets for the maximum instance count of each tier. */
   const LOD = {
     high: { trunkSides: 5, branchSides: 4, twigSides: 3, trunkBands: 3, branchBands: 2, twigBands: 1, knots: true,
-      twigs: true, tipSheets: 2, branchSheets: 1, needlesTip: 2, needlesBranch: 1, berriesMax: 3, moundSides: 6, blades: 7 },
+      twigs: true, tipSheets: 2, branchSheets: 1, needlesTip: 2, needlesBranch: 1, berriesMax: 3, moundSides: 6, blades: 7,
+      stalkSides: 5, stalkBands: 2, capSides: 8, fringe: 6 },
     mid: { trunkSides: 4, branchSides: 4, twigSides: 3, trunkBands: 2, branchBands: 1, twigBands: 1, knots: true,
-      twigs: true, tipSheets: 1, branchSheets: 1, needlesTip: 1, needlesBranch: 1, berriesMax: 2, moundSides: 6, blades: 5 },
+      twigs: true, tipSheets: 1, branchSheets: 1, needlesTip: 1, needlesBranch: 1, berriesMax: 2, moundSides: 6, blades: 5,
+      stalkSides: 4, stalkBands: 2, capSides: 6, fringe: 4 },
     low: { trunkSides: 4, branchSides: 3, twigSides: 3, trunkBands: 1, branchBands: 1, twigBands: 1, knots: false,
-      twigs: false, tipSheets: 1, branchSheets: 1, needlesTip: 1, needlesBranch: 1, berriesMax: 1, moundSides: 5, blades: 4 }
+      twigs: false, tipSheets: 1, branchSheets: 1, needlesTip: 1, needlesBranch: 1, berriesMax: 1, moundSides: 5, blades: 4,
+      stalkSides: 4, stalkBands: 1, capSides: 5, fringe: 0 }
   };
   const leafKind = type => ({ broad: 'broad', deciduous: 'broad', needle: 'needle', blade: 'blade', succulent: 'succulent', drip: 'drip' }[type] || 'broad');
   /* Folded kite sheet proportions per leaf kind: tilt from vertical (radians), length and width against the base leaf length. */
@@ -54,8 +57,8 @@
     G.knots.push({ p: p.slice(), r, color: color.slice() });
     G.triangles += 8;
   }
-  function addCap(G, p, r, sides, color) {
-    G.caps.push({ p: p.slice(), r, sides, color: color.slice() });
+  function addCap(G, p, r, sides, color, h) {
+    G.caps.push(h === undefined ? { p: p.slice(), r, sides, color: color.slice() } : { p: p.slice(), r, sides, color: color.slice(), h });
     G.triangles += sides;
   }
   function addBerry(G, p, r, color) {
@@ -191,6 +194,76 @@
     return G;
   }
 
+  /* Fungal bodies (T50): the same growth graph language as plants, built from the fungus traits
+     L = { roots, stalk, cap, digest } and the species colour. Forms: mat, club, bracket, button, broad, gilled.
+     Deterministic from the species id and tier; no RNG, no simulation state. */
+  function fungusGrowth(sp, tier) {
+    const lod = LOD[tier] || LOD.high;
+    const L = Object.assign({ roots: 0, stalk: 0, cap: 0, digest: 0 }, (sp && sp.L) || {});
+    const roots = L.roots | 0, stalk = L.stalk | 0, cap = L.cap | 0, digest = clamp(L.digest | 0, 0, 3);
+    const h = clamp((sp && sp.g && sp.g.h) || 0.2, 0.03, 0.95), size = 0.55 + 2.9 * h;
+    const col = rgb((sp && sp.color) || [150, 120, 110]);
+    const stalkCol = rgb(mix([224, 214, 196], col, 0.14));
+    const gillCol = rgb(mix([236, 222, 198], col, 0.1));
+    const rootCol = rgb(mix(col, [70, 60, 50], 0.45));
+    const form = cap <= 0 ? (stalk > 0 ? 'club' : 'mat') : stalk > 0 ? (cap >= 3 ? 'gilled' : cap === 2 ? 'broad' : 'button') : 'bracket';
+    const seed = (sp && sp.id) | 0;
+    const G = { form, size, tier: LOD[tier] ? tier : 'high', leafType: 'blade', color: col,
+      capColor: col, stalkColor: stalkCol, gillColor: gillCol, rootColor: rootCol,
+      segments: [], knots: [], sheets: [], berries: [], caps: [], triangles: 0 };
+    const R = i => hash(seed * 131 + 17, i * 7 + 3);
+    const capSides = lod.capSides, base = [0, 0, 0];
+    if (roots > 0 || form === 'mat') {
+      const rr = size * (0.13 + 0.05 * roots);
+      addSeg(G, [0, -0.02, 0], [0, size * 0.05, 0], rr, rr * 0.6, 1, capSides, rootCol);
+    }
+    if (form === 'mat') {
+      const r = size * 0.34, p = [0, size * 0.11, 0];
+      addSeg(G, [0, -0.02, 0], p, r * 0.7, r * 0.5, 1, capSides, rootCol);
+      addCap(G, p, r, capSides, col, r * 0.3);
+      for (let j = 0; j < digest; j++) {
+        const a = j * GOLD + seed * 0.37;
+        addKnot(G, [Math.cos(a) * r * 0.45, p[1] + r * 0.34, Math.sin(a) * r * 0.45], r * 0.14, gillCol);
+      }
+      return G;
+    }
+    const stalkH = size * (0.42 + 0.07 * stalk) * (form === 'bracket' ? 0.55 : 1);
+    const r0 = size * (0.05 + 0.012 * stalk), top = [(R(1) - 0.5) * size * 0.08, stalkH, (R(2) - 0.5) * size * 0.08];
+    if (form !== 'bracket') addSeg(G, base, top, r0, r0 * 0.7, lod.stalkBands, lod.stalkSides, stalkCol);
+    else addSeg(G, base, top, r0 * 0.8, r0 * 0.55, lod.stalkBands, lod.stalkSides, rootCol);
+    if (form === 'club') {
+      addKnot(G, [top[0], top[1] + size * 0.06, top[2]], size * 0.14, col);
+      if (digest > 0) addKnot(G, [top[0] - size * 0.08, top[1] + size * 0.02, top[2] + size * 0.05], size * 0.07, gillCol);
+      return G;
+    }
+    const r = size * (form === 'gilled' ? 0.52 : form === 'broad' ? 0.46 : form === 'bracket' ? 0.36 : 0.3);
+    const cp = form === 'bracket' ? [top[0] + r * 0.55, top[1] + size * 0.05, top[2]] : [top[0], top[1], top[2]];
+    addCap(G, cp, r, capSides, col, r * (form === 'gilled' ? 0.42 : form === 'broad' ? 0.34 : form === 'bracket' ? 0.22 : 0.38));
+    addCap(G, cp, r * 0.88, capSides, gillCol, -r * 0.16);
+    if (form === 'gilled' && lod.fringe > 0) {
+      for (let j = 0; j < lod.fringe; j++) {
+        const az = j * GOLD + seed * 0.37, dir = sph(az, 1.62 + 0.22 * R(400 + j)), l = r * (0.42 + 0.16 * R(420 + j));
+        G.sheets.push({ kind: 'blade', p: [cp[0] + Math.cos(az) * r * 0.86, cp[1] - r * 0.02, cp[2] + Math.sin(az) * r * 0.86],
+          dir, len: l, width: l * 0.26, color: gillCol.slice() });
+        G.triangles += 2;
+      }
+    }
+    return G;
+  }
+
+  /* The largest triangle count any single fungus can take on a tier; the test multiplies it by the tier's fungus cap. */
+  function maxFungusTriangles(tier) {
+    const traits = [
+      { roots: 1, stalk: 3, cap: 3, digest: 2 }, { roots: 1, stalk: 2, cap: 2, digest: 0 },
+      { roots: 1, stalk: 2, cap: 1, digest: 0 }, { roots: 1, stalk: 0, cap: 2, digest: 2 },
+      { roots: 1, stalk: 2, cap: 0, digest: 1 }, { roots: 1, stalk: 0, cap: 0, digest: 3 }
+    ];
+    let best = 0;
+    for (const L of traits) for (const id of [1, 2, 3])
+      best = Math.max(best, fungusGrowth({ id, fungus: true, g: { h: 0.95 }, L, color: [150, 110, 100] }, tier).triangles);
+    return best;
+  }
+
   /* The largest triangle count any single plant can take on a tier; the test multiplies it by the tier's instance cap. */
   function maxPlantTriangles(tier) {
     const traits = [
@@ -204,7 +277,7 @@
     return best;
   }
 
-  const api = { LOD, SHEET, plantGrowth, leafKind, maxPlantTriangles };
+  const api = { LOD, SHEET, plantGrowth, leafKind, maxPlantTriangles, fungusGrowth, maxFungusTriangles };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Vis3DPlant = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

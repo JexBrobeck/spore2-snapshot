@@ -54,7 +54,7 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
     const L = await import(pathToFileURL(path.join(T.GAME, 'vis3d-plants-layer.js')).href);
     const layer = L.createPlantsLayer();
 
-    /* 1 — shape and budgets */
+    /* 1 â€” shape and budgets */
     {
       check('The layer id is plants and the owner is freebuff', layer.id === 'plants' && layer.owner === 'freebuff', 'plants / freebuff', layer.id + ' / ' + layer.owner);
       check('The layer serves region and ground levels', Array.isArray(layer.levels) && layer.levels.join(',') === 'region,ground', 'region,ground', layer.levels.join(','));
@@ -74,7 +74,7 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       lazy.dispose();
     }
 
-    /* 2 — ground build: recorded plants and fungi only, inside budget */
+    /* 2 â€” ground build: recorded plants and fungi only, inside budget */
     {
       const P = world({ species: [plant(1, 0.6, 3), plant(2, 0.4, 1), plant(3, 0.3, 0)], fungi: [fungus(4, 0.5), fungus(5, 0.3, 1)] });
       P.rand = () => { throw new Error('planet RNG used'); };
@@ -95,6 +95,11 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       const plantTri = pms.reduce((a, m) => a + triCount(m.geometry), 0);
       const grown = pms.every(m => m.geometry.attributes.position.count === triCount(m.geometry) * 3 && m.geometry.attributes.color && m.geometry.attributes.normal);
       check('Plant geometry is the grown lattice (flat vertex-coloured triangles)', grown && plantTri > 60, 'grown geometry', plantTri + ' tris total');
+      const fms = group.children.filter(m => m.userData.kind === 'fungus');
+      const fungusTri = fms.reduce((a, m) => a + triCount(m.geometry), 0);
+      const grownF = fms.length > 0 && fms.every(m => m.geometry.index === null && m.geometry.attributes.color && m.geometry.attributes.normal && m.geometry.attributes.position.count === triCount(m.geometry) * 3);
+      const fungusAllowed = new Set(P.fungi.map(sp => PG.fungusGrowth(sp, 'high').triangles));
+      check('T50: fungus geometry is the grown lattice (flat vertex-coloured triangles, no descriptor mesh)', grownF && fungusTri > 0 && fms.every(m => fungusAllowed.has(triCount(m.geometry))), 'grown fungus lattice', fungusTri + ' tris in ' + fms.length + ' meshes');
       const ids = new Set(); P.species.concat(P.fungi).forEach(sp => { if (sp.cover[K] > 0.02) ids.add(sp.id); });
       check('Every present lineage is drawn once (no double draw)', group.children.length === ids.size, ids.size + ' lineages', group.children.length);
       const placedPlants = S.placeVegetation(P, K, 'high').length, placedFungi = S.placeFungi(P, K, 'high').length;
@@ -124,6 +129,29 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       layer.build(groundCtx(P, K, 'low', new THREE.Group()));
       check('Low tier reports the 30000-triangle phone budget', layer.stats().budgetTris <= 30000 && layer.stats().triangles <= 30000, '<= 30000', layer.stats().budgetTris + ' / ' + layer.stats().triangles);
 
+      /* T45-F13: a tight triangle budget keeps a share for fungi before plants take the rest. */
+      const dense = world({ species: [plant(1, 1, 3), plant(2, 1, 2), plant(3, 1, 1)], fungi: [fungus(4, 1), fungus(5, 0.8)] });
+      const fOnly = world({ species: [plant(1, 1, 3), plant(2, 1, 2)], fungi: [] });
+      const both = groundCtx(dense, K, 'high', new THREE.Group()); both.triBudget = 3000;
+      layer.build(both);
+      const bs = layer.stats(), bKinds = both.group.children.map(m => m.userData.kind);
+      check('T45-F13: plants cannot spend the whole triangle budget; fungi keep a share', bs.triangles <= 3000 && bKinds.includes('fungus') && bKinds.includes('plant'), 'fungus and plant inside 3000', bs.triangles + ' tris, kinds ' + [...new Set(bKinds)].join(','));
+      const oneW = groundCtx(fOnly, K, 'high', new THREE.Group()); oneW.triBudget = 3000;
+      layer.build(oneW);
+      const os = layer.stats();
+      check('T45-F13: a fungi-free tile still gives plants the whole triangle budget', os.triangles > bs.triangles - 1 && os.triangles <= 3000, 'plants use the budget', os.triangles + ' vs ' + bs.triangles);
+
+      /* T45-F16: the drawn scale comes from q.scale, not the old re-hash expression. */
+      const fone = world({ fungi: [fungus(6, 0.8)] });
+      const gFo = new THREE.Group();
+      layer.build(groundCtx(fone, K, 'high', gFo));
+      const plF = S.placeFungi(fone, K, 'high'), fmO = gFo.children.find(m => m.userData.kind === 'fungus');
+      const oldScale = i => 0.72 + 0.55 * S.hash2(7, i, K + 5);
+      const drawnScales = [];
+      if (fmO) { const M = new THREE.Matrix4(); for (let i = 0; i < fmO.count; i++) { fmO.getMatrixAt(i, M); drawnScales.push(Math.hypot(M.elements[0], M.elements[1], M.elements[2])); } }
+      const f16ok = drawnScales.length > 0 && drawnScales.every((v, i) => Math.abs(v - plF[i].scale) < 1e-6) && drawnScales.some((v, i) => Math.abs(v - oldScale(i)) > 1e-6);
+      check('T45-F16: drawn fungus scales differ from the old re-hash expression', f16ok, 'q.scale, not old hash', drawnScales.length + ' fungi');
+
       /* T45-F12: each drawn plant and fungus keeps its own q.scale from placeVegetation / placeFungi, so trimming never re-rolls it. */
       const scales = mesh => { const M = new THREE.Matrix4(), out = []; for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, M); out.push(Math.hypot(M.elements[0], M.elements[1], M.elements[2])); } return out; };
       const near = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
@@ -135,7 +163,7 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       const gTight = groundCtx(one, K, 'high', new THREE.Group()); gTight.triBudget = 2000;
       layer.build(gTight);
       const tm = gTight.group.children.find(m => m.userData.kind === 'plant');
-      check('T45-F12: trimming keeps each remaining plant�s own scale', !!tm && tm.count > 0 && tm.count < placed.length && near(scales(tm), placed.slice(0, tm.count).map(q => q.scale)), 'prefix scales', tm ? tm.count + ' of ' + placed.length : 'no plant mesh');
+      check('T45-F12: trimming keeps each remaining plant’s own scale', !!tm && tm.count > 0 && tm.count < placed.length && near(scales(tm), placed.slice(0, tm.count).map(q => q.scale)), 'prefix scales', tm ? tm.count + ' of ' + placed.length : 'no plant mesh');
       const fon = world({ fungi: [fungus(6, 0.8)] });
       const gF = new THREE.Group();
       layer.build(groundCtx(fon, K, 'high', gF));
@@ -147,7 +175,7 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       check('T45-F12: trimmed fungi keep their own scales', !!ftm && ftm.count > 0 && ftm.count < fplaced.length && near(scales(ftm), fplaced.slice(0, ftm.count).map(q => q.scale)), 'prefix scales', ftm ? ftm.count + ' of ' + fplaced.length : 'no fungus mesh');
     }
 
-    /* 3 — determinism and low tier (phone budget) */
+    /* 3 â€” determinism and low tier (phone budget) */
     {
       const P = world({ species: [plant(1, 0.7, 3), plant(2, 0.5, 2)], fungi: [fungus(3, 0.4)] });
       const g1 = new THREE.Group(), g2 = new THREE.Group();
@@ -166,7 +194,7 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       check('dispose frees every material the layer made', mats.size > 0 && matDisposed === mats.size, mats.size + ' materials freed', matDisposed + ' of ' + mats.size);
     }
 
-    /* 4 — region clusters */
+    /* 4 â€” region clusters */
     {
       const species = [];
       for (let id = 1; id <= 8; id++) {
