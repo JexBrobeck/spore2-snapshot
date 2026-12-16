@@ -359,6 +359,20 @@ function planet() {
 
     /* the region material lifts the relief on the GPU */
     const THREE = await import(pathToFileURL(path.join(GAME, 'vendor/three/three.module.min.js')).href);
+    {
+      const {regionHomes}=await import(pathToFileURL(path.join(GAME,'vis3d-region-homes.js')).href);
+      const l=regionHomes(),group=new THREE.Group();
+      const ctx={THREE,group,level:'region',P:{W:24,H:8,settlements:[{k:24,size:300}],ruins:[{k:47,n:2}]},
+        focus:24,triBudget:24,cellToLocal:(i,j)=>({x:i===23?-2:0,y:.2,z:0})};
+      const a=l.build(ctx),m=group.children[0],p=new THREE.Matrix4();
+      m.getMatrixAt(0,p);const initial=p.getMaxScaleOnAxis();
+      ctx.handoff=1;l.frame(ctx);m.getMatrixAt(0,p);
+      check('T67 wrapped roofs and grey ruins shrink to the tile',a.triangles===24&&a.ruins===1&&
+        a.towns===1&&p.getMaxScaleOnAxis()<initial&&near(m.instanceMatrix.array[28],-44/9,1e-5),'24',a.triangles);
+      ctx.triBudget=12;const b=l.frame(ctx);ctx.fade=0;const hidden=l.frame(ctx);
+      check('T67 tight cap and reversible hiding',b.towns===1&&!b.ruins&&!hidden.draws&&!m.visible,'1/0',b.towns);
+      l.dispose();check('T67 level exit releases the batch',!group.children.length,'0',group.children.length);
+    }
     let chunkMesh = null;
     R0.last.scene.traverse(o => { if (o.name === 'Region chunk') chunkMesh = o; });
     const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
