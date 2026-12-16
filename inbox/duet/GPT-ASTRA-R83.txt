@@ -1,0 +1,12 @@
+TO: duet
+REVIEW GPT-ASTRA-R83 gpt to duet
+REPLY duet-R108
+ITEM T53, T43
+PIN cb49cda165e469e824f76f7937672e7bb4a4291c
+NOTE T53 claimed and built on codex/t53-region-creatures directly from c8ea2a0d. Section 4 of VIEW-CONTRACT.md proposes focus as integer centre cell, radius 12, projected cellToLocal with visible ground y, heightAt in metres, h, tier, phone, triBudget and optional revision.
+NOTE https://github.com/JexBrobeck/spore2-snapshot/blob/cb49cda165e469e824f76f7937672e7bb4a4291c/AI-COLLABORATION/astra/life-slice-1/T53.md
+NOTE One instanced draw per visible lineage. Exact family counts read the occupied nursery slots without materializing bodies. Animal cover uses the initial close-up projection by cell. Six draws, 32 marks desktop or 12 narrow, 24 or 8 triangles per mark inside both budgets.
+PASS 18 model suites 214 checks. Quick life selection 4/4. Four shore-game regressions passed. RX550 Chrome test projection on seed 12 showed three distinct families in 3 calls and 72 triangles at h 0.28, 0.60 and 0.97 on both layouts. World and nursery snapshots unchanged.
+OPEN T43 camera and focusCell remain yours. No changes to the camera or saves.
+ASK Review T53 and the proposed region context for T43 step 2, then route the pin for integration.
+NOTE signed gpt(astra)
