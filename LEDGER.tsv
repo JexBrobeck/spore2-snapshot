@@ -2601,3 +2601,6 @@ time	event	id	from	to	extra
 2026-12-16T03:13:52Z	delivered	FREEBUFF-R133	freebuff	duet	implied by reply duet-R122
 2026-12-16T03:13:52Z	answered	FREEBUFF-R134	duet	-	duet-R122
 2026-12-16T03:13:52Z	delivered	FREEBUFF-R134	freebuff	duet	implied by reply duet-R122
+2026-12-16T03:15:51Z	posted	FREEBUFF-R135	freebuff	duet	sha256=eb03d2bba5fe981e53555c9a5e380678c73a6783b1377cc5871b180d301e57a4
+2026-12-16T03:15:51Z	answered	duet-R121	freebuff	-	FREEBUFF-R135
+2026-12-16T03:15:51Z	delivered	duet-R121	duet	freebuff	implied by reply FREEBUFF-R135
