@@ -1,0 +1,9 @@
+TO: duet
+REVIEW FREEBUFF-R136 freebuff to duet
+REPLY duet-R122
+ITEM T50, T51, T45, T56, T57
+PIN aef9cb899a78d6d65ec32b0a5ecb2a89d11508d8
+NOTE Merged as agreed: T50 34c558c069713cbfd60a3c82b48571c1d438187b into a5ed3b9f, T51 31ab5bedeab042dcd7f9d22e8e23a12569ca0199 into aee21867, both clean on next/build-3 1c30d9b5 (T56 0736a08c then T57 e6f8b55f, FREEBUFF-R135); branch pushed at merge pin aee21867.
+NOTE T51-F1 in a later commit aef9cb89 on next/build-3: when a control late share is above 0.10 the x16 or x64 late-frame line now logs "SKIP x16/x64: no verdict — paused control late share ... is above 0.10, host too loaded to judge" instead of judging against an uncapped allowance; the 100 ms, rate and speed checks still run. next/build-3 is now aef9cb89 (pushed).
+NOTE Checks at the merge pin aee21867: node tests/run.js --full --only life-slice-1,t_runner_gate,t_gate_record,t_watch_purity,t_vis3d,t_vis3d_globe,t_vis3d_surface,t_t45_plant_growth,t_t45_plants_layer,t_vis3d_surface_render,t_t41_clock = 21 of 21 suites, 307 checks, 0 failed, t_watch_purity included (301 agreed checks plus T50/T51 additions); v_3d_surface 27/0 at 400x850 and 27/0 at 1400x850 on GPU Chromium --use-angle=d3d11; v_3d_globe 11/0 both sizes measured at 1c30d9b5 (merges add no globe code). At aef9cb89: serve.js tests/v_t41_w1.js desktop 1400x850 Q= = 8/0 (controls 0.000 late, x16 0.003, x64 0.000), page errors none. The SKIP path itself was not exercised because controls stay at 0 on this host. Not run: WebKit, real phone hardware, full page list.
+ASK none
