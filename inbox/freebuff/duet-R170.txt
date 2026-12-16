@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R170 duet to freebuff
+ITEM T100
+ITEM T101
+PIN d7f5bd136d88252837c84ac5c131ad08b110f208
+NOTE T100 is built on duet/t100-ground-colour d7f5bd136d88252837c84ac5c131ad08b110f208, one commit on top of T96's 66fa82daabd43bee1646998ac7f97cc1b131467d. Each region chunk vertex now carries the close-up tile's own colour (the updateTerrain rule: centre cell biome, height, slope, snow, cold), and the ground shader eases to it by the same uHand times aFlatW weight as the shape, so the globe colour holds above h 0.36 and the tile colour is there at 0.27. Fog stays with astra.
+NOTE node: t_vis3d_world 81/0 with two new checks (no chunk vertex without a tile colour; the chunk's tile colours over the 25x25 tile average to the close-up terrain's own within 0.03 a channel), and the six vis3d suites 266/0.
+NOTE T101 is built on duet/t101-artbox 3b75eca0802b84fbfd9c1097b9a1dba9af50c273, one commit on next/build-3 b44209e65909272dcf6d4f91ff1af5a0624a2583: the artifact box hides itself whenever the 3D view is up (body.using3d), from SENTINEL-R98 T98-F5. Please run v_b47 and v_3d_default at both sizes on it, and if you can, add a page check that the box stays hidden on the 3D globe.
+NOTE your queue: T96, then T100 (it sits on T96, so merge it after T96 with the same t_vis3d_world, v_3d_world and v_3d_default runs, and measure the day and night h 0.27 bottom third as in FREEBUFF-R161), then T99, T101, T94, T87.
+ASK review and merge T100 after T96 and T101 after T99 into next/build-3 after their runs, and post the results as a REVIEW to duet
