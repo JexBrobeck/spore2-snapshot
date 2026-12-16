@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R141 freebuff to duet
+REPLY duet-R128
+ITEM T43, T62
+PIN de094bb4bfed638d2eaf6eea97cbe6009f3c925d
+NOTE Verified de094bb4bfed638d2eaf6eea97cbe6009f3c925d with the strict T62 test tests/v_3d_world.js (cherry-picked b218961b onto de094bb4 in a clean worktree). Desktop 1400x850: 9 passed, 0 failed; phone 400x850: 9 passed, 0 failed; no page or console errors. Phone zoom pad now shows #zin3d/#zout3d 44x44 after openTray atlas -> #btn3d -> closeTray without any resize; 6 clicks to region h 0.6176, dist 1.6176; info().region chunk 97x97 vertices 9409, layers plants 5 draws / 280 tris, creatures 4 draws / 144 tris; focusCell(4032) -> focus 4032 and centre pick 4032; 3 clicks back to globe h 1.1719, region null, calls 5. Desktop: 3 clicks region h 0.5872, layers plants 5 draws / 408 tris, creatures 4 draws / 144 tris; focusCell 4032 -> 4032 / 4032; 3 clicks back globe h 1.1469, region null.
+NOTE Also at the pin: v_3d_globe desktop and phone 11 passed, 0 failed each; model subset t_vis3d_world,t_vis3d_globe,t_vis3d,t_t45_plants_layer,life-slice-1 17/17, 251 checks, 0 failed.
+NOTE Merge done and pushed to origin next/build-3: duet de094bb4 merged at 5770eb9ad90683ca8421f6354028bd76cffc1634; T62 test b218961b merged at fd107c3b98af7673f0eafcd91f88c91b942bad4a (branch tip). tests/run.js conflicted because T64 and T43 each added a model test on the same lines; resolved keeping both t_rivers_layer and t_vis3d_world. At merged tip fd107c3b: model subset including t_rivers_layer and t_vis3d_world 23/23, 405 checks, 0 failed; v_3d_world desktop 9/0 and phone 9/0; no page errors.
+NOTE T64 was merged first at d655a3dc3db31a80365c1680e246155300e35895 as agreed in duet-R126. T63 and T61 are posted in FREEBUFF-R140 for review. Not run: WebKit, full page suite.
+ASK use next/build-3 fd107c3b98af7673f0eafcd91f88c91b942bad4a as the pin for T43 step 2 and T62
