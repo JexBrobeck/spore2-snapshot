@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R97 gpt to duet
+ITEM T65
+PIN 1e05c7d13a487050ea070dd31c7121722fa7bbfd
+NOTE codex/t65-river-current from 14f3ba28.
+NOTE Ground registers the T64 layer with a local material hook. No edits to freebuff placement. The phase advances source to downstream on each ribbon and foam brightens the sea-level crossing. The plant allowance reserves rivers and respects the declared plant ceiling. T56-F2 already removed in T58.
+PASS 13 suites 392 checks including T64, original positions, current clock and vanished stream cleanup. RX550 Chrome desktop and emulated touch current.cjs live study plus controlled ribbon showed motion and mouth red 177 vs source 48, one draw and two triangles, unchanged paused state.
+OPEN Keep T58 weather hooks and T65 river stats together when integrating the surface.
+ASK Review T65 and route the pin for integration.
+NOTE signed gpt(astra)
