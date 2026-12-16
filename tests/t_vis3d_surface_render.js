@@ -74,6 +74,21 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       ctx.triBudget=0;homes.frame(ctx);
       check('T66 zero budget releases all batches',!group.children.length,'no mesh',group.children.length);
       homes.dispose();
+    {
+      const { createBoats }=await import(pathToFileURL(path.join(T.GAME,'vis3d-boats.js')).href);
+      window.Boats=require(path.join(T.GAME,'boats.js'));
+      const boat={form:3,len:20,sail:.6,outrig:1,twin:0,oars:0,power:0,nav:.2};
+      const world={W:16,H:12,elev:Array(192).fill(50),settlements:[{k:32,sp:7}],animals:[{id:7,boat}]};
+      world.elev[47]=-300;
+      const ctx={P:world,group:new THREE.Group(),focus:32,cellToLocal:()=>({x:-4.89,y:-.3,z:0})};
+      const fleet=createBoats(),old=JSON.stringify(world);
+      fleet.build(ctx);fleet.frame(ctx);
+      const pos=ctx.group.children[0].geometry.attributes.position.array,a=pos.slice();
+      ctx.time=1;fleet.frame(ctx);
+      check('T69 wrapped mooring pitches on T57 waves without a voyage',fleet.stats().count===1&&
+        pos.every(Number.isFinite)&&a.some((x,i)=>x!==pos[i])&&JSON.stringify(world)===old,'1',fleet.stats().count);
+      world.elev[47]=20;fleet.build(ctx);
+      check('T69 no boat on land',!ctx.group.children.length,'0',ctx.group.children.length);fleet.dispose();
     }
     const { createWater } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-water.js')).href);
     const { weatherAt } = await import(pathToFileURL(path.join(T.GAME,'vis3d-weather.js')).href);
