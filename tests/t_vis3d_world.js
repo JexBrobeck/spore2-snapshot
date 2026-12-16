@@ -235,7 +235,17 @@ function planet() {
       const ty = win.centre + 0.9, ox = cx, oy = cy - ty, oz = cz;
       const dist = Math.hypot(ox, oy, oz), pitch = Math.asin(oy / dist), yaw = Math.atan2(ox, oz);
       check('Step 3: the region camera sits where the close-up camera will: 30.25 units out, 35 degrees up, facing the same way, over the target 0.9 above the tile centre', near(dist, pose.dist, 1e-3) && near(pitch, pose.pitch, 1e-4) && near(yaw, -reg.heading, 1e-4), pose.dist.toFixed(3) + ', ' + pose.pitch.toFixed(4), dist.toFixed(3) + ', ' + pitch.toFixed(4) + ', yaw ' + yaw.toFixed(4) + ' vs ' + (-reg.heading).toFixed(4));
-      R3.hand = { yaw, cm };
+      /* T84-F1: the chunk is lit by the close-up's own hemisphere floor at the handoff, sky side up over the cell */
+      let fl0 = null; R3.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl0 = o; });
+      const upW = cm.parent.localToWorld(new (R3.last.cam.position.constructor)(fr.up.x, fr.up.y, fr.up.z)).sub(cm.parent.localToWorld(new (R3.last.cam.position.constructor)(0, 0, 0))).normalize();
+      const fdir = fl0 ? fl0.position.clone().normalize() : null;
+      check('T84-F1: at h 0.27 the chunk has the close-up\'s hemisphere floor, at least its night 0.35, sky side up over the cell', !!fl0 && reg.floor >= 0.35 - 1e-9 && near(fl0.intensity, reg.floor, 1e-4) && fdir.dot(upW) > 0.9999, 'floor >= 0.35, up', fl0 ? reg.floor + ', ' + fdir.dot(upW).toFixed(6) : 'no light');
+      R3.hand = { yaw, cm, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null };
+      { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.35, not to black */
+        const day = snap.sun; snap.sun = { x: -day.x, y: -day.y, z: -day.z }; run(1);
+        const night = view.info().region.floor; snap.sun = day; run(1);
+        check('T84-F1: on the night side the handoff floor is the close-up\'s night floor, 0.35, not dark', near(night, 0.35, 1e-4), '0.35', night);
+      }
     }
 
     /* into the close-up and back, the way the loader does it */
@@ -244,6 +254,11 @@ function planet() {
       snap.focus = kIn;
       view.setMode('surface'); view.frame({ ...snap, view: 'close' }, 0.016);
       const zs = view.zoomState();
+      {
+        let hemi = null; R3.last.scene.traverse(o => { if (o.type === 'HemisphereLight') hemi = o; });
+        const fl = R3.hand.floor;
+        check('T84-F1: the handoff floor is the close-up\'s own hemisphere light, same strength and colours', !!hemi && !!fl && near(hemi.intensity, fl.i, 0.01) && hemi.color.getHex() === fl.c && hemi.groundColor.getHex() === fl.g, hemi ? hemi.intensity.toFixed(4) + ' ' + hemi.color.getHexString() + ' ' + hemi.groundColor.getHexString() : 'none', fl ? fl.i.toFixed(4) + ' ' + fl.c.toString(16) + ' ' + fl.g.toString(16) : 'none');
+      }
       check('Step 3: the close-up opens in the region camera\'s pose, with no fly-in', zs.mode === 'surface' && near(zs.dist, 0.27 * WD.unitsPerR(W), 1e-3), (0.27 * WD.unitsPerR(W)).toFixed(3), zs.dist);
       check('Step 3: the last region frame is kept and laid over the close-up', (R3.rtRenders || 0) === rt0 + 1 && (R3.fades || 0) === fades0 + 1 && R3.fadeOpacity > 0.9, 'one kept frame, faded over', (R3.rtRenders - rt0) + ' kept, ' + (R3.fades - fades0) + ' faded at ' + (R3.fadeOpacity || 0).toFixed(3));
       for (let q = 0; q < 30; q++) view.frame({ ...snap, view: 'close' }, 0.016);
@@ -265,6 +280,7 @@ function planet() {
     z = view.zoomState();
     check('Zooming out leaves the region band above h 1.08 and the globe looks from where the region did', z.level === 'globe' && z.h > 1.08 && dk(view.focusIndex(), kIn) <= 1, 'globe, same cell', z.level + ', h ' + z.h + ', ' + dk(view.focusIndex(), kIn) + ' cells');
     check('Leaving the band hides the chunk', view.info().region === null, 'null', JSON.stringify(view.info().region));
+    { let fl = null; R0.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl = o; }); check('T84-F1: above the region band the handoff floor is off', !!fl && fl.intensity === 0, '0', fl && fl.intensity); }
 
     /* hysteresis */
     view.zoom(z.dist / (1 + 0.95)); run(1);

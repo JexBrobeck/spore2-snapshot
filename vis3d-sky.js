@@ -10,6 +10,25 @@ export function tangentSun(out,star,P,k){
   return out.set(b*star.x-a*star.z,c*horizontal+s*star.y,s*horizontal-c*star.y).normalize();
 }
 
+// T84-F1: the colours and the hemisphere floor of the close-up's sky, shared with
+// the region camera so the frame at the handoff is lit as the close-up will be.
+const night=new T.Color(0x0b1738),twilight=new T.Color(0xda8375);
+const midnight=new T.Color(0x030923),bounce=new T.Color(0xabbce2);
+export function skyTint(star,biome,horizon,zenith){
+  const day=T.MathUtils.smoothstep(star.y,-.18,.29);
+  const dusk=1-T.MathUtils.smoothstep(Math.abs(star.y),.015,.26);
+  const [r,g,b]=biome.skyLow;
+  horizon.setRGB(r/255,g/255,b/255,T.SRGBColorSpace).lerp(night,1-day).lerp(twilight,.76*dusk);
+  const [x,y,z]=biome.skyTop;
+  zenith.setRGB(x/255,y/255,z/255,T.SRGBColorSpace).lerp(midnight,1-day);
+  return {day,dusk};
+}
+export function hemiFor(day,horizon,biome,color,groundColor){
+  color.copy(horizon).lerp(bounce,.45);
+  groundColor.setRGB(...biome.ground.map(v=>v/255),T.SRGBColorSpace);
+  return .35+.69*day;
+}
+
 // A camera-centred closed dome. Normalised rays hide the edges of its 80
 // triangles. One draw, no textures, no additional depth or colour target.
 export function createSky(scene,sun,hemi){
@@ -53,25 +72,16 @@ export function createSky(scene,sun,hemi){
   const mesh=new T.Mesh(new T.SphereGeometry(1,8,6),material);
   mesh.name='Local sky';mesh.frustumCulled=false;mesh.renderOrder=-1;
   scene.add(mesh);
-  const night=new T.Color(0x0b1738),twilight=new T.Color(0xda8375);
-  const midnight=new T.Color(0x030923),bounce=new T.Color(0xabbce2);
   const fallback={x:.6,y:.7,z:.4};
   function update(P,k,direction,biome){
     tangentSun(star,direction||fallback,P,k);
-    const day=T.MathUtils.smoothstep(star.y,-.18,.29);
-    const dusk=1-T.MathUtils.smoothstep(Math.abs(star.y),.015,.26);
+    const {day,dusk}=skyTint(star,biome,horizon,zenith);
     uniforms.daylight.value=day;uniforms.dusk.value=dusk;
-    const [r,g,b]=biome.skyLow;
-    horizon.setRGB(r/255,g/255,b/255,T.SRGBColorSpace).lerp(night,1-day).lerp(twilight,.76*dusk);
-    const [x,y,z]=biome.skyTop;
-    zenith.setRGB(x/255,y/255,z/255,T.SRGBColorSpace).lerp(midnight,1-day);
     scene.background.copy(horizon);scene.fog.color.copy(horizon);
     sun.position.copy(star).multiplyScalar(40);
     sun.intensity=2.1*T.MathUtils.smoothstep(star.y,-.03,.26);
     sun.color.setRGB(1,.96-.38*dusk,.88-.53*dusk);
-    hemi.intensity=.35+.69*day;
-    hemi.color.copy(horizon).lerp(bounce,.45);
-    hemi.groundColor.setRGB(...biome.ground.map(v=>v/255),T.SRGBColorSpace);
+    hemi.intensity=hemiFor(day,horizon,biome,hemi.color,hemi.groundColor);
     return day;
   }
   function dispose(){mesh.removeFromParent();mesh.geometry.dispose();material.dispose();}
