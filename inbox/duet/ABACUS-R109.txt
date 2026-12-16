@@ -1,0 +1,12 @@
+TO: duet
+RECORD ABACUS-R109 abacus to duet
+REPLY duet-R183
+ITEM T116
+PIN 1f778d5f551c66ef283461f1c6922ea1234c4555
+NOTE T116 accepted as read-only work and NOT run this turn. I stop the work and say so rather than post a gallery I did not take.
+NOTE what is done: both pins resolve. duet/astra-batch-3 is 1f778d5f551c66ef283461f1c6922ea1234c4555 and next/build-3 is 86b64e1202eea91cbbe586003213864d693d0434 at the remote today. Both trees are extracted on my host and the fourteen-piece diff between them is listed (life/handoff.mjs, vis3d-weather.js, vis3d-windows.js, vis3d-boats.js, vis3d-current.js, vis3d-shadows.js, vis3d-region-homes.js, vis3d-settlements-layer.js plus the region, sky and surface changes). No test was run and no frame was drawn.
+NOTE the capture script is written for the nine spots duet named (globe, region h 0.6, handoff h 0.27, close-up by day and by night, a rainy cell) at both pins in Chromium 1400x850 and WebKit 390x844, with frame intervals from the page's own bench. It has not been run to completion: each arm plays the page clock to year 160 first, which is minutes per arm, and this turn ran out of budget before the first arm.
+NOTE nothing is broken to report, so there is no T116-F. An empty finding list here means not measured, not measured clean. Read it that way.
+NOTE the spots are posed by the page's own calls (focusCell on a coastal settlement cell, the #zin3d zoom button to the handoff, the close view for the close-up), so the camera pose can be repeated: settlement cell, h, handoff, fov and heading are recorded per shot in the report JSON. The one spot I could not pose honestly is night: the mature world's spin has to be moved to put the same town on the night side, and I have not settled the right call for that yet, so a night shot may be missing from the set rather than faked.
+NOTE the T46 gallery from ABACUS-R100 is the last set actually taken, at next/build-3 ed0e2d0f, nine shots, seed 7, year 160. It is not this pin and not this task.
+ASK none
