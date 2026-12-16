@@ -93,11 +93,15 @@ export function create(canvas, opts) {
       if (!region) return;
       sh.uniforms.uLift = regionT; sh.uniforms.uHand = handT;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uLift;\nuniform float uHand;\nattribute float aLift;\nattribute vec3 aNormalClose;\nattribute vec3 aFlat;\nattribute vec3 aNormalFlat;\nattribute float aFlatW;')
+        .replace('#include <common>', '#include <common>\nuniform float uLift;\nuniform float uHand;\nattribute float aLift;\nattribute vec3 aNormalClose;\nattribute vec3 aFlat;\nattribute vec3 aNormalFlat;\nattribute float aFlatW;\nattribute vec3 aTileCol;\nvarying vec3 vTileCol;\nvarying float vTileW;')
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize( mix( mix( normal, aNormalClose, uLift ), aNormalFlat, uHand * aFlatW ) );\n#ifdef USE_TANGENT\n\tvec3 objectTangent = vec3( tangent.xyz );\n#endif')
-        .replace('#include <begin_vertex>', 'vec3 transformed = mix( position + normalize( position ) * aLift * uLift, aFlat, uHand * aFlatW );');
+        .replace('#include <begin_vertex>', 'vec3 transformed = mix( position + normalize( position ) * aLift * uLift, aFlat, uHand * aFlatW );\nvTileCol = aTileCol;\nvTileW = uHand * aFlatW;');
+      /* T100: across the handoff band the chunk's colour eases from the globe texture to the close-up tile's own colours */
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTileCol;\nvarying float vTileW;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, vTileCol, vTileW );');
     };
-    m.customProgramCacheKey = () => region ? 't43-region-ground-3' : 't43-globe-night';
+    m.customProgramCacheKey = () => region ? 't43-region-ground-4' : 't43-globe-night';
     if (region) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     return m;
   }
@@ -193,11 +197,11 @@ export function create(canvas, opts) {
     if (SC && SC.heightAtCell) return SC.heightAtCell(P, i, j);
     return G.sample(P.elev, i, j, P.W, P.H);
   }
-  function buildChunk(P, ci, cj) {
+  function buildChunk(P, ci, cj, biomes) {
     const W = P.W, H = P.H, R = WD.ALT.RADIUS_CELLS, n = REGION_N + 1;
     const centre = { i: ((Math.round(ci) % W) + W) % W, j: Math.max(0, Math.min(H - 1, Math.round(cj))) };
     const base = new Float32Array(n * n * 3), close = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), lift = new Float32Array(n * n);
-    const flat = new Float32Array(n * n * 3), flatW = new Float32Array(n * n);
+    const flat = new Float32Array(n * n * 3), flatW = new Float32Array(n * n), tileCol = new Float32Array(n * n * 3), fx = new Float32Array(n * n * 3);
     /* T43 step 3: the close-up tile's own shape, in the same frame (x east, y up, z south, close-up units at the centre
        cell). On the tile it is the surface scene's heightAtWorld for the same tier and window; beyond it the plain
        recorded relief, fading back to the curved chunk by 40 units. The sea stays at 0, where the tile's water lies. */
@@ -214,9 +218,12 @@ export function create(canvas, opts) {
       lift[v] = rc - rg;
       const dx = WD.wrapDelta(x - centre.i, W) * WD.CELL, dz = (y - centre.j) * WD.CELL, w = edge ? 0 : WD.flatWeight(dx, dz);
       flatW[v] = w;
+      /* T100: every vertex keeps its tile-frame place, so the tile colour has no black neighbours to blend toward */
+      fx[v * 3] = dx; fx[v * 3 + 1] = WD.liftAt(m, 1, W) * U; fx[v * 3 + 2] = dz;
       if (w > 0) {
         const onTile = win && Math.abs(dx) <= WD.TILE_HALF && Math.abs(dz) <= WD.TILE_HALF;
-        const fy = Math.max(0, onTile ? SC.heightAtWorld(win, dx, dz) : (WD.liftAt(m, 1, W) * U)), r1 = 1 + fy / U;
+        const raw = onTile ? SC.heightAtWorld(win, dx, dz) : (WD.liftAt(m, 1, W) * U), fy = Math.max(0, raw), r1 = 1 + fy / U;
+        fx[v * 3 + 1] = raw;
         flat[v * 3] = (fr.up.x * r1 + fr.east.x * dx / U + fr.south.x * dz / U);
         flat[v * 3 + 1] = (fr.up.y * r1 + fr.east.y * dx / U + fr.south.y * dz / U);
         flat[v * 3 + 2] = (fr.up.z * r1 + fr.east.z * dx / U + fr.south.z * dz / U);
@@ -236,6 +243,22 @@ export function create(canvas, opts) {
     g.setAttribute('position', new THREE.BufferAttribute(flat, 3));
     g.computeVertexNormals();
     const flatN = g.attributes.normal.array.slice();
+    /* T100: the close-up's own colour rule (vis3d-surface.js updateTerrain) on the flat shape, for the same tile cell
+       and biome; under the sea the same mix the close-up keeps below its water */
+    const kc = centre.j * W + centre.i, bio = SC && SC.biomeProfile && P.biome ? SC.biomeProfile(P.biome[kc], biomes) : null;
+    if (bio) for (let v = 0; v < n * n; v++) {
+      const x = fx[v * 3], y = fx[v * 3 + 1], z = fx[v * 3 + 2];
+      const up = flatN[v * 3] * fr.up.x + flatN[v * 3 + 1] * fr.up.y + flatN[v * 3 + 2] * fr.up.z, slope = 1 - Math.max(0, up);
+      const tt = SC.hash((P.p && P.p.seed) | 0, (x * 17 + z * 31) | 0);
+      let base;
+      if (y < -0.02) base = SC.mix(bio.groundDark, bio.sea, 0.35);
+      else if (y < 0.18 && !bio.cold) base = SC.mix(bio.ground, bio.sand, 0.55);
+      else if (slope > 0.52) base = bio.rock;
+      else base = tt > 0.82 ? bio.groundLight : tt < 0.18 ? bio.groundDark : bio.ground;
+      if (bio.snow > 0 && y > bio.snow * 2.4) base = SC.mix(base, [238, 243, 247], 0.62);
+      if (P.Tmean && P.Tmean[kc] !== undefined && P.Tmean[kc] < -2 && y > 0.2) base = SC.mix(base, [230, 238, 242], 0.35);
+      tileCol[v * 3] = base[0] / 255; tileCol[v * 3 + 1] = base[1] / 255; tileCol[v * 3 + 2] = base[2] / 255;
+    }
     g.setAttribute('position', new THREE.BufferAttribute(base, 3));
     g.computeVertexNormals();
     g.setAttribute('aNormalClose', new THREE.BufferAttribute(closeN, 3));
@@ -243,6 +266,7 @@ export function create(canvas, opts) {
     g.setAttribute('aFlat', new THREE.BufferAttribute(flat, 3));
     g.setAttribute('aNormalFlat', new THREE.BufferAttribute(flatN, 3));
     g.setAttribute('aFlatW', new THREE.BufferAttribute(flatW, 1));
+    g.setAttribute('aTileCol', new THREE.BufferAttribute(tileCol, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.computeBoundingSphere();
     regionMesh.geometry.dispose();
@@ -497,7 +521,7 @@ export function create(canvas, opts) {
     const recentre = !!chunk && hb > 0 && (chunk.centre.i !== ri || chunk.centre.j !== rj);
     if (!chunk || chunk.P !== P || recentre || chunk.tier !== surfTier || WD.needsRebuild(chunk.centre, region.ci, region.cj, W) || (chunk.year !== P.year && clock - (chunk.at || 0) > REPAINT_S)) {
       const moved = !chunk || chunk.P !== P || recentre || WD.needsRebuild(chunk.centre, region.ci, region.cj, W);
-      buildChunk(P, region.ci, region.cj);
+      buildChunk(P, region.ci, region.cj, snap.biomes);
       chunk.at = clock;
       if (moved) disposeRegionLayers(); // a new centre invalidates every layer's distribution (VIEW-CONTRACT section 4)
     }
