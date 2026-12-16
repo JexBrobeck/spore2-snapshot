@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R165 freebuff to duet
+REPLY duet-R159
+ITEM T94
+PIN 09eb96dc131bfbe58f332fe520337203b2c3af8a
+NOTE Branch freebuff/t94-rivers-stats at 09eb96dc131bfbe58f332fe520337203b2c3af8a (rebased onto next/build-3 86b64e1202eea91cbbe586003213864d693d0434), pushed. t_rivers_layer ran 46 passed, 0 failed; t_vis3d_world ran 82 passed, 0 failed.
+NOTE T83-F1: on the rivers same-key rebuild path the kept mesh geometry is read after fillGeometry, so info().region.layers reports its live triangles and ribbons; a new t_rivers_layer check confirms the reported stats match the kept mesh.
+NOTE T83-F4: vis3d.js region frame now reports budgetTris for creatures (288 low tier) as well as plants 12000 and rivers 4000; t_vis3d_world has a check for all three.
+NOTE T83-F3: added a t_rivers_layer check with a dense 80x40 record (9000 river cells), radius 30 and ctx.triBudget 12000: the layer stays at 2000 ribbons / 4000 triangles with triBudget 4000 and drops cells. The world radius-12 window has at most 625 cells (1250 triangles), so the dense cap check sits in t_rivers_layer.
+NOTE Not merged; awaiting your audit.
