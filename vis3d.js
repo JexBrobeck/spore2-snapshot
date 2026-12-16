@@ -273,6 +273,7 @@ export function create(canvas, opts) {
       else base = tt > 0.82 ? bio.groundLight : tt < 0.18 ? bio.groundDark : bio.ground;
       if (bio.snow > 0 && y > bio.snow * 2.4) base = SC.mix(base, [238, 243, 247], 0.62);
       if (P.Tmean && P.Tmean[kc] !== undefined && P.Tmean[kc] < -2 && y > 0.2) base = SC.mix(base, [230, 238, 242], 0.35);
+      if (y >= 0 && P.ice) base = SC.frost(base, SC.coverAt(P, P.ice, centre.i + x / WD.CELL, centre.j + z / WD.CELL));
       tileCol[v * 3] = base[0] / 255; tileCol[v * 3 + 1] = base[1] / 255; tileCol[v * 3 + 2] = base[2] / 255;
     }
     g.setAttribute('position', new THREE.BufferAttribute(base, 3));
@@ -537,7 +538,8 @@ export function create(canvas, opts) {
     /* near the handoff the chunk is centred on the focus cell itself, the cell the close-up will open on */
     const ri = ((Math.round(region.ci) % W) + W) % W, rj = Math.max(0, Math.min(H - 1, Math.round(region.cj)));
     const recentre = !!chunk && hb > 0 && (chunk.centre.i !== ri || chunk.centre.j !== rj);
-    if (!chunk || chunk.P !== P || recentre || chunk.tier !== surfTier || WD.needsRebuild(chunk.centre, region.ci, region.cj, W) || (chunk.year !== P.year && clock - (chunk.at || 0) > REPAINT_S)) {
+    const changedCover = hb > 0 && chunk?.win && chunk.P === P && chunk.win.coverKey !== window.Vis3DSurface.coverKey(P,chunk.k);
+    if (!chunk || chunk.P !== P || recentre || changedCover || chunk.tier !== surfTier || WD.needsRebuild(chunk.centre, region.ci, region.cj, W) || (chunk.year !== P.year && clock - (chunk.at || 0) > REPAINT_S)) {
       const moved = !chunk || chunk.P !== P || recentre || WD.needsRebuild(chunk.centre, region.ci, region.cj, W);
       buildChunk(P, region.ci, region.cj, snap.biomes);
       chunk.at = clock;

@@ -200,6 +200,7 @@ function planet() {
     const dk = (a, b) => { const ai = a % W, aj = (a / W) | 0, bi = b % W, bj = (b / W) | 0; return Math.max(Math.abs(WD.wrapDelta(ai - bi, W)), Math.abs(aj - bj)); };
     num('t43_handoff_steps', steps);
     check('The zoom reaches the handoff and asks for the close-up there, not before', r === 'in' && near(view.zoomState().h, 0.27, 1e-9) && hs.every(h => h >= 0.27 - 1e-9), "'in' at h 0.27", r + ' at h ' + view.zoomState().h);
+    P.ice.fill(.75);run(1);
     const reg = view.info().region;
     check('The region chunk is drawn: 97 x 97 vertices round the focus', reg && reg.chunk && reg.vertices === 97 * 97, 97 * 97, reg && reg.vertices);
     check('At the handoff the chunk\'s relief is the close-up\'s', reg && reg.blend === 1, '1', reg && reg.blend);
@@ -277,6 +278,9 @@ function planet() {
       check('T111 recorded sea tint matches the close-up', !!sea && localSea?.tint.value.equals(sea.tint.value), 'same', localSea?.tint.value);
       check('T111 the waves advance by one frame across the cut', !!sea && !!localSea && near(localSea.clock.value-sea.clock.value,.016,1e-6), '.016', localSea?.clock.value);
       check('T111 the seabed agrees', !!sea && !!localSea && sea.bottom.value.image.data.every((v,i)=>v===localSea.bottom.value.image.data[i]), 'same depth field', localSea?.grid.value);
+      check('T123 nonzero ice arrives on both sheets',
+        [sea,localSea].every(s=>s.bottom.value.image.data[2]===191),'75% ice',sea.bottom.value.image.data[2]);
+      P.ice.fill(0);
       const zs = view.zoomState();
       {
         let hemi = null; R3.last.scene.traverse(o => { if (o.type === 'HemisphereLight') hemi = o; });

@@ -217,6 +217,7 @@ export function createSurface(opts) {
       else base = t > 0.82 ? biome.groundLight : t < 0.18 ? biome.groundDark : biome.ground;
       if (biome.snow > 0 && y > biome.snow * 2.4) base = S.mix(base, [238, 243, 247], 0.62);
       if (P.Tmean && P.Tmean[k] !== undefined && P.Tmean[k] < -2 && y > 0.2) base = S.mix(base, [230, 238, 242], 0.35);
+      if (y >= 0 && win.ice) base = S.frost(base, win.ice[i] / 255);
       c.setRGB(base[0] / 255, base[1] / 255, base[2] / 255);
       col.setXYZ(i, c.r, c.g, c.b);
     }
@@ -351,7 +352,7 @@ export function createSurface(opts) {
     if (now === ecology) return;
     ecology = now; P = sn.planet; k = sn.focus;
     const next = S.terrainWindow(P, k, prof.grid), rk = S.reliefKey(next);
-    if (rk !== terrainKey) { terrainKey = rk; win = next; updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
+    if (rk !== terrainKey || next.coverKey !== win.coverKey) { terrainKey = rk; win = next; updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
     // Ecology can change under the same focus. Replace only the plant
     // layer, leaving moving residents and the camera intact.
     const plants = ground.get('plants');
