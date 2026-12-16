@@ -37,6 +37,7 @@ async function check(k){
     await page.waitForTimeout(550);
     const region=await measure(page);
     verifyGPU(region.gpu);
+    const direct=await page.evaluate(()=>__vis3d.info().region.direct);
     assert.equal((await page.evaluate(snapshot)).world,before.world);
     await page.evaluate(()=>document.querySelector('#zin').click());
     await page.waitForFunction(()=>!!window.__vis3d.surfaceInfo());
@@ -44,7 +45,9 @@ async function check(k){
     const surface=await measure(page);
     const haze=await page.evaluate(()=>__vis3d.surfaceInfo().haze);
     assert(haze.near>30&&Math.abs(haze.far-haze.near-15)<1e-5);
-    console.log(k,region.top,region.bottom,surface.top,surface.bottom,haze.colour.toString(16));
+    const local=await page.evaluate(()=>__vis3d.surfaceInfo().sky.direct);
+    console.log(k,region.top,region.bottom,surface.top,surface.bottom,haze.colour.toString(16),direct,local);
+    assert(Math.abs(direct-local)<.03,'sun intensity across the cut');
     assert(region.top>0&&surface.top>0);
     return {region,surface};
   },{width:phone?400:1400,height:phone?820:850,touch:phone});

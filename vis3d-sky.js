@@ -31,6 +31,11 @@ export function skyTint(star,biome,horizon,zenith){
   zenith.setRGB(x/255,y/255,z/255,T.SRGBColorSpace).lerp(midnight,1-day);
   return {day,dusk};
 }
+// T105. The same altitude curve and sunset colour at both scales.
+export function directFor(altitude,dusk,color){
+  color.setRGB(1,.96-.38*dusk,.88-.53*dusk);
+  return 2.1*T.MathUtils.smoothstep(altitude,-.03,.26);
+}
 export function hemiFor(day,horizon,biome,color,groundColor){
   color.copy(horizon).lerp(bounce,.45);
   groundColor.setRGB(...biome.ground.map(v=>v/255),T.SRGBColorSpace);
@@ -89,11 +94,10 @@ export function createSky(scene,sun,hemi){
     uniforms.daylight.value=day;uniforms.dusk.value=dusk;
     scene.background.copy(horizon);scene.fog.color.copy(horizon);
     sun.position.copy(star).multiplyScalar(40);
-    sun.intensity=2.1*T.MathUtils.smoothstep(star.y,-.03,.26);
-    sun.color.setRGB(1,.96-.38*dusk,.88-.53*dusk);
+    sun.intensity=directFor(star.y,dusk,sun.color);
     hemi.intensity=hemiFor(day,horizon,biome,hemi.color,hemi.groundColor);
     return day;
   }
   function dispose(){mesh.removeFromParent();mesh.geometry.dispose();material.dispose();}
-  return {mesh,update,dispose,info:()=>({altitude:star.y,day:uniforms.daylight.value,dusk:uniforms.dusk.value})};
+  return {mesh,update,dispose,info:()=>({altitude:star.y,direct:sun.intensity,day:uniforms.daylight.value,dusk:uniforms.dusk.value})};
 }

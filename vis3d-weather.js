@@ -1,6 +1,7 @@
 // T58. Rain is annual mm, not an observation of a storm. Reconstruct a
 // shower only under current cloud over wet cells. No simulation clock or RNG.
 import * as T from './vendor/three/three.module.min.js';
+export const sunThroughCloud=cloud=>1-.55*cloud;
 export function weatherAt(P,k,small){
   const cloud=T.MathUtils.clamp(P.cloud?.[k]||0,0,1);
   const wet=T.MathUtils.smoothstep(P.rain?.[k]||0,700,1600);
@@ -72,7 +73,7 @@ export function createWeather(scene){
     const dim=1-.48*cloud;
     u.horizon.value.multiplyScalar(dim);u.zenith.value.multiplyScalar(dim);
     scene.fog.color.multiplyScalar(dim);scene.background.multiplyScalar(dim);
-    sun.intensity*=1-.55*cloud;hemi.intensity*=1-.16*cloud*day;
+    sun.intensity*=sunThroughCloud(cloud);hemi.intensity*=1-.16*cloud*day;
     mat.uniforms.brightness.value=.45+.55*day;
     rain.visible=lines>0;g.setDrawRange(0,lines*2);
   }
