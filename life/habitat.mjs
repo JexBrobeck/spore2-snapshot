@@ -59,7 +59,11 @@ export function habitats(G){
     const {study,...meta}=root;
     return {...meta,history:study.state()};
   }
-  return Object.freeze({start,advance,location,revision,read,snapshot,abundance,counts});
+  function looks(p){
+    const r=roots.get(p);
+    return r&&!r.stopped?r.study?.looks():null;
+  }
+  return Object.freeze({start,advance,location,revision,read,snapshot,abundance,counts,looks});
 }
 
 if(typeof window!=='undefined'&&window.LifeGrowth){

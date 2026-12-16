@@ -1,5 +1,6 @@
 // Region uses a stylised cluster, never a pickable or promoted resident.
 import {anchor,ease} from './handoff.mjs';
+import {blendPigment} from './appearance.mjs';
 import * as math from '../vis3d-creature-region.js';
 const {populations,plan}=math.default??globalThis.Vis3DCreatureRegion;
 const unit=44/9;
@@ -23,11 +24,17 @@ function silhouette(T,row,tris){
     for(let i=0;i<4;i++){
       const a=ring[i],b=ring[(i+1)%4];
       face(base,a,b,[1.1,.66,.35,.45][i],0);
-      face(tip,b,a,[1.38,1,.48,.65][i],i===0?.28:0);
+      face(tip,b,a,[1.38,1,.48,.65][i],i===0?.28*(1-(row.look?.soft??0)):0);
     }
   }
   const shape=row.shape;
-  if(row.line==null&&tris>8){
+  if(row.look){
+    const {soft,girth,taper:tip,span,bands,phase}=row.look;
+    taper(0,.83,0,-1.35-.65*tip,.24+.3*girth+.15*soft,.25+.21*soft);
+    if(tris>8)for(const sign of [-1,1]){
+      taper(0,.55-phase,sign*(.34+1.34*span),1.6*bands-1.18,.15+.18*soft,.19+.09*girth);
+    }
+  }else if(row.line==null&&tris>8){
     // Three swept shapes per group, sharing the old 24-triangle allowance.
     // Wings form a broad V, swimmers a narrow school, walkers a loose wedge.
     const [spread,trail,width]=[[.64,.52,.27],[.46,.4,.16],[.81,.74,.32]][shape];
@@ -36,7 +43,7 @@ function silhouette(T,row,tris){
   }else{
     taper(0,shape===0?.94:.7,0,shape===1?-1.45:-1.72,[.4,.24,.55][shape],.34);
   }
-  if(row.line!=null&&tris>8)for(const sign of [-1,1]){
+  if(!row.look&&row.line!=null&&tris>8)for(const sign of [-1,1]){
     const [start,dx,dz,w]=[[.22,.82,-.66,.23],[-.23,1.12,.96,.32],[.32,.69,-1.12,.27]][shape];
     taper(0,start,sign*dx,dz,w,.23);
   }
@@ -81,6 +88,11 @@ export function regional(T,group,host){
       (home>=0&&revision==null);
     if(fresh){
       rows=populations(p,focus,radius,home,home<0?null:host.counts?.(p));
+      const means=home<0?null:host.looks?.(p);
+      for(const row of rows)if(row.line!=null&&means?.[row.line]){
+        row.look=means[row.line];
+        row.colour=blendPigment([44,160,144],[105,100,174],[208,91,63],row.look);
+      }
       previous=key;
     }
     const b=ctx.budget??{};
@@ -92,7 +104,7 @@ export function regional(T,group,host){
       }
       for(const entry of batches){
         const {row,count,tris}=entry;
-        const sig=[count,tris,row.shape,...row.colour].join('/');
+        const sig=[count,tris,row.shape,...row.colour,...Object.values(row.look??{})].join('/');
         let item=placed.get(row.key);
         if(item?.sig!==sig){
           item?.dispose();

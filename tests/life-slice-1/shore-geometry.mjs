@@ -3,6 +3,8 @@ import G from '../../life-growth.js';
 import * as T from '../../vendor/three/three.module.min.js';
 import S from '../../vis3d-surface-core.js';
 import {grownBody} from '../../life/programs.mjs';
+import {growthSource} from '../../life/programs.mjs';
+import {appearance} from '../../life/appearance.mjs';
 import {lattice,latticeCost} from '../../life/lattice.mjs';
 import {createCreatureLayer} from '../../life/creatures.mjs';
 import {nursery} from '../../life/nursery.mjs';
@@ -36,7 +38,7 @@ let builds=0,highest=0;
 for(let line=0;line<3;line++)for(let age=0;age<=32;age++){
   const {zones}=grownBody(G,age,line);
   for(const tier of ['focus','near','far']){
-    const g=lattice(zones,tier),cost=latticeCost(zones.length,tier);
+    const g=lattice(zones,tier,appearance(growthSource(line))),cost=latticeCost(zones.length,tier);
     const {position:x,index,site}=g;
     assert.equal(x.length,3*cost.vertices);
     assert.equal(index.length,3*cost.triangles);
@@ -73,6 +75,8 @@ assert.deepEqual(n.state(),first);
 assert.equal(layer.info().instances,3);
 assert.equal(ctx.group.children.length,2);
 const geometry=ctx.group.children[0].geometry;
+assert.equal(geometry.attributes.finish.array.byteLength,94208);
+const identityLooks=observe(p,host).frame.residents.map(a=>a.look);
 for(const handoff of [1,.85,.6,.3,0]){
   ctx.handoff=handoff;now();
   assert.equal(layer.info().instances,3);
@@ -90,6 +94,7 @@ assert.equal(inheritance({parent:4,edit:null}),'From #4 · Copied the parent’s
 assert.match(inheritance({parent:1,edit:{changed:true,rule:0,kind:'growth',before:2,after:4}}),/From #1 · Rule 1 changed growth from 2 to 4/);
 assert.equal(select(p,2,'0',host),true);
 now();assert.equal(layer.info().ids[0],2);
+assert.deepEqual(observe(p,host).frame.residents.map(a=>a.look),identityLooks);
 let peak=0,rig=0,counts=0;
 for(let i=0;i<144;i++){
   const w={current:0,delta:3,supply:[295,2140*65536,256*400]};
