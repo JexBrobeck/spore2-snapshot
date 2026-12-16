@@ -123,6 +123,8 @@ export function createPlantsLayer() {
     const W = P.W, H = P.H, ki = k % W, kj = (k / W) | 0;
     const species = P.species || [];
     const seed = (P.p && P.p.seed) | 0;
+    const cell = S.SIZE / 9; // close-up units per cell (VIEW-CONTRACT.md section 1)
+    const triOf = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
     /* One cluster per cell, coloured by the dominant plant lineage recorded there (SPEC-LIFE section 5). */
     const cells = new Map(), count = new Map();
     let dropped = 0, skipped = 0;
@@ -144,26 +146,43 @@ export function createPlantsLayer() {
       }
     }
     /* Keep the five best-covered lineages so the layer stays inside its 5-draw region budget. */
-    const keep = [...cells.entries()].sort((a, b) => (count.get(b[0]) - count.get(a[0])) || (a[0].id - b[0].id)).slice(0, 5);
+    const ranked = [...cells.entries()].sort((a, b) => (count.get(b[0]) - count.get(a[0])) || (a[0].id - b[0].id));
+    const keep = ranked.slice(0, 5);
+    for (const [sp, list] of ranked.slice(5)) dropped += list.length;
     const geoms = [], meshes = [], mats = [];
-    const geo = new THREE.OctahedronGeometry(1, 0); // 8 triangles a cluster
-    geoms.push(geo);
-    const matCluster = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, flatShading: true });
+    let cap = 12000;
+    if (Number.isFinite(ctx.triBudget)) cap = Math.min(cap, Math.floor(ctx.triBudget));
+    if (ctx.budget && Number.isFinite(ctx.budget.tris)) cap = Math.min(cap, Math.floor(ctx.budget.tris));
+    cap = Math.max(0, cap);
+    let drawCap = 5;
+    if (ctx.budget && Number.isFinite(ctx.budget.draws)) drawCap = Math.min(drawCap, Math.floor(ctx.budget.draws));
+    drawCap = Math.max(0, drawCap);
+    const matCluster = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true, side: THREE.DoubleSide });
     mats.push(matCluster);
-    let inst = 0, tris = 0, kept = 0;
+    let inst = 0, tris = 0, triLeft = cap;
     for (const [sp, list] of keep) {
-      const base = sp.color || [80, 140, 70];
+      if (meshes.length >= drawCap || triLeft <= 0) { dropped += list.length; continue; }
+      /* T61: one small grown silhouette per lineage from the growth grammar (low detail, colours as at ground). */
+      const geo = plantLatticeGeometry(PG.plantGrowth(sp, 'low'));
+      if (!geo) { dropped += list.length; continue; }
+      const triPer = triOf(geo);
+      const room = Math.min(list.length, Math.floor(triLeft / Math.max(1, triPer)));
+      if (room <= 0) { geo.dispose(); dropped += list.length; continue; }
+      const ordered = list.slice().sort((a, b) => (b.cover - a.cover) || (a.j - b.j) || (a.i - b.i));
+      const keepCells = ordered.slice(0, room);
+      if (keepCells.length < list.length) dropped += list.length - keepCells.length;
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox || { min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 1 } };
+      const gh = Math.max(1e-6, bb.max.y - bb.min.y), gw = Math.max(1e-6, Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z));
       const recs = [];
-      for (const c of list) {
-        const p = ctx.cellToLocal(c.i, c.j);
-        const cell = S.SIZE / 9; // close-up units per cell (VIEW-CONTRACT.md section 1)
-        const r = (0.28 + 0.42 * c.cover) * cell; // cluster radius: at most 70 % of a cell
-        const h = (0.55 + 1.25 * c.cover) * cell; // cluster height
-        const tint = 0.86 + 0.24 * S.hash(seed, c.i * 131 + c.j * 17);
-        recs.push({ x: p.x, y: p.y + h * 0.45, z: p.z, rx: r, ry: h, rz: r, rotY: S.hash(seed, c.i * 7 + c.j * 13) * TAU, tint, base });
+      for (let n = 0; n < keepCells.length; n++) {
+        const c = keepCells[n], p = ctx.cellToLocal(c.i, c.j);
+        const h = (0.55 + 1.25 * c.cover) * cell; // silhouette height in close-up units
+        const scale = Math.min(h / gh, (0.9 * cell) / gw);
+        const tint = 0.9 + 0.2 * S.hash(seed, sp.id * 97 + n); // same tint expression as the ground plants
+        recs.push({ x: p.x, y: p.y - bb.min.y * scale, z: p.z, rotY: S.hash(seed, c.i * 7 + c.j * 13) * TAU, scale, tint });
       }
-      if (!recs.length) continue;
-      kept += recs.length;
+      geoms.push(geo);
       const mesh = new THREE.InstancedMesh(geo, matCluster, recs.length);
       mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       mesh.frustumCulled = false;
@@ -172,18 +191,18 @@ export function createPlantsLayer() {
       for (let n = 0; n < recs.length; n++) {
         const q = recs[n];
         quat.setFromEuler(euler.set(0, q.rotY, 0));
-        pos.set(q.x, q.y, q.z); scl.set(q.rx, q.ry, q.rz);
+        pos.set(q.x, q.y, q.z); scl.set(q.scale, q.scale, q.scale);
         mat4.compose(pos, quat, scl); mesh.setMatrixAt(n, mat4);
-        mesh.setColorAt(n, color.setRGB(base[0] / 255 * q.tint, base[1] / 255 * q.tint, base[2] / 255 * q.tint));
+        mesh.setColorAt(n, color.setRGB(q.tint, q.tint, q.tint));
       }
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       group.add(mesh);
-      meshes.push({ mesh, list: recs, kind: 'cluster', sway: 0.7, swayAmp: 0.006 });
+      meshes.push({ mesh, list: recs, kind: 'cluster', sway: 0, swayAmp: 0 });
       inst += recs.length;
-      tris += 8 * recs.length;
+      tris += triPer * recs.length;
+      triLeft -= triPer * recs.length;
     }
-    for (const [sp, list] of cells) if (!keep.some(e => e[0] === sp)) dropped += list.length;
     cur = {
       level: 'region', group, meshes, geoms, mats, time: 0,
       stats: { level: 'region', draws: meshes.length, instances: inst, triangles: tris, species: meshes.length, dropped, skipped }
@@ -205,7 +224,7 @@ export function createPlantsLayer() {
     if (!ctx || !ctx.group || !ctx.P) fail('build needs ctx.group and ctx.P');
     libs();
     if (!S) fail('window.Vis3DSurface is not loaded');
-    if (ctx.level === 'ground' && !PG) fail('window.Vis3DPlant is not loaded');
+    if (!PG) fail('window.Vis3DPlant is not loaded');
     dispose();
     if (ctx.level === 'ground') buildGround(ctx);
     else if (ctx.level === 'region') buildRegion(ctx);
