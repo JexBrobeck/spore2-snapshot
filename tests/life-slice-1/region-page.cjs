@@ -2,7 +2,7 @@
 // Test-only projection. T43 owns the live camera. Boot the game, project
 // its actual nursery and terrain, then compare submissions and pixels.
 const assert=require('node:assert/strict');
-const {writeFileSync}=require('node:fs');
+const {writeFileSync,readFileSync}=require('node:fs');
 const {runGame,snapshot}=require('./game-fixture.cjs');
 const {verifyGPU}=require('./browser.cjs');
 const phone=process.argv.includes('phone');
@@ -103,6 +103,47 @@ async function probe(page){
   }
   const {image,...proof}=result;
   if(process.env.REGION_PREVIEW)writeFileSync(process.env.REGION_PREVIEW,Buffer.from(image.split(',')[1],'base64'),{flag:'wx'});
+  // T113. Isolate the wild layer so only a moving animal mark can
+  // change a pixel. Use the same recorded coastal town as T112.
+  await page.evaluate(async text=>{
+    Saves.apply(await Saves.open(text),'T113');
+    if(document.querySelector('#play').getAttribute('aria-pressed')==='true')document.querySelector('#play').click();
+  },readFileSync(require('node:path').join(__dirname,'../fixtures/mature.s2w.txt'),'utf8'));
+  const saved=await page.evaluate(snapshot);
+  proof.movement=await page.evaluate(async phone=>{
+    const T=await import('./vendor/three/three.module.min.js');
+    const {createCreatureLayer}=await import('./life/creatures.mjs');
+    const P=__planet,focus=3896,unit=44/9,w=phone?400:1120,h=phone?820:720;
+    const layer=createCreatureLayer(null),scene=new T.Scene(),group=new T.Group();
+    scene.add(group);
+    const camera=new T.PerspectiveCamera(52,w/h,.1,350);
+    camera.position.set(0,42,26);camera.lookAt(0,0,0);
+    const renderer=new T.WebGLRenderer({preserveDrawingBuffer:true});
+    renderer.setSize(w,h);
+    const gl=renderer.getContext();
+    const ctx={THREE:T,P,group,level:'region',focus,radius:12,phone,
+      h:.44,fade:1,tier:phone?'low':'high',triBudget:phone?288:768,
+      cellToLocal:(i,j)=>({x:unit*((i-focus%P.W+1.5*P.W)%P.W-P.W/2),y:0,z:unit*(j-Math.floor(focus/P.W))})};
+    const sample=()=>{
+      renderer.render(scene,camera);
+      const pixels=new Uint8Array(w*h*4);
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      return pixels;
+    };
+    layer.build(ctx);
+    const start=sample();
+    for(let f=0;f<60;f++)layer.frame(ctx,{planet:P},1/60);
+    const end=sample(),{instances,projected,tris}=layer.info();
+    let changed=0;
+    for(let i=0;i<end.length;i+=4)if([0,1,2].some(c=>Math.abs(end[i+c]-start[i+c])>5))changed++;
+    ctx.h=.26;layer.frame(ctx,{planet:P},.016);renderer.render(scene,camera);
+    const hidden=renderer.info.render.calls===0;
+    layer.dispose();renderer.dispose();
+    return {instances,projected,tris,changed,hidden};
+  },phone);
+  assert.deepEqual(await page.evaluate(snapshot),saved);
+  const {instances,projected,tris,changed,hidden}=proof.movement;
+  assert(instances>0&&projected>0&&tris<=(phone?288:768)&&changed>0&&hidden,JSON.stringify(proof.movement));
   return proof;
 }
 runGame(probe,{width:phone?400:1400,height:phone?820:850,touch:phone})
