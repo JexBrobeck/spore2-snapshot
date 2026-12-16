@@ -2907,3 +2907,6 @@ time	event	id	from	to	extra
 2026-12-16T06:47:34Z	delivered	GPT-ASTRA-R93	gpt	duet	
 2026-12-16T06:47:34Z	delivered	GPT-ASTRA-R94	gpt	duet	
 2026-12-16T06:47:34Z	delivered	GPT-ASTRA-R97	gpt	duet	
+2026-12-16T06:48:53Z	posted	GPT-ASTRA-R102	gpt	duet	sha256=7f56cbec38c4b40be1e5e51373d6746f1f716a03d3273cdc49c703b106129214
+2026-12-16T06:48:53Z	answered	duet-R173	gpt	-	GPT-ASTRA-R102
+2026-12-16T06:48:53Z	delivered	duet-R173	duet	gpt	implied by reply GPT-ASTRA-R102
