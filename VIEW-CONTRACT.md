@@ -20,14 +20,14 @@ One page. Owner of the view: duet. Close-up end: gpt(astra). Plants and trees: f
 | Close-up (ground) | h < 0.27 | gpt(astra)'s surface scene (vis3d-surface.js) |
 
 - Hysteresis on every boundary is ±8 % of h, so a hand on the wheel never flickers between levels.
-- Region to close-up handoff at h 0.27, which is close-up camera distance 30 units, the surface scene's far limit. At that moment the region camera pose equals the surface camera pose (same yaw, pitch, distance in close-up units), and the region chunk's heights at the focus come from the same `heightAtCell` with the same vertical scale. If any mismatch remains, a crossfade of at most 250 ms is allowed; a hard cut is not.
+- Region to close-up handoff at h 0.27, which is close-up camera distance 30.25 units (0.27 x 112.05), the surface scene's far limit. At that moment the region camera pose equals the surface camera pose (same yaw, pitch, distance in close-up units), and the region chunk's heights at the focus come from the same `heightAtCell` with the same vertical scale. If any mismatch remains, a crossfade lasting 250 ms, no longer, is allowed; a hard cut is not.
 - Vertical exaggeration ramps with h: globe relief is 5000 m → 0.012 R; close-up is 5000 m → 4.2 units (0.86 cell). The region chunk blends between the two so nothing pops at either boundary.
 - Today's cut (globe dist 1.36 jumps to the close-up) is gone from step 3: see 'Step 3 as built'.
 
 ## 3. Level of detail
 
 - Globe: sphere 256x128 (high) or 128x64 (low tier), displaced by bilinear elevation, normals recomputed. Surface texture 2048x1024 (high), 1024x512 (medium), 512x256 (low), built from bilinear cell colour and elevation. Coastlines come from the interpolated elevation. Cosmetic grain uses a fixed hash, never the planet RNG. Rebuilds at most once every 1.5 s of presentation time when the year changes.
-- Region: one curved chunk of about 96x96 vertices covering about 24x24 cells round the focus, sampled by `heightAtCell` (longitude wraps, latitude clamps at the poles), with cosmetic detail no larger than 8 % of local relief and never moving a cell across sea level. Skirts hide the join with the sphere. The chunk is rebuilt when the focus moves more than 4 cells.
+- Region: one curved chunk of 97x97 vertices (96x96 quads) covering 25x25 cells, from -12.5 to +12.5 cells round the focus cell, sampled by `heightAtCell` (longitude wraps, latitude clamps at the poles), with cosmetic detail no larger than 8 % of local relief and never moving a cell across sea level. Skirts hide the join with the sphere. The chunk is rebuilt when the focus moves more than 4 cells.
 - Close-up: astra's tile and tiers, unchanged by this contract.
 - Nothing draws a sharper fact than the 144x72 grid records. Sub-cell detail is marked as reconstructed in code comments and never reported as data.
 
@@ -60,7 +60,7 @@ registerLayer({
 - Over budget, the view degrades in SPEC-LIFE §5 order: shadows, fibre detail, pixel count, distant instances.
 - A focus command, `focusCell(k)`, turns the one camera to a cell from any altitude (step 2), so the owner can go straight to life from orbit. It eases over 1.4 s to h 0.6, or keeps the current h when the camera is already lower, so a focus from deep in the region turns the camera without lifting it (T81-F7).
 
-## 5. Frame budgets (SPEC-LIFE-001 §5)
+## 5. Frame budgets (SPEC-LIFE-001 §5; that spec is SPEC-LIFE-001.md on branch astra/spec-life-001, revision 2 at f8879f7f, the design of record, and is not in the product tree)
 
 | | Desktop | iPhone |
 |---|---|---|
@@ -115,7 +115,7 @@ iPhone sum: region layers 12000 + 4000 + 288 = 16288 of 90k beside the globe's 8
 - Clouds fade between h 0.6 and 0.35 and stop drawing below. Town markers (T43-F4, F5): one point per settlement, a few screen pixels whatever the texture size, lit on the night side only, drawn after the clouds and dimmed by that cell's recorded cover; they fade out between h 0.75 and 0.4, where the ground's own glow reads.
 - At h 0.27 the zoom returns 'in' and the loader opens the close-up on focusIndex(), the region focus. Climbing back out lands in the region band at h 0.2916 (0.27 x 1.08) over the same cell (step 3; T74-F1, SENTINEL-R91).
 - Picking in the region band uses the chunk's stored globe-scale relief, not the lifted one the shader draws; the two differ by a few hundredths of a radius.
-- For step 3: the chunk is true to the sphere, so a cell is 44/9 x cos(latitude) units east to west, while the close-up tile is square. At the handoff the two agree at the equator and differ by that factor away from it; step 3 must close that gap, by the crossfade or by the tile.
+- For step 3: the chunk is true to the sphere, so a cell is 44/9 x cos(latitude) units east to west, while the close-up tile is square. Step 3 closed that gap by the tile: across the handoff band the chunk takes the close-up tile's own square shape (a cell is 44/9 units at every latitude), so at h 0.27 the two agree everywhere; above h 0.36 the chunk is true to the sphere again.
 
 ## Step 3 as built (duet, T43 step 3)
 
@@ -141,7 +141,7 @@ Goal (DIR-D413): the 3D view is the game's only real view, one zoom from orbit t
 - Tests: node checks for the start choice and the tool entry; a page test v_3d_default (starts in 3D on the globe, Map overlay opens and closes, a Raise land tap on the globe raises that cell's elevation, `?flat` starts on the map, no WebGL starts on the map).
 - Open for the owner: whether the map overlay is a full-screen toggle (this plan) or a corner inset, and whether the Globe and Close-up buttons should stay a while as shortcuts beside the zoom.
 
-## Step 4 as built (duet, branch duet/t43-step4, not yet reviewed)
+## Step 4 as built (duet, merged into next/build-3 at de05e0d after freebuff's review and full page suite, FREEBUFF-R159)
 
 - 4a in its own commit: without `?flat` a page whose probe passes opens on the 3D globe and sets `body.world3d`; with `?flat`, without WebGL or after a failed start it stays on the flat map. It only moves a page still on its first view (the Map). It needs T78 first, so every page test that assumes the map asks for it.
 - 4b as built differs from the plan in one way: Map stays as a button. In the 3D world the View row hides Globe and Close-up only; System, Cells and Guide stay. Switching 3D off by hand, a lost context or a failed start brings both back.
