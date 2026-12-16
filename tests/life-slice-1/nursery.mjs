@@ -5,6 +5,23 @@ import {habitats} from '../../life/habitat.mjs';
 import {capacity,inherit,word} from '../../life/heredity.mjs';
 import {growthSource,grownBody} from '../../life/programs.mjs';
 import {audit,digest} from './shore-ledger.mjs';
+import {appearance,familyAppearances} from '../../life/appearance.mjs';
+
+{
+  const original=growthSource(0),a=structuredClone(original),b=structuredClone(original);
+  const bud=p=>p.rules.find(r=>r.effect[0]==='bud');
+  bud(a).effect[1][0]-=4;bud(b).effect[2]++;
+  const base=appearance(original),left=appearance(a),right=appearance(b);
+  assert.deepEqual(appearance(G.compile(original)),base);
+  assert.notEqual(left.taper,base.taper);assert.equal(right.taper,base.taper);
+  assert.notEqual(right.girth,base.girth);assert.equal(left.soft,right.soft);
+  const one={id:1,line:0,program:a},two={id:2,line:0,program:b};
+  const mean=familyAppearances([one],[two]);
+  assert.deepEqual(mean,familyAppearances([two,one],[]));
+  assert(Math.abs(mean[0].taper-(left.taper+right.taper)/2)<1e-9);
+  bud(a).effect[1][0]+=4;assert.deepEqual(appearance(a),base);
+  assert(appearance(growthSource(1)).soft<.2&&appearance(growthSource(2)).soft>.9);
+}
 
 const defaults={G,world:1,region:100};
 const supply=[295,2140*G.Q,256*400];
@@ -21,6 +38,10 @@ const control=nursery(defaults),reverse=nursery({...defaults,reverse:true});
 const arrivals=[];
 const watched=nursery({...defaults,trace:(event,rows)=>arrivals.push(rows)});
 const pristine=watched.state();
+const projected=watched.looks();
+projected[0].soft=-1;
+assert.deepEqual(watched.looks(),watched.view().residents.map(a=>a.look));
+assert(!JSON.stringify(pristine).includes('"look"'));
 for(let i=0;i<100;i++){
   const v=watched.view();v.residents[0].body.zones[0].tissue.fill(0);
   assert.deepEqual(v.residents.map(a=>a.pending),[true,true,true]);
@@ -40,6 +61,7 @@ for(let i=0;i<season*5;i++){
     assert.equal(rows.length,pending.length);
     for(let j=0;j<rows.length;j++){
       const a=rows[j],p=pending[j];
+      assert.deepEqual(appearance(a.program),p.look);
       for(const prop of ['identity','reservation','body','id','line','parent','edit'])assert.deepEqual(a[prop],p[prop]);
       previews++;
     }

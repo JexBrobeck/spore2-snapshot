@@ -1,4 +1,4 @@
-import {lattice,latticeCost} from './lattice.mjs';
+import {lattice,latticeCost,coat} from './lattice.mjs';
 import {articulation,supports} from './stance.mjs';
 import {anchor,ease} from './handoff.mjs';
 import {regional} from './region.mjs';
@@ -8,7 +8,7 @@ import {observe,select} from './subjects.mjs';
 // either side of a handoff cannot affect the other or the underlying study.
 const ceiling=Object.freeze({draws:6,tris:40000,instances:6,gpuMiB:8});
 const vertices=23552,grid=4,patch=(grid+1)**2,shadowTris=grid*grid*2;
-const bytes=vertices*15+ceiling.tris*6+6*(patch*24+shadowTris*6);
+const bytes=vertices*19+ceiling.tris*6+6*(patch*24+shadowTris*6);
 const U=44/9;
 const {cos,sin,min,max,abs}=Math;
 const limit=(v,cap)=>Number.isFinite(v)?max(0,min(cap,v)):cap;
@@ -17,26 +17,33 @@ const nursery=[[-1.77,1.51,-.36],[0,-1.75,.15],[1.73,1.25,2.65]];
 
 const bodyVertex=`
   attribute vec3 enamel;
+  attribute vec4 finish;
+  varying vec4 coatData;
   varying vec3 place,paint;
   void main(){
     vec4 wp=modelMatrix*vec4(position,1.);
     place=wp.xyz;paint=enamel;
+    coatData=vec4(mat3(modelMatrix)*finish.xyz,finish.w);
     gl_Position=projectionMatrix*viewMatrix*wp;
   }`;
 const bodyFragment=`
+  varying vec4 coatData;
   varying vec3 place,paint;
   uniform float fade;
   void main(){
     if(fade<1. && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>fade)discard;
-    vec3 n=normalize(cross(dFdx(place),dFdy(place)));
+    vec3 facet=normalize(cross(dFdx(place),dFdy(place)));
+    float clay=smoothstep(.08,.93,coatData.w);
+    vec3 soft=coatData.xyz*inversesqrt(max(.00001,dot(coatData.xyz,coatData.xyz)));
+    vec3 n=normalize(mix(facet,soft,clay));
     vec3 v=normalize(cameraPosition-place);
     vec3 l=normalize(vec3(-.34,.83,.52));
     float light=max(0.,dot(n,l));
-    float sheen=pow(max(0.,dot(n,normalize(l+v))),24.);
+    float sheen=pow(max(0.,dot(n,normalize(l+v))),mix(31.,6.,clay))*(1.-.85*clay);
     float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
     vec3 sky=mix(vec3(.42,.32,.36),vec3(.75,.94,.98),.5+.5*n.y);
     vec3 base=pow(paint,vec3(2.2))*(sky*.74+vec3(.97,.83,.66)*light);
-    base+=vec3(.29,.24,.17)*sheen+vec3(.17,.30,.36)*rim*(.3+max(0.,n.y));
+    base+=vec3(.29,.24,.17)*sheen+vec3(.17,.30,.36)*rim*(.3+max(0.,n.y))*(1.-.82*clay);
     gl_FragColor=vec4(base,1.);
     #include <colorspace_fragment>
   }`;
@@ -65,11 +72,12 @@ function upload(a,n){
 }
 function buffer(T,group,shade=false){
   const g=new T.BufferGeometry(),n=shade?patch*6:vertices;
-  const attr=(name,data,norm=false)=>{
-    const a=new T.BufferAttribute(data,3,norm).setUsage(T.DynamicDrawUsage);
+  const attr=(name,data,norm=false,size=3)=>{
+    const a=new T.BufferAttribute(data,size,norm).setUsage(T.DynamicDrawUsage);
     g.setAttribute(name,a);return a;
   };
   const pos=attr('position',new Float32Array(n*3));
+  const finish=shade?null:attr('finish',new Int8Array(n*4),true,4);
   const col=shade?attr('printCoord',new Float32Array(n*3)):attr('enamel',new Uint8Array(n*3),true);
   const index=new T.BufferAttribute(new Uint16Array((shade?shadowTris*6:ceiling.tris)*3),1);
   index.setUsage(T.DynamicDrawUsage);g.setIndex(index);g.setDrawRange(0,0);
@@ -83,10 +91,10 @@ function buffer(T,group,shade=false){
   if(shade)mesh.renderOrder=2;
   mesh.name=shade?'Shoreline shadows':'Living growth';
   mesh.frustumCulled=false;mesh.visible=false;group.add(mesh);
-  return {mesh,pos,col,index,dispose(){group.remove(mesh);g.dispose();mat.dispose();}};
+  return {mesh,pos,col,index,finish,dispose(){group.remove(mesh);g.dispose();mat.dispose();}};
 }
 function shape(a,tier){
-  const zones=a.body.zones,m=lattice(zones,tier);
+  const zones=a.body.zones,m=lattice(zones,tier,a.look);
   const swimming=supports(zones).length===0&&m.depth>6;
   const rig=articulation(m.position,zones,swimming);
   return {m,rig,swimming,key:shapeKey(a,tier),bytes:m.bytes+rig.bytes};
@@ -250,12 +258,14 @@ export function createCreatureLayer(host=globalThis.__habitats){
         dst[k+1]=y+scale*(src[j+1]-m.bottom);
         dst[k+2]=z-S*src[j]+C*src[j+2];
       }
+      coat(body.finish.array,dst,start,m);
     }
     if(cast){
       upload(shadow.pos,rows.length*patch*3);upload(shadow.col,rows.length*patch*3);
       upload(shadow.index,rows.length*shadowTris*3);
     }
     upload(body.pos,count*3);
+    upload(body.finish,count*4);
     return cost;
   }
   function pick(camera,nx,ny){

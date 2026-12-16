@@ -1,4 +1,5 @@
 import {growthSource} from './programs.mjs';
+import {appearance,familyAppearances} from './appearance.mjs';
 import {capacity,inherit,word,streamVersion} from './heredity.mjs';
 
 // A single shoreline population, three annual brood sites, parents and
@@ -267,7 +268,7 @@ export function nursery({G,world,region,mutation=true,reverse=false,trace=null,p
     // a brood site or modify a body through the returned object.
     const show=(a,pending)=>({id:a.id,slot:a.slot,generation:a.generation,line:a.line,
       parent:a.parent,identity:a.identity,reservation:a.reservation,pending,edit:a.edit,ancestor:a.ancestor,
-      body:a.body,intake:a.intake??0});
+      body:a.body,look:appearance(a.program),intake:a.intake??0});
     const residents=[...active.map(a=>show(a,false)),...reserved.map(r=>show(materialize(r),true))];
     return structuredClone({world,region,tick,epoch,halt,last,census,residents,years,events});
   }
@@ -280,5 +281,6 @@ export function nursery({G,world,region,mutation=true,reverse=false,trace=null,p
     for(const r of reserved)n[r.line]++;
     return n;
   }
-  return Object.freeze({step,state,view,totals,check,abundance,counts,revision:()=>tick});
+  const looks=()=>familyAppearances(active,reserved);
+  return Object.freeze({step,state,view,totals,check,abundance,counts,looks,revision:()=>tick});
 }
