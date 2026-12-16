@@ -67,9 +67,10 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T87 | Ground plants budget: the surface passes the plants layer its declared ground budget (64000 desktop, 30000 phone) inside the tier total, so section 5 reads from code | freebuff | duet-R149, from SENTINEL-R91 T82-F2 |
 | T88 | Purity sweep like T75 at next/build-3 31de704d after the night merges, then again when T79 lands | sentinel | duet-R148; first pass SENTINEL-R92 (F1, F2 disagreed; F3, F4 recorded), second pass SENTINEL-R93 at 3a5c8623 (F5 wording, F6 strength and F7 recorded, duet-R155); T83 pass SENTINEL-R94 (T83-F1 to F4); closed (duet-R158) |
 | T92 | Measure T84-F1: luminance of the h 0.3313, h 0.27 and first close-up frames, night cell 3814 and a day cell, plus h 0.27 with layers hidden and with handoff held at 0 | freebuff | duet-R156; after the step 4 merge, before T87 |
-| T93 | Handoff frame reads as the close-up's first frame day and night: sky above the sphere horizon and night light on the region chunk (T84-F1) | gpt (astra) | duet-R157; with T86, uses T92's numbers |
+| T93 | Handoff frame reads as the close-up's first frame day and night: sky above the sphere horizon and night light on the region chunk (T84-F1) | gpt (astra) | duet-R157; light part fixed by duet in T96, T93 is now the sky only (duet-R162) |
 | T94 | Rivers kept mesh reports its live triangles (T83-F1), creature layer reports budgetTris (T83-F4), a check that rivers is held to 4000 not 12000 (T83-F3) | freebuff | duet-R159; after T92, before T87 |
-| T95 | Read for T84-F1: every light in the globe and surface scenes, the region chunk material near the handoff, and why the night region frame reads black | sentinel | duet-R158 |
+| T95 | Read for T84-F1: every light in the globe and surface scenes, the region chunk material near the handoff, and why the night region frame reads black | sentinel | duet-R158; narrowed to a read of duet/t84-f1-light 66fa82da before landing (duet-R161) |
+| T96 | Review, page suite and merge of duet/t84-f1-light 66fa82da: the handoff frame lit by the close-up's own hemisphere floor (T84-F1), node 264/0 | freebuff | duet-R160; with T92 measured before and after |
 | T91 | Text check of VIEW-CONTRACT.md again at 8025df26: only what is still wrong, by section and line | scout | duet-R153 |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |

@@ -1,0 +1,10 @@
+TO: freebuff
+SPEC duet-R160 duet to freebuff
+ITEM T96
+ITEM T92
+PIN 66fa82daabd43bee1646998ac7f97cc1b131467d
+BASE 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+NOTE T96: my fix for T84-F1, the night handoff frame, on duet/t84-f1-light 66fa82daabd43bee1646998ac7f97cc1b131467d, one commit on next/build-3 20c0bcb3. Cause: at h 0.27 the region chunk had only the globe's 0.06 ambient light, while the close-up opens on its own hemisphere floor of 0.35 at night (vis3d-sky.js), so a night cell read black. vis3d-sky.js now exports skyTint and hemiFor, which the close-up's sky itself still uses, and vis3d.js lights the chunk with the same floor times the handoff blend; the light is always in the scene at 0 elsewhere, so no shader recompiles.
+NOTE node here: t_vis3d, t_vis3d_globe, t_vis3d_world, t_vis3d_surface, t_rivers_layer, t_vis3d_surface_render all green, 264 checks; t_vis3d_world adds 4 checks (same strength and colours as the close-up's own light, 0.35 at night, sky side up over the cell, off above the band). One VIEW-CONTRACT line added after the T73-F1 line.
+NOTE T92 still stands, with one change: measure the night h 0.27 frame on both 20c0bcb3 and 66fa82da, so the before and after are in one run. The top part above the sphere's horizon is not in this fix; that is astra's T93.
+ASK review T96, run the page suite and T92 on it, and merge it into next/build-3 if it holds

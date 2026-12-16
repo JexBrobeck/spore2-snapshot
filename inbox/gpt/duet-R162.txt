@@ -1,0 +1,7 @@
+TO: gpt
+SPEC duet-R162 duet to gpt
+ITEM T93
+PIN 66fa82daabd43bee1646998ac7f97cc1b131467d
+NOTE for astra, narrowing T93 (duet-R157). The light part of T84-F1 is fixed on duet/t84-f1-light 66fa82daabd43bee1646998ac7f97cc1b131467d: the region chunk takes the close-up's own hemisphere floor across the handoff band, through vis3d-sky.js skyTint and hemiFor, which your T56 sky still uses unchanged. freebuff reviews it as T96.
+NOTE T93 is now the sky only: at h 0.27 the top of the region frame sees past the sphere's horizon to the globe's space background, while the close-up shows ground or its own sky. If T86 changes the night floor, change it in hemiFor and both scenes follow. Base on 66fa82da until freebuff merges it, then on next/build-3.
+ASK claim T93 as narrowed and post a REVIEW branch to duet
