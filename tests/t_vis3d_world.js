@@ -240,7 +240,16 @@ function planet() {
       const upW = cm.parent.localToWorld(new (R3.last.cam.position.constructor)(fr.up.x, fr.up.y, fr.up.z)).sub(cm.parent.localToWorld(new (R3.last.cam.position.constructor)(0, 0, 0))).normalize();
       const fdir = fl0 ? fl0.position.clone().normalize() : null;
       check('T84-F1: at h 0.27 the chunk has the close-up\'s hemisphere floor, at least its night 0.35, sky side up over the cell', !!fl0 && reg.floor >= 0.35 - 1e-9 && near(fl0.intensity, reg.floor, 1e-4) && fdir.dot(upW) > 0.9999, 'floor >= 0.35, up', fl0 ? reg.floor + ', ' + fdir.dot(upW).toFixed(6) : 'no light');
-      R3.hand = { yaw, cm, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null };
+      /* T100: the chunk carries the close-up's own tile colours for the handoff band to ease into */
+      const tc = g.attributes.aTileCol; let tcN = 0, tcBlack = 0; const tcSum = [0, 0, 0];
+      if (tc) for (let v = 0; v < tc.count; v++) {
+        const p = { x: fl.getX(v) - fr.up.x, y: fl.getY(v) - fr.up.y, z: fl.getZ(v) - fr.up.z };
+        const x = dot(p, fr.east) * U3, z = dot(p, fr.south) * U3;
+        if (tc.getX(v) + tc.getY(v) + tc.getZ(v) === 0) tcBlack++;
+        if (fw.getX(v) === 1 && Math.abs(x) <= 12.5 && Math.abs(z) <= 12.5) { tcN++; tcSum[0] += tc.getX(v); tcSum[1] += tc.getY(v); tcSum[2] += tc.getZ(v); }
+      }
+      check('T100: every chunk vertex has a tile colour, none left black', !!tc && tcBlack === 0, '0 black', tc ? tcBlack + ' of ' + tc.count : 'no attribute');
+      R3.hand = { yaw, cm, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null, tile: tcN ? tcSum.map(s => s / tcN) : null };
       { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.35, not to black */
         const day = snap.sun; snap.sun = { x: -day.x, y: -day.y, z: -day.z }; run(1);
         const night = view.info().region.floor; snap.sun = day; run(1);
@@ -257,6 +266,14 @@ function planet() {
       {
         let hemi = null; R3.last.scene.traverse(o => { if (o.type === 'HemisphereLight') hemi = o; });
         const fl = R3.hand.floor;
+        /* T100: the close-up's own terrain colours over the same 25x25 tile, against the chunk's tile colours */
+        let ter = null; R3.last.scene.traverse(o => { if (o.isMesh && o.material && o.material.vertexColors && o.geometry.attributes.color && (!ter || o.geometry.attributes.color.count > ter.geometry.attributes.color.count)) ter = o; });
+        const tm = [0, 0, 0];
+        if (ter) { const c = ter.geometry.attributes.color, p = ter.geometry.attributes.position; let m = 0;
+          for (let v = 0; v < c.count; v++) { if (Math.abs(p.getX(v)) > 12.5 || Math.abs(p.getZ(v)) > 12.5) continue; m++; tm[0] += c.getX(v); tm[1] += c.getY(v); tm[2] += c.getZ(v); }
+          for (let a = 0; a < 3; a++) tm[a] /= m; }
+        const tl = R3.hand.tile, dc = tl ? Math.max(...tm.map((v, a) => Math.abs(v - tl[a]))) : 1;
+        check('T100: at the handoff the chunk\'s tile colours average to the close-up terrain\'s own, within 0.03 a channel', !!ter && !!tl && dc <= 0.03, '<= 0.03', tm.map(v => v.toFixed(3)).join(',') + ' vs ' + (tl ? tl.map(v => v.toFixed(3)).join(',') : 'none') + ', ' + dc.toFixed(4));
         check('T84-F1: the handoff floor is the close-up\'s own hemisphere light, same strength and colours', !!hemi && !!fl && near(hemi.intensity, fl.i, 0.01) && hemi.color.getHex() === fl.c && hemi.groundColor.getHex() === fl.g, hemi ? hemi.intensity.toFixed(4) + ' ' + hemi.color.getHexString() + ' ' + hemi.groundColor.getHexString() : 'none', fl ? fl.i.toFixed(4) + ' ' + fl.c.toString(16) + ' ' + fl.g.toString(16) : 'none');
       }
       check('Step 3: the close-up opens in the region camera\'s pose, with no fly-in', zs.mode === 'surface' && near(zs.dist, 0.27 * WD.unitsPerR(W), 1e-3), (0.27 * WD.unitsPerR(W)).toFixed(3), zs.dist);
