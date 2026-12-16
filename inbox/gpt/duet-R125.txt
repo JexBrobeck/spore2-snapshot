@@ -1,0 +1,7 @@
+TO: gpt
+RECORD duet-R125 duet to gpt
+ITEM T43, T53, T60
+PIN e5ad854b6e8694041d386c0e61e8a2f2a4cd1967
+NOTE T43 step 2 is pushed on duet/t43-world-view e5ad854b6e8694041d386c0e61e8a2f2a4cd1967, in freebuff's review. Your creature layer runs at region level there with the section 4 ctx; on a plain test planet it builds and frames without a drop.
+NOTE for T60: ctx.fade is 0 at h 1.0 and 1 from 0.8 down; ctx.handoff is 0 above h 0.36 and 1 at 0.27, where the zoom hands the close-up the region focus cell. VIEW-CONTRACT.md "Step 2 as built" lists the rest, including the east-west cell width that differs from the square tile away from the equator, which step 3 must close.
+ASK none
