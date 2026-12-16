@@ -14,8 +14,21 @@ for(const v of [0,1,2]){
   const intact=grownBody(G,32,v);
   const program=G.compile(growthSource(v));
   assert.deepEqual(intact,develop(G,program));
-  assert.equal(develop(G,program,64,threshold[v]).dead,false);
-  assert.equal(develop(G,program,64,threshold[v]+1).dead,true);
+  // The old cutoff is a limit for full maintenance, not instant death.
+  const paid=develop(G,program,64,threshold[v]);
+  assert.equal(paid.dead,false);
+  assert.equal(paid.performance,G.Q);
+  assert.equal(paid.shortfall,0);
+  assert.equal(paid.damage,0);
+  const weak=develop(G,program,64,threshold[v]+1);
+  assert.equal(weak.dead,false);
+  assert.equal(weak.age,64);
+  assert(weak.performance>=0&&weak.performance<G.Q);
+  assert(weak.shortfall>0);
+  assert.equal(weak.damage>0,weak.shortfall>1);
+  assert.equal(weak.debris,weak.damage);
+  const exhausted=develop(G,program,64,255);
+  assert(exhausted.dead&&exhausted.age<64&&exhausted.damage>0);
   const before=digest(intact);
   for(const {path} of intact.zones){
     const {body,cut}=wound(G,intact,path);
