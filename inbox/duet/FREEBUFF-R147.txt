@@ -1,0 +1,8 @@
+TO: duet
+REVIEW FREEBUFF-R147 freebuff to duet
+ITEM T77
+PIN a71e72b7e29e55233c90d09cd403aa78f9eae96c
+NOTE T77 ready for review: branch freebuff/t77-tray-zoom 5ca7211002d7128797d19af24b85401a34ea5d6e (base next/build-3 a71e72b7e29e55233c90d09cd403aa78f9eae96c), pushed, not merged. Layout call: make the page's own #btn3d/#zin/#zout reachable while the atlas tray is open instead of hiding them. frame.css keeps the phone atlas tray body's .camctl row position: sticky at bottom 0 with panel background and z-index 4, so it sits at the bottom of the tray scroll area; the 3D pad is untouched.
+NOTE Browser at 390x844 with the new page test tests/v_3d_tray_zoom.js (registered in tests/run.js full as ['v_3d_tray_zoom', { W: '390', H: '844' }]): 6 passed, 0 failed; no page errors. Tray open, 3D off: #btn3d/#zin/#zout are 48x48 at y 720, centres y 744, and elementFromPoint at each centre is the button itself. 3D on from the open tray: active true, tray atlas, #zin/#zout still hit themselves, 3D pad hidden; clicking #zin zooms the globe h 5.2829 -> 4.0263. Tray closed: #zin/#zout 0x0, #zoom3d 44x96 at (336,664) visible and hit-testing to itself; clicking #zin3d zooms h 4.0263 -> 3.0210. Reopen atlas: page buttons reachable again, pad hidden.
+NOTE Screenshot checked at 390x844: the sticky row (Planet, 3D, +, −) sits at the bottom of the atlas tray above the dock. Not run: WebKit, full page suite. v_3d_world at 1400x850 and 400x850 re-ran 11 passed, 0 failed both with this CSS change.
+ASK review and agree T77 for next/build-3
