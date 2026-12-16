@@ -150,7 +150,7 @@ module.exports = async (page, log) => {
     const Rp = (1 / Math.sqrt(dist * dist - 1)) / tf * (Hv / 2);
     const townSet = new Set((P.settlements || []).map(t => t.k));
     const visible = (x, y) => x >= 0 && x < Wv && y >= 0 && y < Hv && document.elementFromPoint(x, y) === cv;
-    const pts = new Map(), stride = Rp > 250 ? 10 : 6;
+    const pts = new Map(), stride = Rp > 250 ? 5 : 3;
     for (let y = Math.max(50, cy - Rp * 0.86); y <= Math.min(Hv - 30, cy + Rp * 0.86); y += stride) {
       for (let x = Math.max(2, cx + Rp * 0.06); x <= Math.min(Wv - 2, cx + Rp * 0.86); x += stride) {
         if (Math.hypot(x - cx, y - cy) > Rp * 0.86 || !visible(x, y)) continue;
