@@ -16,6 +16,7 @@ import { createCreatureLayer } from './life/creatures.mjs';
 import { createRiversLayer } from './vis3d-rivers-layer.js';
 import { createSettlementsLayer } from './vis3d-settlements-layer.js';
 import { regionHomes } from './vis3d-region-homes.js';
+import { createWater } from './vis3d-water.js';
 import './vis3d-globe-core.js';
 import './vis3d-world-core.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
@@ -198,6 +199,13 @@ export function create(canvas, opts) {
   const regionGroup = new THREE.Group();
   regionGroup.name = 'Region layers'; regionGroup.visible = false;
   spinGroup.add(regionGroup);
+  // T111. One T57 sheet in the tile's tangent frame. Only submit in the handoff band.
+  const sea = createWater(true), seaLight = { position: handStar, intensity: 0 };
+  const seaSheet = new THREE.Mesh(new THREE.BufferGeometry(), sea.mat);
+  seaSheet.name = 'Handoff sea';
+  seaSheet.position.y = sea.datum;
+  seaSheet.visible = false;
+  regionGroup.add(seaSheet);
   let chunk = null; // { centre: {i, j}, k, P, year, tier, flatTarget }
   let surfTier = 'high'; // the close-up's tier name, as the surface scene reads it (snap.tier)
   function heightAtCell(P, i, j) {
@@ -265,6 +273,7 @@ export function create(canvas, opts) {
       else base = tt > 0.82 ? bio.groundLight : tt < 0.18 ? bio.groundDark : bio.ground;
       if (bio.snow > 0 && y > bio.snow * 2.4) base = SC.mix(base, [238, 243, 247], 0.62);
       if (P.Tmean && P.Tmean[kc] !== undefined && P.Tmean[kc] < -2 && y > 0.2) base = SC.mix(base, [230, 238, 242], 0.35);
+      if (y >= 0 && P.ice) base = SC.frost(base, SC.coverAt(P, P.ice, centre.i + x / WD.CELL, centre.j + z / WD.CELL));
       tileCol[v * 3] = base[0] / 255; tileCol[v * 3 + 1] = base[1] / 255; tileCol[v * 3 + 2] = base[2] / 255;
     }
     g.setAttribute('position', new THREE.BufferAttribute(base, 3));
@@ -285,7 +294,7 @@ export function create(canvas, opts) {
     regionGroup.position.set(f.up.x, f.up.y, f.up.z);
     regionGroup.quaternion.setFromRotationMatrix(basis);
     regionGroup.scale.setScalar(1 / U);
-    chunk = { centre, k: centre.j * W + centre.i, P, year: P.year, tier: surfTier, flatTarget: win ? (win.centre + WD.TARGET_UP) / U : null };
+    chunk = { centre, win, k: centre.j * W + centre.i, P, year: P.year, tier: surfTier, flatTarget: win ? (win.centre + WD.TARGET_UP) / U : null };
   }
 
   /*
@@ -529,7 +538,8 @@ export function create(canvas, opts) {
     /* near the handoff the chunk is centred on the focus cell itself, the cell the close-up will open on */
     const ri = ((Math.round(region.ci) % W) + W) % W, rj = Math.max(0, Math.min(H - 1, Math.round(region.cj)));
     const recentre = !!chunk && hb > 0 && (chunk.centre.i !== ri || chunk.centre.j !== rj);
-    if (!chunk || chunk.P !== P || recentre || chunk.tier !== surfTier || WD.needsRebuild(chunk.centre, region.ci, region.cj, W) || (chunk.year !== P.year && clock - (chunk.at || 0) > REPAINT_S)) {
+    const changedCover = hb > 0 && chunk?.win && chunk.P === P && chunk.win.coverKey !== window.Vis3DSurface.coverKey(P,chunk.k);
+    if (!chunk || chunk.P !== P || recentre || changedCover || chunk.tier !== surfTier || WD.needsRebuild(chunk.centre, region.ci, region.cj, W) || (chunk.year !== P.year && clock - (chunk.at || 0) > REPAINT_S)) {
       const moved = !chunk || chunk.P !== P || recentre || WD.needsRebuild(chunk.centre, region.ci, region.cj, W);
       buildChunk(P, region.ci, region.cj, snap.biomes);
       chunk.at = clock;
@@ -555,6 +565,7 @@ export function create(canvas, opts) {
   /** T84-F1: the close-up's hemisphere floor over the chunk's centre cell, times the handoff blend. Reads the snapshot's
       sun and the recorded biome only. */
   function lightHandoff(snap, P, hb) {
+    seaSheet.visible = false;
     const S = window.Vis3DSurface;
     if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; globeScene.background = null; return; }
     spinGroup.getWorldQuaternion(globeTurn).invert();
@@ -569,6 +580,14 @@ export function create(canvas, opts) {
     // The close-up uses a hemisphere instead of the orbital ambient light.
     // Match the lit cell without changing the global sun vector or its clock.
     const direct = directFor(handStar.y, dusk, localSun) * sunThroughCloud(cover);
+    if (chunk.win && biome.sea) {
+      const narrow = (api.cssW || 640) < 640;
+      seaSheet.geometry = sea.update(chunk.win, S.SIZE, S.heightAtWorld, surfTier, narrow);
+      seaLight.intensity = direct;
+      sea.frame(clock, biome.sea, localAir.copy(handHorizon).multiplyScalar(1 - .48 * cover), seaLight, false);
+      sea.mat.uniforms.blend.value = hb;
+      seaSheet.visible = regionGroup.visible = true;
+    }
     sun.intensity = THREE.MathUtils.lerp(daylightStrength, direct, hb);
     sun.color.copy(daylightColour).lerp(localSun, hb);
     globeFill.intensity = .06 * (1 - hb);
@@ -695,7 +714,7 @@ export function create(canvas, opts) {
         // Use the displayed globe's hour even when its scene is off screen.
         spinGroup.getWorldQuaternion(globeTurn).invert();
         globeLight.copy(sun.position).applyQuaternion(globeTurn).normalize();
-        surface.frame(snap, dt, globeLight);
+        surface.frame(snap, dt, globeLight, clock);
         surface.render(renderer, fade ? () => overlayFade(dt) : undefined);
       } else if (mode === 'globe') {
         // Each globe frame starts at orbital light. No accumulation on a
@@ -860,6 +879,7 @@ export function create(canvas, opts) {
       disposeRegionLayers();
       regionMesh.geometry.dispose(); towns.geometry.dispose();
       if (fadeRT) fadeRT.dispose(); fadeMat.dispose(); fadeQuad.geometry.dispose();
+      sea.dispose();
       surfaceMat.dispose(); regionMat.dispose(); townMat.dispose(); cloudMat.dispose(); atmoMat.dispose(); starMat.dispose();
       renderer.dispose();
     }

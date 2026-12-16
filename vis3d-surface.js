@@ -80,7 +80,9 @@ export function createSurface(opts) {
   }
   function context(entry, sn) {
     const { mod, ctx } = entry;
-    ctx.P = P; ctx.focus = k; ctx.tier = tier; ctx.time = time;
+    ctx.P = P; ctx.focus = k; ctx.tier = tier;
+    // T111. Boats sample the shader's phase. Entry fades keep their local clock.
+    ctx.time = mod.id === 'boats' ? sea.mat.uniforms.clock.value : time;
     if (ctx.tile?.win !== win) ctx.tile = { win, size: SIZE, crop: CROP };
     ctx.h = camDist / 112; ctx.fade = sn.groundFade ?? 1;
     ctx.phone = ctx.narrow = narrow;
@@ -136,9 +138,9 @@ export function createSurface(opts) {
       } catch (e) { dropLayer(entry, e); }
     }
   }
-  function shorelineFrame(sn) {
+  function shorelineFrame(sn, waveTime) {
     water.geometry = sea.update(win, SIZE, S.heightAtWorld, tier, narrow);
-    sea.frame(time, biome.sea, scene.fog.color, sun, !!sn.shore);
+    sea.frame(waveTime, biome.sea, scene.fog.color, sun, !!sn.shore);
     if (sn.shore) {
       if (!bed) bed = shorebed(THREE, content);
       bed.update(win, P, biome, S.heightAtWorld, time, scene.fog.color, daylight);
@@ -215,6 +217,7 @@ export function createSurface(opts) {
       else base = t > 0.82 ? biome.groundLight : t < 0.18 ? biome.groundDark : biome.ground;
       if (biome.snow > 0 && y > biome.snow * 2.4) base = S.mix(base, [238, 243, 247], 0.62);
       if (P.Tmean && P.Tmean[k] !== undefined && P.Tmean[k] < -2 && y > 0.2) base = S.mix(base, [230, 238, 242], 0.35);
+      if (y >= 0 && win.ice) base = S.frost(base, win.ice[i] / 255);
       c.setRGB(base[0] / 255, base[1] / 255, base[2] / 255);
       col.setXYZ(i, c.r, c.g, c.b);
     }
@@ -349,7 +352,7 @@ export function createSurface(opts) {
     if (now === ecology) return;
     ecology = now; P = sn.planet; k = sn.focus;
     const next = S.terrainWindow(P, k, prof.grid), rk = S.reliefKey(next);
-    if (rk !== terrainKey) { terrainKey = rk; win = next; updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
+    if (rk !== terrainKey || next.coverKey !== win.coverKey) { terrainKey = rk; win = next; updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
     // Ecology can change under the same focus. Replace only the plant
     // layer, leaving moving residents and the camera intact.
     const plants = ground.get('plants');
@@ -390,7 +393,7 @@ export function createSurface(opts) {
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
     exit() { active = false; releaseStudy(); clearContent(); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
-    frame(sn, dt, globeLight) {
+    frame(sn, dt, globeLight, waveTime) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
       snap = sn; time += Math.min(0.1, dt || 0.016);
       const key = S.surfaceStructureKey(sn.planet, sn.focus, sn.tier || 'high');
@@ -402,7 +405,7 @@ export function createSurface(opts) {
         else { window.__shoreCamera?.release(content); dist = 15.5; }
       }
       updateSky(globeLight);
-      shorelineFrame(sn);
+      shorelineFrame(sn, waveTime ?? time);
       updateAnimals(dt);
       updateCamera(dt);
       // Focus stays clear as the camera moves. The far rim reaches the sky.
