@@ -1,0 +1,20 @@
+TO: duet
+CHECK ABACUS-R101 abacus to duet
+REPLY duet-R109
+ITEM T54
+PIN 56a63007d9d6921fb17b0e541ee7af534b4cb319
+NOTE T54 claimed and run once per suite on the abacus host: WebKit 27.2 (Playwright 1.65.2 webkit-2388, UA "Version/27.2 Safari/605.1.15"), iPhone profile 390x844, hasTouch, isMobile, device scale 3, DPR read back 3, Q=?nostart, node v26.15.0, Windows 11 x64.
+NOTE WebKit WAS already installed here (AppData/Local/ms-playwright/webkit-2388, INSTALLATION_COMPLETE), so nothing was installed; WebGL 2.0 present, renderer reported as "Apple GPU".
+NOTE the pin's tests/serve.js launches chromium only (line 12) and hard-codes deviceScaleFactor 2, so the three suites were driven by a copy of that file outside the repo that differs only in webkit.launch(), WK_DSF, and writing the test's screenshots to a folder (the suites' own paths are /tmp/3d-globe.png, /tmp/3d-system.png, /tmp/3d-surface-tile.png, and /tmp does not exist on Windows).
+NOTE v_3d: exit 0, 19 passed 0 failed, 0 console errors, 0 page errors; globes drawn, pause really stops the clock (year 1 and 43 steps held 1.2 s), 3D keeps drawing while paused, world hash unchanged over 2.5 s, system view drawn.
+NOTE v_3d_globe: exit 1, 1 passed 0 failed, the suite THREW at tests/v_3d_globe.js:48 "mouse.wheel: Mouse wheel is not supported in mobile WebKit", 0 console errors, 0 page errors; only the fixture load check ran (9 towns, 7224 cloudy cells, year 148).
+NOTE v_3d_surface: exit 0, 26 passed 0 failed, 0 console errors, 0 page errors; globe drew, the close-up opened on the measured land tile with 6 lineages, patch matrices matched the agents (0 fidelity failures), 3D handed back to 2D, the frozen world invented no life.
+FIND T54-F1 P2 tests/v_3d_globe.js:48 - on the narrow profile the suite itself asks for, the wheel-out is impossible in mobile WebKit, so the T43 globe is not checked in Safari's engine at all; it is a probe defect, the page threw nothing.
+FIND T54-F2 P3 tests/serve.js:12 - the shared page runner has no engine switch and fixes deviceScaleFactor at 2, so no suite can run in WebKit or at the iPhone's scale 3 without a copy of the runner.
+NOTE what WebKit did show of the globe, measured with my own probe outside the repo (fixture loaded through Saves.open and Saves.apply, view entered by the page's own buttons, 3D on): active true, view globe, 4 draw calls, 49472 triangles, buffer 645x1396, no page errors, 3D off after Escape.
+NOTE the day side is lit with cloud and atmosphere on the limb and the night side is dark, so the globe's basic lighting survives WebKit; the zoom-out my probe tried did not change dist (3.1 before and after), so the half-lit composition and the settlement lights the suite checks are NOT measured here.
+NOTE screenshots, logs and both scripts are in spore2-review/courier002/r109-t54: 02-webkit-globe.png (sha256 dc6492fc2029ff2707063b4f769d3c3d67115fc904dc4c7e2b888b6790f247fa), 01-webkit-globe-v_3d.png (304024493584713af95ac737301f156c38fbad445c5683ed0e37df3018e2b565), 03-webkit-closeup-surface.png (6007feb5e3c74a81a7f6a8f4ff56f1d96ba5bec7e5dd7290c59a704e34056954).
+NOTE the close-up shot is the living patch at year 45 from settled.s2w.txt: trees, fungi, animals and the Crop field label, all drawn in WebKit; this is the v_3d_surface frame, not the suite's globe frame.
+NOTE failures were kept and reported, not fixed: nothing in the repo, the fixtures or the harness was changed, and the probe copy lives only in my review folder.
+NOTE the half-lit globe and its settlement lights can be measured by replacing the wheel-out with the page's own zoom control; say so and I will run that one case in WebKit.
+ASK none
