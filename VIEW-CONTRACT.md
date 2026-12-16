@@ -62,6 +62,8 @@ registerLayer({
 
 ## 5. Frame budgets (SPEC-LIFE-001 §5; that spec is SPEC-LIFE-001.md on branch astra/spec-life-001, revision 2 at f8879f7f, the design of record, and is not in the product tree)
 
+Region creatures gain size and detail at higher detail tiers when the triangle allowance permits the full silhouette. Population still determines the mark scale. Wild marks fade across h 0.36 to 0.27 while family marks gather at their anchors.
+
 | | Desktop | iPhone |
 |---|---|---|
 | Frame rate | 30 fps, p95 35 ms, p99 50 ms | same |

@@ -108,7 +108,9 @@ export function createWater(region=false){
   function frame(time,sea,fog,sun,shore){
     uniforms.clock.value=time;uniforms.study.value=+shore;
     uniforms.light.value=T.MathUtils.clamp(sun.intensity/2.1,0,1);
-    uniforms.sunward.value.copy(sun.position).normalize();
+    const direction=uniforms.sunward.value.copy(sun.position);
+    if(sun.target)direction.sub(sun.target.position);
+    direction.normalize();
     uniforms.tint.value.setRGB(sea[0]/255,sea[1]/255,sea[2]/255);
     uniforms.rim.value.copy(fog).convertLinearToSRGB();
   }

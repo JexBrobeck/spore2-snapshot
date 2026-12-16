@@ -78,7 +78,7 @@ export function createSettlementsLayer(region){
     const {P,THREE:T}=ctx;
     const small=ctx.phone||ctx.tier==='low';
     const cap=Math.max(0,Math.min(small?16000:40000,ctx.triBudget??Infinity,ctx.budget?.tris??Infinity));
-    const key=[P,ctx.group,ctx.focus,P.step_,P.year,ctx.revision,ctx.tile?.win,cap,ctx.budget?.draws];
+    const key=[P,P.settlements,ctx.group,ctx.focus,P.step_,P.year,ctx.revision,ctx.tile?.win,cap,ctx.budget?.draws];
     if(cache&&key.every((x,i)=>x===cache[i]))return stats;
     dispose();cache=key;
     if(ctx.level!=='ground'||ctx.budget?.draws===0)return stats;
@@ -91,7 +91,7 @@ export function createSettlementsLayer(region){
       if(admitted[i]<towns[i].homes.length){admitted[i]++;room--;}
     }
     const buffer={pos:[],col:[],occupied:[]};
-    let left=total;
+    let left=admitted.reduce((n,count)=>n+count,0);
     const api=globalThis.Buildings??globalThis.window?.Buildings;
     for(const [index,st] of towns.entries()){
       if(!admitted[index])continue;
@@ -109,7 +109,7 @@ export function createSettlementsLayer(region){
         stats.houses++;left--;
       }
     }
-    stats.omitted=left;stats.triangles=buffer.pos.length/9;
+    stats.omitted=total-stats.houses;stats.triangles=buffer.pos.length/9;
     if(!stats.triangles)return stats;
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(buffer.pos,3));

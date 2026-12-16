@@ -284,12 +284,23 @@ function planet() {
       const R3 = R0, rt0 = R3.rtRenders || 0, fades0 = R3.fades || 0, yawIn = R3.hand.yaw;
       snap.focus = kIn;
       const sheet = R3.last.scene.getObjectByName('Handoff sea');
+      let orbitSun;
+      R3.last.scene.traverse(o=>{if(o.isDirectionalLight)orbitSun=o;});
+      check('T118 globe blend preserves the supplied star vector',
+        orbitSun.position.distanceTo(orbitSun.position.clone().copy(snap.sun).multiplyScalar(8))<1e-8,
+        '8 x star',orbitSun.position);
       const sea = sheet?.material.uniforms;
       check('T111 handoff has the full T57 sheet', sheet?.visible && sea.blend.value === 1 && sheet.geometry.attributes.depthBelow, 'full', sea?.blend.value);
       view.setMode('surface'); view.frame({ ...snap, view: 'close' }, 0.016);
       let localSea;
       R3.last.scene.traverse(o => { if (o.geometry?.attributes.depthBelow) localSea = o.material.uniforms; });
       check('T111 recorded sea tint matches the close-up', !!sea && localSea?.tint.value.equals(sea.tint.value), 'same', localSea?.tint.value);
+      let localKey;
+      R3.last.scene.traverse(o=>{if(o.isDirectionalLight)localKey=o;});
+      const offset=localKey.position.clone().sub(localKey.target.position);
+      check('T118 local shadows centre on the window, glint follows the star',
+        near(localKey.target.position.y,view.surfaceDebug().win.centre,1e-6)&&near(offset.length(),40,1e-6)&&
+        localSea.sunward.value.distanceTo(offset.normalize())<1e-6,'target + 40 x star',localKey.target.position);
       check('T111 the waves advance by one frame across the cut', !!sea && !!localSea && near(localSea.clock.value-sea.clock.value,.016,1e-6), '.016', localSea?.clock.value);
       check('T111 the seabed agrees', !!sea && !!localSea && sea.bottom.value.image.data.every((v,i)=>v===localSea.bottom.value.image.data[i]), 'same depth field', localSea?.grid.value);
       const zs = view.zoomState();
@@ -366,7 +377,17 @@ function planet() {
     const probe = { id: 'probe', levels: ['region'], budget: { draws: 1, tris: 10, region: { draws: 1, tris: 4000 } }, build(ctx) { seen.push(['build', ctx]); return { draws: 1, tris: 4 }; }, frame(ctx) { seen.push(['frame', ctx]); return { draws: 1, tris: 4 }; }, dispose() { seen.push(['dispose']); } };
     const bad = { id: 'bad', levels: ['region'], build() { throw new Error('broken on purpose'); }, frame() {}, dispose() {} };
     const warn = console.warn; let warned = 0; console.warn = () => { warned++; };
-    const v2 = mod.create(canvas, { tier: 'low', regionLayers: [probe, bad] });
+    const registry=['plants','creatures','rivers','settlements'];
+    const calls=[];
+    const observers=registry.map(id=>({id,levels:['region'],
+      build(ctx){calls.push([id,'build',ctx.radius,ctx.handoff]);return null;},
+      frame(ctx){calls.push([id,'frame',ctx.radius,ctx.handoff]);return null;},dispose(){}}));
+    let firstBuild=true;
+    const transient={id:'transient',levels:['region'],build(){
+      if(!firstBuild)return null;
+      firstBuild=false;return {draws:1,tris:30};
+    },frame(){return null;},dispose(){}};
+    const v2 = mod.create(canvas, { tier: 'low', regionLayers: [probe, bad, transient, ...observers] });
     v2.frame(snap, 0.016); v2.focusCell(target, { h: 0.4, now: true }); v2.frame(snap, 0.016); v2.frame(snap, 0.016);
     console.warn = warn;
     const c = (seen.find(s => s[0] === 'frame') || [])[1] || {};
@@ -379,6 +400,13 @@ function planet() {
     check('A layer that throws is dropped with one note and the view keeps drawing', warned === 1 && v2.info().region.layers.some(l => l.id === 'probe'), '1 note, probe still drawn', warned + ' note(s)');
     v2.focusCell(target,{h:.27,now:true});v2.frame(snap,.016);
     const cut=seen.filter(s=>s[0]==='frame').at(-1)[1];
+    check('T118 all registrations receive radius and the current handoff',
+      registry.every(id=>calls.some(([k,fn,r,b])=>k===id&&fn==='build'&&r===12&&b===0)&&
+        calls.some(([k,fn,r,b])=>k===id&&fn==='frame'&&r===12&&b===1)),'all',calls);
+    v2.focusCell(target+1,{h:.27,now:true});v2.frame(snap,.016);
+    const empty=v2.info().region.layers.find(l=>l.id==='transient');
+    check('T118 null rebuild clears prior counts and keeps allowance',
+      empty?.draws===0&&empty.tris===0&&empty.budgetTris===12000,'0/0/12000',empty);
     check('T104 real region caller delivers full opacity and gather at the cut',
       cut.fade===1&&cut.handoff===1&&cut.radius===12,'1/1/12',[cut.fade,cut.handoff,cut.radius].join('/'));
     while (v2.zoomState().level === 'region') { v2.zoom(1 / 1.5); v2.frame(snap, 0.016); }

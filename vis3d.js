@@ -332,10 +332,12 @@ export function create(canvas, opts) {
         /* plants place their clusters once at build; a changed relief scale re-places them, a few times a zoom at most.
            T83: build() replaces a layer's own meshes; dispose() is for leaving the region. A layer with its own change
            key (rivers) keeps its mesh, geometry and material when the window and record are unchanged. */
-        let built = null;
-        if (!regionBuilt || (rebuild && l.id !== 'creatures')) built = l.build(ctx);
+        const rebuilding = !regionBuilt || (rebuild && l.id !== 'creatures');
+        const built = rebuilding ? l.build(ctx) : null;
         const c = l.frame(ctx, snap, dt);
-        const cost = c || built || regionCost[l.id] || null;
+        // A quiet static frame retains its mesh. A rebuild replaces it,
+        // including a rebuild that produces no draws.
+        const cost = c || built || (!rebuilding && regionCost[l.id]) || { draws: 0, tris: 0 };
         /* T94 (T83-F4): every layer reports its declared region triangle budget, including creatures. */
         regionCost[l.id] = cost ? Object.assign({}, cost, { budgetTris: cost.budgetTris != null ? cost.budgetTris : layerTris(l, phone) }) : null;
       } catch (err) { dropLayer(l, err); }

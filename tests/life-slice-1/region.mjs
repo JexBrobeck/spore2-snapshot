@@ -37,7 +37,7 @@ function check(){
     if(!m.visible)continue;
     assert(m.count>0);
     tris+=m.count*position.count/3;instances+=m.count;
-    assert.equal(m.material.opacity,ctx.fade);
+    assert.equal(m.material.opacity,ctx.fade*(m.userData.familyPass?1:1-(ctx.handoff??0)));
   }
   assert.equal(info.instances,instances);
   assert.equal(info.bytes,bytes);
@@ -116,6 +116,11 @@ for(const h of [.269,.921,.27,.92]){
 }
 ctx.h=.63;run();
 const walker=mesh.instanceMatrix.array[13];
+ctx.h=.315;ctx.handoff=.5;run();
+assert.equal(mesh.material.opacity,.5);
+assert(group.children.some(m=>m.userData.familyPass&&m.material.opacity===1));
+ctx.h=.27;ctx.handoff=1;run();assert(!mesh.visible);
+ctx.h=.63;ctx.handoff=0;run();assert(mesh.visible);
 a.L.limbs=3;p.step_++;run();
 const flock=group.children.find(m=>m.userData.lineage==='animal/41');
 assert(flock.instanceMatrix.array[13]>walker+.5);

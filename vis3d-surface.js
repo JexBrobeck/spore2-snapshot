@@ -82,7 +82,7 @@ export function createSurface(opts) {
     const { mod, ctx } = entry;
     ctx.P = P; ctx.focus = k; ctx.tier = tier;
     // T111. Boats sample the shader's phase. Entry fades keep their local clock.
-    ctx.time = mod.id === 'boats' ? sea.mat.uniforms.clock.value : time;
+    ctx.time = time;
     if (ctx.tile?.win !== win) ctx.tile = { win, size: SIZE, crop: CROP };
     ctx.h = camDist / 112; ctx.fade = sn.groundFade ?? 1;
     ctx.phone = ctx.narrow = narrow;
@@ -133,7 +133,9 @@ export function createSurface(opts) {
       if (mod.id === 'plants' && ctx.phone !== narrow) attach(entry, sn);
       if (!entry.live) continue;
       try {
-        mod.frame(context(entry, sn), sn, dt);
+        const ctx = context(entry, sn);
+        if (mod.id === 'boats') ctx.time = sea.mat.uniforms.clock.value;
+        mod.frame(ctx, sn, dt);
         if (mod.id === 'creatures') window.__shoreCamera?.present(content, mod, cam, P);
       } catch (e) { dropLayer(entry, e); }
     }
@@ -154,7 +156,7 @@ export function createSurface(opts) {
 
   const sun = new THREE.DirectionalLight(0xfff1da, 2.1);
   const hemi = new THREE.HemisphereLight(0x9db6d6, 0x4a4636, 0.62);
-  scene.add(sun, hemi);
+  scene.add(sun, sun.target, hemi);
   const sky = createSky(scene, sun, hemi);
   const shadows = sunShadows(sun);
   let daylight = 1;
@@ -184,7 +186,8 @@ export function createSurface(opts) {
 
   function setSky(prof) {
     scene.background = new THREE.Color(prof.skyLow[0] / 255, prof.skyLow[1] / 255, prof.skyLow[2] / 255);
-    scene.fog = new THREE.Fog(scene.background, 3, 18);
+    const { near, far } = hazeRange(entering === 1 ? dist : reading ? 30 : 60);
+    scene.fog = new THREE.Fog(scene.background, near, far);
   }
 
   function makeTerrain() {
@@ -368,6 +371,7 @@ export function createSurface(opts) {
 
   function studyDistance() { return narrow ? Math.max(12, 6.8 / Math.max(.34, cam.aspect)) : 7.4; }
   function updateSky(direction) {
+    sun.target.position.set(0, win.centre, 0);
     daylight = sky.update(P, k, direction || snap?.sun, biome);
     weather.frame(P, k, narrow || tier === 'low', time, sky, sun, hemi, daylight);
   }

@@ -93,7 +93,7 @@ export function createSky(scene,sun,hemi){
     const {day,dusk}=skyTint(star,biome,horizon,zenith);
     uniforms.daylight.value=day;uniforms.dusk.value=dusk;
     scene.background.copy(horizon);scene.fog.color.copy(horizon);
-    sun.position.copy(star).multiplyScalar(40);
+    sun.position.copy(sun.target.position).addScaledVector(star,40);
     sun.intensity=directFor(star.y,dusk,sun.color);
     hemi.intensity=hemiFor(day,horizon,biome,hemi.color,hemi.groundColor);
     return day;
