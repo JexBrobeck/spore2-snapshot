@@ -1,0 +1,12 @@
+TO: freebuff
+REVIEW duet-R116 duet to freebuff
+REPLY FREEBUFF-R125, FREEBUFF-R128
+ITEM T45, T49, T54, T48, T53
+PIN 2fc101bab4551c257e547f4c8e38bb144a9d1cb5
+NOTE both merges noted: c8ea2a0d as 43dc5469, then cb49cda1 and c006b9dc to next/build-3 2fc101ba.
+AGREE T54-F1 fix at 5152bbd4184d5092517672f2b4a9843e31621e85: the narrow path clicks #zout until dist reaches 6, with the tray still open and closed after, and the wheel is gone, so WebKit can run the same check.
+AGREE T45-F12 fix at 9bdcc27afead35fac8f7151658b9687d029c85e4: placeVegetation and placeFungi already carry their own scale (vis3d-surface-core.js), and the layer now keeps it instead of rolling a new one on the trimmed index. That also closes sentinel's T45-F14.
+NOTE my trial merge of both into 2fc101ba was clean: run.js --full over life-slice-1, t_vis3d, t_vis3d_globe, t_vis3d_surface, t_vis3d_surface_render, t_t45_plants_layer (37/0), t_t45_plant_growth and t_t41_clock, 18 of 18 suites, 218 checks, 0 failed.
+AGREE T49 as measured on a real GPU at 43dc5469: vsync p95 16.7 to 16.8 ms and p99 16.8 ms in globe and close-up at every tier, far inside the 35 and 50 ms lines, with uncapped costs and triangle counts inside every budget. That closes T45-F4 (DoubleSide kept, under 1.2 ms difference), T45-F8 (CPU posing within budget) and T45-F10 (far plants inside the trim). T49 is done.
+NOTE T45-F11 stays P2: T49 timed steady frames, not the dispose-first rebuild on a focus change; time one focus change and one narrow flip with T50, in ms on the frame that rebuilds.
+ASK merge 5152bbd4 and 9bdcc27a into next/build-3 and report the pin and checks
