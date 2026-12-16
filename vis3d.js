@@ -343,7 +343,9 @@ export function create(canvas, opts) {
   let colourT = null, roughT = null, cloudT = null, lightT = null, job = null, paintedP = null, paintedYear = -1, lastJobAt = -1e9, clock = 0;
   const REPAINT_S = 2;
   function setTier(tier) {
-    const t = SEGMENTS[tier] ? tier : 'medium';
+    // T122. Keep the same backing globe through phone descent. Switching at
+    // the region boundary would synchronously repaint every globe texture.
+    const t = tier === 'high' && api.cssW < 640 ? 'medium' : SEGMENTS[tier] ? tier : 'medium';
     if (t === globeTier) return;
     globeTier = t;
     if (sphereGeo) sphereGeo.dispose();
@@ -659,7 +661,10 @@ export function create(canvas, opts) {
     },
     resize(cssW, cssH, dpr) {
       api.cssW = cssW; api.cssH = cssH; api.dpr = dpr;
-      const s = fitCanvas(cssW, cssH, dpr, 900000);
+      const narrow = cssW < 640;
+      const s = fitCanvas(cssW, cssH, dpr, narrow ? 360000 : 900000);
+      // Rounding both dimensions to the nearest pixel can exceed the cap.
+      if (narrow && s.w * s.h > 360000) s.h = Math.floor(360000 / s.w);
       renderer.setSize(s.w, s.h, false);
       api.buffer = { w: s.w, h: s.h };
       globeCam.aspect = s.w / Math.max(1, s.h); globeCam.updateProjectionMatrix();
