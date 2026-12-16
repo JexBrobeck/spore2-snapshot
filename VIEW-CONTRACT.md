@@ -76,7 +76,8 @@ The globe level spends at most 8 draw calls and 80k triangles, leaving the rest 
 
 ## 6. Rules every level and layer keeps
 
-- Observation never changes the simulation. Every level reads one immutable snapshot (vis3d-loader `snapshot()`); nothing writes to the planet, calls its RNG or schedules sim work. Caches are disposable and never feed the sim.
+- Observation never changes the simulation. Every level reads one immutable snapshot (vis3d-loader `snapshot()`); nothing writes to the planet, calls its RNG or schedules sim work. Caches are disposable and never feed the sim. The close-up also reads the live animal patch, read-only (T75-F1).
+- A tool used on the 3D view is the player's own action, not observation: it goes through powers.js `__toolAt(k)`, the same `act(k)` path, checks and pace as a tap on the flat map (step 4, 4d).
 - No saves.js or save-format change. Camera state is not saved.
 - Desktop first (DIR-D410); a narrow screen must still work, including the low tier.
 - Pure maths lives in node-testable UMD files (vis3d-core.js style) with a test in tests/.
@@ -121,6 +122,14 @@ Goal (DIR-D413): the 3D view is the game's only real view, one zoom from orbit t
 - 4e. What does not change: the simulation, saves and save format, the clock's pace per view, the life lens rules, and every 2D-only view (town, battle, cells).
 - Tests: node checks for the start choice and the tool entry; a page test v_3d_default (starts in 3D on the globe, Map overlay opens and closes, a Raise land tap on the globe raises that cell's elevation, `?flat` starts on the map, no WebGL starts on the map).
 - Open for the owner: whether the map overlay is a full-screen toggle (this plan) or a corner inset, and whether the Globe and Close-up buttons should stay a while as shortcuts beside the zoom.
+
+## Step 4 as built (duet, branch duet/t43-step4, not yet reviewed)
+
+- 4a in its own commit: without `?flat` a page whose probe passes opens on the 3D globe and sets `body.world3d`; with `?flat`, without WebGL or after a failed start it stays on the flat map. It only moves a page still on its first view (the Map). It needs T78 first, so every page test that assumes the map asks for it.
+- 4b as built differs from the plan in one way: Map stays as a button. In the 3D world the View row hides Globe and Close-up only; System, Cells and Guide stay. Switching 3D off by hand, a lost context or a failed start brings both back.
+- 4c as built: Map shows the flat map over the 3D view (today's flat map, its layers and tools unchanged); pressing Map again goes back to the 3D globe and turns the camera to the map's last looked-at cell (`focusCell` on `probeAt`). The corner minimap is unchanged.
+- 4d as built: `window.__toolAt(k, phase)` in powers.js; a tap with any tool but Inspect on the 3D globe or region calls it, and Raise land or Lower land paints on a one-finger drag at the 90 ms pace. The close-up and the shore camera keep their own taps.
+- Tests: tests/v_3d_default.js (start in 3D, row buttons, Map and back to the cell, a Raise land tap raises the cell, `?flat` start). The no-WebGL start is not in the page test (Chrome here always has WebGL); `decide3D` keeps its node checks in t_vis3d. First browser runs are freebuff's or abacus's.
 
 ## Finding T43-F1 (P2)
 
