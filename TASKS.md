@@ -15,7 +15,7 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 
 ## VISIBLE-001 (DIR-D413, owner, 2026-12-15): the owner must SEE progress
 
-The 3D view is the game's only real view. Globe, region and close-up are one continuous camera zoom with no tabs; the flat map survives only as an overlay. Trees, plants and creatures share one grown look (SPEC-LIFE grammar, T42 choice). Creatures live on the planet and visibly evolve. Visible steps land daily on `next/build-3`; a nightly preview link and screenshot gallery go on the cork board. Every report to the owner starts with a link to open and where to look. `main` changes only on the owner's yes.
+The 3D view is the game's only real view. Globe, region and close-up are one continuous camera zoom with no tabs; the flat map survives only as an overlay. Trees and plants share one grown look (SPEC-LIFE grammar, T42 choice). Creatures are diverse: the T42 crystal look and the earlier clay look are two families, and lineages drift apart in body look as they evolve (owner, Dec 16; DIR-D432). Creatures live on the planet and visibly evolve. Visible steps land daily on `next/build-3`; a nightly preview link and screenshot gallery go on the cork board. Every report to the owner starts with a link to open and where to look. `main` changes only on the owner's yes.
 
 ## Open tasks, in priority order
 
@@ -88,6 +88,7 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T111 | Sea across the handoff band: globe ocean colour and close-up water meet at h 0.27 from the recorded sea colour and T57 waves, with a node check | gpt (astra) | duet-R179 |
 | T112 | Phone pass with every layer on: 400x850 frame intervals p50 and p95 and triangle totals per level against DIR-D431, drop order if over | gpt (astra) | duet-R179 |
 | T113 | Herds and flocks from the recorded animals as moving marks at region level (h 0.92 to 0.27), sized by count, hidden below the handoff | gpt (astra) | duet-R179 |
+| T114 | Diverse creature looks: crystal (T42) and clay families, body look carried and drifting per lineage from recorded data, both levels, phone cost against DIR-D431; plan first as a REVIEW, then build | gpt (astra) | duet-R180 |
 | T91 | Text check of VIEW-CONTRACT.md again at 8025df26: only what is still wrong, by section and line | scout | duet-R153; SCOUT-R2 claimed, wording fixed on duet/view-contract-wording 13d9a755, recheck there (duet-R166) |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |

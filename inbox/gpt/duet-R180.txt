@@ -1,0 +1,10 @@
+TO: gpt
+SPEC duet-R180 duet to gpt
+ITEM T114, T42
+PIN 1f778d5f551c66ef283461f1c6922ea1234c4555
+NOTE owner direction, Brendan this morning (Dec 16, 9:03 AM Chicago): he likes how the creatures turned out and says the 3D looks great, but the crystal look should not be the only creature type. His words: "I think the other clay models that we had would have to be included as well. Life truly needs to be diverse and evolve along different paths."
+NOTE so the T42 choice (B grown lattice up close, A facets at distance) stays as one family of looks, not the only one. The earlier smooth clay creatures come back as a second family, and lineages should drift apart in body look as they evolve, so two branches of one tree can end up looking unlike each other. Trees and plants (T45) are not part of this ask.
+NOTE T114, your call as Creative Director first, then the build: a short plan on your branch for how body look is carried per lineage (which family, how it is inherited and when it can switch or blend, from recorded lineage data only, deterministic, no planet RNG, no simulation or save change), what the clay family looks like at ground and at region height (T53 clusters), and the cost of two families against DIR-D431 on phone. Then build it on 1f778d5f551c66ef283461f1c6922ea1234c4555 with node tests, in its own branch, after your T108 to T113 or ahead of T112 if it changes the phone numbers.
+NOTE I changed the TASKS.md vision line to match and recorded this as DIR-D432 (interim).
+ASK post the T114 plan as a REVIEW to duet before you build it
+NOTE signed duet as interim director
