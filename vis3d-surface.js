@@ -9,6 +9,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { createBoats } from './vis3d-boats.js';
 import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
@@ -30,7 +31,7 @@ export function createSurface(opts) {
   // surface owns attachment and each layer owns its meshes and materials.
   const dropped = o.droppedLayers || new WeakSet();
   const ground = new Map();
-  for (const mod of o.layers || []) {
+  for (const mod of [...(o.layers || []), createBoats()]) {
     if (!mod.levels?.includes('ground') || ground.has(mod.id)) continue;
     const ctx = {
       THREE, group: content, level: 'ground',
@@ -62,7 +63,7 @@ export function createSurface(opts) {
   }
   function context(entry, sn) {
     const { mod, ctx } = entry;
-    ctx.P = P; ctx.focus = k; ctx.tier = tier;
+    ctx.P = P; ctx.focus = k; ctx.tier = tier; ctx.time = time;
     if (ctx.tile?.win !== win) ctx.tile = { win, size: SIZE, crop: CROP };
     ctx.h = camDist / 112; ctx.fade = sn.groundFade ?? 1;
     ctx.phone = ctx.narrow = narrow;
@@ -403,6 +404,9 @@ export function createSurface(opts) {
       if (animals) for (const t of ANIMAL_PARTS) { const m = animals.meshes[t]; if (m.count > 0) add(m, m.count); }
       geoms = layerGeometry.size + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
       const flora = ground.get('plants');
+      const fleet = ground.get('boats');
+      const boats = fleet?.live ? fleet.mod.stats?.() : null;
+      if (boats?.draws) { calls += boats.draws; tris += boats.triangles; geoms++; }
       const vegetation = flora?.live ? flora.mod.stats?.() : null;
       const creatures = ground.get('creatures');
       const study = (creatures?.live && creatures.mod.info?.()) || {};
@@ -410,7 +414,7 @@ export function createSurface(opts) {
       if (study.bytes) geoms += 2;
       geoms++; // sky dome
       if (bed) geoms++;
-      return { sky: sky.info(), study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      return { sky: sky.info(), study, vegetation, boats, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {
