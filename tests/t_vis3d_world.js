@@ -184,6 +184,19 @@ function planet() {
     phone.frame(snap, 0.016);
     const pz = phone.zoomState();
     check('T43-F4: a phone 400x850 starts far enough back to see the whole globe', pz.dist > 5.5, '> 5.5', pz.dist);
+    phone.resize(400,850,2);
+    const pixels = phone.buffer.w * phone.buffer.h;
+    check('T122 narrow canvas fits the pixel ceiling', pixels > 350000 && pixels <= 360000, '350k..360k', pixels);
+    phone.frame({...snap,tier:'high'},.016);
+    const sphereWidth = () => {
+      let n=0;
+      globalThis.__t43renderer.last.scene.traverse(o=>{n=Math.max(n,o.geometry?.parameters?.widthSegments||0);});
+      return n;
+    };
+    check('T122 phone high uses medium backing globe',sphereWidth()===192,192,sphereWidth());
+    phone.resize(1400,850,2);
+    phone.frame({...snap,tier:'high'},.016);
+    check('T122 desktop high restored after resize',sphereWidth()===256 && phone.buffer.w*phone.buffer.h>890000,256,sphereWidth());
     phone.dispose();
 
     /* one zoom, orbit to handoff */

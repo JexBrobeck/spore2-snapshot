@@ -32,6 +32,8 @@ async function measure(page,level){
   console.log(JSON.stringify(result));
   verifyGPU(result.gpu);
   assert(result.triangles>0&&result.calls>0);
+  assert(result.triangles<=result.cap[0]&&result.calls<=result.cap[1],level+' geometry budget');
+  assert(result.buffer.w*result.buffer.h<=360000,level+' pixel budget');
   return result;
 }
 runGame(async page=>{
