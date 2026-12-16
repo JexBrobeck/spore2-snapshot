@@ -151,6 +151,19 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     const decode=i=>(256*data[4*i]+data[4*i+1])*12/65535-6;
     check('Depth stores the relief orientation, clipped only at six units',data.length===16900&&
       Math.abs(decode(0)-2.232)<.001&&Math.abs(decode(64+64*65)+2.168)<.001, 'NW deeper than SE',decode(0));
+    const iceWorld={...P,W:12,H:12,ice:new Float32Array(144),elev:new Float32Array(144).fill(-100)};
+    iceWorld.ice[0]=1;
+    const frozen=S.terrainWindow(iceWorld,0,32),middle=16*33+16;
+    check('T123 ice interpolation wraps the date line and clamps poles',
+      S.coverAt(iceWorld,iceWorld.ice,-.5,-2)===.5&&frozen.ice[middle]===255,'half/full',frozen.ice[middle]);
+    const frozenMesh=sea.update(frozen,S.SIZE,S.heightAtWorld,'low',true);
+    check('T123 sea ice shares the depth sample and calms the waves',
+      sea.mat.uniforms.bottom.value.image.data[4*middle+2]===255&&frozenMesh.attributes.depthBelow.getX(84)===0,
+      'ice, no displacement',frozenMesh.attributes.depthBelow.getX(84));
+    iceWorld.ice[0]=0;
+    check('T123 ice edits invalidate the tile without changing detached samples',
+      S.coverKey(iceWorld,0)!==frozen.coverKey&&frozen.ice[middle]===255&&S.frost([0,0,0],1)[0]===238*.85,
+      'new cover, same relief',frozen.ice[middle]);
     sea.dispose();
 
     const agent = { id: 1, alive: true, x: 300, y: 150, th: 0.4, thrust: 1, sick: 0, sp };

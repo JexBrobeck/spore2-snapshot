@@ -83,22 +83,46 @@
    * A tile window: a square of (cells+1)^2 vertices sampled from the recorded grid, with the scene's vertical scale.
    * The playable centre is flattened in heightAtWorld, not in the stored heights, so the hills still read.
    */
+  // T123. The same wrapped, pole-clamped record feeds terrain vertices
+  // and the existing T57 depth texture. Keep samples out of planet state.
+  function coverAt(P, field, i, j) {
+    if (!field) return 0;
+    const x = Math.floor(i), y = Math.floor(j);
+    const at = (u,v) => clamp(field[clamp(v,0,P.H-1)*P.W+wrapI(u,P.W)] || 0,0,1);
+    return lerp(lerp(at(x,y),at(x+1,y),i-x),lerp(at(x,y+1),at(x+1,y+1),i-x),j-y);
+  }
+  function coverKey(P,k) {
+    if (!P.ice) return '';
+    let key = '';
+    const radius = Math.ceil(WINDOW_CELLS / 2);
+    for(let j=-radius;j<=radius;j++)for(let i=-radius;i<=radius;i++){
+      const a=clamp(Math.floor(k/P.W)+j,0,P.H-1)*P.W+wrapI(k%P.W+i,P.W);
+      key+=String.fromCharCode(Math.round(clamp(P.ice[a]||0,0,1)*255));
+    }
+    return key;
+  }
+  function frost(base,ice) {
+    return ice>0 ? mix(base,[238,243,247],.85*ice) : base;
+  }
   function terrainWindow(P, k, cells) {
     const n = (cells || WINDOW_CELLS) + 1, W = P.W, H = P.H;
     // Grid density changes with graphics quality. The footprint stays nine
     // planet cells wide. Integer coordinates already name cell centres.
     const ki = k % W, kj = (k / W) | 0, half = (n - 1) / 2, pitch = WINDOW_CELLS / (n - 1);
     const heights = new Float32Array(n * n), metres = new Float32Array(n * n);
+    const ice = P.ice ? new Uint8Array(n*n) : null;
     let min = Infinity, max = -Infinity;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const m = heightAtCell(P, ki + (c - half) * pitch, kj + (r - half) * pitch);
       metres[r * n + c] = m;
+      if(ice)ice[r*n+c]=Math.round(255*coverAt(P,P.ice,ki+(c-half)*pitch,kj+(r-half)*pitch));
       const y = worldY(m);
       heights[r * n + c] = y;
       if (y < min) min = y; if (y > max) max = y;
     }
     const centre = worldY(heightAtCell(P, ki, kj));
-    return { n, cells: n - 1, size: SIZE, cell: SIZE / (n - 1), heights, metres, min, max, centre, ki, kj, k, seaLevel: 0 };
+    return { n, cells: n - 1, size: SIZE, cell: SIZE / (n - 1), heights, metres, min, max, centre, ki, kj, k, seaLevel: 0,
+      ice, coverKey:coverKey(P,k) };
   }
 
   function gridAt(win, x, z) {
@@ -183,7 +207,7 @@
     const samples = [], radius = Math.ceil(WINDOW_CELLS / 2);
     for (let r = -radius; r <= radius; r++) for (let c = -radius; c <= radius; c++)
       samples.push(q(elevAt(P, k % P.W + c, Math.floor(k / P.W) + r)));
-    return JSON.stringify([samples, P.biome[k], q(P.plantTot ? P.plantTot[k] : 0), q(P.Tmean ? P.Tmean[k] : 0),
+    return JSON.stringify([samples, coverKey(P,k), P.biome[k], q(P.plantTot ? P.plantTot[k] : 0), q(P.Tmean ? P.Tmean[k] : 0),
       s.plants.map(sp => q(sp.cover[k])), s.fungi.map(sp => q(sp.cover[k]))]);
   }
 
@@ -432,7 +456,7 @@
   const api = {
     SIZE, WINDOW_CELLS, TERRAIN_H, PATCH_W, PATCH_H, CROP, FLAT_R, GROUND,
     clamp, lerp, smooth, mix, rgb, hash, hash2, wrapDelta,
-    biomeProfile,
+    biomeProfile, coverAt, coverKey, frost,
     elevAt, heightAtCell, worldY, terrainWindow, heightAtWorld, gridAt, cellToLocal, reliefWindow, reliefKey,
     patchToWorld, patchVisible,
     presentSpecies, surfaceStructureKey, surfaceEcologyKey,

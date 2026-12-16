@@ -47,7 +47,8 @@ export function createWater(region=false){
       varying vec2 tileUV;
       void main(){
         vec2 texel=(vec2(tileUV.x,1.-tileUV.y)*(grid-1.)+.5)/grid;
-        vec2 packedDepth=texture2D(bottom,texel).rg;
+        vec4 record=texture2D(bottom,texel);
+        vec2 packedDepth=record.rg;
         float depth=max(0.,dot(packedDepth,vec2(256.,1.))*(12./257.)-6.+waterPoint.y-.032);
         vec2 p=waterPoint.xz;
         float wave=sin(dot(p,vec2(1.7,5.4))-clock*1.92);
@@ -65,6 +66,7 @@ export function createWater(region=false){
         c+=vec3(.5,.44,.32)*pow(glint,64.)+vec3(.12,.17,.15)*smoothstep(.68,.99,crest);
         float foam=(1.-smoothstep(.003,.044+.022*crest,depth))*(.57+.31*crest);
         c=mix(c,vec3(.9,1.,.93),foam);
+        c=mix(c,vec3(238.,243.,247.)/255.,.9*record.b);
         c*=mix(vec3(.24,.37,.54),vec3(1.),light);
         float fog=smoothstep(mix(11.,6.,study),20.,max(abs(p.x),abs(p.y)));
         gl_FragColor=vec4(mix(c,rim,fog),mix(.64,.97,max(foam,smoothstep(.01,.45,depth))));
@@ -86,7 +88,12 @@ export function createWater(region=false){
       mat.needsUpdate=true;divisions=n;
     }
     const pos=geometry.attributes.position,d=geometry.attributes.depthBelow;
-    for(let i=0;i<d.count;i++)d.setX(i,datum-height(win,pos.getX(i),pos.getZ(i)));
+    for(let i=0;i<d.count;i++){
+      const u=Math.round(i%(n+1)*(win.n-1)/n),v=Math.round(Math.floor(i/(n+1))*(win.n-1)/n);
+      const ice=(win.ice?.[v*win.n+u]||0)/255;
+      const depth=datum-height(win,pos.getX(i),pos.getZ(i));
+      d.setX(i,Math.min(depth,.38*(1-ice)));
+    }
     d.needsUpdate=true;
     if(tile!==win){
       const g=win.n;
@@ -99,7 +106,9 @@ export function createWater(region=false){
         const depth=datum-height(win,(i/(g-1)-.5)*size,(j/(g-1)-.5)*size);
         const code=Math.round(T.MathUtils.clamp((depth+6)/12,0,1)*65535);
         const offset=4*(j*g+i);
-        data[offset]=code>>8;data[offset+1]=code&255;data[offset+3]=255;
+        data[offset]=code>>8;data[offset+1]=code&255;
+        data[offset+2]=win.ice?.[j*g+i]||0;
+        data[offset+3]=255;
       }
       field.needsUpdate=true;uniforms.grid.value=g;tile=win;
     }
