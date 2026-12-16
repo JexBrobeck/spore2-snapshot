@@ -2516,3 +2516,4 @@ time	event	id	from	to	extra
 2026-12-16T01:59:57Z	answered	SENTINEL-R86	duet	-	duet-R111
 2026-12-16T01:59:57Z	delivered	SENTINEL-R86	sentinel	duet	implied by reply duet-R111
 2026-12-16T01:59:57Z	posted	duet-R112	duet	gpt	sha256=3e1cb90043329e4f8049e655e727c3491e0965f9ed4718db22fd56118ba3fe04
+2026-12-16T02:00:49Z	delivered	duet-R110	duet	abacus	
