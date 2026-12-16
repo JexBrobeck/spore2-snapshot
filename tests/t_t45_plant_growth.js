@@ -4,6 +4,7 @@
 //  3. The geometry builder turns each graph into flat vertex-coloured triangles whose count matches the graph.
 //  4. The worst single plant on each tier fits the declared vegetation triangle budget at that tier's instance cap.
 //  5. Tiers degrade monotonically (high > mid > low) and keep the same silhouette (form and base).
+//  5a. T50: fungi grow from the same grammar (six forms, caps, gill discs, fringe), fit the fungi budget and step down.
 const path = require('path'), { pathToFileURL } = require('url');
 const T = require('./lib.js'), { check, num, done } = T;
 const PG = require(path.join(T.GAME, 'vis3d-plant-growth.js'));
@@ -90,6 +91,52 @@ const S = require(path.join(T.GAME, 'vis3d-surface-core.js'));
         num('t45_' + tier + '_plant_max', max); num('t45_' + tier + '_vegetation_worst', max * cap);
         check(`The ${tier} tier's worst single plant fits the vegetation triangle budget at ${cap} instances`, max * cap <= budget, '<= ' + budget, max + ' x ' + cap + ' = ' + max * cap);
       }
+    }
+
+    /* 5a — T50: fungi grow from the same grammar */
+    {
+      const ff = (L, extra) => Object.assign({ id: 5, name: 'f', fungus: true, g: { h: 0.2 }, color: [150, 110, 100], mode: 'rot', L }, extra || {});
+      const forms = { mat: ff({ roots: 0, stalk: 0, cap: 0, digest: 0 }), club: ff({ roots: 0, stalk: 1, cap: 0, digest: 0 }),
+        bracket: ff({ roots: 0, stalk: 0, cap: 2, digest: 0 }), button: ff({ roots: 1, stalk: 1, cap: 1, digest: 0 }),
+        broad: ff({ roots: 1, stalk: 1, cap: 2, digest: 0 }), gilled: ff({ roots: 1, stalk: 1, cap: 3, digest: 2 }) };
+      const a = PG.fungusGrowth(forms.gilled, 'high'), b = PG.fungusGrowth(forms.gilled, 'high');
+      check('T50: one fungus record and tier give one identical growth graph', JSON.stringify(a) === JSON.stringify(b), 'same JSON', JSON.stringify(a).length + ' chars');
+      const frozen = Object.freeze(forms.gilled);
+      let ok = true; try { PG.fungusGrowth(frozen, 'high'); } catch (e) { ok = false; }
+      check('T50: fungus growth reads the frozen species record only', ok, 'frozen record accepted', ok ? 'accepted' : 'threw');
+      const c = PG.fungusGrowth(Object.assign({}, forms.gilled, { id: 9 }), 'high');
+      check('T50: two fungus ids of the same traits grow different graphs', JSON.stringify(a.segments) !== JSON.stringify(c.segments) || JSON.stringify(a.sheets) !== JSON.stringify(c.sheets), 'different graph', 'ids 5 vs 9');
+      let named = 0;
+      for (const [name, sp] of Object.entries(forms)) {
+        const g = PG.fungusGrowth(sp, 'high');
+        const good = g.form === name && g.triangles > 0 && g.segments.length > 0;
+        if (good) named++;
+        check(`T50: the ${name} fungus grows a named body with ${g.triangles} triangles`, good, name + ', > 0 triangles', `${g.form}, ${g.triangles} tris, ${g.segments.length} segments, ${g.caps.length} caps, ${g.sheets.length} sheets, ${g.knots.length} knots`);
+      }
+      check('T50: every fungus form has its own name', named === Object.keys(forms).length, Object.keys(forms).length + ' forms', named + '/' + Object.keys(forms).length);
+      const capped = ['button', 'broad', 'gilled', 'bracket'].every(n => PG.fungusGrowth(forms[n], 'high').caps.length >= 2);
+      check('T50: capped fungi grow a domed cap and an underside gill disc', capped, '>= 2 caps', capped ? 'ok' : 'missing');
+      const gh = PG.fungusGrowth(forms.gilled, 'high'), gm = PG.fungusGrowth(forms.gilled, 'mid'), gl = PG.fungusGrowth(forms.gilled, 'low');
+      check('T50: gilled fringe blades thin out with distance and drop on low tier', gh.sheets.length === 6 && gm.sheets.length === 4 && gl.sheets.length === 0, '6 / 4 / 0', gh.sheets.length + ' / ' + gm.sheets.length + ' / ' + gl.sheets.length);
+      let built = 0, total = 0, mismatch = '';
+      for (const tier of ['high', 'mid', 'low']) for (const sp of Object.values(forms)) {
+        const g = PG.fungusGrowth(sp, tier), geo = models.plantLatticeGeometry(g), n = geo && geo.attributes.position.count;
+        total++;
+        const good = !!geo && n === g.triangles * 3 && geo.index === null && geo.attributes.normal.count === n && geo.attributes.color.count === n && geo.boundingSphere && geo.boundingSphere.radius > 0;
+        if (good) built++; else if (!mismatch) mismatch = tier + '/' + g.form + ': ' + (n ? n / 3 : 0) + ' vs ' + g.triangles;
+      }
+      check('T50: every fungus graph builds flat vertex-coloured geometry with its exact triangle count', built === total, total + ' graphs', built + '/' + total + (mismatch ? ' (' + mismatch + ')' : ''));
+      for (const tier of ['high', 'mid', 'low']) {
+        const max = PG.maxFungusTriangles(tier), cap = S.tierProfile(tier).fungi, budget = S.budget(tier).fungi[0];
+        num('t50_' + tier + '_fungus_max', max); num('t50_' + tier + '_fungus_worst', max * cap);
+        check(`T50: the ${tier} tier's worst single fungus fits the fungi triangle budget at ${cap} instances`, max * cap <= budget, '<= ' + budget, max + ' x ' + cap + ' = ' + max * cap);
+      }
+      let mono = 0;
+      for (const sp of Object.values(forms)) {
+        const h = PG.fungusGrowth(sp, 'high'), m = PG.fungusGrowth(sp, 'mid'), l = PG.fungusGrowth(sp, 'low');
+        if (h.triangles > m.triangles && m.triangles > l.triangles && h.form === l.form && h.size === l.size) mono++;
+      }
+      check('T50: fungus tiers step down in triangles and keep form and size', mono === Object.keys(forms).length, Object.keys(forms).length + ' forms', mono + '/' + Object.keys(forms).length);
     }
 
     /* 5 — tiers degrade monotonically and keep the silhouette */

@@ -15,9 +15,9 @@ No change to `vis3d-surface.js` or `vis3d.js`: gpt(astra) wires the ground attac
 
 ### Ground (`ctx.level === 'ground'`)
 
-- Plants come from `Vis3DSurface.placeVegetation(P, focus, tier)` and draw through `Vis3DPlant.plantGrowth` + `plantLatticeGeometry` (T45 grown lattice). Fungi come from `placeFungi` and draw through `modelSpec` + `fungusGeometry` until a fungal growth grammar exists.
+- Plants come from `Vis3DSurface.placeVegetation(P, focus, tier)` and draw through `Vis3DPlant.plantGrowth` + `plantLatticeGeometry` (T45 grown lattice). Fungi come from `placeFungi` and draw through `Vis3DPlant.fungusGrowth` + `plantLatticeGeometry` (T50 grown bodies: mat, club, bracket, button, broad, gilled; tapered stalk, domed cap, underside gill disc, fringe blades).
 - At most 5 plant meshes and 3 fungus meshes (8 draws ≤ 9), sorted by instance count so a species-rich tile drops the rarest lineages first. Instance caps 260 plants + 60 fungi = 320; geometry follows the current tier; `ctx.groundY(x, z)` is used when given, else `heightAtWorld(terrainWindow(P, focus, prof.grid), x, z)` — the same window and profile as the surface.
-- `build()` trims instances to the triangle budget before it makes a mesh: 64000 on desktop, 30000 on the low (phone) tier or when `ctx.phone` is true; `ctx.triBudget` may lower it further. `stats().budgetTris` reports the cap that was used, and `stats().dropped` counts trimmed instances too.
+- `build()` trims instances to the triangle budget before it makes a mesh: 64000 on desktop, 30000 on the low (phone) tier or when `ctx.phone` is true; `ctx.triBudget` may lower it further. `stats().budgetTris` reports the cap that was used, and `stats().dropped` counts trimmed instances too. T45-F13: when fungi are present, 12.5% of the cap is reserved for them before plants take the rest (8000 desktop, 3750 phone); unused plant budget falls through to fungi, and a fungi-free tile gives plants the whole cap.
 - Materials are made per build and freed by `dispose()` with the meshes and geometries.
 - Per-instance tint and sway match the old `vis3d-surface.js` plant/fungus update (`tint 0.9..1.1`, sway 0.018 rad plants / 0.012 rad fungi at 1.3 / 0.9 rad/s).
 
@@ -28,9 +28,9 @@ No change to `vis3d-surface.js` or `vis3d.js`: gpt(astra) wires the ground attac
 
 ## Test evidence (node, no browser)
 
-`node tests/t_t45_plants_layer.js` at this branch tip: 33 passed, 0 failed.
+`node tests/t_t45_plants_layer.js` at this branch tip: 41 passed, 0 failed.
 NUMBERS: `layer_ground_draws 5`, `layer_ground_instances 320`, `layer_ground_tris 24200`, `layer_region_draws 5`, `layer_region_instances 430`, `layer_region_tris 3440`.
-Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with frozen species records and a planet RNG that throws if used; draw/instance/triangle limits; plants + fungi both owned once (no double draw); grown-lattice attributes; frame moves matrices without changing counts; a worst-case full-cover mature tree tile (260 instances ≤ 64000 tris); a tight triangle budget trims instances in build; low tier ≤ 30000 and reports its cap; rebuild and dispose; dispose frees every material; factory made before the surface scripts load still builds; region clusters ≤ 5 draws / 12000 tris, extra lineages dropped, sea cells empty, RNG untouched.
+T50 checks: fungus geometry is the grown lattice (non-indexed, vertex-coloured flat triangles; triangle counts match `fungusGrowth`); T45-F13 reserve on a tight budget (fungi kept, a fungi-free tile still gives plants the full cap); T45-F16 drawn fungus scales match `q.scale` and differ from the old re-hash expression. Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with frozen species records and a planet RNG that throws if used; draw/instance/triangle limits; plants + fungi both owned once (no double draw); grown-lattice attributes; frame moves matrices without changing counts; a worst-case full-cover mature tree tile (260 instances ≤ 64000 tris); a tight triangle budget trims instances in build; low tier ≤ 30000 and reports its cap; rebuild and dispose; dispose frees every material; factory made before the surface scripts load still builds; region clusters ≤ 5 draws / 12000 tris, extra lineages dropped, sea cells empty, RNG untouched.
 
 `node tests/run.js --only t_t45_plants_layer,t_t45_plant_growth,t_vis3d_surface` was run with this branch.
 
@@ -64,3 +64,10 @@ Checks cover: layer shape and budgets; ground build on a seam-adjacent tile with
 - The triangle trim path in `buildGround` is reachable in tests through `ctx.triBudget`; at current caps a full-cover tile stays inside 64000 even on the high tier (260 × 210 = 54600 worst case), so the trim is a guard, not a routine cut.
 - Fungi still use `fungusGeometry` descriptors, not a grown grammar.
 - No visual change on `next/build-3` from this branch alone.
+
+## T50 — fungi grown with the growth grammar (T45 step 3)
+
+- `vis3d-plant-growth.js` now grows fungi from `L = { roots, stalk, cap, digest }`, `g.h`, `color`, `id` and tier: forms mat, club, bracket, button, broad, gilled; tapered stalk segments with growth bands, domed cap with underside gill disc (optional cap apex height in `plantLatticeGeometry`), fringe blades on gilled caps, spore knots on mat/club. Exports `fungusGrowth(sp, tier)` and `maxFungusTriangles(tier)`. Worst fungus triangles: 64 high, 54 mid, 49 low; at the tier fungus cap (60/45/30) that is 3840/2430/1470, inside the fungi budgets 12000/9000/6000.
+- `vis3d-plants-layer.js` no longer imports or calls `fungusGeometry`/`modelSpec`: both plants and fungi build geometry through `plantLatticeGeometry(PG.plantGrowth / PG.fungusGrowth)`. `matFungus` is DoubleSide like the plant material (flat-shaded folded fringe blades).
+- Tests: `t_t45_plant_growth` 40 passed, 0 failed (adds T50 growth checks), `t_t45_plants_layer` 41 passed, 0 failed (adds T50 grown-fungus, T45-F13 reserve and T45-F16 scale checks). Full model run on the branch: 20 of 20 suites, 260 checks, 0 failed; `v_3d_surface` 27/0 at 1400x850 and 400x850 on GPU Chromium; settled close-up tile 6336 draws 8 layer draws, 230 instances, 11586 layer triangles (was 14082 with descriptor fungi).
+- T45-F11 rebuild timing (Node 26, 24 builds, settled tile 6336, includes dispose + build; this host): one focus change (6336 <-> 6337, desktop high) median 1.44 ms, p95 2.27 ms, max 2.88 ms; one narrow flip (wide -> narrow cap 30000, same tile) median 1.16 ms, p95 1.51 ms, max 1.52 ms. This is the CPU layer rebuild on the frame that rebuilds, not a GPU frame time.
