@@ -174,7 +174,7 @@ export function createCreatureLayer(host=globalThis.__habitats){
         return cost;
       }
       mark??=regional(ctx3,ctx.group,host);
-      cost=mark.render(ctx,p);
+      cost=mark.render(ctx,p,dt);
       return cost;
     }
     if(mark){mark.dispose();mark=null;allocated=0;reset();}
