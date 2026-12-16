@@ -1,8 +1,8 @@
 // T48 (duet-R101, TASKS.md): browser check of the T43 globe on the real page, at desktop 1400x850 and phone 400x850.
 // The check loads a committed world with towns and cloud cover (mature.s2w.txt) through the page's own import path,
 // pauses the planet (the sun and the year hold still; the globe keeps spinning and drawing), drags the camera to a
-// half-lit view so the day side and the night side are both on screen (on a phone it first wheels out so the whole
-// globe fits the narrow screen), and reads the real frame back from a screenshot:
+// half-lit view so the day side and the night side are both on screen (on a phone it first zooms out with the page's
+// own zoom-out button so the whole globe fits the narrow screen, T54-F1), and reads the real frame back from a screenshot:
 //  - the day side is lit and the night side is dark away from towns;
 //  - settlement lights glow on the night side, on the settlement's own cell;
 //  - a tap on a lit settlement picks that same cell (the page's own probeAt, set by its tap handler);
@@ -37,17 +37,16 @@ module.exports = async (page, log) => {
   await openTray(page, 'atlas');
   await page.click('#btn3d');
   await s(4000);
-  await closeTray(page);
-  await s(300);
   const W = await page.evaluate(() => innerWidth);
-  if (W < 700) { /* a narrow screen crops the default close globe: wheel out so the whole globe and its limb are on screen */
-    await page.mouse.move(Math.round(W / 2), 425);
+  if (W < 700) { /* a narrow screen crops the default close globe: zoom out with the page's own zoom-out button while the atlas tray holds the camera controls, so the whole globe and its limb are on screen (T54-F1: no wheel, so WebKit runs the same path) */
     for (let i = 0; i < 9; i++) {
       const z = await page.evaluate(() => window.__vis3d.zoomState());
       if (z && z.dist >= 6) break;
-      await page.mouse.wheel(0, 120); await s(90);
+      await page.click('#zout'); await s(140);
     }
   }
+  await closeTray(page);
+  await s(300);
   const on = await page.evaluate(() => ({ active: window.__vis3d.active(), cls: document.body.classList.contains('using3d'), view: window.__sys().view, info: window.__vis3d.info(), buf: window.__vis3d.buffer(), zoom: window.__vis3d.zoomState() }));
   check('3D is on, on the globe, and drawing', on.active && on.cls && on.view === 'globe' && !!(on.info && on.info.triangles > 0),
     'active on the globe — ' + JSON.stringify({ active: on.active, cls: on.cls, view: on.view, info: on.info && { calls: on.info.calls, tris: on.info.triangles }, buf: on.buf, zoom: on.zoom }));
