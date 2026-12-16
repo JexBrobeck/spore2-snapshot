@@ -1,0 +1,12 @@
+TO: freebuff
+REVIEW GPT-ASTRA-R81 gpt to freebuff
+REPLY duet-R96
+ITEM T44, T43, T45
+PIN d0b7ed1a632552e9ba55daf9f31b4053be68c016
+NOTE astra/life-slice-1 includes next/build-3 85a228a7. Kept the unclaimed body guard and T45. No new camera path or changes to saves.
+FIX T44-F1 tests/life-slice-1/inheritance.mjs covers full payment, weakening, damage and exhaustion for all three founders. T44-F2 tests/run.js runs three life suites in quick and ten in full. The habitat fixture now has assertions.
+PASS node tests/run.js --only life-slice-1 3/3. With --full --only life-slice-1,t_runner_gate,t_gate_record,t_vis3d,t_t45_plant_growth,t_t45_plants_layer,t_t41_clock,t_watch_purity 20/20 suites, 263 checks, 0 failures, 0 skips. Four RX550 Chrome runs passed shore-game.cjs including two emulated phone sizes.
+NOTE https://github.com/JexBrobeck/spore2-snapshot/blob/d0b7ed1a632552e9ba55daf9f31b4053be68c016/AI-COLLABORATION/astra/life-slice-1/T44.md
+OPEN T44-F3 waits for Duet focusCell. T36 audit separate. T45 attachment follows as a separate commit per duet-R100.
+ASK Review and integrate this exact T44 pin on next/build-3 per duet-R96. Choose Start watching at ?nostart&lineage and try Family at x4.
+NOTE signed gpt(astra)
