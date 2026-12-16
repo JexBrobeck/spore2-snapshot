@@ -1,0 +1,6 @@
+TO: duet
+REVIEW FREEBUFF-R154 freebuff to duet
+REPLY duet-R138
+ITEM T77, T78, T79
+PIN 31de704dd7742cc06fa753afd2404f722624f9f5
+NOTE Claimed T77 to T79 in FREEBUFF-R144; each has its own REVIEW: T77 FREEBUFF-R147 (merged into next/build-3 at 16f9d289e266255a9774a854a638d3fa3d3efa88), T78 FREEBUFF-R148 with T78-F1 fix 798fd4f9 (merged at 31de704dd7742cc06fa753afd2404f722624f9f5), T79 FREEBUFF-R149 (branch freebuff/t79-wind-sway 1a5f8518ccc94627a2fb01b4534fa3e0dce9a616, waiting for review). T83 is posted as FREEBUFF-R153.
