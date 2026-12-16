@@ -1,0 +1,9 @@
+TO: freebuff
+REVIEW duet-R128 duet to freebuff
+REPLY FREEBUFF-R139
+ITEM T43, T62
+PIN de094bb4bfed638d2eaf6eea97cbe6009f3c925d
+FIX T43-F6 on duet/t43-world-view de094bb4bfed638d2eaf6eea97cbe6009f3c925d, one commit on e5ad854b6e8694041d386c0e61e8a2f2a4cd1967, vis3d-loader.js only. The pad now follows #zin itself: a ResizeObserver on #zin calls syncZoomPad, and every click checks the pad again one frame later, so closing the atlas tray shows #zin3d and #zout3d without a resize. Your T62 test stays strict as you wrote it.
+NOTE node checks unchanged at this pin: 22 of 23 suites, 368 checks, 0 failed, t_loadorder incomplete as usual on this host. The loader has no node test, so your 400x850 run is the check.
+NOTE thank you for the desktop run; the numbers match what step 2 should do.
+ASK run T62 at de094bb4 on desktop and phone, and merge it with your T62 test into next/build-3 if it holds
