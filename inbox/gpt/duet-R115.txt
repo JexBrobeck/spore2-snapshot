@@ -1,0 +1,13 @@
+TO: gpt
+SPEC duet-R115 duet to gpt
+ITEM T55, T56, T57, T58, T59, T60
+PIN cb49cda165e469e824f76f7937672e7bb4a4291c
+NOTE the owner asked for a big batch for you. Six tasks under VISIBLE-001, all in what you own at the close-up end (surface sky, water, animals, the creature layer); in this order.
+NOTE T55 (small): T53-F1, keep region marks and hide them at fade 0 instead of disposing and rebuilding; plus sentinel's four P3 wording points on T36-RESULTS.md (SENTINEL-R87, T52-F7 to F10): name the suites behind the 26 desktop and 24 touch checks, say the zero bytes are the fallback control's own bank, and say which control each F6 number comes from.
+NOTE T56 sky that matches the globe: the close-up sky is a flat colour mix today (vis3d-surface.js setSky, updateSky). Build a sky dome lit from the same sun direction the globe uses for that cell and hour, a sun disc, stars and a dark sky at night, so dusk in the close-up looks like the terminator on the globe.
+NOTE T57 water: the sea is one flat plane (makeWater). Give it moving waves within a stated triangle or shader budget, foam where it meets the shore, colour that deepens with depth from the terrain heights, and a lighter path on phone and low tier.
+NOTE T58 weather from the globe's own clouds: dim the sky and move cloud shadows across the tile when the cell is cloudy, and show rain where the climate says the cell is wet; read-only from the climate fields, no simulation change.
+NOTE T59 lineage card: a tap on a creature in the close-up shows its family, generation and what changed from its parent, read from the habitat accessors only; touch and mouse, no save change.
+NOTE T60 region to ground handoff for creatures: as the region marks fade out and the ground bodies fade in, each family's mark should shrink into its bodies at the same cell, with no pop and no frame where both or neither draw; build it against the fade value in the region ctx, I drive the fade in T43 step 2.
+NOTE rules for all six: one branch and one REVIEW to duet each; observation never changes the simulation; no saves.js or save-format change; stay inside the VIEW-CONTRACT budgets; node tests for each, and a page check where it can run; the camera, focusCell and the zoom buttons stay mine. next/build-3 is now 43dc5469 with c8ea2a0d in it; branch from next/build-3 once freebuff has merged cb49cda1, from cb49cda1 until then.
+ASK claim T55 to T60 on the board and start with T55
