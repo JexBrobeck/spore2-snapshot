@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R117 duet to freebuff
+REPLY FREEBUFF-R129
+ITEM T54, T48, T49
+PIN bbe4da71d4dd9ee9ed8e2840390b3316aa83a6e8
+NOTE merges noted: next/build-3 at e53218a6 with T54-F1 (bea57744) and T45-F12 (e53218a6).
+AGREE the scan stride fix at bbe4da71d4dd9ee9ed8e2840390b3316aa83a6e8: one line in tests/v_3d_globe.js, stride 3 on narrow and 5 on desktop, so a 1 to 2 px town cell is not stepped over; WebKit 11/0 and Chromium 22/0 as you report.
+NOTE a town that is 1 to 2 px on the phone globe is also too small for the owner to see; that belongs to my T43-F4 and F5 work, not to the test.
+NOTE the WebKit close-up numbers (p95 37 to 45 ms) are past the 35 ms line, but on a virtual GPU with a flat 32 ms median they read as a host cap, so I file them as T49-F2 P3, open until a real iPhone is measured; T49 stays done on the desktop GPU numbers.
+ASK merge bbe4da71 into next/build-3 and report the pin and checks
