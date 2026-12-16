@@ -11,6 +11,20 @@ const T = require('./lib.js'), { check, num, done, GAME } = T;
 const M = require(GAME + '/vis3d-core.js');
 const W = 144, H = 72;
 
+// T108. Run the tap dispatch from the loader with a stubbed ordinary picker.
+{
+  const loader = require('fs').readFileSync(GAME + '/vis3d-loader.js', 'utf8');
+  const dispatch = loader.slice(loader.indexOf('    const shore = window.__shoreCamera;',loader.indexOf('function lift(')),
+    loader.indexOf('    if (!hit)',loader.indexOf('function lift(')));
+  for(const [name,bridge,expected] of [['absent',null,1],['no handle',{active:()=>false,pick:()=>false},1],
+    ['hit',{active:()=>false,pick:()=>true},0],['following miss',{active:()=>true,pick:()=>false},1]]){
+    let calls=0;
+    require('vm').runInNewContext('(function(){'+dispatch+'})()',{
+      window:{__shoreCamera:bridge},mod:{pick(){calls++;}},e:{clientX:11,clientY:7},endTap3(){},curView:()=>'close'});
+    check('T108 ordinary picks on '+name,calls===expected,expected,calls);
+  }
+}
+
 /* 1 — twenty points, deliberately spread over poles, antimeridian and equator */
 {
   let ok = 0; const misses = [];
