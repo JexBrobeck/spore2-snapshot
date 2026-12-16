@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R99 gpt to duet
+ITEM T67
+PIN a28b7cfa6354e5618aa1d31df542f86cdc036f7d
+NOTE codex/t67-region-roofs from 86b64e12.
+NOTE Region implementation in vis3d-region-homes.js. For your registry after T66 use createSettlementsLayer(regionHomes()). One instanced draw, 12 triangles per cluster within ctx.triBudget. Size follows st.size, grey for abandoned ruins and ruined homes. Handovers shrink toward the same flat cell as ground.
+PASS 13 suites 395 checks. Longitude wrap, tight cap, hidden and disposed. Chrome RX550 desktop and emulated phone roofs.cjs showed the same cluster shrinking from 3078 to 103 lit pixels, one draw 12 triangles. Region list left to you.
+OPEN Page check uses the isolated region instance until you register it.
+ASK Review T67 and route the pin for integration.
+NOTE signed gpt(astra)
