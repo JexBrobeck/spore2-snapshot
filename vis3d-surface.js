@@ -10,6 +10,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
 import { createWeather } from './vis3d-weather.js';
+import { groundRivers } from './vis3d-current.js';
 import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
@@ -34,7 +35,7 @@ export function createSurface(opts) {
   // surface owns attachment and each layer owns its meshes and materials.
   const dropped = o.droppedLayers || new WeakSet();
   const ground = new Map();
-  for (const mod of o.layers || []) {
+  for (const mod of [...(o.layers || []), groundRivers()]) {
     if (!mod.levels?.includes('ground') || ground.has(mod.id)) continue;
     const ctx = {
       THREE, group: content, level: 'ground',
@@ -76,7 +77,7 @@ export function createSurface(opts) {
     if (mod.id === 'plants') {
       // Reserve the terrain, sea, shore stones and full creature envelope.
       const room = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - (narrow ? 288 : 968) - 3900 - 40000;
-      ctx.triBudget = Math.max(1, room);
+      ctx.triBudget = Math.min(narrow ? 30000 : 64000, Math.max(1, room - 8000));
     }
     return ctx;
   }
@@ -412,6 +413,9 @@ export function createSurface(opts) {
       if (animals) for (const t of ANIMAL_PARTS) { const m = animals.meshes[t]; if (m.count > 0) add(m, m.count); }
       geoms = layerGeometry.size + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
       const flora = ground.get('plants');
+      const riverLayer = ground.get('rivers');
+      const rivers = riverLayer?.live ? riverLayer.mod.stats?.() : null;
+      if (rivers?.draws) { calls += rivers.draws; tris += rivers.triangles; geoms++; }
       const vegetation = flora?.live ? flora.mod.stats?.() : null;
       const creatures = ground.get('creatures');
       const study = (creatures?.live && creatures.mod.info?.()) || {};
@@ -421,7 +425,7 @@ export function createSurface(opts) {
       if (bed) geoms++;
       const climate = weather.info();
       if (climate.lines) { calls++; geoms++; }
-      return { sky: sky.info(), weather: climate, study, vegetation, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      return { sky: sky.info(), weather: climate, study, vegetation, rivers, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {

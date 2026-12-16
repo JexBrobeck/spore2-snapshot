@@ -90,6 +90,22 @@ const srcCell = (rib, P, k) => {
     /* 2 — region build on a stub ctx */
     const P = chainWorld();
     P.rand = () => { throw new Error('planet RNG used'); };
+    {
+      const { groundRivers } = await import(pathToFileURL(path.join(T.GAME,'vis3d-current.js')).href);
+      const current=groundRivers(),p=chainWorld(),group=new THREE.Group();
+      const ctx=ctxFor(p,K,'ground',group,{THREE});
+      current.build(ctx);
+      const m=group.children[0],pos=m.geometry.attributes.position.array.slice();
+      const sh={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
+      m.material.onBeforeCompile(sh);
+      current.frame(ctx,null,.05);
+      check('T65 animates only the ground material on the six original ribbons',
+        current.stats().ribbons===6&&sh.uniforms.riverTime.value===.05&&
+        pos.every((x,i)=>x===m.geometry.attributes.position.array[i]),'6, .05',current.stats().ribbons);
+      p.flow.fill(0);p.step_=1;current.frame(ctx,null,.05);
+      check('T65 releases vanished rivers on the next recorded step',!group.children.length,'0',group.children.length);
+      current.dispose();
+    }
     const flow0 = P.flow.slice(), elev0 = P.elev.slice(), down0 = P.down.slice();
     let g = new THREE.Group(), threw = '';
     try { layer.build(ctxFor(P, K, 'region', g)); } catch (e) { threw = e.message; }
