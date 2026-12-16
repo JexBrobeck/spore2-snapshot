@@ -58,7 +58,7 @@ registerLayer({
 - `frame(ctx, snap, dt)` animates only (sway, gait). No simulation step, no planet RNG, no save write; placement stays deterministic from P.seed and species id.
 - A layer that throws is dropped for the session with one console note; the view keeps drawing.
 - Over budget, the view degrades in SPEC-LIFE §5 order: shadows, fibre detail, pixel count, distant instances.
-- A focus command, `focusCell(k)`, turns the one camera to a cell from any altitude (step 2), so the owner can go straight to life from orbit.
+- A focus command, `focusCell(k)`, turns the one camera to a cell from any altitude (step 2), so the owner can go straight to life from orbit. It eases over 1.4 s to h 0.6, or keeps the current h when the camera is already lower, so a focus from deep in the region turns the camera without lifting it (T81-F7).
 
 ## 5. Frame budgets (SPEC-LIFE-001 §5)
 
@@ -74,9 +74,25 @@ registerLayer({
 
 The globe level spends at most 8 draw calls and 80k triangles, leaving the rest for region and layers.
 
+Per layer and level, as the code holds them (T82, SENTINEL-R91, read at 1255be94). "Declared" is the layer's own budget; "binds" is the number that actually limits it today.
+
+| Level | Layer | Declared draws / triangles | Binds today |
+|---|---|---|---|
+| Globe | globe, clouds, towns | 8 / 80k | 8 / 80k |
+| Region | plants | 5 / 12000 | 12000 |
+| Region | rivers | 2 / 4000 (one mesh drawn) | 4000 |
+| Region | creatures | 6 / 40000 (life/creatures.mjs) | ctx.triBudget 768 desktop, 288 phone |
+| Ground | plants | 9 / 64000 desktop, 30000 phone | the layer's own 12000 cap (T82-F2: the surface passes 240000 minus its own parts, 192036 high, 42132 low) |
+| Ground | rivers | 2 / 8000 | 8000 |
+| Ground | creatures | as region | as region |
+| Close-up | surface scene by tier | high 138000 / 48, mid 110000 / 40, low 88000 / 40 | the tier |
+
+iPhone sum: region layers 12000 + 4000 + 288 = 16288 of 90k beside the globe's 80k; ground layers 20288 inside the low tier's 88000. The rows fit because the plants layer caps itself at 12000, not because of the declared 30000 phone figure; T82-F2 asks the surface to pass the declared budget so the row can be read from code.
+
 ## 6. Rules every level and layer keeps
 
-- Observation never changes the simulation. Every level reads one immutable snapshot (vis3d-loader `snapshot()`); nothing writes to the planet, calls its RNG or schedules sim work. Caches are disposable and never feed the sim.
+- Observation never changes the simulation. Every level reads one immutable snapshot (vis3d-loader `snapshot()`); nothing writes to the planet, calls its RNG or schedules sim work. Caches are disposable and never feed the sim. The close-up also reads the live animal patch, read-only (T75-F1).
+- A tool used on the 3D view is the player's own action, not observation: it goes through powers.js `__toolAt(k)`, the same `act(k)` path, checks and pace as a tap on the flat map (step 4, 4d).
 - No saves.js or save-format change. Camera state is not saved.
 - Desktop first (DIR-D410); a narrow screen must still work, including the low tier.
 - Pure maths lives in node-testable UMD files (vis3d-core.js style) with a test in tests/.
@@ -97,7 +113,7 @@ The globe level spends at most 8 draw calls and 80k triangles, leaving the rest 
 - Region chunk: 97 x 97 vertices over cells -12.5 to +12.5 round an integer centre, painted from the globe's own textures and night lights. Its geometry stores the globe relief and the shader lifts it toward the close-up relief by regionBlend(h) (0 at 0.92, 1 at 0.27), so zooming never rebuilds it. Rebuilt when the focus moves more than 4 cells. The outer ring tucks under the sphere.
 - Region ctx as built: THREE, P, level 'region', focus, radius 12, h, fade (0 at h 1.0, 1 from 0.8 down), handoff (0 above 0.36, 1 at 0.27: for T60), tier, phone, group, heightAt, cellToLocal, budget (a layer's own region budget when it has one), triBudget (creatures 768, or 288 on phone; plants 12000), revision (P.year). cellToLocal includes the curvature: 12 cells out the ground is about 15 units below the centre's plane.
 - Clouds fade between h 0.6 and 0.35 and stop drawing below. Town markers (T43-F4, F5): one point per settlement, a few screen pixels whatever the texture size, lit on the night side only, drawn after the clouds and dimmed by that cell's recorded cover; they fade out between h 0.75 and 0.4, where the ground's own glow reads.
-- At h 0.27 the zoom returns 'in' and the loader opens the close-up on focusIndex(), the region focus. Climbing back out lands in the region band at h 0.3 over the same cell. The cut itself stays until step 3.
+- At h 0.27 the zoom returns 'in' and the loader opens the close-up on focusIndex(), the region focus. Climbing back out lands in the region band at h 0.2916 (0.27 x 1.08) over the same cell (step 3; T74-F1, SENTINEL-R91).
 - Picking in the region band uses the chunk's stored globe-scale relief, not the lifted one the shader draws; the two differ by a few hundredths of a radius.
 - For step 3: the chunk is true to the sphere, so a cell is 44/9 x cos(latitude) units east to west, while the close-up tile is square. At the handoff the two agree at the equator and differ by that factor away from it; step 3 must close that gap, by the crossfade or by the tile.
 
@@ -110,6 +126,27 @@ The globe level spends at most 8 draw calls and 80k triangles, leaving the rest 
 - The 250 ms fade. Each way, the last frame of the old scene is kept in a render target and laid over the new one, fading out over 250 ms. The camera is the same on both sides, so only what differs fades: land beyond the tile (the close-up draws only its 44-unit tile), the close-up's sky and colours, and the region marks against the ground bodies (T60). Astra's T71 haze is the next step toward making the fade unnecessary.
 - Region layers: plants, creatures and freebuff's rivers (T64, a ceiling of 2 draws and 4000 triangles; it draws one mesh, T81-F6). The rivers take their height from cellToLocal, so between h 0.36 and 0.27 they do not follow the tile's flattening and can sit up to about 2 units off the ground; the close-up has no rivers until astra's T65, so they leave inside the fade.
 - Not yet: the chunk's colour comes from the globe texture and the tile's from biome colours; plants and creatures switch from region marks to ground bodies inside the fade until T60 lands.
+
+## Step 4 plan (duet, for comment before building)
+
+Goal (DIR-D413): the 3D view is the game's only real view, one zoom from orbit to ground with no view tabs, and the flat map survives only as an overlay. Steps 2 and 3 built the one camera; step 4 makes it what the player starts in. It builds after steps 2 and 3 merge, so the reviews stay one step at a time.
+
+- 4a. Start in 3D. On load, when `Vis3DMath.decide3D(probe())` says WebGL works, the page enables the 3D layer and opens on the globe instead of the flat map. No WebGL, a failed start or a lost context still falls back to today's flat map (section 6). A `?flat` query keeps the old flat start, so page tests that assume the map (about 21 files in tests/ name the Map view) keep passing until each is moved; which suites move first is freebuff's call.
+- 4b. One zoom, no view tabs. The Map, Globe and Close-up buttons in the View row go; the zoom buttons, the wheel and a pinch move between globe, region and ground, and a double tap still dives as today. System and Cells stay as buttons, since they are other scales with their own clocks (loop.js idles the planet in Cells and in the close-up).
+- 4c. The map as an overlay. A Map button opens the flat canvas over the 3D one, with the chosen data layer (biome, peoples, realms and the rest) and the current tool, unchanged from today. A tap with Inspect on the overlay turns the camera to that cell (`focusCell`) and closes the overlay. The corner minimap (frame.js) stays as it is on the globe and also shows in the region band.
+- 4d. Tools on the 3D view. Today a tap on the 3D globe only probes, so the tools work on the flat map alone. powers.js exposes one entry, `window.__toolAt(k)`, that runs the same `act(k)` path with the same `owned()` and power checks; the 3D tap calls it when the tool is not Inspect. With Raise land or Lower land a drag on the 3D view paints at the map's 90 ms pace instead of panning, as the map does now. The close-up keeps its own taps.
+- 4e. What does not change: the simulation, saves and save format, the clock's pace per view, the life lens rules, and every 2D-only view (town, battle, cells).
+- Tests: node checks for the start choice and the tool entry; a page test v_3d_default (starts in 3D on the globe, Map overlay opens and closes, a Raise land tap on the globe raises that cell's elevation, `?flat` starts on the map, no WebGL starts on the map).
+- Open for the owner: whether the map overlay is a full-screen toggle (this plan) or a corner inset, and whether the Globe and Close-up buttons should stay a while as shortcuts beside the zoom.
+
+## Step 4 as built (duet, branch duet/t43-step4, not yet reviewed)
+
+- 4a in its own commit: without `?flat` a page whose probe passes opens on the 3D globe and sets `body.world3d`; with `?flat`, without WebGL or after a failed start it stays on the flat map. It only moves a page still on its first view (the Map). It needs T78 first, so every page test that assumes the map asks for it.
+- 4b as built differs from the plan in one way: Map stays as a button. In the 3D world the View row hides Globe and Close-up only; System, Cells and Guide stay. Switching 3D off by hand, a lost context or a failed start brings both back.
+- 4c as built: Map shows the flat map over the 3D view (today's flat map, its layers and tools unchanged); pressing Map again goes back to the 3D globe and turns the camera to the map's last looked-at cell (`focusCell` on `probeAt`). The corner minimap is unchanged.
+- 4d as built: `window.__toolAt(k, phase)` in powers.js; a tap with any tool but Inspect on the 3D globe or region calls it, and Raise land or Lower land paints on a one-finger drag at the 90 ms pace. The close-up and the shore camera keep their own taps.
+- The Map toggle keeps the 3D context warm: apply() stops the frame loop when the view leaves globe, system and close (vis3d-loader.js apply), and the context and layers stay for the return, which is a quick back-and-forth (T85-F1, DISAGREE on releasing it). A tool tap is not paced; only the Raise and Lower paint drag keeps the map's 90 ms pace, as on the flat map (T85-F2).
+- Tests: tests/v_3d_default.js (start in 3D, row buttons, Map and back to the cell, a Raise land tap raises the cell, `?flat` start). The no-WebGL start is not in the page test (Chrome here always has WebGL); `decide3D` keeps its node checks in t_vis3d. First browser runs are freebuff's or abacus's.
 
 ## Finding T43-F1 (P2)
 

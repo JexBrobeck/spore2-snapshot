@@ -2,8 +2,9 @@
  *
  * Contract — Owns: the separate 3D canvas's lifecycle, the capability probe, the 2D fallback switch, the frame loop and
  * pointer gestures. Reads: the game's globals (planet, system, view, sel, cur, probeAt, BIOMES, bodyColor, draw,
- * legendCard, showProbe, __banner). Writes: none of the simulation. The 2D context on #map is never touched: it was
- * acquired in game.js and stays valid for the whole life of the page.
+ * legendCard, showProbe, __banner). Writes: none of the simulation (a tool tap on the 3D view goes through powers.js's
+ * __toolAt, the player's own action, exactly as a tap on the flat map does). Starts the page in 3D unless ?flat (4a).
+ * The 2D context on #map is never touched: it was acquired in game.js and stays valid for the whole life of the page.
  */
 (function () {
   'use strict';
@@ -13,7 +14,7 @@
   const M = window.Vis3DMath;
   let mod = null, starting = null, active = false, raf = 0, last = 0, cap = null, lost = false, shown = false;
   const ptr = new Map();
-  let pinch = 0, moved = 0, multi = false; /* A02 (DIR-D211): this gesture has held two or more pointers */
+  let pinch = 0, moved = 0, multi = false, painting = false; /* T43 step 4 (4d): a Raise or Lower land drag on the globe paints */ /* A02 (DIR-D211): this gesture has held two or more pointers */
   /* F05 (DIR-D204): the 3D canvas keeps the map's contract on its own record — the same pair window and radius, the
      FIRST tap's identity as the target, the pair lives inside one gesture, and only a committed change of scale counts.
      It used to borrow the map's double-tap timestamp, which meant a tap on one canvas could answer a tap on the other. */
@@ -90,6 +91,17 @@
     try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); }
   }
 
+  /* T43 step 4 (4d): tools on the 3D view go through powers.js's own entry (window.__toolAt), never around it */
+  const toolName = () => (typeof window.__toolName === 'function' ? window.__toolName() : 'inspect');
+  const isBrush = () => { const t = toolName(); return t === 'raise' || t === 'lower'; };
+  const toolsHere = () => curView() === 'globe' && typeof window.__toolAt === 'function' && !window.__shoreCamera?.active();
+  function paintAt(x, y, phase) {
+    const hit = mod && mod.pick(x, y);
+    if (!hit || !(hit.cell >= 0)) return null;
+    const r = window.__toolAt(hit.cell, phase);
+    if (typeof showProbe === 'function') showProbe();
+    return r;
+  }
   function start() { if (!raf && mod && handles(curView())) { last = 0; raf = requestAnimationFrame(tick); } }
 
   /* Shows whichever layer the current view needs. Never destroys the 2D canvas. */
@@ -113,7 +125,7 @@
     active = false; stop(); shown = false;
     if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
     if (reason === 'lost') lost = true;
-    document.body.classList.remove('using3d');
+    document.body.classList.remove('using3d', 'world3d'); /* 4b: the flat start's view buttons come back */
     btn.setAttribute('aria-pressed', 'false');
     syncZoomPad();
     if (reason === 'lost') say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.');
@@ -147,11 +159,29 @@
     endTap3(); /* A03: the 3D layer is being switched off */
     if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
-    document.body.classList.remove('using3d');
+    document.body.classList.remove('using3d', 'world3d'); /* 4b: switched off by hand, the page is the flat one again */
     btn.setAttribute('aria-pressed', 'false');
     syncZoomPad();
     if (typeof draw === 'function') draw();
   }
+
+  /*
+   * T43 step 4 (4b, 4c). In the 3D world (body.world3d) the View row keeps Map, System, Cells and Guide: the Globe and
+   * Close-up buttons go, since the one zoom is the way between globe, region and ground. Map shows the flat map over
+   * the 3D view; pressing Map again goes back to the 3D globe turned to the cell last looked at on the map.
+   */
+  const w3style = document.createElement('style');
+  w3style.textContent = 'body.world3d #views [data-v="globe"], body.world3d #views [data-v="close"] { display: none; }';
+  document.head.appendChild(w3style);
+  const views = document.getElementById('views');
+  if (views) views.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-v]');
+    if (!b || !document.body.classList.contains('world3d') || b.dataset.v !== 'surface' || curView() !== 'surface' || typeof setView !== 'function') return;
+    ev.stopPropagation(); ev.preventDefault();
+    const P = window.__planet, k = P && typeof probeAt !== 'undefined' && probeAt ? probeAt.j * P.W + probeAt.i : -1;
+    setView('globe');
+    if (k >= 0 && mod && mod.focusCell && handles(curView())) mod.focusCell(k);
+  }, true);
 
   /* ---------- gestures on the 3D canvas ---------- */
   cv3.addEventListener('pointerdown', e => {
@@ -159,7 +189,8 @@
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { cv3.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
     if (ptr.size === 1) { moved = 0; multi = false; } /* a fresh gesture */
-    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); endTap3(); multi = true; } /* F05: a pinch is not a tap; A02: neither is any release in this gesture */
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); endTap3(); multi = true; painting = false; } /* F05: a pinch is not a tap; A02: neither is any release in this gesture */
+    if (ptr.size === 1 && active && mod && isBrush() && toolsHere()) { painting = true; endTap3(); paintAt(e.clientX, e.clientY, 'down'); }
   });
   cv3.addEventListener('pointermove', e => {
     const p = ptr.get(e.pointerId);
@@ -173,6 +204,7 @@
     }
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (painting) { paintAt(e.clientX, e.clientY, 'paint'); return; } /* the brush paints instead of turning the camera */
     mod.orbit(dx, dy);
   });
   /* F05: the same contract as the map, on this canvas's own record. The pair is decided by the FIRST tap's identity,
@@ -182,6 +214,7 @@
     if (window.__planet !== undefined) noteWorld(window.__planet);
     const had = ptr.delete(e.pointerId);
     if (ptr.size < 2) pinch = 0;
+    if (painting && ptr.size === 0) { painting = false; endTap3(); return; } /* a brush stroke is never a tap or a dive */
     /* A01/A02 (DIR-D211): a release is a tap only when nothing else happened in its gesture. A drag past the slop ends
        the pair (it used to return with the pair still live), and a gesture that has held two pointers never produces a
        tap on any release — one pinch move adds exactly 8 to `moved`, which the old `> 8` test called a tap. */
@@ -193,6 +226,7 @@
     }
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) { endTap3(); return; }
+    if (hit.cell >= 0 && toolName() !== 'inspect' && toolsHere()) { endTap3(); window.__toolAt(hit.cell, 'tap'); if (typeof showProbe === 'function') showProbe(); return; } /* 4d: a tool tap uses the tool, as on the map */
     const now = e.timeStamp;
     const twice = now - tap3.ts >= 0 && now - tap3.ts < pairMs3() && Math.hypot(e.clientX - tap3.x, e.clientY - tap3.y) <= pairPx3();
     const one = () => { if (typeof activated === 'function') activated('tap'); };
@@ -223,7 +257,7 @@
   }
   cv3.addEventListener('pointerup', e => lift(e, true));
   cv3.addEventListener('pointercancel', e => lift(e, false));
-  cv3.addEventListener('lostpointercapture', e => { const had = ptr.delete(e.pointerId); if (!had) return; /* the implicit event after every ordinary release is not a loss */ if (!ptr.size) pinch = 0; endTap3(); });
+  cv3.addEventListener('lostpointercapture', e => { const had = ptr.delete(e.pointerId); if (!had) return; /* the implicit event after every ordinary release is not a loss */ if (!ptr.size) { pinch = 0; painting = false; } endTap3(); });
   function zoom3(f) {
     const zs = mod.zoomState ? mod.zoomState() : null, closeUp3 = !!zs && zs.mode === 'surface' && curView() === 'close';
     const r = mod.zoom(f);
@@ -343,4 +377,24 @@
     /** Called by setView after the view changes. */
     sync: apply
   };
+
+  /*
+   * T43 step 4 (4a), DIR-D413: the 3D world is the page's start. A browser that passes the same probe as the 3D button
+   * opens on the 3D globe instead of the flat map; ?flat in the address keeps the old flat start (tests and anyone who
+   * wants it), and a browser without WebGL stays flat as before. Only a page still on its first view (the Map) is moved:
+   * a page some other script has already sent elsewhere is left alone. This is a view choice only: nothing in the
+   * simulation or the save changes.
+   */
+  if (!/[?&]flat\b/.test(location.search)) {
+    let tries = 0;
+    const startWorld = () => {
+      if (!(typeof setView === 'function' && window.__planet && typeof view === 'string')) { if (++tries < 150) setTimeout(startWorld, 100); return; }
+      if (!M || M.decide3D(probe()) === '2d') return;
+      if (curView() !== 'surface') return;
+      document.body.classList.add('world3d');
+      setView('globe');
+      enable().then(ok => { if (!ok) document.body.classList.remove('world3d'); });
+    };
+    startWorld();
+  }
 })();
