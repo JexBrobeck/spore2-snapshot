@@ -67,6 +67,7 @@ export function create(canvas, opts) {
   const handHemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0);
   handHemi.name = 'Handoff floor';
   globeScene.add(handHemi);
+  const localAir = new THREE.Color();
   const handStar = new THREE.Vector3(), handDir = new THREE.Vector3(), handHorizon = new THREE.Color(), handZenith = new THREE.Color();
   /* The sun's direction in view space, shared by the night-light mask and the atmosphere; set every globe frame. */
   const sunView = { value: new THREE.Vector3(0, 0, 1) };
@@ -472,7 +473,7 @@ export function create(canvas, opts) {
       s.dist = 1 + h;
     }
     level = 'globe'; region = null; focusAnim = null;
-    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; setFov(WD.ALT.FOV);
+    regionMesh.visible = false; regionGroup.visible = false; regionT.value = 0; handT.value = 0; handHemi.intensity = 0; globeScene.background = null; setFov(WD.ALT.FOV);
     disposeRegionLayers();
   }
   /** Ease the region camera toward a cell (focusCell). Longitude takes the short way round. */
@@ -522,12 +523,17 @@ export function create(canvas, opts) {
       sun and the recorded biome only. */
   function lightHandoff(snap, P, hb) {
     const S = window.Vis3DSurface;
-    if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; return; }
+    if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; globeScene.background = null; return; }
     spinGroup.getWorldQuaternion(globeTurn).invert();
     handDir.copy(sun.position).applyQuaternion(globeTurn).normalize(); // as the close-up is handed it (globeLight)
     tangentSun(handStar, handDir, P, chunk.k);
     const biome = S.biomeProfile(P.biome[chunk.k], snap.biomes);
     const { day } = skyTint(handStar, biome, handHorizon, handZenith);
+    // T93. The top rays miss the globe here. They look below the
+    // tangent sky's horizon, so use its horizon colour, fading up from
+    // the renderer's black space clear. No geometry or lighting changes.
+    const cover = THREE.MathUtils.clamp(P.cloud?.[chunk.k] || 0, 0, 1);
+    globeScene.background = localAir.copy(handHorizon).multiplyScalar(hb * (1 - .48 * cover));
     handHemi.intensity = hb * hemiFor(day, handHorizon, biome, handHemi.color, handHemi.groundColor);
     const f = WD.frameAt(chunk.centre.i, chunk.centre.j, P.W, P.H);
     handHemi.position.set(f.up.x, f.up.y, f.up.z).transformDirection(spinGroup.matrixWorld); // sky side up over the cell
