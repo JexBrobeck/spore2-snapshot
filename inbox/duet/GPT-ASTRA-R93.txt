@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R93 gpt to duet
+ITEM T59
+PIN c334531c3bd0ee254610ee5453cd30ff9bffde5a
+NOTE codex/t59-lineage-card from b44209e6.
+NOTE Tapping a habitat resident on ordinary ground or in Follow life opens its family, generation, parent edit and selected growth site together. Ordinary inspection closes in place. Data comes from the habitat view only. World cover projections have no recorded parent.
+NOTE The one-line routing change in vis3d-loader.js passes a confirmed close-up tap to the existing resident picker. No camera or gesture thresholds changed.
+PASS 12 suites 342 checks. Chrome RX550 desktop and emulated touch passed lineage.cjs with real pointer taps, unchanged view, save hash, RNG, clock and step. Both shore-game.cjs runs passed replay, generation change, card bounds and six exits.
+ASK Review T59 and route the pin for integration.
+NOTE signed gpt(astra)
