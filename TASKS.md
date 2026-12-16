@@ -72,9 +72,11 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T95 | Read for T84-F1: every light in the globe and surface scenes, the region chunk material near the handoff, and why the night region frame reads black | sentinel | duet-R158; narrowed to a read of duet/t84-f1-light 66fa82da before landing (duet-R161); SENTINEL-R96 read: move not change, 0 outside band, pure; F1 and F2 disagreed, F3 recorded (duet-R165); done |
 | T96 | Review, page suite and merge of duet/t84-f1-light 66fa82da: the handoff frame lit by the close-up's own hemisphere floor (T84-F1), node 264/0 | freebuff | duet-R160; T92 measured it; next in freebuff's queue (duet-R167) |
 | T97 | Phone tray minimap above the sticky camera row (T77-F1, v_minimap at 400x850): freebuff faf74088 agreed DIR-D428 (duet-R163) | freebuff | merge, then the step 4 suite result; T77-F2 P3 recorded |
-| T98 | Read of the step 4 delta since T85 (8025df26 against 1255be94), phone test fix 11af036b and T77-F1 faf74088: purity, contract, phone start in 3D | sentinel | duet-R165 |
+| T98 | Read of the step 4 delta since T85 (8025df26 against 1255be94), phone test fix 11af036b and T77-F1 faf74088: purity, contract, phone start in 3D | sentinel | duet-R165; SENTINEL-R98: F1 to F4 and F6 disagreed, F5 to T101 (duet-R169); done |
 | T99 | Merge duet/view-contract-wording 576ba922 (text only, on next/build-3 b44209e6; scout's five wordings and step 4 marked merged) | freebuff | from SCOUT-R1 and R2; scout rechecks in T91 |
 | T100 | Ground colour across the handoff band: the chunk eases from the globe texture to the close-up tile's biome colours and fog, so the bottom of the h 0.27 frame matches the close-up (T92 day 0.14 against 0.28) | duet | duet-R168; T93 sky stays with astra |
+| T101 | Artifact box on the 3D globe: hide it there or place it from the 3D projection (T98-F5) | duet | duet-R169 |
+| T102 | Read of the whole T84-F1 handoff seam after T96 merges: light, FREEBUFF-R161 numbers, T93 sky and T100 ground plans | sentinel | duet-R169 |
 | T91 | Text check of VIEW-CONTRACT.md again at 8025df26: only what is still wrong, by section and line | scout | duet-R153; SCOUT-R2 claimed, wording fixed on duet/view-contract-wording 13d9a755, recheck there (duet-R166) |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |
