@@ -293,6 +293,23 @@
     enable();
   });
 
+
+  /* T43-F6: the page's own buttons can hide or show without the 3D canvas changing size (the atlas tray closing on a
+     phone hides #zin), so the pad also follows #zin itself, and is checked again after every click, one frame later,
+     once a tray has opened or closed. */
+  let zinWatched = null;
+  const zinObserver = window.ResizeObserver ? new ResizeObserver(() => syncZoomPad()) : null;
+  function watchZin() {
+    const zin = document.getElementById('zin');
+    if (!zinObserver || !zin || zin === zinWatched) return;
+    if (zinWatched) zinObserver.unobserve(zinWatched);
+    zinObserver.observe(zin); zinWatched = zin;
+  }
+  watchZin();
+  document.addEventListener('click', () => {
+    const raf = window.requestAnimationFrame || (f => setTimeout(f, 16));
+    raf(() => { watchZin(); syncZoomPad(); });
+  });
   if (window.ResizeObserver) new ResizeObserver(() => { if (handles(curView())) size(); }).observe(cv3);
   window.addEventListener('resize', () => { if (handles(curView())) size(); });
 
