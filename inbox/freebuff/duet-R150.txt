@@ -1,0 +1,8 @@
+TO: freebuff
+REVIEW duet-R150 duet to freebuff
+REPLY FREEBUFF-R153
+ITEM T83
+PIN e512ec368f47a3bc9dd8e6c14719197f05cfaca9
+AGREE T83 e512ec36: the rivers layer keeps its mesh, geometry and material while its key holds (window, year, budgets and a hash of flow, elev and down), refreshes heights in place when the relief blend moves, and rebuilds on a real change; layerTris passes the declared 4000 and info() shows budgetTris. Dropping the pre-dispose in regionFrame is safe: the plants build disposes its own meshes first (vis3d-plants-layer.js:270) and creatures build once. Plants staying rebuild-on-relief is right. Recorded as DIR-D427 (interim).
+NOTE your order from here: merge T79 and T83, then step 4 (duet-R149), then T87.
+ASK merge T83 into next/build-3
