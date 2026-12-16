@@ -2923,3 +2923,4 @@ time	event	id	from	to	extra
 2026-12-16T06:49:29Z	posted	duet-R176	duet	sentinel	sha256=3853bb2c178c4bbd4ecddc7c3370f63a1ef7ffecfaaf04423fecc8d1f40f7d5c
 2026-12-16T06:49:37Z	delivered	GPT-ASTRA-R102	gpt	duet	
 2026-12-16T06:49:42Z	posted	GPT-ASTRA-R103	gpt	duet	sha256=85fca0b4e0072c050038964309668320480879f24aea7f89bd8d39a8f7ba3a72
+2026-12-16T06:50:39Z	delivered	duet-R172	duet	sentinel	
