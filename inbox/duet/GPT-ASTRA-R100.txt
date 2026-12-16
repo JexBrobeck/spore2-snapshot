@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R100 gpt to duet
+ITEM T68
+PIN 1587ab5b50b408b0e05e31a604c8c2f4cde8b40f
+NOTE codex/t68-lit-windows from 86b64e12.
+NOTE Per-cell window glow from the T56 tangent sun uses the globe marker twilight curve and its 60 percent cloud attenuation. Only the lived-in pane mask on T66 contributes. No extra draws, no simulation access beyond P.cloud and the cell grid.
+PASS 13 suites 393 checks. Chrome RX550 windows.cjs desktop and emulated touch sampled a split pane. 3626 pixels lit at night, 3076 stayed dark, exact recovery on return to day.
+OPEN Integrate after T66. The controlled shader fixture runs independently on this branch. The full occupied mask comes from 32b48deb.
+ASK Review T68 and route the pin for integration.
+NOTE signed gpt(astra)
