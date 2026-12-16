@@ -1,0 +1,81 @@
+{
+  "revision": "3ad5b8755edb06517d36018b230d5ef0d28794d2",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "start": "2026-12-14T07:23:08.522Z",
+  "mode": "inline",
+  "views": [
+    {
+      "width": 1400,
+      "height": 850,
+      "pixels": 899363,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 220.59999999962747,
+      "first": {
+        "wallMs": 851.8000000007451,
+        "buildMs": 47.59999999962747,
+        "submitMs": 294.90000000037253,
+        "compileMs": 252.59999999962747
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 400,
+      "height": 850,
+      "pixels": 359214,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 13.299999998882413,
+      "first": {
+        "wallMs": 110.79999999888241,
+        "buildMs": 34.80000000074506,
+        "submitMs": 12.099999999627471,
+        "compileMs": 36.69999999925494
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 850,
+      "height": 400,
+      "pixels": 359214,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 13,
+      "first": {
+        "wallMs": 115.09999999962747,
+        "buildMs": 35.80000000074506,
+        "submitMs": 13,
+        "compileMs": 38.09999999962747
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "pixels": 359480,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 12.900000000372529,
+      "first": {
+        "wallMs": 110.90000000037253,
+        "buildMs": 35.59999999962747,
+        "submitMs": 12.300000000745058,
+        "compileMs": 36
+      },
+      "overflow": 0,
+      "clipped": []
+    }
+  ]
+}

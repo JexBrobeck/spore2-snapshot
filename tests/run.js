@@ -14,9 +14,14 @@ const Gate = require('./aggregate-gate.js');
 const Record = require('./gate-record.js');
 const A = process.argv.slice(2), has = f => A.includes(f), arg = f => { const i = A.indexOf(f); return i >= 0 ? A[i + 1] : null; };
 const TIER = has('--stress') ? 'stress' : has('--full') ? 'full' : 'quick', ROOT = path.resolve(__dirname, '..'), BUILD = arg('--build'), ONLY = (arg('--only') || '').split(',').map(s => s.trim()).filter(Boolean), SKIP = (arg('--skip') || '').split(',').filter(Boolean);
+// Keep the existing process boundary and gate for each life assertion suite.
+const SHORE = ['shore-geometry', 'nursery', 'maintenance'];
+const LIFE = [...SHORE, 'reservation', 'layer', 'inheritance', 'habitat-check', 'pack', 'skin', 'stream'];
+const lifeName = name => 'life-slice-1/' + name;
+const lifeFiles = new Map(LIFE.map(name => [lifeName(name), lifeName(name) + (name === 'maintenance' ? '.cjs' : '.mjs')]));
 const MODEL = {
-  quick: ['t_loadorder', 't_runner_gate', 't_gate_record', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_vis3d', 't_vis3d_globe', 't_vis3d_surface', 't_t45_plant_growth', 't_t45_plants_layer', 't_vis3d_surface_render', 't_t41_clock'],
-  full: ['t_loadorder', 't_runner_gate', 't_gate_record', 't_gate_runtime', 't_gate_runtime_controls', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_globe', 't_vis3d_surface', 't_t45_plant_growth', 't_t45_plants_layer', 't_vis3d_surface_render', 't_t41_clock'],
+  quick: [...SHORE.map(lifeName), 't_loadorder', 't_runner_gate', 't_gate_record', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_vis3d', 't_vis3d_globe', 't_vis3d_surface', 't_t45_plant_growth', 't_t45_plants_layer', 't_vis3d_surface_render', 't_t41_clock'],
+  full: [...lifeFiles.keys(), 't_loadorder', 't_runner_gate', 't_gate_record', 't_gate_runtime', 't_gate_runtime_controls', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_globe', 't_vis3d_surface', 't_t45_plant_growth', 't_t45_plants_layer', 't_vis3d_surface_render', 't_t41_clock'],
   stress: ['t_loadorder', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts']
 }[TIER];
 /* page tests: [file, env]; desktop runs carry W/H */
@@ -75,7 +80,9 @@ const statusLabel = row => row.ok ? 'ok' : row.status === Runtime.EXIT.incomplet
 function runOne(kind, file, env, gameDir) {
   const info = suiteInfo(kind, file, env), { name } = info;
   if (!selected(file)) return null;
-  const t0 = Date.now(), script = kind === 'model' ? [path.join(__dirname, file + '.js')] : [path.join(__dirname, 'serve.js'), path.join(__dirname, file + '.js')];
+  const t0 = Date.now(), script = kind === 'model' && lifeFiles.has(file)
+    ? [path.join(__dirname, 'life-slice-1/model.mjs'), path.join(__dirname, lifeFiles.get(file))]
+    : kind === 'model' ? [path.join(__dirname, file + '.js')] : [path.join(__dirname, 'serve.js'), path.join(__dirname, file + '.js')];
   if (!fs.existsSync(script[script.length - 1])) {
     const r = { ...info, ok: false, passed: 0, failed: 0, status: Runtime.EXIT.incomplete, ms: 0, fails: ['missing file'] };
     if (!gameDir) rows.push(r);

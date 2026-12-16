@@ -85,17 +85,19 @@
    */
   function terrainWindow(P, k, cells) {
     const n = (cells || WINDOW_CELLS) + 1, W = P.W, H = P.H;
-    const ki = k % W, kj = (k / W) | 0, half = (n - 1) / 2;
+    // Grid density changes with graphics quality. The footprint stays nine
+    // planet cells wide. Integer coordinates already name cell centres.
+    const ki = k % W, kj = (k / W) | 0, half = (n - 1) / 2, pitch = WINDOW_CELLS / (n - 1);
     const heights = new Float32Array(n * n), metres = new Float32Array(n * n);
     let min = Infinity, max = -Infinity;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const m = heightAtCell(P, ki + c - half, kj + r - half);
+      const m = heightAtCell(P, ki + (c - half) * pitch, kj + (r - half) * pitch);
       metres[r * n + c] = m;
       const y = worldY(m);
       heights[r * n + c] = y;
       if (y < min) min = y; if (y > max) max = y;
     }
-    const centre = worldY(heightAtCell(P, ki + 0.5, kj + 0.5));
+    const centre = worldY(heightAtCell(P, ki, kj));
     return { n, cells: n - 1, size: SIZE, cell: SIZE / (n - 1), heights, metres, min, max, centre, ki, kj, k, seaLevel: 0 };
   }
 
@@ -111,6 +113,20 @@
     const raw = lerp(lerp(a, b, tc), lerp(c, d, tc), tr);
     const f = smooth(FLAT_R, FLAT_R + 7, Math.hypot(x, z));
     return lerp(win.centre, raw, f * 0.75 + 0.25);
+  }
+
+  // The local tangent frame uses +x east and +z south. The same diagonal
+  // split as PlaneGeometry gives an exact contact height on the drawn mesh.
+  function cellToLocal(win, width, i, j, positions) {
+    const unit = SIZE / WINDOW_CELLS;
+    const x = wrapDelta(i - win.ki, width) * unit, z = (j - win.kj) * unit;
+    if (!positions) return { x, y: heightAtWorld(win, x, z), z };
+    const { c, r } = gridAt(win, x, z), a = Math.floor(c), b = Math.floor(r);
+    const s = c - a, t = r - b;
+    const yAt = (i, j) => positions[3 * ((b + j) * win.n + a + i) + 1];
+    const y = s + t <= 1 ? (1 - s - t) * yAt(0, 0) + s * yAt(1, 0) + t * yAt(0, 1) :
+      (s + t - 1) * yAt(1, 1) + (1 - s) * yAt(0, 1) + (1 - t) * yAt(1, 0);
+    return { x, y, z };
   }
 
   /** The patch's central crop mapped onto the window. Edge wraps land outside this rectangle and are hidden. */
@@ -162,7 +178,12 @@
   function surfaceEcologyKey(P, k) {
     const q = v => Math.round((v || 0) * 1000) / 1000;
     const s = presentSpecies(P, k);
-    return JSON.stringify([reliefWindow(P, k), P.biome[k], q(P.plantTot ? P.plantTot[k] : 0), q(P.Tmean ? P.Tmean[k] : 0),
+    // The high-density grids also sample the integer cells between the
+    // half-cell boundary points in reliefWindow. Include all source values.
+    const samples = [], radius = Math.ceil(WINDOW_CELLS / 2);
+    for (let r = -radius; r <= radius; r++) for (let c = -radius; c <= radius; c++)
+      samples.push(q(elevAt(P, k % P.W + c, Math.floor(k / P.W) + r)));
+    return JSON.stringify([samples, P.biome[k], q(P.plantTot ? P.plantTot[k] : 0), q(P.Tmean ? P.Tmean[k] : 0),
       s.plants.map(sp => q(sp.cover[k])), s.fungi.map(sp => q(sp.cover[k]))]);
   }
 
@@ -412,7 +433,7 @@
     SIZE, WINDOW_CELLS, TERRAIN_H, PATCH_W, PATCH_H, CROP, FLAT_R, GROUND,
     clamp, lerp, smooth, mix, rgb, hash, hash2, wrapDelta,
     biomeProfile,
-    elevAt, heightAtCell, worldY, terrainWindow, heightAtWorld, gridAt, reliefWindow, reliefKey,
+    elevAt, heightAtCell, worldY, terrainWindow, heightAtWorld, gridAt, cellToLocal, reliefWindow, reliefKey,
     patchToWorld, patchVisible,
     presentSpecies, surfaceStructureKey, surfaceEcologyKey,
     placeVegetation, placeFungi,

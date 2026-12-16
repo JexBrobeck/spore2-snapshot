@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123e3b">
+<title>Tidal shallows · Second Spore</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f2c;--paper:#fff7dd;--gold:#ffce7d;--glass:#112f2de8;--pad:clamp(16px,3.4vw,64px);
+  --top:max(env(safe-area-inset-top),var(--pad));--foot:max(env(safe-area-inset-bottom),var(--pad));
+  --edge:max(env(safe-area-inset-left),var(--pad));--right:max(env(safe-area-inset-right),var(--pad))}
+body{margin:0;background:#b3d7cb;color:var(--paper);font:15px/1.35 'Segoe UI',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;overflow:hidden;height:100dvh;isolation:isolate}
+[hidden]{display:none!important}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
+#veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b312d7d,transparent 23%,transparent 73%,#0a322b54);
+  box-shadow:inset 0 0 12vw #13363326}
+header{position:absolute;left:var(--edge);right:var(--right);top:var(--top);display:flex;gap:16px;
+  align-items:flex-start;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}
+h1,h2,p{margin:0}
+h1{font:normal clamp(32px,3.7vw,62px)/1.05 Georgia,serif;letter-spacing:-.045em;margin-top:6px}
+.brand{text-shadow:0 1px 12px #032921aa;pointer-events:none}
+.kicker,.label{display:flex;align-items:center;gap:8px;font:600 11px/1 'Segoe UI',system-ui,sans-serif;
+  text-transform:uppercase;letter-spacing:.19em}
+.brand svg{width:24px;height:24px}
+svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button,input{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit}
+button{border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;gap:9px;padding:0 16px;border-radius:999px;white-space:nowrap;font-size:14px;font-weight:550}
+button:hover{background:#ffffff1f}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+button[aria-pressed=true],#play{background:var(--paper);color:var(--ink)}
+button[aria-pressed=true]:hover,#play:hover{background:#ffdea0}
+.controls,.switch,.rail,.reading,.transport,.actions{display:flex;align-items:center}
+.controls,.switch{gap:6px}
+.switch,.circle,#dock,#inspect,#message{background:var(--glass);box-shadow:0 8px 24px #122f2b30,inset 0 0 0 1px #f9ffe326}
+.switch{border-radius:999px;padding:4px;gap:0}
+.circle{width:50px;height:50px;padding:0}
+.circle:hover{background:#1f514b}
+#bottom{position:absolute;left:var(--edge);right:var(--right);bottom:var(--foot);display:grid;
+  justify-items:center;gap:14px;pointer-events:none}
+#dock{width:min(100%,815px);border-radius:25px;padding:18px 22px;pointer-events:auto}
+.rail{justify-content:space-between;gap:12px}
+.reading{gap:16px}
+h2{font:normal 26px/1.2 Georgia,serif;letter-spacing:-.023em}
+#counts{color:#cce0ca;font-size:14px;border-left:1px solid #e4e8d94d;padding-left:16px;line-height:20px}
+#cut{box-shadow:inset 0 0 0 1px #e9f2db55}
+#cut[aria-pressed=true]{background:var(--gold)}
+.transport{gap:16px;margin-top:12px}
+#play{height:42px;width:42px;padding:0;flex:none}
+#age{--value:100%;margin:0;width:100%;min-width:40px;height:32px;appearance:none;background:transparent}
+#age::-webkit-slider-runnable-track{height:5px;border-radius:4px;background:linear-gradient(to right,var(--gold) var(--value),#ddedd339 var(--value))}
+#age::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;margin-top:-5.5px;background:var(--paper);box-shadow:0 0 0 3px #193c3266}
+#age::-moz-range-track{height:5px;border-radius:4px;background:#ddedd339}
+#age::-moz-range-progress{height:5px;background:var(--gold)}
+#age::-moz-range-thumb{background:var(--paper);border:none;width:16px;height:16px;border-radius:50%}
+.transport label{white-space:nowrap;color:#cce0ca;font-size:14px}
+#time{color:var(--paper);font-weight:600;display:inline-block;text-align:right;min-width:2ch}
+#hint{color:#fffced;text-shadow:0 1px 5px #133426,0 0 16px #133426;letter-spacing:.01em;font-size:14px;
+  background:#0d2b284d;border-radius:20px;padding:5px 14px}
+#inspect{position:absolute;right:var(--right);top:calc(var(--top) + 70px);width:min(295px,100% - var(--edge) - var(--right));
+  border-radius:20px;padding:18px 20px}
+#inspect h2{font-size:23px;margin-top:8px}
+#inspect .label{color:var(--gold);margin:4px 0}
+#close{position:absolute;right:6px;top:6px;padding:0;width:42px}
+#tissues{margin-top:14px;display:grid;gap:7px}
+.row{display:grid;grid-template-columns:85px 1fr 28px;gap:8px;align-items:center;font-size:13px;color:#e1ead8}
+.row b{font-weight:500;text-align:right}
+.row span:first-letter{text-transform:uppercase}
+.bar{height:5px;background:#ffffff25;border-radius:6px;overflow:hidden}
+.bar i{height:100%;display:block;background:var(--gold)}
+#marker{position:absolute;width:19px;height:19px;border:2px solid ivory;box-shadow:0 0 0 1px #173d3788,0 1px 8px #163d3499;
+  border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#marker:after{content:"";position:absolute;inset:5px;border-radius:50%;background:ivory}
+#message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 24px;border-radius:15px;max-width:86vw}
+@media(max-width:800px){
+  .reading{display:block}#counts{border:0;padding:0;font-size:13px}h2{font-size:23px}
+  .switch button{padding:0 13px}
+}
+@media(max-width:620px){
+  header{gap:4px}.kicker{font-size:9px;letter-spacing:.16em;gap:5px}.kicker svg{width:18px;height:18px}
+  h1{font-size:clamp(23px,6.5vw,32px);margin-top:5px}
+  .switch button{padding:0;width:42px}.switch span,.circle span{display:none}
+  .controls{gap:5px}.circle{width:42px;height:42px}.switch{padding:3px}
+  #dock{padding:14px;border-radius:20px}#bottom{gap:10px}.transport{gap:11px;margin-top:9px}
+  .transport label{font-size:12px}.rail{gap:6px}#counts{font-size:12px}h2{font-size:21px}
+  #cut{font-size:13px;padding:0 12px;gap:6px}#cut svg{width:16px}
+  #hint{font-size:12px}#inspect{top:calc(var(--top) + 62px);padding:14px;width:225px}
+  #tissues{gap:3px;margin-top:8px}
+}
+@media(max-width:370px){
+  #cut svg,.transport label span{display:none}#cut{padding:0 8px;font-size:12px}
+  .kicker{font-size:8px}.kicker svg{width:15px}
+  #counts{font-size:11px}h1{font-size:21px}h2{font-size:19px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  :root{--pad:10px}.brand h1{font-size:25px;margin-top:2px}.brand .kicker{font-size:9px}.kicker svg{width:16px}
+  #hint,.switch span,#cut svg{display:none}
+  .circle{height:42px;width:42px}.switch{padding:3px}.switch button{padding:0;width:42px}
+  #dock{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;gap:16px;border-radius:18px}
+  #cut{font-size:12px;padding:0 10px}.reading{display:block}#counts{border:0;padding:0;font-size:11px}
+  h2{font-size:19px}#play{height:38px;width:38px}#dock .transport{gap:10px;flex:1;margin:0}
+  .transport label{font-size:12px}#inspect{top:calc(var(--top) + 56px);max-height:calc(100dvh - 152px);overflow:auto;
+    width:227px;padding:13px}#tissues{gap:3px;margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D habitat. Drag to rotate, scroll or pinch to zoom, and tap a growth site to inspect it. Arrow keys orbit."></canvas>
+<div id="veil"></div>
+<header>
+  <div class="brand">
+    <div class="kicker"><svg viewBox="0 0 24 24"><path d="M12 22V12C3 12 2 6 2 3c7 0 10 3 10 9 0-6 3-9 10-9 0 6-4 9-10 9m0 6c4 0 7-2 7-5M12 18c-4 0-7-2-7-5"/></svg>Second Spore</div>
+    <h1>Tidal shallows</h1>
+  </div>
+  <div class="controls">
+    <div class="switch" role="group" aria-label="View">
+      <button id="single" aria-label="Specimen view" aria-pressed="true" title="Specimen view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M9 3H5a2 2 0 0 0-2 2v4M3 15v4a2 2 0 0 0 2 2h4M15 21h4a2 2 0 0 0 2-2v-4M21 9V5a2 2 0 0 0-2-2h-4"/></svg><span>Specimen</span></button>
+      <button id="wide" aria-label="Group view" aria-pressed="false" title="Group view"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="3.5"/><circle cx="17" cy="8" r="3.5"/><circle cx="12" cy="17" r="3.5"/></svg><span>Group</span></button>
+    </div>
+    <button id="reset" class="circle" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.5 7M4 4v6h6"/></svg></button>
+  </div>
+</header>
+<div id="marker" hidden></div>
+<aside id="inspect" hidden aria-label="Selected growth site">
+  <button id="close" aria-label="Close inspection"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="label" id="site"></div>
+  <h2 id="mass"></h2>
+  <div id="tissues"></div>
+</aside>
+<div id="bottom">
+  <p id="hint">Drag to orbit · Select a growth site to inspect it</p>
+  <section id="dock" aria-label="Growth study">
+    <div class="rail">
+      <div class="reading"><h2 id="name">Specimen 01</h2><output id="counts"></output></div>
+      <button id="cut" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21 16 8m-9 9-1-5a5 5 0 0 1 1-4l4-4a6 6 0 0 1 9 8l-4 4-5 1 3 1-7 1"/></svg><span>Remove fibre</span></button>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="Replay growth" title="Replay growth"><svg viewBox="0 0 24 24"><path id="glyph" d="M7 4l13 8-13 8Z" fill="currentColor"/></svg></button>
+      <input type="range" id="age" min="0" max="32" value="32" aria-label="Growth interval">
+      <label for="age"><span>Growth </span><output id="time">32</output> / 32</label>
+    </div>
+  </section>
+</div>
+<div role="status" id="message">Growing the first specimen…</div>
+<script src="../../life-growth.js"></script>
+<script type="module" src="./field-ui.mjs"></script>
+</body>
+</html>

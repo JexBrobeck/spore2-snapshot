@@ -1,0 +1,4 @@
+{"tier":"focus","frames":198,"triangles":2319988,"largest":21298,"bytes":538608,"cells":231000,"repairs":402,"tufts":36960}
+{"tier":"near","frames":198,"triangles":613460,"largest":5786,"bytes":147994,"cells":35178,"repairs":326,"tufts":0}
+{"tier":"far","frames":198,"triangles":180920,"largest":1696,"bytes":43312,"cells":11664,"repairs":514,"tufts":0}
+PASS all tiers through growth and fibre removal, topology, provenance, isolation and rejection controls

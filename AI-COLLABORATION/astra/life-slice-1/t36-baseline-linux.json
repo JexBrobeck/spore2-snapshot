@@ -1,0 +1,44 @@
+{
+  "revision": "3a9e68ec",
+  "node": "v24.22.3",
+  "browser": "156.0.8078.79",
+  "host": "Linux, Chromium software WebGL. Development only.",
+  "mode": "40 bodies, 3s, cold cost split via route injection. No change to branch.",
+  "errors": [],
+  "fixtureMs": 42.29999999329448,
+  "meshMs": 19.00000001117587,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "crowd": true,
+  "minCalls": 42,
+  "maxCalls": 42,
+  "coldBuildMs": 62.80000000074506,
+  "geometryBytes": 952128,
+  "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "ms": 3018.2999999988824,
+  "frames": {
+    "n": 33,
+    "p50": 100,
+    "p95": 116.70000000000005,
+    "p99": 133.4000000000001,
+    "max": 133.4000000000001
+  },
+  "pose": {
+    "n": 34,
+    "p50": 0.19999999925494194,
+    "p95": 1,
+    "p99": 3.5,
+    "max": 3.5
+  },
+  "submit": {
+    "n": 34,
+    "p50": 0.7999999988824129,
+    "p95": 1.900000000372529,
+    "p99": 6,
+    "max": 6
+  },
+  "over33": 33,
+  "pixels": 899116,
+  "calls": 42,
+  "triangles": 30684,
+  "resident": 42
+}

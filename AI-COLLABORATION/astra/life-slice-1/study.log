@@ -1,0 +1,4 @@
+Rejected deliberate leak 43
+PASS 1400 850 { pixels: 899100, calls: 3, triangles: 7824, residentAfter20: 3 }
+PASS 400 800 { pixels: 359590, calls: 3, triangles: 7824, residentAfter20: 3 }
+PASS 800 400 { pixels: 359490, calls: 3, triangles: 7824, residentAfter20: 3 }

@@ -1,0 +1,78 @@
+[
+  {
+    "v": 0,
+    "gap": 118,
+    "counts": [
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      8,
+      7,
+      8,
+      7,
+      7,
+      8
+    ],
+    "actual": 96,
+    "unchanged": 0,
+    "attempts": 96,
+    "rejected": 0,
+    "nearCap": 0,
+    "terminal": "b9012e129981558d14b6a2f5d1ab062d030f1a836766e924fdf6cbddba7b17ad",
+    "benign": "83526712b44a323fdf3fedd3281c796c92329039ede63538f17ea34fecc5238f"
+  },
+  {
+    "v": 1,
+    "gap": 9,
+    "counts": [
+      8,
+      7,
+      8,
+      8,
+      8,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "actual": 96,
+    "unchanged": 0,
+    "attempts": 96,
+    "rejected": 0,
+    "nearCap": 0,
+    "terminal": "65f268c6283077d64d828403c8e61fd2c2d76f3da786c0fa8c0620c5af12cd54",
+    "benign": "0ad6fabf2531744b8ae6bcabe559d9d8b11ea6863f60904a17a3729632718811"
+  },
+  {
+    "v": 2,
+    "gap": 143,
+    "counts": [
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      6,
+      6,
+      7,
+      6
+    ],
+    "actual": 96,
+    "unchanged": 0,
+    "attempts": 96,
+    "rejected": 0,
+    "nearCap": 0,
+    "terminal": "af66a68d93025be6958cee6694e3adde26af682e9bf7881ce4e747f8940b8781",
+    "benign": "472c57dc31dd7dd3341267975e2dddd948064547ac62468da115044febd139e4"
+  }
+]
+PASS 3 x 12 broods, reverse-inspection replays, matched benign exposures, extinction, local injuries and render failure

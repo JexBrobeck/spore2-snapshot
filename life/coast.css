@@ -1,0 +1,91 @@
+/* A small camera control over the live stage, never a separate game view. */
+#shore-camera {
+  position:absolute; inset:auto 0 calc(22px + env(safe-area-inset-bottom));
+  margin:auto; z-index:8; width:max-content; max-width:calc(100% - 22px);
+  pointer-events:none; color:#142f31; font:14px/1.38 system-ui,sans-serif;
+}
+#shore-camera [hidden], #shore-camera[hidden]{display:none!important}
+#shore-camera button,#shore-card,#sh-warning {pointer-events:auto}
+#shore-camera button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:0 14px; min-height:43px; background:#e6eee7; color:#153c36;
+  border:1px solid #c5d7cf; border-radius:22px; font:600 14px/1.1 system-ui,sans-serif;
+  white-space:nowrap;cursor:pointer;touch-action:manipulation;
+}
+#shore-camera button:focus-visible {outline:3px solid #e69329;outline-offset:3px}
+#shore-camera button:hover,#shore-camera button[aria-expanded=true]{background:#d4e6da}
+#shore-camera button:disabled{opacity:.55;cursor:default}
+#shore-camera #find-life{
+  height:48px;padding:0 21px 0 14px;border-radius:25px;
+  color:#f4fff7;background:#0a5347;border-color:#b4e1ca;
+  box-shadow:0 6px 20px #03272344,0 1px 4px #03272326;
+}
+#shore-camera #find-life:hover {background:#106854}
+#shore-card,#sh-warning{
+  position:relative;overflow:hidden;
+  width:438px;max-width:calc(100vw - 24px);
+  background:#fffdf6f7;box-shadow:0 8px 34px #08261c33,0 1px 4px #08261c33;
+  border:1px solid #fffc; border-radius:20px;
+  box-sizing:border-box;text-align:left;
+}
+#shore-card {padding:14px 17px 15px;--family:#007d79}
+#sh-warning{margin:8px auto 0;padding:10px 14px;text-align:center}
+#shore-camera .sh-top {display:flex;align-items:center;gap:8px}
+#shore-camera .sh-name {min-width:0;flex:1 1 auto;padding-left:4px}
+#shore-camera #sh-gen {font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.065em;
+  text-transform:uppercase;color:var(--family);display:block}
+#shore-camera #sh-title {color:#0a3431;font:normal 25px/1.18 Georgia,serif;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#shore-camera .sh-step,#shore-camera #sh-out{
+  width:42px;min-width:42px;height:43px;padding:0;
+  font:normal 27px/1 Georgia,serif;
+}
+#shore-camera .sh-step {background:transparent}
+#shore-camera .sh-step:hover{background:#e6f0ea}
+#shore-camera #sh-out {background:#153f3a;color:white;border-color:#153f3a;font:500 21px/1 system-ui,sans-serif}
+#shore-camera #sh-out:hover {background:#146456}
+#shore-camera #sh-status,#shore-camera #sh-flight{padding:0;margin:10px 0 0;
+  font-size:13px;color:#365050;line-height:1.35;text-wrap:pretty}
+#shore-camera #sh-status{min-height:18px;text-align:center}
+#shore-camera .sh-meter{height:4px;position:absolute;inset:auto 0 0;background:#bfd8c9}
+#shore-camera #sh-elapsed {display:block;width:100%;height:100%;background:var(--family);transform-origin:left}
+#shore-more {margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #d3ded5;
+  max-height:min(310px,45vh);overflow:auto;overscroll-behavior:contain}
+#shore-camera .sh-samples {display:flex;gap:8px}
+#shore-camera figure{flex:1 1 0;margin:0;min-width:0;text-align:center;border-radius:12px;background:#e8efe7}
+#shore-camera figcaption{padding:0 4px 8px;font-size:11.5px}
+#shore-camera canvas{display:block;position:static;width:100%;height:82px;object-fit:contain}
+#shore-camera #sh-counts{margin:9px 0;display:flex;align-items:center;gap:7px;font-size:12px;}
+#sh-counts span:not(:first-child){display:flex;gap:2px;min-height:25px;flex-direction:column-reverse;justify-content:flex-start}
+#sh-counts span:first-child{margin-right:auto}
+#sh-counts i{width:12px;height:7px;display:block;border-radius:2px}
+#sh-note {display:block;color:#61746d;font-size:11.5px;line-height:1.35}
+#stage.ls-phone #shore-camera{bottom:calc(72px + env(safe-area-inset-bottom))}
+#stage.ls-phone.sheet-open #shore-camera,#stage.following-life #advice,#stage.following-life #legend,#stage.following-life #crumbs{display:none!important}
+@media(max-width:520px){
+  #shore-card {padding:10px 10px 12px}
+  #shore-camera .sh-top{gap:4px}
+  #shore-camera .sh-name{padding:0 2px}
+  #shore-camera #sh-title{font-size:21px}
+  #shore-camera #sh-gen {font-size:9px;letter-spacing:.01em}
+  #shore-camera #sh-status{font-size:12px;margin-top:6px}
+  #shore-camera #sh-family {font-size:12px;padding:0 10px}
+  #shore-camera .sh-step,#shore-camera #sh-out{min-width:40px;width:40px}
+}
+@media(max-width:380px){
+  #shore-card {padding:8px 6px 10px}
+  #shore-camera .sh-top{gap:3px}
+  #shore-camera #sh-title{font-size:17px;white-space:normal;line-height:1.06}
+  #shore-camera #sh-gen{font-size:8px}
+  #shore-camera #sh-family {padding:0 7px}
+  #shore-camera #sh-counts {gap:4px}
+  #shore-camera canvas {height:54px}
+  #shore-camera #sh-flight{font-size:12px}
+  #shore-more {max-height:31vh;margin-bottom:6px;padding-bottom:6px}
+}
+@media(max-height:550px){
+  #shore-camera{bottom:8px}
+  #shore-card{padding:8px 12px 10px}
+  #shore-camera #sh-status{margin-top:3px}
+  #shore-more{max-height:35vh}
+}

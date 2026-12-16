@@ -1,0 +1,31 @@
+node tests/life-slice-1/geometry.mjs
+{ instances: 40, triangles: 30636, bytes: 952128 }
+{ instances: 16, triangles: 16956, bytes: 501696 }
+PASS deterministic read-only geometry, fusion, ablation, missing and empty zones [
+  { zones: 23, edges: 22, triangles: 7776, bytes: 204264 },
+  { zones: 23, edges: 22, triangles: 1620, bytes: 45288 },
+  { zones: 23, edges: 22, triangles: 360, bytes: 13464 }
+]
+PASS dense crowd with 22000 triangles reserved for other passes 37596
+node tests/life-slice-1/crowd.mjs
+40 shared 3 263016 30636
+40 clones 3 263016 30636
+40 distinct 40 952128 30636
+16 shared 3 263016 16956
+16 clones 3 263016 16956
+16 distinct 16 501696 16956
+PASS topology, dimensions, ablation keys, immutable input, partial eviction
+node tests/life-slice-1/layer.mjs
+PASS 1 bodies, 1 batches, 7776 triangles, 204264 bytes with matrices
+PASS 16 bodies, 3 batches, 16956 triangles, 263976 bytes with matrices
+PASS 40 bodies, 3 batches, 30636 triangles, 265512 bytes with matrices
+PASS 50 bodies, 3 batches, 34236 triangles, 266152 bytes with matrices
+PASS 75 bodies, 3 batches, 43236 triangles, 267752 bytes with matrices
+PASS focus replacement, rollback and retained neighbors
+PASS reservations, selected identity, ray hits after motion, immutable staging, mismatched focus, cancellation, failed pose and disposal
+node tests/life-slice-1/assay.cjs
+{"node":"v26.15.0","platform":"win32","organisms":32,"boundaries":112,"replayMatches":112,"mutantsRejected":2,"terminal":"452d45a8fcc259c305ef75b5a4821755b57208e5aee7d1f589d2933545d0d15d","series":"1d693162ed146f211333d7ea3569f87183e7e28476d34b20fae953998eaa06c2","firstRunCpuUs":313000,"processPeakKiB":59264,"traceBytes":493599}
+node tests/life-slice-1/reservation.mjs
+PASS 100 projections, 112 paired boundaries, pin, rollback, death, stale key, exactly-once return 7d3aa2971ed459d292e26a7b1646d5049ac4edfc62510befb36315f183686fb4
+node tests/life-slice-1/limits.cjs
+PASS saturation at 48 rules and 8 actions, unchanged source, contact 255 fails locally

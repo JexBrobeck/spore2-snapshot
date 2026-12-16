@@ -1,0 +1,81 @@
+{
+  "revision": "43f376abad6796ec8386c88cb2f089a0610fc150",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "start": "2026-12-14T07:56:27.488Z",
+  "mode": "inline",
+  "views": [
+    {
+      "width": 1400,
+      "height": 850,
+      "pixels": 899363,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 638.6999999992549,
+      "first": {
+        "wallMs": 902.5,
+        "buildMs": 52.600000001490116,
+        "submitMs": 15.299999998882413,
+        "compileMs": 107
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 400,
+      "height": 850,
+      "pixels": 359214,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 12.800000000745058,
+      "first": {
+        "wallMs": 179.2999999988824,
+        "buildMs": 38.19999999925494,
+        "submitMs": 13.399999998509884,
+        "compileMs": 44.80000000074506
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 850,
+      "height": 400,
+      "pixels": 359214,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 15.900000000372529,
+      "first": {
+        "wallMs": 190.90000000037253,
+        "buildMs": 46.5,
+        "submitMs": 12.400000000372529,
+        "compileMs": 47.40000000037253
+      },
+      "overflow": 0,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "pixels": 359480,
+      "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend": "canvas",
+      "contextMs": 15.5,
+      "first": {
+        "wallMs": 200,
+        "buildMs": 43.5,
+        "submitMs": 17,
+        "compileMs": 38.100000001490116
+      },
+      "overflow": 0,
+      "clipped": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+PASS 1 bodies, 1 batches, 7776 triangles, 204264 bytes with matrices
+PASS 16 bodies, 3 batches, 16956 triangles, 263976 bytes with matrices
+PASS 40 bodies, 3 batches, 30636 triangles, 265512 bytes with matrices
+PASS 50 bodies, 3 batches, 34236 triangles, 266152 bytes with matrices
+PASS 75 bodies, 3 batches, 43236 triangles, 267752 bytes with matrices
+PASS reservations, selected identity, ray hits after motion, immutable staging, mismatched focus, cancellation, failed pose and disposal

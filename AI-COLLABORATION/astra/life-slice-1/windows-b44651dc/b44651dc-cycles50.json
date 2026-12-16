@@ -1,0 +1,324 @@
+{
+  "revision": "b44651dc3045682f7d9903e6fafb67cf6c7ee165",
+  "changes": [],
+  "label": "cft",
+  "adapterOverride": true,
+  "headless": true,
+  "platform": "win32",
+  "node": "v26.15.0",
+  "playwright": "1.65.2",
+  "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "matchesWindowsReference": true,
+  "version": "159.0.8154.6",
+  "start": "2026-12-14T07:16:45.538Z",
+  "mode": "cycles",
+  "errors": [],
+  "gpu": "ANGLE (AMD, Radeon RX550/550 Series (0x0000699F) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "samples": 4,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "count": 50,
+  "phone": false,
+  "leak": false,
+  "active": {
+    "bodies": 50,
+    "draws": 9,
+    "triangles": 35788,
+    "geometry": 452352,
+    "matrices": 3072,
+    "largestUpload": 204264,
+    "snapshotBytes": 21906,
+    "plannedTriangles": 35788,
+    "builds": 9,
+    "releases": 0,
+    "sceneTriangles": 109333,
+    "sceneCalls": 14,
+    "sceneBytes": 1240020,
+    "reserve": {
+      "triangles": 73757,
+      "calls": 5,
+      "geometry": 784596,
+      "textures": 16384,
+      "cache": 784596,
+      "staging": 784596
+    },
+    "tracked": {
+      "pixels": 899363,
+      "geometry": 1240020,
+      "cache": 1240020,
+      "textures": 16384,
+      "targets": 32377068,
+      "snapshots": 21906,
+      "staging": 988860,
+      "total": 35884258
+    },
+    "geometries": 13,
+    "textures": 1,
+    "programs": 7
+  },
+  "views": [
+    {
+      "submitted": 50,
+      "visible": 50,
+      "minimumPixels": 26
+    },
+    {
+      "submitted": 50,
+      "visible": 50,
+      "minimumPixels": 27
+    },
+    {
+      "submitted": 50,
+      "visible": 50,
+      "minimumPixels": 26
+    },
+    {
+      "submitted": 50,
+      "visible": 50,
+      "minimumPixels": 28
+    }
+  ],
+  "baseline": {
+    "geometries": 0,
+    "textures": 0,
+    "programs": 2,
+    "bytes": 0,
+    "buffers": 0,
+    "peak": 1259780,
+    "allocations": 79,
+    "releases": 79,
+    "peakUpload": 988860
+  },
+  "visits": [
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 142,
+      "releases": 142,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 205,
+      "releases": 205,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 268,
+      "releases": 268,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 331,
+      "releases": 331,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 394,
+      "releases": 394,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 457,
+      "releases": 457,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 520,
+      "releases": 520,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 583,
+      "releases": 583,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 646,
+      "releases": 646,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 709,
+      "releases": 709,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 772,
+      "releases": 772,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 835,
+      "releases": 835,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 898,
+      "releases": 898,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 961,
+      "releases": 961,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 1024,
+      "releases": 1024,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 1087,
+      "releases": 1087,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 1150,
+      "releases": 1150,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 1213,
+      "releases": 1213,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 1276,
+      "releases": 1276,
+      "peakUpload": 1067900
+    },
+    {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 2,
+      "bytes": 0,
+      "buffers": 0,
+      "peak": 1259780,
+      "allocations": 1339,
+      "releases": 1339,
+      "peakUpload": 1067900
+    }
+  ],
+  "end": {
+    "bytes": 0,
+    "buffers": 0,
+    "peak": 1259780,
+    "allocations": 1339,
+    "releases": 1339,
+    "peakUpload": 1067900,
+    "geometries": 0,
+    "textures": 0,
+    "programs": 0
+  }
+}

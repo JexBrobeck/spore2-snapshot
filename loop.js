@@ -31,7 +31,9 @@
   /** One step of every running planet (and each one's unwatched roamer). The clock (clock.js, build 52) decides how many a frame, by real time. */
   /** A world's unwatched roamer, made on its first visit. Both step paths use this, so a step finished in halves visits it exactly as a whole step does. */
   function roamerOf(q) { let R = roamers.get(q); if (!R) roamers.set(q, R = new CloseUp.Roamer(q)); return R; }
+  window.__habitats?.start(system);
   function stepAll() {
+    window.__habitats?.start(system);
     /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both. The first
        call steps every other claimed world (and its roamer) in full and leaves the watched world half done; it returns false and the clock
        does not count it. The completing call finishes that world's climate and its roamer visit; only then do the calendar and the energy
@@ -42,9 +44,9 @@
        calls sent the owner through the all-worlds loop and stepped the newly selected world a second time in the same transaction. Every
        claimed world gets one whole step and one roamer visit per transaction, on either path (the split path used to skip a missing roamer). */
     const owed = system.bodies.filter(b => b.claimed && b.planet && b.planet._half);
-    if (owed.length) { for (const b of owed) { b.planet.step(); roamerOf(b.planet).step(6); } endStep(); return true; }
+    if (owed.length) { for (const b of owed) { b.planet.step(); roamerOf(b.planet).step(6); window.__habitats?.advance(b); } endStep(); return true; }
     let half = false;
-    for (const b of system.bodies) if (b.claimed && b.planet) { b.planet.sliced = true; b.planet.splitSteps = b.planet === planet; if (b.planet.step() === false) { half = true; continue; } roamerOf(b.planet).step(6); } /* and somewhere unwatched on each world, animals go on living, thinking and talking */
+    for (const b of system.bodies) if (b.claimed && b.planet) { b.planet.sliced = true; b.planet.splitSteps = b.planet === planet; if (b.planet.step() === false) { half = true; continue; } roamerOf(b.planet).step(6); window.__habitats?.advance(b); } /* and somewhere unwatched on each world, animals go on living, thinking and talking */
     if (!half) endStep();
     return half ? false : true;
   }
@@ -58,6 +60,8 @@
      a half step instead of only at the totals after a run of steps. */
   window.__test = { runSteps: n => window.__runSteps(n), step: () => stepAll(), restart: o => restart(o), roamers, planet: () => planet, sys: () => window.__sys(), ground: k => window.__ground(k), camFly: (k, z, i) => camFly(k, z, i), zoomStep: (f, px, py) => zoomStep(f, px, py), openOrg: id => window.__openOrg(id), openTown: id => window.__openTown(id) };
   function tick() {
+    window.__habitats?.start(system);
+    window.__shoreCamera?.controls(planet, view);
     if (window.Clock && (!playing || view === 'battle' || view === 'cells' || view === 'close' || window.__saveHold)) Clock.idle(); /* (build 57) the planet also waits while a save is being written */ /* the planet waits: nothing is owed for this time */
     /* (build 53) pausing no longer finishes the year's waiting work early: that changed the future. Saves keep where the work stands (_jd). */
     if (++aTick % 60 === 1 && !playing) { let a = ''; try { a = firstHint(planet.advice()); } catch (e) {} if (a && $('advicetext').textContent !== a) $('advicetext').textContent = a; } /* the advice stays true while paused too (after a load, say) */
