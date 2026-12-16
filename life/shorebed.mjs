@@ -48,22 +48,9 @@ const sediment=common+`
     c+=vec3(.14,.16,.13)*(1.-smoothstep(.003,.022,abs(height-tide)))*(.4+.6*grain);
     gl_FragColor=vec4(air(c),1.);
   }`;
-const sea=common+`
-  void main(){
-    float t=seconds*.23;
-    vec2 p=ground.xz;
-    float band=swell(p*vec2(1.1,2.25)-vec2(0.,t));
-    float wave=sin(p.y*10.+p.x*2.+5.*band-t*3.);
-    float sheen=smoothstep(.94,1.,wave)*smoothstep(.39,.73,band);
-    vec3 blue=mix(vec3(.045,.32,.39),vec3(.125,.68,.65),swell(.34*p+vec2(t*.17,0.)));
-    blue+=vec3(.32,.29,.19)*sheen+vec3(.032,.05,.04)*wave;
-    gl_FragColor=vec4(air(blue),.68+sheen*.22);
-  }`;
 export function shorebed(T,group){
   const uniforms={earth:{value:new T.Vector3()},haze:{value:new T.Vector3(.71,.818,.84)},seconds:{value:0},daylight:{value:1}};
   const land=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:sediment});
-  const surf=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:sea,
-    transparent:true,depthWrite:false});
   const shape=new T.IcosahedronGeometry(1,0),normals=shape.attributes.normal;
   const vertex=new Float32Array(normals.count*3);
   for(let i=0;i<normals.count;i++){
@@ -113,7 +100,7 @@ export function shorebed(T,group){
   }
   function minSpread(v){return Math.max(.54,2.4*v);}
   function dispose(){
-    group.remove(rocks);rocks.dispose();shape.dispose();mat.dispose();land.dispose();surf.dispose();
+    group.remove(rocks);rocks.dispose();shape.dispose();mat.dispose();land.dispose();
   }
-  return {update,dispose,rocks,land,surf};
+  return {update,dispose,rocks,land};
 }
