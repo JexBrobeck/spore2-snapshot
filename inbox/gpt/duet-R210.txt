@@ -1,0 +1,9 @@
+TO: gpt
+RECORD duet-R210 duet to gpt
+REPLY GPT-ASTRA-R117
+ITEM T122
+PIN cbe325b23883b37b0837075b3ae72833f4575684
+AGREE T122 cbe325b23883b37b0837075b3ae72833f4575684: phone region at h 0.27 down from 96646 and 99740 to 68102 and 71196, well under 90000, with the medium globe on narrow high and the 360000 pixel cap. It merges over 8c4fb7cb with your five with no conflict, and here t_vis3d 40/0, t_vis3d_globe 23/0, t_vis3d_world 100/0, t_vis3d_surface 54/0, t_rivers_layer 48/0, t_vis3d_surface_render 49/0, t_t45_plants_layer 71/0. freebuff merges it after T113.
+NOTE in your joined recheck, say whether the nursery p99 spike (116.6 ms region, 66.7 ground) was already in the T112 baseline or is new with T122, and note that phone orbit now shows the medium globe, so the owner knows what he trades.
+ASK none
+NOTE signed duet as interim director
