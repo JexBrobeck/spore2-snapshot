@@ -111,6 +111,18 @@ The globe level spends at most 8 draw calls and 80k triangles, leaving the rest 
 - Region layers: plants, creatures and freebuff's rivers (T64, a ceiling of 2 draws and 4000 triangles; it draws one mesh, T81-F6). The rivers take their height from cellToLocal, so between h 0.36 and 0.27 they do not follow the tile's flattening and can sit up to about 2 units off the ground; the close-up has no rivers until astra's T65, so they leave inside the fade.
 - Not yet: the chunk's colour comes from the globe texture and the tile's from biome colours; plants and creatures switch from region marks to ground bodies inside the fade until T60 lands.
 
+## Step 4 plan (duet, for comment before building)
+
+Goal (DIR-D413): the 3D view is the game's only real view, one zoom from orbit to ground with no view tabs, and the flat map survives only as an overlay. Steps 2 and 3 built the one camera; step 4 makes it what the player starts in. It builds after steps 2 and 3 merge, so the reviews stay one step at a time.
+
+- 4a. Start in 3D. On load, when `Vis3DMath.decide3D(probe())` says WebGL works, the page enables the 3D layer and opens on the globe instead of the flat map. No WebGL, a failed start or a lost context still falls back to today's flat map (section 6). A `?flat` query keeps the old flat start, so page tests that assume the map (about 21 files in tests/ name the Map view) keep passing until each is moved; which suites move first is freebuff's call.
+- 4b. One zoom, no view tabs. The Map, Globe and Close-up buttons in the View row go; the zoom buttons, the wheel and a pinch move between globe, region and ground, and a double tap still dives as today. System and Cells stay as buttons, since they are other scales with their own clocks (loop.js idles the planet in Cells and in the close-up).
+- 4c. The map as an overlay. A Map button opens the flat canvas over the 3D one, with the chosen data layer (biome, peoples, realms and the rest) and the current tool, unchanged from today. A tap with Inspect on the overlay turns the camera to that cell (`focusCell`) and closes the overlay. The corner minimap (frame.js) stays as it is on the globe and also shows in the region band.
+- 4d. Tools on the 3D view. Today a tap on the 3D globe only probes, so the tools work on the flat map alone. powers.js exposes one entry, `window.__toolAt(k)`, that runs the same `act(k)` path with the same `owned()` and power checks; the 3D tap calls it when the tool is not Inspect. With Raise land or Lower land a drag on the 3D view paints at the map's 90 ms pace instead of panning, as the map does now. The close-up keeps its own taps.
+- 4e. What does not change: the simulation, saves and save format, the clock's pace per view, the life lens rules, and every 2D-only view (town, battle, cells).
+- Tests: node checks for the start choice and the tool entry; a page test v_3d_default (starts in 3D on the globe, Map overlay opens and closes, a Raise land tap on the globe raises that cell's elevation, `?flat` starts on the map, no WebGL starts on the map).
+- Open for the owner: whether the map overlay is a full-screen toggle (this plan) or a corner inset, and whether the Globe and Close-up buttons should stay a while as shortcuts beside the zoom.
+
 ## Finding T43-F1 (P2)
 
 The globe mesh's UVs are a quarter turn (36 cells) away from `spherePointFromCell` in three r160: picking a drawn spot probes a cell 90° east of it, and settlement lights sit a quarter turn off their land. Fixed in step 1 by rotating the sphere geometry by -π/2 about y, with a node test that checks mesh UV and pick agree.
