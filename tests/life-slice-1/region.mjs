@@ -121,11 +121,19 @@ for(const budget of [{draws:0},{instances:0},{tris:7},{gpuMiB:0},{gpuMiB:.003},{
   ctx.budget=budget;run();
 }
 ctx.budget={};ctx.fade=.5;run();
-ctx.fade=0;assert.equal(run().draws,0);
-ctx.fade=1;run();assert.deepEqual(transforms(),order);
+const held=group.children.slice(),retained=layer.info().bytes;
 let released=0;
 for(const m of group.children)for(const asset of [m,m.geometry,m.material])
   asset.addEventListener('dispose',()=>released++);
+for(let i=0;i<24;i++){
+  ctx.fade=0;
+  const hidden=run();
+  assert.equal(hidden.draws,0);assert.equal(hidden.bytes,retained);
+  assert(group.children.every(m=>!m.visible));
+  ctx.fade=1;run();assert.deepEqual(transforms(),order);
+  assert(held.every((m,j)=>m===group.children[j]));
+  assert.equal(released,0);
+}
 layer.dispose();layer.dispose();assert.equal(released,18);assert.equal(group.children.length,0);
 assert.equal(key(),before);
 console.log('PASS T53 census, coverage, wrap, poles, camera motion, deterministic ordering, caps, disposal');

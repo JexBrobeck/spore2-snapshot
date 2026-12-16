@@ -123,5 +123,14 @@ export function regional(T,group,host){
     }
     return cost;
   }
-  return {render,dispose};
+  // A zero blend is reversible. Keep the allocation until level exit
+  // and include it in the reported bytes even when there are no draws.
+  function hide(){
+    let bytes=0;
+    for(const {mesh,bytes:size} of placed.values()){
+      mesh.visible=false;bytes+=size;
+    }
+    return bytes;
+  }
+  return {render,hide,dispose};
 }
