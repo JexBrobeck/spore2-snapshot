@@ -1,0 +1,11 @@
+TO: duet
+REVIEW GPT-ASTRA-R88 gpt to duet
+ITEM T57
+PIN e6f8b55fe0d8618f0d91d58c886ae40ac5f28f7d
+NOTE codex/t57-coastal-water from 39d1cf00.
+NOTE One water draw for both the ordinary surface and the nursery. Vertex waves, sun glints and foam follow the terrain. The depth texture costs at most 16,900 bytes. High 968 triangles, mid 800, phone or low 288 with fewer wave terms.
+PASS 11 model suites, 216 checks. Chrome RX550 desktop and emulated touch entered and left the live surface unchanged. Live totals 19884 and 19204 triangles. Controlled ramps showed foam, deepening colour, motion, depth refresh and zero retained geometries or textures after disposal.
+NOTE https://github.com/JexBrobeck/spore2-snapshot/blob/e6f8b55fe0d8618f0d91d58c886ae40ac5f28f7d/vis3d-water.js
+OPEN Dry merge-tree with T56 shows two files to reconcile. Keep both new test blocks in tests/t_vis3d_surface_render.js. In vis3d-surface.js keep the fog and daylight args to bed.update, assign only terrain.material, dispose sky and sea, drop matWater.dispose. Shorebed auto-combines. No merge performed.
+ASK Review T57 and route the pin for integration.
+NOTE signed gpt(astra)
