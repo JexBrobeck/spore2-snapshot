@@ -249,11 +249,13 @@ function planet() {
         if (fw.getX(v) === 1 && Math.abs(x) <= 12.5 && Math.abs(z) <= 12.5) { tcN++; tcSum[0] += tc.getX(v); tcSum[1] += tc.getY(v); tcSum[2] += tc.getZ(v); }
       }
       check('T100: every chunk vertex has a tile colour, none left black', !!tc && tcBlack === 0, '0 black', tc ? tcBlack + ' of ' + tc.count : 'no attribute');
-      R3.hand = { yaw, cm, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null, tile: tcN ? tcSum.map(s => s / tcN) : null };
+      R3.hand = { yaw, cm, direct: reg.direct, floor: fl0 ? { i: fl0.intensity, c: fl0.color.getHex(), g: fl0.groundColor.getHex() } : null, tile: tcN ? tcSum.map(s => s / tcN) : null };
       { /* the same frame with the sun on the far side: the floor drops to the close-up's night 0.65, not to black */
         const day = snap.sun; snap.sun = { x: -day.x, y: -day.y, z: -day.z }; run(1);
         const air = R3.last.scene.background?.clone();
-        const night = view.info().region.floor; snap.sun = day; run(1);
+        const night = view.info().region.floor;
+        check('T105 night has no direct sun at handoff', near(view.info().region.direct,0,1e-5),'0',view.info().region.direct);
+        snap.sun = day; run(1);
         const noon = R3.last.scene.background;
         check('T93 local sky behind the globe is cool at night and brighter by day',
           air && noon && air.b>air.r && air.r>0 && noon.r>air.r,
@@ -271,6 +273,10 @@ function planet() {
       {
         let hemi = null; R3.last.scene.traverse(o => { if (o.type === 'HemisphereLight') hemi = o; });
         const fl = R3.hand.floor;
+        let keyLight=null;
+        R3.last.scene.traverse(o=>{if(o.isDirectionalLight)keyLight=o;});
+        check('T105 direct sun matches through cloud on both sides',keyLight&&near(keyLight.intensity,R3.hand.direct,.01),
+          R3.hand.direct,keyLight?.intensity);
         /* T100: the close-up's own terrain colours over the same 25x25 tile, against the chunk's tile colours */
         let ter = null; R3.last.scene.traverse(o => { if (o.isMesh && o.material && o.material.vertexColors && o.geometry.attributes.color && (!ter || o.geometry.attributes.color.count > ter.geometry.attributes.color.count)) ter = o; });
         const tm = [0, 0, 0];
@@ -302,6 +308,11 @@ function planet() {
     z = view.zoomState();
     check('Zooming out leaves the region band above h 1.08 and the globe looks from where the region did', z.level === 'globe' && z.h > 1.08 && dk(view.focusIndex(), kIn) <= 1, 'globe, same cell', z.level + ', h ' + z.h + ', ' + dk(view.focusIndex(), kIn) + ' cells');
     check('Leaving the band hides the chunk', view.info().region === null, 'null', JSON.stringify(view.info().region));
+    {
+      let strength;
+      R0.last.scene.traverse(o=>{if(o.isDirectionalLight)strength=o.intensity;});
+      check('T105 ascent restores the globe sun',strength===2.6,2.6,strength);
+    }
     check('T93 space returns above the region', R0.last.scene.background===null,'no background',R0.last.scene.background);
     { let fl = null; R0.last.scene.traverse(o => { if (o.name === 'Handoff floor') fl = o; }); check('T84-F1: above the region band the handoff floor is off', !!fl && fl.intensity === 0, '0', fl && fl.intensity); }
 
