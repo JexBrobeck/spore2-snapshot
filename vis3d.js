@@ -559,7 +559,8 @@ export function create(canvas, opts) {
     // the renderer's black space clear. No geometry or lighting changes.
     const cover = THREE.MathUtils.clamp(P.cloud?.[chunk.k] || 0, 0, 1);
     globeScene.background = localAir.copy(handHorizon).multiplyScalar(hb * (1 - .48 * cover));
-    handHemi.intensity = hb * hemiFor(day, handHorizon, biome, handHemi.color, handHemi.groundColor);
+    // T58 seam: the close-up's weather dims its hemisphere by 1 - .16 x cloud x day (vis3d-weather.js frame); the floor does too
+    handHemi.intensity = hb * hemiFor(day, handHorizon, biome, handHemi.color, handHemi.groundColor) * (1 - .16 * cover * day);
     const f = WD.frameAt(chunk.centre.i, chunk.centre.j, P.W, P.H);
     handHemi.position.set(f.up.x, f.up.y, f.up.z).transformDirection(spinGroup.matrixWorld); // sky side up over the cell
   }
