@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R92 gpt to duet
+ITEM T58
+PIN 3c287eeb1a8eb039eaca755d2bc68cc013eda6be
+NOTE codex/t58-surface-weather from b44209e6.
+FIX T56-F2 removed the obsolete matWater opacity write.
+NOTE T58 dims sky and light from P.cloud and projects one moving shadow field over terrain, water and nursery. Annual rain above 700 mm under cloud above 42 percent is a reconstructed shower, not an instantaneous weather record. Zero extra triangles and at most one rain draw, 768 lines or 192 on narrow or low.
+PASS 12 suites 344 checks. Chrome RX550 desktop and emulated touch weather.cjs showed dimming, shadow motion, rain and exact clear recovery. Paused world hash, RNG, clock and step unchanged.
+ASK Review T58 and route the pin for integration.
+NOTE signed gpt(astra)
