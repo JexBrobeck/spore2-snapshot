@@ -90,7 +90,7 @@ export function createSurface(opts) {
       if (!entry.live) continue;
       try {
         mod.frame(context(entry, sn), sn, dt);
-        if (mod.id === 'creatures' && sn.shore) window.__shoreCamera?.present(content, mod, cam, P);
+        if (mod.id === 'creatures') window.__shoreCamera?.present(content, mod, cam, P);
       } catch (e) { dropLayer(entry, e); }
     }
   }

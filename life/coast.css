@@ -51,6 +51,7 @@
 #shore-camera #sh-elapsed {display:block;width:100%;height:100%;background:var(--family);transform-origin:left}
 #shore-more {margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #d3ded5;
   max-height:min(310px,45vh);overflow:auto;overscroll-behavior:contain}
+#shore-camera #sh-inherited {margin:0 0 8px;color:var(--family);font-size:13px;font-weight:600}
 #shore-camera .sh-samples {display:flex;gap:8px}
 #shore-camera figure{flex:1 1 0;margin:0;min-width:0;text-align:center;border-radius:12px;background:#e8efe7}
 #shore-camera figcaption{padding:0 4px 8px;font-size:11.5px}

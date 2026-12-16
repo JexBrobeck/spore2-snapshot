@@ -25,3 +25,21 @@ export function select(planet,id,path=null,host){
   views.set(planet,{...view,subject,focus:id,site:path,followed:false});
   return true;
 }
+
+function describe(edit){
+  if(!edit)return 'Copied the parent’s program';
+  const r='Rule '+(edit.rule+1);
+  if(!edit.changed)return r+' stayed at its limit';
+  switch(edit.kind){
+    case 'reach':return r+' changed the direction or length of a branch';
+    case 'growth':return r+' changed growth from '+edit.before+' to '+edit.after;
+    case 'tissue':return r+' changed the tissue mixture';
+    case 'timing':return r+' moved from step '+(edit.before+1)+' to '+(edit.after+1);
+    case 'branching':return r+(edit.after[0]==='mirror'?' now grows a pair':' now grows one branch');
+  }
+}
+
+export function inheritance(a){
+  if(!a)return '';
+  return a.parent?'From #'+a.parent+' · '+describe(a.edit):'Founder · No parent in this family record';
+}

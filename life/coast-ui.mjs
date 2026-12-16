@@ -1,6 +1,6 @@
 // A camera shortcut and a read-only family card on the game canvas. The
 // global bridge can be replaced by T43's camera command at the handoff.
-import {observe,select} from './subjects.mjs';
+import {observe,select,inheritance} from './subjects.mjs';
 import {names,outline,season} from './nursery.mjs';
 import {originOf} from './origins.mjs';
 const byId=id=>document.getElementById(id);
@@ -18,6 +18,7 @@ ui.innerHTML=`
   </button>
   <section id="shore-card" aria-label="Shoreline family" hidden>
     <div id="shore-more" hidden>
+      <p id="sh-inherited" role="status"></p>
       <div class="sh-samples">
         <figure><canvas width="300" height="126" id="sh-parent"></canvas><figcaption id="sh-then"></figcaption></figure>
         <figure><canvas width="300" height="126" id="sh-offspring"></canvas><figcaption id="sh-now"></figcaption></figure>
@@ -45,7 +46,7 @@ const card=byId('shore-card'),more=byId('shore-more'),find=byId('find-life');
 const title=byId('sh-title'),detail=byId('sh-status'),family=byId('sh-family');
 const revision=byId('sh-gen'),bar=byId('sh-elapsed'),warning=byId('sh-warning');
 const colors=['#007d79','#6754af','#cd5739'];
-let tracking=null,requesting=false,handle=null,lastView=null,displayed=null;
+let inspected=null,tracking=null,requesting=false,handle=null,lastView=null,displayed=null;
 let auto=new URLSearchParams(location.search).has('lineage'),warningTimer;
 const entered=()=>!byId('welcome')||byId('welcome').hidden;
 function warn(text){
@@ -57,11 +58,14 @@ function expanded(value){
   displayed=null;
 }
 function reset(){
-  tracking=null;requesting=false;handle=null;displayed=null;
+  tracking=null;inspected=null;requesting=false;handle=null;displayed=null;
+  const out=byId('sh-out');
+  out.textContent='↗';out.title='Return to orbit';out.setAttribute('aria-label',out.title);
   stage?.classList.remove('following-life');
   card.hidden=true;find.hidden=false;expanded(false);
 }
 function leave(){
+  if(inspected){reset();return;}
   if(!tracking&&!requesting)return;
   reset();window.__vis3d?.apply();
   find.focus({preventScroll:true});
@@ -99,22 +103,11 @@ function controls(planet,v){
   if(tracking&&(tracking!==planet||v!=='globe'||!window.__vis3d?.active())){
     reset();window.__vis3d?.apply();
   }
-  const hidden=!(v==='surface'||v==='globe')||!entered()||window.__wildlife?.active();
+  if(inspected&&(planet!==inspected||v!=='close'||!window.__vis3d?.active()))reset();
+  const hidden=!(v==='surface'||v==='globe'||(v==='close'&&inspected))||!entered()||window.__wildlife?.active();
   if(lastView!==hidden){lastView=hidden;ui.hidden=hidden;}
   if(!hidden&&auto&&window.__habitats?.location(planet)>=0){
     auto=false;follow();
-  }
-}
-function describe(edit){
-  if(!edit)return 'Copied the parent’s program';
-  const r='Rule '+(edit.rule+1);
-  if(!edit.changed)return r+' stayed at its limit';
-  switch(edit.kind){
-    case 'reach':return r+' changed the direction or length of a branch';
-    case 'growth':return r+' changed growth from '+edit.before+' to '+edit.after;
-    case 'tissue':return r+' changed the tissue mixture';
-    case 'timing':return r+' moved from step '+(edit.before+1)+' to '+(edit.after+1);
-    case 'branching':return r+(edit.after[0]==='mirror'?' now grows a pair':' now grows one branch');
   }
 }
 function profile(canvas,sample,color,rule,scale){
@@ -133,6 +126,7 @@ function profile(canvas,sample,color,rule,scale){
 }
 function comparison(v){
   const a=v.subject,f=v.frame;
+  byId('sh-inherited').textContent=names[a.line]+' family · '+inheritance(a);
   const parent=a.ancestor?.points??[],now=outline(a.body);
   const scale=Math.min(6,...parent.concat(now).map(([,x,y,z])=>
     Math.min(132/(1+Math.abs(x+.33*z)),49/(1+Math.abs(y+.24*z)))));
@@ -179,7 +173,7 @@ function paint(v){
   card.style.setProperty('--family',colors[a.line]);
   title.textContent=label+' #'+a.id;
   revision.textContent='Generation '+a.generation+(a.pending?' · preview':' · '+a.body.zones.length+' sites');
-  let message=a.parent?'From #'+a.parent+' · '+describe(a.edit):'Founder · Tap a branch to see where it grew';
+  let message=a.parent?inheritance(a):'Founder · Tap a branch to see where it grew';
   if(v.site!==null){
     const index=a.body.zones.findIndex(z=>z.path===v.site);
     const z=a.body.zones[index],o=originOf(z);
@@ -192,33 +186,42 @@ function paint(v){
   if(!more.hidden)comparison(v);
 }
 function move(d){
-  if(!tracking)return;
-  const v=observe(tracking),a=v?.frame.residents;
+  const target=tracking??inspected;
+  if(!target)return;
+  const v=observe(target),a=v?.frame.residents;
   if(!a?.length)return;
   const j=a.indexOf(v.subject);
-  select(tracking,a[(j+d+a.length)%a.length].id);
-  paint(observe(tracking));
+  select(target,a[(j+d+a.length)%a.length].id);
+  paint(observe(target));
 }
 function present(group,layer,camera,p){
-  if(tracking!==p)return;
-  handle={group,layer,camera};paint(observe(p));
+  handle={group,layer,camera,p};
+  if(tracking===p||inspected===p)paint(observe(p));
 }
 function pick(px,py){
-  if(!handle||!tracking)return false;
+  if(!handle||handle.p!==window.__planet)return false;
   const r=byId('map3d').getBoundingClientRect();
   const hit=handle.layer.pick(handle.camera,2*(px-r.left)/r.width-1,1-2*(py-r.top)/r.height);
-  if(hit)paint(observe(tracking));
+  if(hit){
+    if(!tracking){
+      inspected=handle.p;find.hidden=true;ui.hidden=false;lastView=false;
+      stage?.classList.add('following-life');
+      const out=byId('sh-out');
+      out.textContent='×';out.title='Close family card';out.setAttribute('aria-label',out.title);
+    }
+    expanded(true);paint(observe(handle.p));more.scrollTop=0;
+  }
   return !!hit;
 }
 find.addEventListener('click',follow);
 byId('sh-out').addEventListener('click',leave);
 byId('sh-prev').addEventListener('click',()=>move(-1));
 byId('sh-next').addEventListener('click',()=>move(1));
-family.addEventListener('click',()=>{expanded(more.hidden);paint(observe(tracking));});
+family.addEventListener('click',()=>{expanded(more.hidden);paint(observe(tracking??inspected));});
 document.addEventListener('keydown',e=>{
-  if(!tracking||e.defaultPrevented||e.key!=='Escape'||window.__wildlife?.active())return;
+  if(!(tracking||inspected)||e.defaultPrevented||e.key!=='Escape'||window.__wildlife?.active())return;
   if(!more.hidden)expanded(false);else leave();
 });
 byId('views')?.addEventListener('click',e=>{if(tracking&&e.target.closest('[data-v]'))leave();},true);
 window.__shoreCamera=Object.freeze({controls,focus,follow,leave,pick,present,unavailable,
-  release(group){if(handle?.group===group)handle=null;},active:()=>!!tracking});
+  release(group){if(handle?.group===group){handle=null;if(inspected)reset();}},active:()=>!!tracking});

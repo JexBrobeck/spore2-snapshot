@@ -92,9 +92,13 @@ async function test(p){
     return null;
   });
   assert(picked,'no pickable growth site');
+  await click('#sh-family');
   await frames(p);
   if(narrow)await p.touchscreen.tap(...picked);else await p.mouse.click(...picked);
   assert.match((await p.evaluate(brief)).message,/Site \d+/);
+  await p.waitForSelector('#sh-inherited',{state:'visible'});
+  assert.match(await p.locator('#sh-inherited').innerText(),/family · Founder/);
+  await click('#sh-family');
   if(!narrow){
     await p.mouse.move(...picked);await p.mouse.wheel(0,-60);await frames(p);
     assert((await p.evaluate(brief)).pose.dist<preview.pose.dist);
