@@ -14,6 +14,7 @@ import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 import { createSky } from './vis3d-sky.js';
+import { familyPass } from './life/handoff.mjs';
 import { shorebed } from './life/shorebed.mjs';
 
 const S = window.Vis3DSurface;
@@ -25,6 +26,8 @@ export function createSurface(opts) {
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(52, 1, 0.08, 180);
   const content = new THREE.Group();
+  const drawFamilies = familyPass(THREE);
+  let arriving = false;
   const animalGroup = new THREE.Group();
   scene.add(content, animalGroup);
   // VIEW-CONTRACT §4. Registrations survive a trip back to orbit. The
@@ -67,6 +70,7 @@ export function createSurface(opts) {
     if (ctx.tile?.win !== win) ctx.tile = { win, size: SIZE, crop: CROP };
     ctx.h = camDist / 112; ctx.fade = sn.groundFade ?? 1;
     ctx.phone = ctx.narrow = narrow;
+    if (mod.id === 'creatures') ctx.handoff = arriving ? Math.max(0, 1 - time / .25) : 0;
     ctx.budget = mod.budget?.ground || mod.budget;
     if (mod.id === 'creatures' && sn.creatureBudget) ctx.budget = sn.creatureBudget;
     if (mod.id === 'plants') {
@@ -341,6 +345,7 @@ export function createSurface(opts) {
     /* T43 step 3 (duet): pose {yaw, pitch, dist} is the region camera handing over at h 0.27; the close-up opens in
        that pose with no fly-in, so nothing moves at the handoff. Without a pose it opens as before. */
     enter(sn, pose) {
+      arriving = !!pose;
       snap = sn || snap; active = true; entering = 0; time = 0; yaw = 0.62; pitch = 0.34; dist = 15.5;
       if (pose && Number.isFinite(pose.dist)) { yaw = pose.yaw; pitch = S.clamp(pose.pitch, 0.04, 1.18); dist = pose.dist; entering = 1; }
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
@@ -363,7 +368,7 @@ export function createSurface(opts) {
       updateCamera(dt);
       groundFrame(sn, dt);
     },
-    render(renderer) { renderer.render(scene, cam); },
+    render(renderer, overlay) { drawFamilies(renderer, scene, cam, content, overlay); },
     resize(w, h) {
       const next = w < h * .94 || w < 640;
       const old = studyDistance();

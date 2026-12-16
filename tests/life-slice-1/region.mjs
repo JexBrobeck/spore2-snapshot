@@ -58,6 +58,20 @@ assert.equal(check().draws,3);
 assert.equal(new Set(group.children.map(m=>String(m.geometry.attributes.position.array))).size,3);
 assert.equal(new Set(group.children.map(m=>String(m.geometry.attributes.color.array))).size,3);
 const first=transforms();
+for(const handoff of [.25,.5,.75,1,.75,.5,.25,0]){
+  ctx.handoff=handoff;
+  assert.equal(run().draws,3);
+  for(const [i,m] of group.children.entries()){
+    const a=m.instanceMatrix.array;
+    const size=Math.hypot(a[0],a[1],a[2]);
+    assert(m.userData.familyPass&&size>.299&&size<1);
+    if(handoff===1){
+      assert(Math.abs(size-.30)<1e-5);
+      assert(Math.abs(Math.hypot(a[12],a[14])-.94)<1e-5);
+    }
+  }
+}
+assert.deepEqual(transforms(),first);
 const stable=group.children.slice();
 run();assert.deepEqual(transforms(),first);assert.equal(key(),initial);
 assert(stable.every(m=>group.children.includes(m)));

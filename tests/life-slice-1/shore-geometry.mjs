@@ -73,6 +73,13 @@ assert.deepEqual(n.state(),first);
 assert.equal(layer.info().instances,3);
 assert.equal(ctx.group.children.length,2);
 const geometry=ctx.group.children[0].geometry;
+for(const handoff of [1,.85,.6,.3,0]){
+  ctx.handoff=handoff;now();
+  assert.equal(layer.info().instances,3);
+  assert(ctx.group.children[0].visible&&ctx.group.children[0].userData.familyPass);
+  assert(geometry.attributes.position.array.every(Number.isFinite));
+  if(handoff===1)assert.equal(ctx.group.children[1].material.uniforms.fade.value,0);
+}
 const a=geometry.attributes.position.array.slice();
 now();
 assert(!a.every((v,i)=>v===geometry.attributes.position.array[i]));

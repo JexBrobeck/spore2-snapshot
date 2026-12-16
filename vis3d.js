@@ -9,6 +9,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
 import { tangentSun, skyTint, hemiFor } from './vis3d-sky.js';
+import { familyPass } from './life/handoff.mjs';
 import { createPlantsLayer } from './vis3d-plants-layer.js';
 import { createCreatureLayer } from './life/creatures.mjs';
 import { createRiversLayer } from './vis3d-rivers-layer.js';
@@ -569,6 +570,7 @@ export function create(canvas, opts) {
    * old scene lies over the new one and fades out (VIEW-CONTRACT section 2 allows at most 250 ms). The camera is the
    * same on both sides, so what fades is only what differs: the ground beyond the tile, the sky, the layers' looks.
    */
+  const drawFamilies = familyPass(THREE);
   const FADE_S = 0.25;
   let fadeRT = null, fade = null;
   const fadeScene = new THREE.Scene(), fadeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -584,8 +586,8 @@ export function create(canvas, opts) {
       fadeRT = new THREE.WebGLRenderTarget(b.w, b.h, { samples: o.tier === 'low' ? 0 : 4 });
     }
     renderer.setRenderTarget(fadeRT);
-    if (mode === 'surface' && surface) surface.render(renderer);
-    else renderer.render(globeScene, globeCam);
+    if (mode === 'surface' && surface) surface.render(renderer, null);
+    else drawFamilies(renderer, globeScene, globeCam, regionGroup, null);
     renderer.setRenderTarget(null);
     fadeMat.map = fadeRT.texture; fadeMat.needsUpdate = true;
     fade = { t: 0 };
@@ -679,8 +681,7 @@ export function create(canvas, opts) {
         spinGroup.getWorldQuaternion(globeTurn).invert();
         globeLight.copy(sun.position).applyQuaternion(globeTurn).normalize();
         surface.frame(snap, dt, globeLight);
-        surface.render(renderer);
-        overlayFade(dt);
+        surface.render(renderer, fade ? () => overlayFade(dt) : undefined);
       } else if (mode === 'globe') {
         if (paintedP === P && (townsFor !== P || townsYear !== P.year)) buildTowns(P);
         stepFocus(dt || 0, P);
@@ -694,8 +695,7 @@ export function create(canvas, opts) {
         else { globeCam.up.set(0, 1, 0); setFov(WD.ALT.FOV); placeCamera(globeCam, camState.globe); }
         globeCam.updateMatrixWorld();
         sunView.value.copy(sun.position).normalize().transformDirection(globeCam.matrixWorldInverse);
-        renderer.render(globeScene, globeCam);
-        overlayFade(dt);
+        drawFamilies(renderer, globeScene, globeCam, regionGroup, fade ? () => overlayFade(dt) : undefined);
       } else {
         buildSystem(snap);
         const t = snap.system.t;
