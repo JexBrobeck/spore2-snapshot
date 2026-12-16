@@ -17,6 +17,7 @@ import { createWater } from './vis3d-water.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 import { lightWindows } from './vis3d-windows.js';
+import { sunShadows } from './vis3d-shadows.js';
 import { createSky, hazeRange } from './vis3d-sky.js';
 import { familyPass } from './life/handoff.mjs';
 import { shorebed } from './life/shorebed.mjs';
@@ -133,6 +134,7 @@ export function createSurface(opts) {
   const hemi = new THREE.HemisphereLight(0x9db6d6, 0x4a4636, 0.62);
   scene.add(sun, hemi);
   const sky = createSky(scene, sun, hemi);
+  const shadows = sunShadows(sun);
   let daylight = 1;
 
   const matTerrain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
@@ -335,6 +337,7 @@ export function createSurface(opts) {
   }
 
   function clearContent() {
+    shadows.release();
     for (const entry of ground.values()) detach(entry);
     if (terrain) { content.remove(terrain); terrain.geometry.dispose(); terrain = null; }
     if (water) { content.remove(water); sea.clear(); water = null; }
@@ -386,8 +389,9 @@ export function createSurface(opts) {
       Object.assign(scene.fog, hazeRange(camDist));
       groundFrame(sn, dt);
       lightWindows(content, P, k, globeLight || sn.sun);
+      shadows.frame(tier, narrow || o.shadows === false, dt, [content, animalGroup], terrain);
     },
-    render(renderer, overlay) { drawFamilies(renderer, scene, cam, content, overlay); },
+    render(renderer, overlay) { shadows.render(renderer, () => drawFamilies(renderer, scene, cam, content, overlay)); },
     resize(w, h) {
       const next = w < h * .94 || w < 640;
       const old = studyDistance();
@@ -449,7 +453,7 @@ export function createSurface(opts) {
       if (bed) geoms++;
       const climate = weather.info();
       if (climate.lines) { calls++; geoms++; }
-      return { haze: scene.fog && { near: scene.fog.near, far: scene.fog.far, colour: scene.fog.color.getHex() }, sky: sky.info(), weather: climate, study, vegetation, rivers, boats, homes, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
+      return { shadowSize: shadows.info(), haze: scene.fog && { near: scene.fog.near, far: scene.fog.far, colour: scene.fog.color.getHex() }, sky: sky.info(), weather: climate, study, vegetation, rivers, boats, homes, calls, triangles: Math.round(tris), geometries: geoms, plants, fungi, animals: renderedAnimals, budget: prof };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {

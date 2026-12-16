@@ -115,6 +115,20 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       world.elev[47]=20;fleet.build(ctx);
       check('T69 no boat on land',!ctx.group.children.length,'0',ctx.group.children.length);fleet.dispose();
     }
+    {
+      const { sunShadows }=await import(pathToFileURL(path.join(T.GAME,'vis3d-shadows.js')).href);
+      const light=new THREE.DirectionalLight(),sh=sunShadows(light),floor={};
+      const f=(tier='high',phone=false,dt=.016)=>{sh.frame(tier,phone,dt,[],floor);return sh.info();};
+      const sizes=[f(),f('mid'),f('high',true),f('low'),f('high',false,.04),f()];
+      check('T70 tier limits and first late interval drop',sizes.join('/')==='1024/512/0/0/0/0','1024/512/0/0/0/0',sizes.join('/'));
+      for(let i=0;i<130;i++)f();
+      const r={shadowMap:{enabled:false}};
+      let enabled=false;sh.render(r,()=>{enabled=r.shadowMap.enabled;});
+      check('T70 recovers only after headroom and restores renderer',enabled&&!r.shadowMap.enabled&&
+        floor.receiveShadow,'on then off',enabled);
+      light.intensity=0;check('T70 no night map',!f()&&!light.castShadow,'0',sh.info());
+      sh.release();
+    }
     const { createWater } = await import(pathToFileURL(path.join(T.GAME, 'vis3d-water.js')).href);
     const { weatherAt } = await import(pathToFileURL(path.join(T.GAME,'vis3d-weather.js')).href);
     const climate=Object.freeze({cloud:Object.freeze([0,1,2]),rain:Object.freeze([1800,200,1800])});
