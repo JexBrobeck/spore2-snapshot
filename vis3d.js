@@ -16,6 +16,7 @@ import { createCreatureLayer } from './life/creatures.mjs';
 import { createRiversLayer } from './vis3d-rivers-layer.js';
 import { createSettlementsLayer } from './vis3d-settlements-layer.js';
 import { regionHomes } from './vis3d-region-homes.js';
+import { createWater } from './vis3d-water.js';
 import './vis3d-globe-core.js';
 import './vis3d-world-core.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
@@ -199,6 +200,13 @@ export function create(canvas, opts) {
   const regionGroup = new THREE.Group();
   regionGroup.name = 'Region layers'; regionGroup.visible = false;
   spinGroup.add(regionGroup);
+  // T111. One T57 sheet in the tile's tangent frame. Only submit in the handoff band.
+  const sea = createWater(true), seaLight = { position: handStar, intensity: 0 };
+  const seaSheet = new THREE.Mesh(new THREE.BufferGeometry(), sea.mat);
+  seaSheet.name = 'Handoff sea';
+  seaSheet.position.y = sea.datum;
+  seaSheet.visible = false;
+  regionGroup.add(seaSheet);
   let chunk = null; // { centre: {i, j}, k, P, year, tier, flatTarget }
   let surfTier = 'high'; // the close-up's tier name, as the surface scene reads it (snap.tier)
   function heightAtCell(P, i, j) {
@@ -286,7 +294,7 @@ export function create(canvas, opts) {
     regionGroup.position.set(f.up.x, f.up.y, f.up.z);
     regionGroup.quaternion.setFromRotationMatrix(basis);
     regionGroup.scale.setScalar(1 / U);
-    chunk = { centre, k: centre.j * W + centre.i, P, year: P.year, tier: surfTier, flatTarget: win ? (win.centre + WD.TARGET_UP) / U : null };
+    chunk = { centre, win, k: centre.j * W + centre.i, P, year: P.year, tier: surfTier, flatTarget: win ? (win.centre + WD.TARGET_UP) / U : null };
   }
 
   /*
@@ -556,6 +564,7 @@ export function create(canvas, opts) {
   /** T84-F1: the close-up's hemisphere floor over the chunk's centre cell, times the handoff blend. Reads the snapshot's
       sun and the recorded biome only. */
   function lightHandoff(snap, P, hb) {
+    seaSheet.visible = false;
     const S = window.Vis3DSurface;
     if (!(hb > 0) || !snap.sun || !S || !S.biomeProfile || !P.biome) { handHemi.intensity = 0; globeScene.background = null; globeScene.fog = null; return; }
     spinGroup.getWorldQuaternion(globeTurn).invert();
@@ -570,6 +579,14 @@ export function create(canvas, opts) {
     // The close-up uses a hemisphere instead of the orbital ambient light.
     // Match the lit cell without changing the global sun vector or its clock.
     const direct = directFor(handStar.y, dusk, localSun) * sunThroughCloud(cover);
+    if (chunk.win && biome.sea) {
+      const narrow = (api.cssW || 640) < 640;
+      seaSheet.geometry = sea.update(chunk.win, S.SIZE, S.heightAtWorld, surfTier, narrow);
+      seaLight.intensity = direct;
+      sea.frame(clock, biome.sea, localAir.copy(handHorizon).multiplyScalar(1 - .48 * cover), seaLight, false);
+      sea.mat.uniforms.blend.value = hb;
+      seaSheet.visible = regionGroup.visible = true;
+    }
     sun.intensity = THREE.MathUtils.lerp(daylightStrength, direct, hb);
     sun.color.copy(daylightColour).lerp(localSun, hb);
     globeFill.intensity = .06 * (1 - hb);
@@ -704,7 +721,7 @@ export function create(canvas, opts) {
         // Use the displayed globe's hour even when its scene is off screen.
         spinGroup.getWorldQuaternion(globeTurn).invert();
         globeLight.copy(sun.position).applyQuaternion(globeTurn).normalize();
-        surface.frame(snap, dt, globeLight);
+        surface.frame(snap, dt, globeLight, clock);
         surface.render(renderer, fade ? () => overlayFade(dt) : undefined);
       } else if (mode === 'globe') {
         // Each globe frame starts at orbital light. No accumulation on a
@@ -869,6 +886,7 @@ export function create(canvas, opts) {
       disposeRegionLayers();
       regionMesh.geometry.dispose(); towns.geometry.dispose();
       if (fadeRT) fadeRT.dispose(); fadeMat.dispose(); fadeQuad.geometry.dispose();
+      sea.dispose();
       surfaceMat.dispose(); regionMat.dispose(); townMat.dispose(); cloudMat.dispose(); atmoMat.dispose(); starMat.dispose();
       renderer.dispose();
     }

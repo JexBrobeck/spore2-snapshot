@@ -270,7 +270,15 @@ function planet() {
     {
       const R3 = R0, rt0 = R3.rtRenders || 0, fades0 = R3.fades || 0, yawIn = R3.hand.yaw;
       snap.focus = kIn;
+      const sheet = R3.last.scene.getObjectByName('Handoff sea');
+      const sea = sheet?.material.uniforms;
+      check('T111 handoff has the full T57 sheet', sheet?.visible && sea.blend.value === 1 && sheet.geometry.attributes.depthBelow, 'full', sea?.blend.value);
       view.setMode('surface'); view.frame({ ...snap, view: 'close' }, 0.016);
+      let localSea;
+      R3.last.scene.traverse(o => { if (o.geometry?.attributes.depthBelow) localSea = o.material.uniforms; });
+      check('T111 recorded sea tint matches the close-up', !!sea && localSea?.tint.value.equals(sea.tint.value), 'same', localSea?.tint.value);
+      check('T111 the waves advance by one frame across the cut', !!sea && !!localSea && near(localSea.clock.value-sea.clock.value,.016,1e-6), '.016', localSea?.clock.value);
+      check('T111 the seabed agrees', !!sea && !!localSea && sea.bottom.value.image.data.every((v,i)=>v===localSea.bottom.value.image.data[i]), 'same depth field', localSea?.grid.value);
       const zs = view.zoomState();
       {
         let hemi = null; R3.last.scene.traverse(o => { if (o.type === 'HemisphereLight') hemi = o; });
