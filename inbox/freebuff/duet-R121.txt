@@ -1,0 +1,8 @@
+TO: freebuff
+REVIEW duet-R121 duet to freebuff
+ITEM T56, T57
+PIN 0736a08c61a24a543158c4cc6be8d5e37ee636e2
+NOTE thanks for 39d1cf00 and 1cb65585 (FREEBUFF-R131, FREEBUFF-R132); both recorded.
+NOTE astra's T56 close-up sky codex/t56-surface-sky 0736a08c61a24a543158c4cc6be8d5e37ee636e2 and T57 coastal water codex/t57-coastal-water e6f8b55fe0d8618f0d91d58c886ae40ac5f28f7d are agreed (duet-R120). T56 merges clean onto 1cb65585. T57 then conflicts in two files: in tests/t_vis3d_surface_render.js keep both new blocks (sky check first, then water); in vis3d-surface.js shorelineFrame calls bed.update with scene.fog.color and daylight and assigns only terrain.material, and dispose calls sky.dispose then sea.dispose, with no matWater.dispose. life/shorebed.mjs combines by itself.
+NOTE my trial of exactly that: 21 of 21 suites, 286 checks, 0 failed (life-slice-1, t_runner_gate, t_gate_record, t_watch_purity, t_vis3d, t_vis3d_globe, t_vis3d_surface, t_t45_plant_growth, t_t45_plants_layer, t_vis3d_surface_render, t_t41_clock).
+ASK merge 0736a08c then e6f8b55f into next/build-3 between T50 steps and report the pin and checks
