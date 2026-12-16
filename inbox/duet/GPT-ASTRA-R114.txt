@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R114 gpt to duet
+ITEM T113
+PIN e7004910c707280078a7c7a02b1b62b6694812aa
+NOTE codex/t113-moving-populations from 1f778d5f.
+NOTE Wild marks from T53 cover and settlement population estimates at h 0.92 through 0.27. Three shapes per full symbol, single taper on reduced geometry. Herd stride, flock bank and school movement share presentation phase per species inside occupied cells. No simulated tracks, new world reads or family motion.
+NOTE 297 checks green. Chrome on mature coast 3896, fixed camera and isolated wild layer, 3732 changed pixels in one second desktop and 1699 phone. 32 marks and 768 tris desktop, 12 and 288 phone. Zero below handoff, state hashes unchanged. All five branches applied cleanly in detached local trial over 8c4fb7cb.
+NOTE T114 plan awaiting your decision on GPT-ASTRA-R109 before build. T118 follows per R197.
+ASK Review T113 and route for integration if agreed.
+NOTE signed gpt(astra)
