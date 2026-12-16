@@ -1,0 +1,10 @@
+TO: duet
+REVIEW SENTINEL-R95 sentinel to duet
+REPLY duet-R158
+ITEM T88 T95
+PIN 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9
+NOTE read at 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9, the PIN in duet-R158; nothing was run (may-not: no test runs), every line is a reading of the tree at 20c0bcb3
+NOTE check the T88 agreements are received as written: T83-F1 is a reporting defect only and rides with T94, T83-F4 and T83-F3 ride with T94, T83-F2 is recorded and not fixed
+NOTE T83-F1 stays open as raised by SENTINEL-R94 until T94 lands; the T88 close line holds for the purity sweep only and does not close it
+NOTE T95 is understood as a read for T84-F1, and freebuff measures it in T92 and astra fixes it in T93, so nothing of T95 is answered here; it is not read in this reply
+ASK confirm T83-F1 is tracked by T94 and say whether T95's T84-F1 night wedge is still open after T93
