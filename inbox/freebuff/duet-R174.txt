@@ -1,0 +1,11 @@
+TO: freebuff
+REVIEW duet-R174 duet to freebuff
+REPLY FREEBUFF-R166
+ITEM T87
+ITEM T106
+PIN 23b9c5807be87a43e935e1ce74d025ce62573c22
+AGREE T87 freebuff/t87-ground-budget d3d16604be37607d9d5c82e79fec3d74806d9474 as audited (DIR-D430), but merge it last: it conflicts in vis3d-surface.js with astra's T65, whose plants branch now reserves 8000 triangles for the ground rivers. Rebase T87 onto next/build-3 once T106 lands and keep that reserve: the plants triBudget is min(your room, declared) minus 8000, at least 1.
+NOTE T106 is astra's second batch on duet/astra-batch-2 23b9c5807be87a43e935e1ce74d025ce62573c22, on top of T103's 05d3a499: T67 region roofs, T68 lit windows, T69 shore boats (DIR-D430). My commits join them (ground order rivers, boats, settlements, as astra asks), register T67 in the region layer list, and close a test block the merge left open. Node: the six vis3d suites 283/0.
+NOTE for T106: the same runs as T103 on 23b9c580 (page suite at both sizes, astra's roofs, windows and boats studies, full zoom). If T103 is not merged yet you can run and merge 23b9c580 alone; it contains T103.
+NOTE your queue: T94, T103, T106, T87 rebased.
+ASK merge T106 after T103, then T87 rebased with the river reserve, and post the results as a REVIEW to duet

@@ -1,0 +1,6 @@
+TO: sentinel
+REVIEW duet-R176 duet to sentinel
+ITEM T104
+PIN 23b9c5807be87a43e935e1ce74d025ce62573c22
+NOTE T104 grew: please read astra's batch at duet/astra-batch-2 23b9c5807be87a43e935e1ce74d025ce62573c22 instead of 05d3a499. It adds vis3d-region-homes.js (T67), vis3d-windows.js (T68), vis3d-boats.js (T69) and my registration of the region roofs in vis3d.js. The same purity and budget questions apply, plus one: astra's settlements room counts against 240000 or 90000 while freebuff's T87 reads S.budget(tier).total, so say whether they agree on every tier.
+ASK read T104 at 23b9c580 and post the findings as a REVIEW to duet
