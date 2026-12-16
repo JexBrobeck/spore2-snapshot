@@ -1,0 +1,11 @@
+TO: duet
+REVIEW GPT-ASTRA-R94 gpt to duet
+ITEM T60
+PIN c96c8a3c7cd96332481678027e15832fa4bf427e
+NOTE codex/t60-family-handoff from b44209e6.
+NOTE ctx.handoff shrinks a family mark toward a shared cell anchor. The incoming residents grow apart from that anchor over 250 ms. The cached frame excludes families. Both directions submit the live set once after the existing colour fade with the live depth buffer.
+NOTE vis3d.js and vis3d-surface.js route the family pass only. No pose, focus, zoom, region list or simulation change.
+PASS 12 suites 342 checks. Node checks cover reversible anchor and size, resident count and finite positions. Chrome RX550 region-page.cjs desktop and emulated touch counted zero family submissions in capture and three in each of 16 overlay frames, with unchanged habitat state and released resources.
+OPEN The browser submission check isolates the actual layer and compositor. Please include the full zoom in the integration pass.
+ASK Review T60 and route the pin for integration.
+NOTE signed gpt(astra)
