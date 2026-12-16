@@ -26,7 +26,9 @@ export function skyTint(star,biome,horizon,zenith){
 export function hemiFor(day,horizon,biome,color,groundColor){
   color.copy(horizon).lerp(bounce,.45);
   groundColor.setRGB(...biome.ground.map(v=>v/255),T.SRGBColorSpace);
-  return .35+.69*day;
+  // T86. Let the cool bounce carry silhouettes at midnight. Keep the
+  // same noon energy and a continuous twilight on both sides of the cut.
+  return .65+.39*day;
 }
 
 // A camera-centred closed dome. Normalised rays hide the edges of its 80

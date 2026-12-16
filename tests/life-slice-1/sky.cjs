@@ -39,7 +39,7 @@ runGame(async page=>{
         if(r>b+50)warm++;
         if(r>246&&g>246&&b>240)white++;
       }
-      captures.push({mean:mean/(w*h),stars,warm,white,calls:renderer.info.render.calls,
+      captures.push({hemi:hemi.intensity,direct:sun.intensity,mean:mean/(w*h),stars,warm,white,calls:renderer.info.render.calls,
         tris:renderer.info.render.triangles,frame:renderer.domElement.toDataURL()});
     }
     sky.dispose();renderer.render(scene,camera);
@@ -54,6 +54,7 @@ runGame(async page=>{
   });
   console.log(JSON.stringify(result));
   assert(result.captures.every(r=>r.calls===1&&r.tris===80));
+  assert.equal(night.hemi,.65);assert.equal(night.direct,0);assert.equal(day.hemi,1.04);
   assert(day.white>5&&dusk.warm>100&&night.stars>10&&night.mean<day.mean*.35);
   assert(result.left===0&&Math.abs(result.live.altitude)<=1);
   await page.click('#sh-out');
