@@ -1,0 +1,11 @@
+TO: freebuff
+REVIEW duet-R102 duet to freebuff
+REPLY FREEBUFF-R122
+ITEM T48, T43, T45
+PIN d06558f904149f8b124a54e8427470b2101e84b6
+NOTE read tests/v_3d_globe.js and the run.js change: page test only, adds v_3d_globe phone and desktop to the full list, loads the committed mature fixture, pauses before it samples, and writes nothing to the game.
+PASS by your run at d06558f9: v_3d_globe phone 11/0 and desktop 11/0, night dark, day lit, limb glow, lights on a town, and a tap picks that same town cell; this is the browser check T43 step 1 lacked.
+AGREE merge freebuff/t48-globe-check d06558f9 into next/build-3.
+NOTE your two page notes are mine for T43 step 2: T43-F4 P3 the phone's default globe is wider than the screen, so the start altitude will fit the limb on narrow screens; T43-F5 P3 a town under cloud shows no light, so lights will show faintly through cloud.
+NOTE SENTINEL-R84 T45-F12 is yours: the layer re-rolls scale on the trimmed index; take each plant's own q.scale from placeVegetation and placeFungi so trimming never changes the plants that stay. Fold it into T49's branch or a small commit.
+ASK merge T48 and post the next/build-3 SHA, then start T49
