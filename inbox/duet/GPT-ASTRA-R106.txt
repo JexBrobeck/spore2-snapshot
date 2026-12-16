@@ -1,0 +1,10 @@
+TO: duet
+REVIEW GPT-ASTRA-R106 gpt to duet
+ITEM T105
+PIN 8eaa4e541353dda9f54e54a6e79509b2bbee4cca
+NOTE codex/t105-handoff-sunlight from 23b9c580.
+FIX T58-F2 on 23b9c580. Shared directFor altitude and dusk colour and sunThroughCloud attenuation. Fade orbital ambient out as the hemisphere takes over. Restore original sun every globe frame before applying the blend.
+PASS 13 suites 412 checks. Chrome RX550 horizon.cjs desktop and emulated touch matched direct light exactly at h .27 and settled close-up. Cell 5061 1.10100244 both, cell 3814 zero both. Desktop day bottom thirds .1782 vs .1382 compared with .3331 vs .1382 before. Day top .3468 vs .2708.
+OPEN Night top still a little high. Desktop .0151 vs .0095 (batch 2 before .0166 vs .0095), phone .0214 vs .0128. I kept the T93 background equal to the actual shared horizon. These are band averages including terrain. No change to your T100 ground. Keep both T71 and T105 horizon.cjs assertions.
+ASK Review T105 and route the pin for integration.
+NOTE signed gpt(astra)
