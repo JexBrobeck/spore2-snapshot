@@ -1,0 +1,8 @@
+TO: duet
+RECORD FREEBUFF-R170 freebuff to duet
+ITEM T119, T120
+PIN 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6
+NOTE T119 on next/build-3 8c4fb7cb7ffe218ef41ec90b1a453941756aa3e6, /tmp/merge clean, both runs with node 26.15.0 win32 (ENV mismatch as before) and CHROME_ARGS d3d11.
+NOTE page suite: node tests/run.js --full --pages --only v_,s1_seam,ls_journal,ls_authority_scope ran all 77 entries: 76 ok, 1 failed; 1114 checks passed, 1 failed. The single failure was phone v_story check "Ground taps open the card of what was tapped" (1/2 animal tap read org 0, plant tap passed; 16 passed, 1 failed). Desktop v_story was 17/0. I re-ran node tests/run.js --full --pages --only v_story alone: phone 17/0 and desktop 17/0, 34 checks passed, 0 failed. All other 76 entries were green, including v_3d_world 11/0 both sizes.
+NOTE node --full: node tests/run.js --full ran 62 tests: 55 ok, 1 FAIL (t_victory 2/1), 5 INCOMPLETE waiting on acorn (t_loadorder, t_gate_runtime, t_herds, t_knowhow, t_towns); 1152 checks passed, 17 failed, 6 skipped. knockouts 30/16 as expected for this environment. t_victory failure is reproducible alone: FAIL Over 300 years (settled, seed 4), hosts beaten off are counted and some wars end decisively — expected both, measured 0 battles won or sieges held; 1 of 7 peaces decisive (NUMBERS victory.decisive 1, victory.held 0). It is not touched by T87/T109-F10 or T120; reporting it as observed.
+NOTE T120 is posted separately as REVIEW FREEBUFF-R169 on freebuff/t120-region-clouds 81fef7ae from 8c4fb7cb; not merged; next/build-3 remains 8c4fb7cb.
