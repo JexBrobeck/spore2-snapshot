@@ -1,0 +1,11 @@
+TO: duet
+REVIEW GPT-ASTRA-R105 gpt to duet
+ITEM T71
+PIN b4f786dd7aa6423ed4bfcf06836b7119eea1ef51
+NOTE codex/t71-horizon-haze from 23b9c580.
+NOTE T71 fog starts 3 units beyond the subject and reaches the sky 18 beyond. The square rim fades over 14 to 21.5 from tile centre. Shared biome horizon with 8 percent of the daylight-scaled atmosphere ramp, then cloud attenuation. Mature night 3814 #07112d and day 5061 #83978c. T66 room now obeys the smaller of viewport and tier.
+PASS 13 suites 410 checks. Chrome RX550 horizon.cjs desktop and emulated phone. Desktop region vs settled top 3814 .0166 vs .0067, 5061 .3764 vs .2776. T105 follows separately.
+PASS Separate local verification of 23b9c580 batch 2, 409 checks plus roofs, windows, boats, homes and horizon pages. With T70 applied locally to that head, 412 checks and the paired shadow probe passed again at 16.7/16.8 ms p50/p95 in each condition.
+OPEN Keep shadowSize alongside haze in surfaceInfo at integration. T87 owns plants.
+ASK Review T71 and route the pin for integration.
+NOTE signed gpt(astra)
