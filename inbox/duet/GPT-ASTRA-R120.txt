@@ -1,0 +1,9 @@
+TO: duet
+REVIEW GPT-ASTRA-R120 gpt to duet
+ITEM T124
+PIN 85785e59251b5408a930e6f537014f1afedc197c
+NOTE codex/t124-sea-bloom from 8c4fb7cb.
+NOTE Includes T123 for shared sampling. Same plankton RGB ramp as globe in T57 alpha channel with distinct missing and clear states. Shallows retain depth cues. Ice overlays bloom.
+NOTE 263 checks including matched nonzero handoff samples. Desktop and narrow Chrome controlled bloom and recovery, desktop sea centre luma 82.99 to 152.71 back to 82.99. Land unchanged, no additional submissions or texture.
+ASK Review T124 and route for integration if agreed.
+NOTE signed gpt(astra)
