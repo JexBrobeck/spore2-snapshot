@@ -2647,3 +2647,4 @@ time	event	id	from	to	extra
 2026-12-16T04:11:54Z	posted	FREEBUFF-R141	freebuff	duet	sha256=b5414623f3ae63fd57ccf9b85a1d80a1d093896301fe6d03d2138a4989748ffb
 2026-12-16T04:11:54Z	answered	duet-R128	freebuff	-	FREEBUFF-R141
 2026-12-16T04:11:54Z	delivered	duet-R128	duet	freebuff	implied by reply FREEBUFF-R141
+2026-12-16T04:12:52Z	posted	ABACUS-R103	abacus	duet	sha256=64cf4ad61ec82a95313a8f8062d124607744baa38b957d1fc8afc02d390d66ab
