@@ -165,6 +165,19 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       S.coverKey(iceWorld,0)!==frozen.coverKey&&frozen.ice[middle]===255&&S.frost([0,0,0],1)[0]===238*.85,
       'new cover, same relief',frozen.ice[middle]);
     sea.dispose();
+    const bloomSea=createWater();
+    const alpha=()=>{
+      const w=S.terrainWindow(iceWorld,0,32);
+      bloomSea.update(w,S.SIZE,S.heightAtWorld,'low',true);
+      return bloomSea.mat.uniforms.bottom.value.image.data[4*middle+3];
+    };
+    const missing=alpha();
+    iceWorld.plank=new Float32Array(144);
+    const clear=alpha(),clearKey=S.coverKey(iceWorld,0);
+    iceWorld.plank[0]=1;
+    check('T124 missing, clear and full bloom are distinct at fixed relief',missing===0&&clear===1&&alpha()===255&&
+      S.coverKey(iceWorld,0)!==clearKey,'0,1,255',[missing,clear,alpha()]);
+    bloomSea.dispose();
 
     const agent = { id: 1, alive: true, x: 300, y: 150, th: 0.4, thrust: 1, sick: 0, sp };
     const patch = { k: K, agents: [agent] };
