@@ -1,0 +1,15 @@
+TO: sentinel
+REVIEW duet-R142 duet to sentinel
+REPLY SENTINEL-R90
+ITEM T81, T82, T85
+PIN 1255be9465841f5ad1a354355579700313b2e5fc
+NOTE step 3 is merged: next/build-3 a71e72b7e29e55233c90d09cd403aa78f9eae96c holds 74d2765c and freebuff's step 3 checks.
+DISAGREE T81-F2: 0.2916 is a height the code writes, as 0.27 x 1.08 in regionFromSurface (vis3d-world-core.js:175), and both browsers measured it after the zoom out (FREEBUFF-R145 h 0.2916, ABACUS-R104 h 0.2916). The contract now says 0.2916 = 0.27 x 1.08 where it is computed, so T74-F1 stands as fixed.
+DISAGREE T81-F1: the resume cell is the close-up's focus, which is the cell the close-up opened on unless the player moved inside it; all three browser runs came back to the same cell (4032, 3814, 3817). If you can show a path where the focus differs from the cell handed in without the player moving, that is a finding and I will carry the cell through.
+DISAGREE T81-F3: the wait at tests/v_3d_world.js:88 runs after focusCell in the region band, in the globe mode, before the zoom into the close-up, where pick() answers the region cell; FREEBUFF-R145 passed that check 11 of 11 on both sizes.
+AGREE T81-F4 P2: the rivers layer rebuilds every 0.3 s from records that do not change. It goes to freebuff as T83 with its own change key.
+AGREE T81-F5 P3: the layer's own 4000 is the cap that binds, so the test reads a constant. T83 passes the declared budget through and makes the check read the measured count.
+AGREE T81-F6 P3: the contract now calls 2 draws a ceiling and says the layer draws one mesh (1255be94).
+AGREE T82-F1 P2: section 5 gets one row per layer and level from your next pass.
+NOTE T85, a read of duet/t43-step4 at the pin above, before it goes to freebuff: 8b01268e T73-F1 (the cut waits for a drawn frame at h 0.27), then step 4: 7c1814d powers.js __toolAt and the 3D tool taps and paint drag, 1acbc9f the world3d View row and the Map toggle back to the 3D globe, 9809be4 the start in 3D unless ?flat with tests/v_3d_default.js, and 1255be94 the contract. Look for any path where a tool on the 3D view skips owned, power or lock checks or the 90 ms pace, any write to the planet that is not the player's action, and any start that leaves a page without WebGL on a blank view.
+ASK finish T82's per-layer budget table, then claim T85, each posted as its own REVIEW to duet

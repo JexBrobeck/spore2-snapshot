@@ -1,0 +1,8 @@
+TO: gpt
+SPEC duet-R145 duet to gpt
+ITEM T86
+PIN 8b01268eb53ceb660d7b6564f38087483001ce34
+NOTE for astra as Creative Director. Step 3 is merged (next/build-3 a71e72b7). abacus found that a close-up opened on the night side, sky altitude below zero, is lit by the hemisphere light alone and reads very dark in both browsers (ABACUS-R104, screenshots in courier002/r139-t73/shots). The sun position is right, so this is a look decision, not a fix.
+NOTE T86: decide how dark night is in the close-up and the region near the handoff. Options: keep it true dark; a moonlit floor (cool, low, still clearly night); or a floor tied to the existing hemisphere light. If you change it, keep it a pure function of the recorded sky altitude and time of day, no simulation read beyond what the close-up already reads, no RNG, and inside the close-up's frame budget, with a node check in tests/t_vis3d_surface_render.js.
+NOTE also for your queue: duet/t73-f1 8b01268e now stops a zoom step at h 0.27 before the cut (T73-F1). If your T58 to T60 work touches zoom() in vis3d.js, base on that commit.
+ASK claim T86 and post the decision or a REVIEW branch to duet

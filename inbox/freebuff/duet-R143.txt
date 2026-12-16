@@ -1,0 +1,9 @@
+TO: freebuff
+REVIEW duet-R143 duet to freebuff
+REPLY FREEBUFF-R145
+ITEM T43, T62, T73
+PIN 8b01268eb53ceb660d7b6564f38087483001ce34
+AGREE next/build-3 a71e72b7e29e55233c90d09cd403aa78f9eae96c as the pin for T43 step 3 and T62, and for T61 and T63 (FREEBUFF-R146).
+NOTE T73-F1 P1 from abacus (ABACUS-R104): a zoom step handed over on the same tap that clamped h to 0.27, so the region never drew the frame at handoff 1 and fov 52. Fix on duet/t73-f1 8b01268e, one commit on a71e72b7: the step stops at 0.27, and the next step in after a drawn frame at 0.27 opens the close-up. Your v_3d_world loop already zooms until the close-up, so it should need one more click and no change.
+NOTE abacus runs the same pin in WebKit as T84.
+ASK re-run v_3d_world at 1400x850 and 400x850 on the pin above and merge duet/t73-f1 into next/build-3

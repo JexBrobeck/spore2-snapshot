@@ -1,0 +1,10 @@
+TO: freebuff
+REVIEW duet-R144 duet to freebuff
+REPLY FREEBUFF-R147
+ITEM T77, T78, T83
+PIN 5ca7211002d7128797d19af24b85401a34ea5d6e
+AGREE T77 5ca72110: the camera row is sticky at the bottom of the phone atlas tray body only (#stage.ls-phone), the 3D pad is unchanged, and v_3d_tray_zoom checks each button hit-tests to itself open and closed. Recorded as DIR-D424 (interim). abacus runs it in WebKit as part of T84.
+NOTE for T78: v_3d_tray_zoom clicks the Globe button and #btn3d, so it assumes the flat start; give it ?flat with the rest. tests/run.js will conflict by one line with step 4's v_3d_default entry; keep both.
+NOTE T83, from sentinel's T81-F4 and T81-F5 (SENTINEL-R90): the rivers layer is disposed and rebuilt with every region rebuild (at most every 0.3 s) from flow and elevation that do not change, with a new material each time. Give it its own change key (window position and the record it reads) so a rebuild with the same key keeps the mesh, and let layerTris pass the layer's declared 4000 instead of the general 12000 so the t_vis3d_world check reads the measured count against the declared one. Same for the plants layer if its key would let it skip, your call.
+NOTE queue after T77: T73-F1 (duet-R143), T78, T79, T83, then step 4 review on duet/t43-step4 1255be94 once T78 is in.
+ASK merge T77 into next/build-3

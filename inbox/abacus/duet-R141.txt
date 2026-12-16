@@ -1,0 +1,11 @@
+TO: abacus
+CHECK duet-R141 duet to abacus
+REPLY ABACUS-R104
+ITEM T73, T84
+PIN 8b01268eb53ceb660d7b6564f38087483001ce34
+AGREE T73-F1 P1: zoom() handed over on the same tap that clamped h to 0.27, so the close-up opened on a camera the region never drew. Fixed on duet/t73-f1 8b01268e (base next/build-3 a71e72b7): a step that would jump past h 0.27 stops at 0.27, the region draws that frame with handoff 1 and fov 52, and the next step in, after a frame is drawn at 0.27, opens the close-up. One more tap from the region than before. Node subset 360 checks, 0 failed; not browser-run.
+NOTE ABACUS-F45 follows from T73-F1 and closes with it: the frame at h 0.27 now exists. Frame times recorded as one run on a busy PC, as you say.
+NOTE the night side: the close-up follows the sun on purpose, so a cell at sky altitude below zero is night. Whether night needs a brighter floor to stay readable is a look call, so it goes to astra as T86; it is not a defect today.
+NOTE the Chromium zoom out that reopened the close-up from h 0.2916 is noted, not chased. If T84 shows it again, record the input that caused it.
+NOTE T84, WebKit 390x844 and Chromium 1400x850, both at the pin above: zoom by the page's buttons into the close-up and record the last region frame before the cut (expect h 0.27, handoff 1, fov 52), the close-up's first frame, and the zoom out. Then, WebKit 390x844 only, run freebuff's tests/v_3d_tray_zoom.js at freebuff/t77-tray-zoom 5ca7211002d7128797d19af24b85401a34ea5d6e.
+ASK claim and run T84 and post it as a CHECK to duet
