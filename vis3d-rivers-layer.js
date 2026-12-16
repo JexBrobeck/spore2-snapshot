@@ -22,12 +22,53 @@ const REGION_HALF = 12;
 const GROUND_HALF = 4;
 const LIGHT = [120, 175, 220];
 const DEEP = [36, 108, 186];
+const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
 
 export function createRiversLayer() {
   let cur = null; // { level, group, mesh, geo, mat, stats }
 
   function fail(msg) { throw new Error('rivers layer: ' + msg); }
   const mod = (a, n) => ((a % n) + n) % n;
+
+  /* T83: change key = window position (level, focus, radius, W, H) + the record the ribbons read
+     (P.year/revision and flow/elev/down over the window plus one ring for downstream neighbours)
+     + the budgets. A build with the same key keeps the mesh, geometry and material. */
+  function recordHash(ctx, half) {
+    const P = ctx.P, W = P.W, H = P.H, k = ctx.focus;
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    const mix = v => { h1 = Math.imul(h1 ^ (v >>> 0), 16777619) >>> 0; h2 = Math.imul(h2 ^ ((v << 16) | (v >>> 16)), 2246822519) >>> 0; };
+    const mixNum = v => { if (!Number.isFinite(v)) { mix(0x7ff80000); return; } f32[0] = v; mix(u32[0]); };
+    mix(W); mix(H); mix(k | 0); mix(half | 0);
+    mix((P.year ?? ctx.revision ?? 0) | 0); mix(P.elev ? 1 : 0); mix(P.down ? 1 : 0);
+    const ci = k % W, cj = (k / W) | 0, ext = half + 1;
+    for (let dj = -ext; dj <= ext; dj++) {
+      const j = cj + dj;
+      if (j < 0 || j >= H) continue;
+      for (let di = -ext; di <= ext; di++) {
+        const kk = j * W + mod(ci + di, W);
+        mixNum(P.flow[kk] || 0);
+        if (P.elev) mixNum(P.elev[kk] || 0);
+        if (P.down) mix((P.down[kk] | 0) || 0);
+      }
+    }
+    return h1.toString(16) + ':' + h2.toString(16);
+  }
+
+  function keyOf(ctx, level, half, budgetTris, drawCap) {
+    const P = ctx.P, N = P.W * P.H, k = ctx.focus;
+    if (!Number.isInteger(k) || k < 0 || k >= N) fail('focus must be a cell in P');
+    if (!P.flow || P.flow.length < N) fail('P.flow is required');
+    return [level, k, half, P.W, P.H, P.year ?? ctx.revision ?? '', budgetTris, drawCap,
+      ctx.budget && ctx.budget.draws, ctx.budget && ctx.budget.tris, recordHash(ctx, half)].join('|');
+  }
+
+  /* A small sample of ctx.cellToLocal: the projection changes with the relief blend (h) even when the
+     window and record stay the same, so a kept mesh refreshes its vertex heights in place. */
+  function projectionSig(ctx) {
+    const P = ctx.P, W = P.W, H = P.H, k = ctx.focus, i = k % W, j = (k / W) | 0;
+    const a = ctx.cellToLocal(i, j), b = ctx.cellToLocal((i + 1) % W, j);
+    return [a.x, a.y, a.z, b.x, b.y, b.z].map(v => Number.isFinite(v) ? v.toPrecision(7) : 'x').join(',');
+  }
 
   function widthOf(flow, cell) {
     const t = Math.max(0, Math.log10(Math.max(flow, RIVER_MIN) / RIVER_MIN));
@@ -109,7 +150,7 @@ export function createRiversLayer() {
     return out;
   }
 
-  function makeGeometry(list, ctx) {
+  function fillGeometry(list, ctx, reuse) {
     const P = ctx.P, positions = [], colors = [], c0 = [0, 0, 0], c1 = [0, 0, 0];
     let ribbons = 0;
     const put = (x, y, z, c) => { positions.push(x, y, z); colors.push(c[0], c[1], c[2]); };
@@ -131,12 +172,27 @@ export function createRiversLayer() {
       put(s1x, p0.y, s1z, c0); put(d0x, p1.y, d0z, c1); put(d1x, p1.y, d1z, c1);
       ribbons++;
     }
-    if (!ribbons) return null;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    geo.computeVertexNormals();
-    geo.computeBoundingSphere();
+    if (!ribbons) return { geo: reuse || null, ribbons: 0, triangles: 0 };
+    const posArr = new Float32Array(positions), colArr = new Float32Array(colors);
+    let geo = reuse;
+    if (geo) {
+      const pa = geo.getAttribute('position'), ca = geo.getAttribute('color');
+      if (pa && ca && pa.array.length === posArr.length && ca.array.length === colArr.length) {
+        pa.array.set(posArr); pa.needsUpdate = true;
+        ca.array.set(colArr); ca.needsUpdate = true;
+      } else {
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colArr, 3));
+      }
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+    } else {
+      geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colArr, 3));
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+    }
     return { geo, ribbons, triangles: ribbons * 2 };
   }
 
@@ -144,7 +200,7 @@ export function createRiversLayer() {
     if (!ctx || !ctx.group || !ctx.P) fail('build needs ctx.group and ctx.P');
     const level = ctx.level;
     if (level !== 'region' && level !== 'ground') fail('unknown level ' + level);
-    dispose();
+    const P = ctx.P;
     const isRegion = level === 'region';
     const hard = isRegion ? 4000 : 8000;
     let budgetTris = hard;
@@ -155,6 +211,18 @@ export function createRiversLayer() {
     if (ctx.budget && Number.isFinite(ctx.budget.draws)) drawCap = Math.min(drawCap, Math.floor(ctx.budget.draws));
     drawCap = Math.max(0, drawCap);
     const half = isRegion ? (Number.isFinite(ctx.radius) ? Math.max(0, Math.floor(ctx.radius)) : REGION_HALF) : GROUND_HALF;
+    const key = keyOf(ctx, level, half, budgetTris, drawCap);
+    if (cur && cur.key === key && cur.P === P && cur.group === ctx.group) {
+      /* T83: same window and record keep the mesh, geometry and material; refresh heights only when the projection moved. */
+      const proj = projectionSig(ctx);
+      if (proj !== cur.proj && cur.geo && cur.picked) {
+        const res = fillGeometry(cur.picked, ctx, cur.geo);
+        cur.stats.ribbons = res.ribbons; cur.stats.triangles = res.triangles;
+      }
+      cur.proj = proj;
+      return Object.assign({}, cur.stats);
+    }
+    dispose();
     const candidates = collect(ctx, half);
     let picked = [];
     if (drawCap >= 1 && budgetTris >= 2) {
@@ -164,7 +232,7 @@ export function createRiversLayer() {
     }
     let geo = null, mat = null, mesh = null, made = 0, triangles = 0;
     if (picked.length) {
-      const res = makeGeometry(picked, ctx);
+      const res = fillGeometry(picked, ctx, null);
       if (res) {
         geo = res.geo; made = res.ribbons; triangles = res.triangles;
         mat = new THREE.MeshStandardMaterial({
@@ -182,7 +250,7 @@ export function createRiversLayer() {
       level, draws: mesh ? 1 : 0, triangles, ribbons: made,
       candidates: candidates.length, dropped: Math.max(0, candidates.length - made), budgetTris
     };
-    cur = { level, group: ctx.group, mesh, geo, mat, stats };
+    cur = { level, group: ctx.group, mesh, geo, mat, stats, key, P, picked, proj: projectionSig(ctx) };
     return Object.assign({}, stats);
   }
 
