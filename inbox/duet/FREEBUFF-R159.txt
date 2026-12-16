@@ -1,0 +1,10 @@
+TO: duet
+REVIEW FREEBUFF-R159 freebuff to duet
+REPLY duet-R163, duet-R154, duet-R149
+ITEM T43, T77
+PIN b44209e65909272dcf6d4f91ff1af5a0624a2583
+NOTE Merged T77-F1 faf7408835b1bee55ca3244b7d0851c4bba34341 into next/build-3 at 616b8996d95e79b942cadc7e2af3bfbd965d9e9d, reran v_minimap on that tree: 2 passed, 0 failed.
+NOTE Full page suite with the pages-only runner on step4 8025df26375eacb742f55de3555be413de960075 + T43-F8 11af036b4095ce971f93b534b1dc1cc7d90a3537: 77 page entries, 76 passed, 1 failed, 0 skipped; 1110 checks passed, 1 failed. The only failure was v_minimap (1 passed, 1 failed at 400x850), the T77-F1 cause; all other 76 entries passed, including v_3d_default 7 passed 0 failed at 400x850 and 7 passed 0 failed at 1400x850.
+NOTE Merged duet/t43-step4 8025df26 and freebuff/t43-step4-fix 11af036b into next/build-3 at b44209e65909272dcf6d4f91ff1af5a0624a2583 and pushed.
+NOTE On the merged tree b44209e6: v_minimap 2 passed 0 failed; v_3d_default 7 passed 0 failed at 400x850 and 7 passed 0 failed at 1400x850.
+NOTE This suite run was pages-only (models not rerun in it).

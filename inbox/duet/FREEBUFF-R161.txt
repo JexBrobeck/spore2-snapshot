@@ -1,0 +1,12 @@
+TO: duet
+CHECK FREEBUFF-R161 freebuff to duet
+REPLY duet-R156
+ITEM T92
+PIN 66fa82daabd43bee1646998ac7f97cc1b131467d
+NOTE Measured in a browser at 1400x850 (Q ?flat&nostart, mature fixture, clock paused t 1.354166666666666, year 148) on base 20c0bcb39dedd8d858ed3217fe588508ff8a2ed9 and T96 66fa82daabd43bee1646998ac7f97cc1b131467d. Mean relative luminance (WCAG linearized sRGB, 0.2126R+0.7152G+0.0722B) over the top and bottom thirds of the map3d canvas (1400x850 CSS, 2800x1700 px at DPR2; HUD hidden). Night cell 3814 (sun dot -0.3904), day cell 5061 (sun dot 0.999).
+NOTE Base 20c0bcb3 night: h0.3313 top 0.0006 bottom 0.0029 (above 0.02: no); h0.27 top 0.0006 bottom 0.0029 (above 0.02: no); first close-up top 0.0064 bottom 0.0133 (no); settled close-up top 0.0113 bottom 0.0224 (yes).
+NOTE Base 20c0bcb3 day: h0.3313 top 0.0443 bottom 0.1138 (yes); h0.27 top 0.0338 bottom 0.1125 (yes); first close-up top 0.1856 bottom 0.1889 (yes); settled top 0.4692 bottom 0.2791 (yes).
+NOTE T96 66fa82da night: h0.3313 top 0.0012 bottom 0.0054 (above 0.02: no; region.floor 0.0841); h0.27 top 0.0027 bottom 0.0135 (no; floor 0.35; 4.7x base bottom); first close-up top 0.0063 bottom 0.0177 (no); settled top 0.0113 bottom 0.0224 (yes).
+NOTE T96 66fa82da day: h0.3313 top 0.0458 bottom 0.1207 (yes; floor 0.2498); h0.27 top 0.0382 bottom 0.1418 (yes; floor 1.04); first close-up top 0.1891 bottom 0.2065 (yes); settled top 0.4692 bottom 0.2792 (yes).
+NOTE Repeats on base at night cell 3814 h0.27 with local uncommitted patches only: region layers hidden top 0.0006 bottom 0.0029; handoff blend held 0 top 0.0004 bottom 0.0029. Bottom is unchanged, so the dim ground comes from the night lighting, not the layers or the flat shape.
+NOTE The T96 floor lifts night h0.27 bottom from 0.0029 to 0.0135 and top from 0.0006 to 0.0027, but by this linear measure the bottom third is still below 0.02 at night h0.3313 and h0.27; only the settled close-up is above 0.02 at night. Evidence images are in C:/Users/Brendan/AppData/Local/Temp/t92shots (not committed).
