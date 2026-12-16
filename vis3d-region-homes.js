@@ -22,7 +22,7 @@ export function regionHomes(){
     g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     batch=new T.InstancedMesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,
       depthWrite:false,side:T.DoubleSide,forceSinglePass:true}),capacity);
-    batch.frustumCulled=false;batch.name='Settlement roofs';batch.userData.layer='settlements';
+    batch.frustumCulled=false;batch.name='Region homes';batch.userData.layer='settlements';
     batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
   }
   function frame(ctx){

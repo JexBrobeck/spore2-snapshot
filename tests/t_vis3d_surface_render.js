@@ -61,7 +61,7 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       '.65 to 1.04',levels.map(x=>x.intensity).join('/'));
 
     {
-      const { createSettlementsLayer }=await import(pathToFileURL(path.join(T.GAME,'vis3d-settlements-layer.js')).href);
+      const { createSettlementsLayer,lot }=await import(pathToFileURL(path.join(T.GAME,'vis3d-settlements-layer.js')).href);
       window.Buildings=require(path.join(T.GAME,'buildings.js'));
       const homes=createSettlementsLayer(),group=new THREE.Group();
       const arch={styles:[{v:0,wall:'mud',roof:'flat',storeys:'s1',window:'none'},
@@ -78,6 +78,20 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
         old===JSON.stringify(world),'same geometry and world',homes.stats().houses);
       ctx.triBudget=8;homes.frame(ctx);
       check('T66 keeps a footprint per home at a tight cap',homes.stats().triangles===8&&homes.stats().houses===4,'8',homes.stats().triangles);
+      world.settlements.push({k:K+1,sp:1,homes:[{s:0,v:1}]});
+      ctx.cellToLocal=i=>({x:(i-K%W)*44/9,z:0});ctx.triBudget=4;homes.frame(ctx);
+      const lots=homes.stats(),geo=group.children[0].geometry;
+      check('T104 tight allocation shares footprints across two towns',lots.footprints===2&&lots.detailed===0&&
+        lots.omitted===3&&geo.attributes.position.getX(6)>3&&!geo.attributes.occupiedPane.array.some(Boolean),
+        '2 footprints, 3 omitted, no panes',JSON.stringify(lots));
+      // The furthest eave is sqrt(.55^2+.47^2) lot units from its centre.
+      // This bound covers all headings, seeds, wall and pane vertices.
+      let extent=0;
+      for(let n=1;n<=window.Buildings.MAX_HOUSES;n++){
+        const q=lot(12,K,n-1,n);
+        extent=Math.max(extent,Math.hypot(q.x,q.z)+q.size*Math.hypot(.55,.47));
+      }
+      check('T104 every lot fits inside its cell at every recorded density',extent<22/9,'below 22/9',extent);
       ctx.triBudget=0;homes.frame(ctx);
       check('T66 zero budget releases all batches',!group.children.length,'no mesh',group.children.length);
       homes.dispose();

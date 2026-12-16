@@ -286,7 +286,7 @@ function planet() {
       for (let q = 0; q < 30; q++) view.frame({ ...snap, view: 'close' }, 0.016);
       const fadesAt = R3.fades;
       view.frame({ ...snap, view: 'close' }, 0.016);
-      check('Step 3: the fade is over within 250 ms', R3.fades === fadesAt && R3.fades - fades0 <= 17, 'at most 16 frames of 16 ms', (R3.fades - fades0) + ' frames');
+      check('Step 3: the fade is over within 250 ms', R3.fades === fadesAt && R3.fades - fades0 === 15, '15 overlay frames at 16 ms', (R3.fades - fades0) + ' frames');
       let back = view.zoom(1.25); back = view.zoom(1 / 1.25); back = view.zoom(1 / 1.25);
       let tries = 0; while (back !== 'out' && tries < 20) { back = view.zoom(1 / 1.25); tries++; }
       check('Step 3: zooming out in the close-up hands back at its far limit', back === 'out' && tries < 3, "'out'", back + ' after ' + (tries + 3) + ' steps');
@@ -335,13 +335,17 @@ function planet() {
     v2.frame(snap, 0.016); v2.focusCell(target, { h: 0.4, now: true }); v2.frame(snap, 0.016); v2.frame(snap, 0.016);
     console.warn = warn;
     const c = (seen.find(s => s[0] === 'frame') || [])[1] || {};
-    const keys = ['THREE', 'P', 'level', 'focus', 'radius', 'h', 'fade', 'tier', 'phone', 'group', 'heightAt', 'cellToLocal', 'budget', 'triBudget'];
+    const keys = ['THREE', 'P', 'level', 'focus', 'radius', 'h', 'fade', 'handoff', 'tier', 'phone', 'group', 'heightAt', 'cellToLocal', 'budget', 'triBudget'];
     check('A region layer is built and framed with every contract ctx field', keys.every(k => k in c) && c.level === 'region' && c.radius === 12 && c.focus === target, keys.length + ' fields, focus ' + target, keys.filter(k => k in c).length + ' fields, focus ' + c.focus);
     check('T83: region ctx triBudget comes from the layer’s declared region budget, not the general 12000', c.triBudget === 4000, '4000', String(c.triBudget));
     const p0 = c.cellToLocal ? c.cellToLocal(target % W, (target / W) | 0) : null;
     check('ctx.cellToLocal puts the focus cell at the group origin, on its ground', p0 && Math.abs(p0.x) < 1e-6 && Math.abs(p0.z) < 1e-6 && near(p0.y, WD.liftAt(P.elev[target], WD.regionBlend(0.4), W) * WD.unitsPerR(W), 1e-6), 'x 0, z 0', p0 && [p0.x.toFixed(4), p0.z.toFixed(4)].join(', '));
     check('ctx.heightAt is the recorded height in metres', c.heightAt && near(c.heightAt(target % W, (target / W) | 0), P.elev[target], 1e-6), P.elev[target].toFixed(1), c.heightAt && c.heightAt(target % W, (target / W) | 0).toFixed(1));
     check('A layer that throws is dropped with one note and the view keeps drawing', warned === 1 && v2.info().region.layers.some(l => l.id === 'probe'), '1 note, probe still drawn', warned + ' note(s)');
+    v2.focusCell(target,{h:.27,now:true});v2.frame(snap,.016);
+    const cut=seen.filter(s=>s[0]==='frame').at(-1)[1];
+    check('T104 real region caller delivers full opacity and gather at the cut',
+      cut.fade===1&&cut.handoff===1&&cut.radius===12,'1/1/12',[cut.fade,cut.handoff,cut.radius].join('/'));
     while (v2.zoomState().level === 'region') { v2.zoom(1 / 1.5); v2.frame(snap, 0.016); }
     check('Leaving the band disposes the region layers', seen[seen.length - 1][0] === 'dispose', 'dispose last', seen[seen.length - 1][0]);
     v2.dispose();

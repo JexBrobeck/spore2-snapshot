@@ -72,7 +72,7 @@ export function createSettlementsLayer(region){
   let mesh,cache,stats={};
   function dispose(){
     if(mesh){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();}
-    mesh=cache=null;stats={draws:0,triangles:0,houses:0,omitted:0};
+    mesh=cache=null;stats={draws:0,triangles:0,houses:0,detailed:0,footprints:0,omitted:0};
   }
   function build(ctx){
     const {P,THREE:T}=ctx;
@@ -83,19 +83,29 @@ export function createSettlementsLayer(region){
     dispose();cache=key;
     if(ctx.level!=='ground'||ctx.budget?.draws===0)return stats;
     const towns=townCells(ctx),total=towns.reduce((n,st)=>n+st.homes.length,0);
+    // Admit one lot in each town before its neighbours receive a second
+    // lot. If even footprints cannot fit, report the omitted records.
+    const admitted=new Uint16Array(towns.length);
+    let room=Math.min(total,Math.floor(cap/2));
+    while(room>0)for(let i=0;i<towns.length&&room>0;i++){
+      if(admitted[i]<towns[i].homes.length){admitted[i]++;room--;}
+    }
     const buffer={pos:[],col:[],occupied:[]};
     let left=total;
     const api=globalThis.Buildings??globalThis.window?.Buildings;
-    for(const st of towns){
+    for(const [index,st] of towns.entries()){
+      if(!admitted[index])continue;
       const sp=P.animals?.find(a=>a.id===st.sp);
       const centre=ctx.cellToLocal(st.k%P.W,Math.floor(st.k/P.W));
-      for(const [i,h] of st.homes.entries()){
+      for(let i=0;i<admitted[index];i++){
+        const h=st.homes[i];
         const space=cap-buffer.pos.length/9;
-        if(space<2)break;
         const style=sp?.arch?.styles?.length&&api?api.styleOf(sp,h.v):{};
         const slot=lot(P.seed??P.p?.seed,st.k,i,st.homes.length);
         const y=ctx.groundY(centre.x+slot.x,centre.z+slot.z);
-        house(T,buffer,h,style||{},{x:centre.x,z:centre.z,y},slot,space>=22+2*(left-1));
+        const detail=space>=22+2*(left-1);
+        house(T,buffer,h,style||{},{x:centre.x,z:centre.z,y},slot,detail);
+        if(detail)stats.detailed++;else stats.footprints++;
         stats.houses++;left--;
       }
     }

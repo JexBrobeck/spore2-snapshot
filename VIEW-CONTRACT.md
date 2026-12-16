@@ -83,12 +83,17 @@ Per layer and level, as the code holds them (T82, SENTINEL-R91, read at 1255be94
 | Region | rivers | 2 / 4000 (one mesh drawn) | 4000 |
 | Region | creatures | 6 / 40000 (life/creatures.mjs) | ctx.triBudget 768 desktop, 288 phone |
 | Ground | plants | 9 / 64000 desktop, 30000 phone | the layer's own 12000 cap (T82-F2: the surface passes 240000 minus its own parts, 192036 high, 42132 low) |
+| Region | settlements | 1 / 4000 | At most 333 twelve-triangle roof clusters, nearest cells first. |
+| Ground | boats | 1 / 320 | Ten reconstructed moorings, four on phone or low. |
+| Ground | weather | 1 / 0 | Up to 768 line segments, 192 on phone or low. |
 | Ground | rivers | 2 / 8000 | 8000 |
 | Ground | settlements (T66 proposal) | 8 / 40000 desktop, 4 / 16000 phone | One merged draw, limited by remaining frame triangles. Keep roof footprints before omitting homes. |
 | Ground | creatures | as region | as region |
 | Close-up | surface scene by tier | high 138000 / 48, mid 110000 / 40, low 88000 / 40 | the tier |
 
-iPhone sum: region layers 12000 + 4000 + 288 = 16288 of 90k beside the globe's 80k; ground layers 20288 inside the low tier's 88000. The rows fit because the plants layer caps itself at 12000, not because of the declared 30000 phone figure; T82-F2 asks the surface to pass the declared budget so the row can be read from code.
+Region layer ceilings on phone sum to 20,288 triangles before whole-frame limits. Ground allocations share a frame. The lower of the viewport and tier limits applies. Settlements draw from the remainder after terrain, vegetation, creatures, animals, boats and rivers. Their own cap is 16,000 on phone or low and 40,000 otherwise. The house count includes detailed buildings and two-triangle footprints. Stats report both and any omissions separately. When space is scarce each town gets one lot before another gets a second.
+
+Weather uses recorded cloud cover and annual rainfall to reconstruct showers, with no instantaneous storm record. Boats follow the T57 sea phase on surface time. Downstream ripples use the separate T65 river clock. Neither visual clock advances the planet.
 
 ## 6. Rules every level and layer keeps
 
