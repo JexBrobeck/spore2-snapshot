@@ -69,6 +69,15 @@ export function createSurface(opts) {
     if (entry.mod.id === 'creatures') window.__shoreCamera?.release(content);
     try { entry.mod.dispose(); } catch (e) { dropLayer(entry, e); }
   }
+  /* T87 (DIR-D431): the close-up ceiling min(viewport cap, tier total) less the surface's shared ground reserve. */
+  function groundFrameRoom() {
+    const tierBudget = S.budget(tier);
+    const ceiling = Math.min(narrow ? 90000 : 240000, tierBudget && tierBudget.total ? tierBudget.total[0] : (narrow ? 90000 : 240000));
+    const sea = tier === 'high' ? (narrow ? 288 : 968) : tier === 'mid' ? (narrow ? 288 : 800) : 288;
+    const skyGeo = sky?.mesh?.geometry;
+    const skyTris = skyGeo ? (skyGeo.index ? skyGeo.index.count : skyGeo.attributes.position.count) / 3 : 0;
+    return ceiling - prof.grid * prof.grid * 2 - sea - 3900 - 40000 - skyTris;
+  }
   function context(entry, sn) {
     const { mod, ctx } = entry;
     ctx.P = P; ctx.focus = k; ctx.tier = tier; ctx.time = time;
@@ -97,13 +106,14 @@ export function createSurface(opts) {
       const phoneBudget = narrow || tier === 'low';
       const declared = ctx.budget && Number.isFinite(phoneBudget ? ctx.budget.trisPhone : ctx.budget.tris)
         ? (phoneBudget ? ctx.budget.trisPhone : ctx.budget.tris) : Infinity;
-      const tierBudget = S.budget(tier);
-      const ceiling = Math.min(narrow ? 90000 : 240000, tierBudget && tierBudget.total ? tierBudget.total[0] : (narrow ? 90000 : 240000));
-      const sea = tier === 'high' ? (narrow ? 288 : 968) : tier === 'mid' ? (narrow ? 288 : 800) : 288;
-      const skyGeo = sky?.mesh?.geometry;
-      const skyTris = skyGeo ? (skyGeo.index ? skyGeo.index.count : skyGeo.attributes.position.count) / 3 : 0;
-      const room = ceiling - prof.grid * prof.grid * 2 - sea - 3900 - 40000 - skyTris - 8000;
+      const room = groundFrameRoom() - 8000;
       ctx.triBudget = Math.max(1, Math.floor(Math.min(room, declared)));
+    }
+    if (mod.id === 'rivers') {
+      /* T87/T109-F10: the ground rivers get the 8000 reserve kept for T65 inside the same close-up ceiling, after plants. */
+      const plant = ground.get('plants');
+      const plantRoom = plant && plant.live && Number.isFinite(plant.ctx.triBudget) ? plant.ctx.triBudget : 0;
+      ctx.triBudget = Math.max(1, Math.min(8000, Math.floor(groundFrameRoom() - plantRoom)));
     }
     return ctx;
   }

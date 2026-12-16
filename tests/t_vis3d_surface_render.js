@@ -214,6 +214,10 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     check('T87: the surface passes the plants layer its declared 64000 ground budget and stays inside the high tier total',
       plants.stats().budgetTris === 64000 && plants.stats().triangles <= 64000 && surface.surfaceInfo().triangles <= S.budget('high').total[0],
       '64000 / <= 138000', plants.stats().budgetTris + ' / ' + surface.surfaceInfo().triangles);
+    const riversInfo = surface.surfaceInfo().rivers;
+    check('T87/T109-F10: the ground rivers get the 8000 reserve as ctx.triBudget inside the same high-tier ceiling',
+      !!riversInfo && riversInfo.budgetTris === 8000 && plants.stats().budgetTris + riversInfo.budgetTris <= S.budget('high').total[0],
+      '8000 and plants + rivers inside 138000', riversInfo ? riversInfo.budgetTris + ' / ' + (plants.stats().budgetTris + riversInfo.budgetTris) : 'no rivers');
     const first = meshes(), disposed = new Set();
     for (const m of first) m.addEventListener('dispose', () => disposed.add(m));
     const firstPose = first[0].instanceMatrix.array.slice();
@@ -235,6 +239,8 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
       'portrait high room 29540', plants.stats().budgetTris + ' / ' + plants.stats().triangles);
     check('T87: portrait surface triangles stay inside the high tier total', surface.surfaceInfo().triangles <= S.budget('high').total[0],
       '<= 138000', surface.surfaceInfo().triangles);
+    check('T87/T109-F10: portrait high keeps the 8000 river reserve as the rivers ctx.triBudget inside the 90000 viewport cap',
+      surface.surfaceInfo().rivers?.budgetTris === 8000, '8000', surface.surfaceInfo().rivers?.budgetTris);
     surface.frame({ ...ground, focus: K + 1 }, .016);
     soleOwner('A focus change replaces the ground attachments');
     check('Ground lifecycle follows the cell with matching height',

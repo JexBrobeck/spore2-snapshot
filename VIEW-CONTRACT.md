@@ -95,7 +95,7 @@ Region layer ceilings on phone sum to 20,288 triangles before whole-frame limits
 
 Weather uses recorded cloud cover and annual rainfall to reconstruct showers, with no instantaneous storm record. Boats follow the T57 sea phase on surface time. Downstream ripples use the separate T65 river clock. Neither visual clock advances the planet.
 
-The surface passes the plants layer its declared ground budget through ctx.budget and caps it at the room left after terrain, sea, stones, the creature envelope, sky and T65's 8000-triangle river reserve inside the close-up ceiling min(viewport cap, tier total) (T87, DIR-D431): 64000 high, 52612 mid, 33684 low desktop, 29540 portrait high, 30000 low/phone.
+The surface passes the plants layer its declared ground budget through ctx.budget and caps it at the room left after terrain, sea, stones, the creature envelope, sky and T65's 8000-triangle river reserve inside the close-up ceiling min(viewport cap, tier total) (T87, DIR-D431): 64000 high, 52612 mid, 33684 low desktop, 29540 portrait high, 30000 low/phone. The ground rivers get the same 8000 reserve as their ctx.triBudget inside that ceiling, after the plants room (T109-F10).
 
 ## 6. Rules every level and layer keeps
 
