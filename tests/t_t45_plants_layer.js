@@ -115,6 +115,24 @@ const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 
       check('frame sways instances without changing counts', moved > 0 && sameCounts && snap.planet === P, moved + ' matrices moved', 'counts ' + st.instances);
       num('layer_ground_draws', st.draws); num('layer_ground_instances', st.instances); num('layer_ground_tris', st.triangles);
 
+      /* T87: the layer reads its declared ground budget from ctx.budget; ctx.triBudget can lower it further. */
+      const bHigh = groundCtx(world({ species: [plant(1, 0.6, 3)] }), K, 'high', new THREE.Group());
+      bHigh.budget = { draws: 9, tris: 64000, trisPhone: 30000, instances: 320, gpuMiB: 16 };
+      layer.build(bHigh);
+      const sHigh = layer.stats();
+      const bLow = groundCtx(world({ species: [plant(1, 0.6, 3)] }), K, 'low', new THREE.Group());
+      bLow.budget = { draws: 9, tris: 64000, trisPhone: 21000, instances: 320, gpuMiB: 16 };
+      layer.build(bLow);
+      const sLow = layer.stats();
+      const bRoom = groundCtx(world({ species: [plant(1, 0.6, 3)] }), K, 'high', new THREE.Group());
+      bRoom.budget = { draws: 9, tris: 64000, trisPhone: 30000, instances: 320, gpuMiB: 16 };
+      bRoom.triBudget = 5000;
+      layer.build(bRoom);
+      const sRoom = layer.stats();
+      check('T87: ground plants read their declared desktop/phone budget from ctx.budget and trim to a lower ctx.triBudget',
+        sHigh.budgetTris === 64000 && sHigh.triangles <= 64000 && sLow.budgetTris === 21000 && sLow.triangles <= 21000 && sRoom.budgetTris === 5000 && sRoom.triangles <= 5000,
+        '64000 / 21000 / 5000', [sHigh.budgetTris, sLow.budgetTris, sRoom.budgetTris].join(' / '));
+
       /* Worst case: one mature tree lineage, full cover: 260 instances on the high tier. */
       const worstP = world({ species: [plant(1, 1, 3)] });
       layer.build(groundCtx(worstP, K, 'high', new THREE.Group()));
