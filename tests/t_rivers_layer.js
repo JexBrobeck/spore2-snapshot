@@ -213,6 +213,54 @@ const srcCell = (rib, P, k) => {
       check('On the settled fixture the ground rivers build inside 8000 triangles', sRG.draws >= 1 && sRG.draws <= 2 && sRG.triangles > 0 && sRG.triangles <= 8000 && sRG.ribbons > 0, '<= 8000 tris', sRG.ribbons + ' ribbons, ' + sRG.triangles + ' tris');
       num('rivers_fixture_region_tris', sR.triangles); num('rivers_fixture_ground_tris', sRG.triangles);
     }
+    /* 5 — T83: change key keeps the mesh/material when window and record are unchanged */
+    {
+      const P = chainWorld();
+      const g = new THREE.Group();
+      const ctxWith = (group, shift) => {
+        const c = ctxFor(P, K, 'region', group, { h: 0.5, radius: 12 });
+        const base = ctxFor(P, K, 'region', group).cellToLocal;
+        c.cellToLocal = (i, j) => { const p = base(i, j); p.y += shift || 0; return p; };
+        return c;
+      };
+      layer.build(ctxWith(g, 0));
+      const m1 = g.children[0], mat1 = m1.material, geo1 = m1.geometry, st1 = layer.stats();
+      let matDisposed = 0; const origDispose = mat1.dispose;
+      mat1.dispose = function () { matDisposed++; return origDispose.call(this); };
+      let err = '';
+      try { layer.build(ctxWith(g, 0)); } catch (e) { err = e.message; }
+      check('T83: building twice with the same window and record keeps the mesh, geometry and material',
+        err === '' && g.children.length === 1 && g.children[0] === m1 && m1.material === mat1 && m1.geometry === geo1 && matDisposed === 0 && layer.stats().ribbons === st1.ribbons && layer.stats().triangles === st1.triangles,
+        'same mesh/material/geometry, no dispose', err || ('children ' + g.children.length + ', material disposed ' + matDisposed));
+
+      const posA = Array.from(geo1.attributes.position.array);
+      try { layer.build(ctxWith(g, 0.25)); } catch (e) { err = e.message; }
+      const posB = Array.from(geo1.attributes.position.array);
+      const moved = posB.some((v, i) => Math.abs(v - posA[i]) > 1e-6);
+      const keptMesh = g.children.length === 1 && g.children[0] === m1 && m1.material === mat1 && m1.geometry === geo1 && matDisposed === 0;
+      const fresh = new THREE.Group();
+      try { layer.build(ctxWith(fresh, 0.25)); } catch (e) { err = e.message; }
+      const posF = Array.from(fresh.children[0].geometry.attributes.position.array);
+      const sameFresh = posB.length === posF.length && posB.every((v, i) => Math.abs(v - posF[i]) < 1e-6);
+      check('T83: a same-key rebuild updates vertex heights in place when the projection changes, matching a fresh build',
+        err === '' && moved && keptMesh && sameFresh, 'mesh kept, heights match fresh', err || ('moved ' + moved + ', kept ' + keptMesh + ', match ' + sameFresh));
+
+      const m2 = fresh.children[0], mat2 = m2.material, geo2 = m2.geometry;
+      P.flow[3 * W + 1] += 500;
+      try { layer.build(ctxWith(fresh, 0.25)); } catch (e) { err = e.message; }
+      const m3 = fresh.children[0];
+      check('T83: a changed record (flow value) changes the key and rebuilds the mesh and material',
+        err === '' && m3 !== m2 && m3.material !== mat2 && m3.geometry !== geo2 && fresh.children.length === 1 && layer.stats().triangles === 12,
+        'new mesh and material after flow change', err || ('draws ' + layer.stats().draws + ', children ' + fresh.children.length));
+
+      const m4 = fresh.children[0];
+      const ctxWin = ctxFor(P, 3 * W + 2, 'region', fresh, { h: 0.5, radius: 12 });
+      try { layer.build(ctxWin); } catch (e) { err = e.message; }
+      check('T83: a changed window position (focus) changes the key and rebuilds the mesh',
+        err === '' && fresh.children.length === 1 && fresh.children[0] !== m4 && layer.stats().ribbons > 0,
+        'new mesh after focus change', err || ('children ' + fresh.children.length + ', ribbons ' + layer.stats().ribbons));
+      layer.dispose();
+    }
     layer.dispose();
     check('After ground dispose the groups are empty', gG.children.length === 0 && gGT.children.length === 0, 'empty', gG.children.length + ' / ' + gGT.children.length);
   } catch (e) { check('No exception in the rivers layer test', false, 'no error', e.stack || e.message); }
