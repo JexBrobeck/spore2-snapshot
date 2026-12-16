@@ -211,6 +211,9 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
         'one factory set', JSON.stringify({ meshes: all.length, stats }));
     }
     soleOwner('Plants and fungi have exactly one owner on entry');
+    check('T87: the surface passes the plants layer its declared 64000 ground budget and stays inside the high tier total',
+      plants.stats().budgetTris === 64000 && plants.stats().triangles <= 64000 && surface.surfaceInfo().triangles <= S.budget('high').total[0],
+      '64000 / <= 138000', plants.stats().budgetTris + ' / ' + surface.surfaceInfo().triangles);
     const first = meshes(), disposed = new Set();
     for (const m of first) m.addEventListener('dispose', () => disposed.add(m));
     const firstPose = first[0].instanceMatrix.array.slice();
@@ -228,8 +231,10 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     soleOwner('Relief refresh has exactly one set');
     surface.resize(400, 820);
     surface.frame(ground, .016);
-    check('Portrait limits apply on resize without a new focus', plants.stats().budgetTris <= 30000,
-      'at most 30000', plants.stats().budgetTris);
+    check('Portrait limits apply on resize without a new focus', plants.stats().budgetTris === 29540 && plants.stats().triangles <= 30000,
+      'portrait high room 29540', plants.stats().budgetTris + ' / ' + plants.stats().triangles);
+    check('T87: portrait surface triangles stay inside the high tier total', surface.surfaceInfo().triangles <= S.budget('high').total[0],
+      '<= 138000', surface.surfaceInfo().triangles);
     surface.frame({ ...ground, focus: K + 1 }, .016);
     soleOwner('A focus change replaces the ground attachments');
     check('Ground lifecycle follows the cell with matching height',
@@ -239,6 +244,18 @@ const W = 144, H = 72, N = W * H, K = 50 * W + 70;
     check('Exit frees vegetation and detaches the other layer once', !ctx.group.children.length &&
       plants.stats().level === null && releases === 2, 'empty group', [ctx.group.children.length, releases]);
     surface.dispose();
+
+    /* T87: the mid tier lowers the declared 64000 budget to the room left in its own 110000-triangle tier, less the 8000 river reserve. */
+    const midPlants = createPlantsLayer();
+    const midSurface = scene.createSurface({ layers: [midPlants] });
+    midSurface.resize(1400, 850);
+    midSurface.enter({ ...ground, tier: 'mid' });
+    midSurface.frame({ ...ground, tier: 'mid' }, .016);
+    check('T87: the mid tier caps plants at the room left inside the 110000-triangle tier',
+      midPlants.stats().budgetTris === 52612 && midPlants.stats().triangles <= 52612 &&
+      midSurface.surfaceInfo().triangles <= S.budget('mid').total[0],
+      '52612 / <= 110000', midPlants.stats().budgetTris + ' / ' + midSurface.surfaceInfo().triangles);
+    midSurface.dispose();
 
     const disabled = new WeakSet();
     let throws = 0, cleanups = 0;

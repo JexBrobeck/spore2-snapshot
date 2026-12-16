@@ -132,9 +132,14 @@ export function createPlantsLayer() {
     const geoms = [], meshes = [], mats = [];
     const plants = S.placeVegetation(P, k, tier);
     const fungi = S.placeFungi(P, k, tier);
-    /* Triangle budget: 64000 desktop, 30000 on the low (phone) tier; ctx.triBudget may lower it further. build() trims. */
-    const hardCap = (tier === 'low' || ctx.phone) ? 30000 : 64000;
-    const triCap = Math.max(1, Math.min(hardCap, Math.floor(ctx.triBudget || hardCap)));
+    /* T87: the declared ground budget is read from ctx.budget (64000 desktop, 30000 phone); ctx.triBudget from
+       the surface may lower it further to keep the whole surface inside its tier. build() trims to triCap. */
+    const decl = ctx.budget || {};
+    const phoneBudget = tier === 'low' || ctx.phone;
+    const fallback = phoneBudget ? 30000 : 64000;
+    const declared = Number.isFinite(phoneBudget ? decl.trisPhone : decl.tris) ? (phoneBudget ? decl.trisPhone : decl.tris) : fallback;
+    const hardCap = Math.max(1, Math.floor(declared));
+    const triCap = Math.max(1, Math.min(hardCap, Number.isFinite(ctx.triBudget) ? Math.floor(ctx.triBudget) : hardCap));
     /* T45-F13: keep a small share of the triangle budget for fungi before plants take the rest; unused plant
        budget falls through to fungi. A fungi-free tile gives plants the whole budget. */
     const fungiReserve = fungi.length ? Math.max(1, Math.floor(triCap * 0.125)) : 0;

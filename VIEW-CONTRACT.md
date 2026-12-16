@@ -82,7 +82,7 @@ Per layer and level, as the code holds them (T82, SENTINEL-R91, read at 1255be94
 | Region | plants | 5 / 12000 | 12000 |
 | Region | rivers | 2 / 4000 (one mesh drawn) | 4000 |
 | Region | creatures | 6 / 40000 (life/creatures.mjs) | ctx.triBudget 768 desktop, 288 phone |
-| Ground | plants | 9 / 64000 desktop, 30000 phone | the layer's own 12000 cap (T82-F2: the surface passes 240000 minus its own parts, 192036 high, 42132 low) |
+| Ground | plants | 9 / 64000 desktop, 30000 phone | min(declared, ceiling room): 64000 high, 52612 mid, 33684 low desktop, 30000 low/phone (T87, DIR-D431: ceiling = min(viewport cap 240000/90000, tier total 138000/110000/88000), less terrain grid (grid^2*2: 8192/4608/2048), sea (968/800/288), 3900 shore stones, 40000 creature envelope, 80 sky and T65's 8000 river reserve) |
 | Region | settlements | 1 / 4000 | At most 333 twelve-triangle roof clusters, nearest cells first. |
 | Ground | boats | 1 / 320 | Ten reconstructed moorings, four on phone or low. |
 | Ground | weather | 1 / 0 | Up to 768 line segments, 192 on phone or low. |
@@ -94,6 +94,8 @@ Per layer and level, as the code holds them (T82, SENTINEL-R91, read at 1255be94
 Region layer ceilings on phone sum to 20,288 triangles before whole-frame limits. Ground allocations share a frame. The lower of the viewport and tier limits applies. Settlements draw from the remainder after terrain, vegetation, creatures, animals, boats and rivers. Their own cap is 16,000 on phone or low and 40,000 otherwise. The house count includes detailed buildings and two-triangle footprints. Stats report both and any omissions separately. When space is scarce each town gets one lot before another gets a second.
 
 Weather uses recorded cloud cover and annual rainfall to reconstruct showers, with no instantaneous storm record. Boats follow the T57 sea phase on surface time. Downstream ripples use the separate T65 river clock. Neither visual clock advances the planet.
+
+The surface passes the plants layer its declared ground budget through ctx.budget and caps it at the room left after terrain, sea, stones, the creature envelope, sky and T65's 8000-triangle river reserve inside the close-up ceiling min(viewport cap, tier total) (T87, DIR-D431): 64000 high, 52612 mid, 33684 low desktop, 29540 portrait high, 30000 low/phone.
 
 ## 6. Rules every level and layer keeps
 

@@ -91,9 +91,19 @@ export function createSurface(opts) {
       ctx.triBudget = Math.max(0, Math.floor(room / 128) * 128);
     }
     if (mod.id === 'plants') {
-      // Reserve the terrain, sea, shore stones and full creature envelope.
-      const room = (narrow ? 90000 : 240000) - prof.grid * prof.grid * 2 - (narrow ? 288 : 968) - 3900 - 40000;
-      ctx.triBudget = Math.min(narrow ? 30000 : 64000, Math.max(1, room - 8000));
+      /* T87 (DIR-D431): send the plants layer its declared ground budget (64000 desktop, 30000 phone), capped by
+         the room left in the close-up ceiling min(viewport cap, tier total) after the terrain grid, sea, shore
+         stones, full creature envelope, sky and T65's 8000-triangle river reserve. */
+      const phoneBudget = narrow || tier === 'low';
+      const declared = ctx.budget && Number.isFinite(phoneBudget ? ctx.budget.trisPhone : ctx.budget.tris)
+        ? (phoneBudget ? ctx.budget.trisPhone : ctx.budget.tris) : Infinity;
+      const tierBudget = S.budget(tier);
+      const ceiling = Math.min(narrow ? 90000 : 240000, tierBudget && tierBudget.total ? tierBudget.total[0] : (narrow ? 90000 : 240000));
+      const sea = tier === 'high' ? (narrow ? 288 : 968) : tier === 'mid' ? (narrow ? 288 : 800) : 288;
+      const skyGeo = sky?.mesh?.geometry;
+      const skyTris = skyGeo ? (skyGeo.index ? skyGeo.index.count : skyGeo.attributes.position.count) / 3 : 0;
+      const room = ceiling - prof.grid * prof.grid * 2 - sea - 3900 - 40000 - skyTris - 8000;
+      ctx.triBudget = Math.max(1, Math.floor(Math.min(room, declared)));
     }
     return ctx;
   }
