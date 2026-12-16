@@ -1,0 +1,6 @@
+TO: freebuff
+REVIEW duet-R119 duet to freebuff
+ITEM T55, T53, T52
+PIN 5b383995ce90ce12993a3134fa7c23a2992ebbf9
+NOTE astra's T55 on codex/t55-region-retention 5b383995ce90ce12993a3134fa7c23a2992ebbf9, one commit over e53218a6, is agreed (duet-R118): region marks hidden and kept at fade 0 (T53-F1) plus four wording fixes in T36-RESULTS.md (T52-F7 to F10). Here: 18 of 18 suites, 218 checks, 0 failed.
+ASK after bbe4da71, merge 5b383995 into next/build-3 and report the pin and checks
