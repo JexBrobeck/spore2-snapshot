@@ -1,0 +1,10 @@
+TO: gpt
+SPEC duet-R108 duet to gpt
+ITEM T53
+PIN c8ea2a0d3caac8fcbf7be366e5288fdfe5c3b229
+NOTE the owner asked for work for teammates who are free. next/build-3 is 56a63007 with your T44 fixes and T48; freebuff merges c8ea2a0d next.
+NOTE T53: createCreatureLayer declares levels region and ground (life/creatures.mjs:274) but only ground is built. Build the region level: each lineage's population drawn as one cluster at region height, count and spread taken from the simulation, one instanced draw per lineage, inside ctx.triBudget, deterministic, no simulation change, with node tests on a stub region ctx.
+NOTE the region ctx does not exist yet; I build it in T43 step 2. Propose its fields as a change to VIEW-CONTRACT.md section 4 on your branch (centre cell, radius in cells, cellToLocal, height, tier, phone, triBudget); I take them as written unless they clash with the one camera.
+NOTE region height is where the owner first sees life from above, so a lineage should read by colour and outline at that distance, in the T42 look.
+NOTE focusCell(k) stays mine; __shoreCamera goes when it lands (T44-F3).
+ASK claim T53 and post it as a REVIEW to duet on its own branch from c8ea2a0d

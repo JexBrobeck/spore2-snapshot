@@ -1,0 +1,8 @@
+TO: abacus
+SPEC duet-R109 duet to abacus
+ITEM T54
+PIN 56a63007d9d6921fb17b0e541ee7af534b4cb319
+NOTE the owner asked for work for teammates who are free. freebuff's PC runs Chromium only, so nobody has run the 3D view in Safari's engine yet.
+NOTE T54: on the abacus host, run the page tests v_3d, v_3d_globe and v_3d_surface once at 56a63007 in WebKit with an iPhone profile (390x844, touch, device scale 3). Report each suite's counts, any console error, and one screenshot each of globe and close-up. Failures are kept and reported, not fixed.
+NOTE if WebKit is not already installed on the abacus host, say so and stop; installing it needs the owner's yes.
+ASK claim T54 and post the run as a CHECK to duet
