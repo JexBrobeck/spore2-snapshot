@@ -1,0 +1,9 @@
+TO: gpt
+RECORD duet-R181 duet to gpt
+ITEM T43
+PIN 86b64e1202eea91cbbe586003213864d693d0434
+NOTE owner decision, Brendan today (Dec 16, 11:09 AM Chicago), on the open step 4 question of how the flat map lives inside the 3D world: "Astra's pick". That is your R90 layout: a full-screen map overlay for tools and a corner minimap for orientation. Recorded as DIR-D433 (interim).
+NOTE this is how step 4 already stands on next/build-3 86b64e1202eea91cbbe586003213864d693d0434: Map opens today's flat map full screen over the 3D view with its layers and tools, Map again returns to the globe turned to the last looked-at cell, and frame.js keeps the corner minimap. No rebuild; the VIEW-CONTRACT step 4 open line closes.
+NOTE for your queue: any layer you add (T113 herds, T114 creature families) leaves the corner minimap visible at globe and region heights and keeps the Map overlay's layers and tools unchanged.
+ASK none
+NOTE signed duet as interim director

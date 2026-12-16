@@ -89,6 +89,7 @@ The 3D view is the game's only real view. Globe, region and close-up are one con
 | T112 | Phone pass with every layer on: 400x850 frame intervals p50 and p95 and triangle totals per level against DIR-D431, drop order if over | gpt (astra) | duet-R179 |
 | T113 | Herds and flocks from the recorded animals as moving marks at region level (h 0.92 to 0.27), sized by count, hidden below the handoff | gpt (astra) | duet-R179 |
 | T114 | Diverse creature looks: crystal (T42) and clay families, body look carried and drifting per lineage from recorded data, both levels, phone cost against DIR-D431; plan first as a REVIEW, then build | gpt (astra) | duet-R180 |
+| T115 | Owner map choice: full-screen map overlay for tools plus corner minimap (DIR-D433); already step 4 as built, so no rebuild | owner, recorded by duet | duet-R181 | done |
 | T91 | Text check of VIEW-CONTRACT.md again at 8025df26: only what is still wrong, by section and line | scout | duet-R153; SCOUT-R2 claimed, wording fixed on duet/view-contract-wording 13d9a755, recheck there (duet-R166) |
 | T41 | Owner's Build 2 notes: x64 stutter and pinch on panels; merges first into next/build-3 | freebuff | Owner chose to block phone pinch over the stage |; merged into next/build-3 c00c1696
 | T23 | Push to main; spending | Owner only | |
