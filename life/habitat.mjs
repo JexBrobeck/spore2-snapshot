@@ -1,7 +1,7 @@
 import {nursery,shoreline,weather} from './nursery.mjs';
 
 // The schedule belongs to completed home-world steps. A renderer only calls
-// read(), location() or revision(). No property is added to a Planet or save.
+// the read-only accessors. No property is added to a Planet or save.
 export function habitats(G){
   const roots=new WeakMap();
   function open(b){
@@ -49,13 +49,17 @@ export function habitats(G){
     const r=roots.get(p);
     return r&&!r.stopped?r.study?.abundance()??0:0;
   }
+  function counts(p){
+    const r=roots.get(p);
+    return r&&!r.stopped?r.study?.counts():null;
+  }
   function snapshot(p){
     const root=roots.get(p);
     if(!root?.study)return null;
     const {study,...meta}=root;
     return {...meta,history:study.state()};
   }
-  return Object.freeze({start,advance,location,revision,read,snapshot,abundance});
+  return Object.freeze({start,advance,location,revision,read,snapshot,abundance,counts});
 }
 
 if(typeof window!=='undefined'&&window.LifeGrowth){

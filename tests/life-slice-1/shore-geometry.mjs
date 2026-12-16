@@ -62,7 +62,7 @@ for(let line=0;line<3;line++)for(let age=0;age<=32;age++){
 }
 assert.throws(()=>latticeCost(129,'focus'));
 const n=nursery({G,world:1,region:k});
-const host={location:()=>k,revision:n.revision,read:n.view,abundance:n.abundance};
+const host={location:()=>k,revision:n.revision,read:n.view,abundance:n.abundance,counts:n.counts};
 const ctx={THREE:T,level:'ground',group:new T.Group(),h:.14,fade:1,tier:'high',
   cellToLocal(i,j){return {x:i*44/9,y:.12,z:(j-30)*44/9};},budget:{}};
 const layer=createCreatureLayer(host);
@@ -105,7 +105,7 @@ const allocated=ctx.group.children.reduce((s,m)=>{
 },0);
 assert.equal(allocated,layer.info().bytes);
 ctx.tier='low';ctx.level='region';now();
-assert.equal(layer.info().instances,1);
+assert.equal(layer.info().instances,n.counts().filter(Boolean).length);
 assert.equal(layer.info().abundance,3);assert.equal(layer.info().ids.length,0);
 assert.equal(paid,4);
 ctx.level='ground';

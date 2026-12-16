@@ -272,5 +272,13 @@ export function nursery({G,world,region,mutation=true,reverse=false,trace=null,p
     return structuredClone({world,region,tick,epoch,halt,last,census,residents,years,events});
   }
   const abundance=()=>reserved.length+active.length;
-  return Object.freeze({step,state,view,totals,check,abundance,revision:()=>tick});
+  // A detached regional census. Do not develop a reserved body just to
+  // count it. Transfer moves each resident between these sets exactly once.
+  function counts(){
+    const n=names.map(()=>0);
+    for(const a of active)n[a.line]++;
+    for(const r of reserved)n[r.line]++;
+    return n;
+  }
+  return Object.freeze({step,state,view,totals,check,abundance,counts,revision:()=>tick});
 }

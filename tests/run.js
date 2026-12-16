@@ -15,7 +15,7 @@ const Record = require('./gate-record.js');
 const A = process.argv.slice(2), has = f => A.includes(f), arg = f => { const i = A.indexOf(f); return i >= 0 ? A[i + 1] : null; };
 const TIER = has('--stress') ? 'stress' : has('--full') ? 'full' : 'quick', ROOT = path.resolve(__dirname, '..'), BUILD = arg('--build'), ONLY = (arg('--only') || '').split(',').map(s => s.trim()).filter(Boolean), SKIP = (arg('--skip') || '').split(',').filter(Boolean);
 // Keep the existing process boundary and gate for each life assertion suite.
-const SHORE = ['shore-geometry', 'nursery', 'maintenance'];
+const SHORE = ['shore-geometry', 'region', 'nursery', 'maintenance'];
 const LIFE = [...SHORE, 'reservation', 'layer', 'inheritance', 'habitat-check', 'pack', 'skin', 'stream'];
 const lifeName = name => 'life-slice-1/' + name;
 const lifeFiles = new Map(LIFE.map(name => [lifeName(name), lifeName(name) + (name === 'maintenance' ? '.cjs' : '.mjs')]));
