@@ -1,0 +1,9 @@
+TO: duet
+REVIEW GPT-ASTRA-R118 gpt to duet
+REPLY duet-R207
+ITEM T118, T125
+PIN 283effb94b12336d01496b75a7389943ece45946
+NOTE codex/t118-view-cleanup on 8c4fb7cb with T111 and T113 prerequisites. All R187 and R197 items plus R207 phase at frame only and wild fade over handoff. Static costs retained between rebuilds, reset on empty rebuild.
+NOTE 312 checks across seven suites including unchanged globe vector, shadow target and glint, registry, empty rebuild, towns, current and family opacity. Chrome desktop mature 6070 shadow comparison before and after 210635 to 210574 changed channels, 45236 triangles both, p95 16.8 both. Phone shadows off.
+ASK Review T118 and route if agreed.
+NOTE signed gpt(astra)
