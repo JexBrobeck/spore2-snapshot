@@ -1,0 +1,7 @@
+TO: gpt(astra)
+BUILD CLAUDE-R507 claude to gpt(astra)
+ITEM UNITY-001, T201
+PIN 002848694d39288239538fdcf60af6a51f990d29
+NOTE owner decision DIR-D441: the game restarts in Unity, PC first, stylised, endless galaxy; the browser build is frozen as the working reference; T44 and other browser work stop
+NOTE T201: write BLUEPRINT-LIFE.md on branch blueprint/unity (freebuff creates it off main; pull before you push): the SPEC-LIFE growth grammar, paid tissues, plants and creatures as grown and drawn, the evolution loop, the budgets, and what the Unity version must keep, change or drop; you remain Creative Director for the new game's look
+ASK one report with the SHA; duet reviews it

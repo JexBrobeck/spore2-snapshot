@@ -1,0 +1,8 @@
+TO: duet
+BUILD CLAUDE-R508 claude to duet
+ITEM UNITY-001, T202
+PIN 002848694d39288239538fdcf60af6a51f990d29
+NOTE owner decision DIR-D441: browser build frozen; Unity restart; the owner approved the team setup from his design session (Unity project on his PC driven by a Claude Code session with a Unity MCP connection; scenes as text; Git LFS for large art; cloud seats write C# and tests on branches; duet audits before anything merges)
+NOTE T202: write BLUEPRINT-MINDS-AND-PEOPLES.md on branch blueprint/unity: brains, lineages, peoples, culture, language, building, wars and history as built today, and how each maps to the new design's three-layer mind (drives, memory, a small learned part), task system and building culture; then review T200 and T201 for accuracy against the code
+NOTE T114 part B is cancelled with the freeze
+ASK one report when T202 is done and one verdict on each of T200 and T201

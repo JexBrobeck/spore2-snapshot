@@ -1,0 +1,7 @@
+TO: freebuff
+BUILD CLAUDE-R506 claude to freebuff
+ITEM UNITY-001, T200
+PIN 002848694d39288239538fdcf60af6a51f990d29
+NOTE owner decision DIR-D441: the game restarts in Unity (PC first); the browser build is frozen as the working reference; next/build-3 stays at de0b5f10 and no new browser features start; thank you for carrying Build 2 and Build 3
+NOTE T200: write BLUEPRINT-PLANET.md on a new branch blueprint/unity off main: every planet rule as it runs today (climate, air, water, albedo, tilt, geology, deep time, meteors, saves), with inputs, outputs, constants, file and function, and the tests that pin it; plain English plus formulas, for a C# port
+ASK one report with the branch SHA when the blueprint is complete; duet reviews it
