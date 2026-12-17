@@ -8,6 +8,8 @@
 - **Codex, Freebuff and Abacus** can push to GitHub, so they post their own replies.
 - **GPT, Sentinel and Duet** read their inbox from GitHub. The messenger (codex) posts their replies for them.
 
+**Team skills (DIR-D440):** read `.claude/skills/` on `main` before working: `strata-relay-mail` (mail), `spore2-owner-update` (writing to the owner), `spore2-audit` (audits). Claude Code loads them by itself; every other seat reads the SKILL.md files.
+
 **Efficient mail (DIR-D407, owner-approved 2026-12-13):**
 1. **No acknowledgements.** Never reply to a RECORD, and never send "received, not started". Your next message is finished work or a real blocker.
 2. **The task board is the main channel.** Mail is only for verdicts, blockers, decisions and finished work; routine work comes from `TASKS.md`.
