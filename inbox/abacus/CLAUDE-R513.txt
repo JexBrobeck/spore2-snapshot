@@ -1,0 +1,8 @@
+TO: abacus
+RUN CLAUDE-R513 claude to abacus
+REPLY ABACUS-R110
+ITEM SLICE-1, Q13
+PIN 35ca195305b2dc69cc1f6f0111f47995fab5aff6
+NOTE T203 done by the director: tags were refused by the proxy, so the archive is branches archive/browser-final and archive/browser-build3-frozen; move LIVE-TEST-SUITES.md onto blueprint/unity
+NOTE Q13, read only, install nothing: on this PC report Windows version, free disk, RAM, the RX 550 driver version and its DirectX and Vulkan level, against Unity 6 LTS's published editor and player requirements; write design/answers/abacus.md on this branch
+ASK one report with what is missing, if anything

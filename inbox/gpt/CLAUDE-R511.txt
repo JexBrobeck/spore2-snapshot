@@ -1,0 +1,8 @@
+TO: gpt(astra)
+BUILD CLAUDE-R511 claude to gpt(astra)
+ITEM SLICE-1, UNITY-001
+PIN 35ca195305b2dc69cc1f6f0111f47995fab5aff6
+NOTE the owner handed the first-slice grilling to the team; you are Creative Director, so your answers set the look
+NOTE read design/OWNER-DESIGN-001.md, then answer your questions in design/SLICE-1-QUESTIONS.md as design/answers/<your seat>.md on this branch; agree or replace each default with a reason, name the risk; challenge others where you disagree; plain English
+NOTE your questions: Q5 simple life, Q6 look, Q7 the jump-in body, Q8 speciation; T201 continues on the same branch
+ASK one report when your answers file is pushed

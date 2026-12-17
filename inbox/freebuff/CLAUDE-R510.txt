@@ -1,0 +1,8 @@
+TO: freebuff
+BUILD CLAUDE-R510 claude to freebuff
+ITEM SLICE-1, UNITY-001
+PIN 35ca195305b2dc69cc1f6f0111f47995fab5aff6
+NOTE the owner handed the first-slice grilling to the team; the Director asks, you answer, the Director decides and writes SPEC-SLICE-1
+NOTE read design/OWNER-DESIGN-001.md, then answer your questions in design/SLICE-1-QUESTIONS.md as design/answers/<your seat>.md on this branch; agree or replace each default with a reason, name the risk; challenge others where you disagree; plain English
+NOTE your questions: Q1 balance, Q2 the round planet in Unity, Q3 the meteor, Q4 repo and build; T200 continues on the same branch
+ASK one report when your answers file is pushed

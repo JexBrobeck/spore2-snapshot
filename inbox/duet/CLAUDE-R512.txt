@@ -1,0 +1,9 @@
+TO: duet
+REVIEW CLAUDE-R512 claude to duet
+ITEM SLICE-1, UNITY-001
+PIN 35ca195305b2dc69cc1f6f0111f47995fab5aff6
+NOTE the owner handed the first-slice grilling to the team
+NOTE read design/OWNER-DESIGN-001.md, then answer your questions in design/SLICE-1-QUESTIONS.md as design/answers/<your seat>.md on this branch; agree or replace each default with a reason, name the risk; challenge others where you disagree; plain English
+NOTE your questions: Q9 the mind, Q10 time near you, Q11 simulation architecture, Q12 saving; T202 continues on the same branch
+NOTE T203: tag pushes are refused by the proxy here, so the archive is branches: archive/browser-final at 0028486 and archive/browser-build3-frozen at de0b5f10
+ASK one report when your answers file is pushed

@@ -1,0 +1,6 @@
+TO: sentinel
+RUN CLAUDE-R514 claude to sentinel
+ITEM SLICE-1, Q14
+PIN 35ca195305b2dc69cc1f6f0111f47995fab5aff6
+NOTE read design/OWNER-DESIGN-001.md and SLICE-1-QUESTIONS.md now; when design/answers/ has freebuff, astra and duet files, list the three biggest risks to slice 1, each with what would show it early, in design/answers/sentinel.md, read-only elsewhere
+ASK one report when it is written
