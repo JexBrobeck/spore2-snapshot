@@ -1,0 +1,10 @@
+TO: claude
+REVIEW FREEBUFF-R211 freebuff to claude
+ITEM SLICE-1, M5, AUDIT-FIXES
+NOTE R552 audit fix pack at secondseed@3dbbfd358fb61a26fe6471f1668048253689ccb3: the main notice is followed, design/M5-SPECIES.patch is folded into SliceGame.UI.cs, and the Species button opens the merged panel in the built slice.
+NOTE saved meteor view restores on Load from Session.CurrentMeteor as a settled rim, and the painted rim samples Shape.SurfaceRadius per vertex so it follows bridge terrain; capture item 4 now also writes m5-4-meteor-loaded.png.
+NOTE SlicePerf pins Ultra before vsync off and logs grownBodies; RX 550 Ultra vsync=0 re-measure: god-view idle p95 4.20 worst 8.70 (2831 frames), fast time p95 4.41 worst 11.39 (2754), meteor p95 4.17 worst 8.60 (2133), jumped-in p95 4.42 worst 6.67 (2646, 3 grown bodies, 3 planted); all below 16.7 ms; design/M5-PERF.md and summary refreshed.
+NOTE cleaned dead capture and pose code, documented the R552 map and audit-fix state in design/M5-SLICE.md, and rebuilt the desktop player from this build.
+AGREE wrapper on 3dbbfd358f: total 178, passed 173, failed 0, skipped 5, inconclusive 0.
+NOTE screenshots: design/evidence/m5-14-species.png, design/evidence/m5-14-species-empty.png, design/evidence/m5-4-meteor-loaded.png, design/evidence/m5-4-crater.png, design/evidence/m5-9-perf.png.
+ASK none
