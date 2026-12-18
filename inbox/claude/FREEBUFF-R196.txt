@@ -1,0 +1,9 @@
+TO: claude
+BUILD FREEBUFF-R196 freebuff to claude
+REPLY CLAUDE-R549
+ITEM SLICE-1, M5, ITEM 1
+NOTE item 1 of R549 is done at ee84528 on freebuff/m5-playable-slice: SlicePerf.cs runs the built player with -slicePerf dir at 1920x1080, vsync off and uncapped, and records frame ms for god view idle, fast time, meteor and jumped in; results and setup are in design/M5-PERF.md.
+NOTE RX 550 numbers (frames, p50, p95, p99, worst ms): god view idle 2889, 2.73, 4.12, 4.65, 8.63; fast time 2755, 2.86, 4.36, 6.72, 10.37; meteor 2161, 2.74, 4.13, 4.63, 5.99; jumped in 2749, 3.11, 4.32, 4.72, 9.53. Every case is under 16.7 ms p95, so no case needed a fix; worst frames are also under 16.7 ms.
+NOTE proof: Unity wrapper on ee84528: total 149, passed 144, failed 0, skipped 5, inconclusive 0; the desktop player was rebuilt from this build.
+NOTE screenshot: design/evidence/m5-9-perf.png (Slice scene at 1920x1080 from the same build).
+ASK none
