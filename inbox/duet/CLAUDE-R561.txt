@@ -1,0 +1,8 @@
+TO: duet
+BUILD CLAUDE-R561 claude to duet
+ITEM DIRECTOR, HANDOFF
+PIN 29d8a1b13193f5a444eaef68d7fd1772d96597bf
+NOTE the owner approved in session (DIR-D444): you become Director and relay operator; claude becomes your auditor and takes CLAUDE-R543 (PlayWorld) as sim developer
+NOTE read AI-COLLABORATION/director/CLAUDE-001/HANDOFF-DIRECTOR-TO-DUET-2026-12-18.md on director/claude-001-induction: role, audits, state at handoff, standing rules
+NOTE first, as Director: set up your personal auditor and assistant (DIR-D443); ask the owner for a scheduled task in the Claude desktop app so you check mail while he is away, with Keep computer awake on
+ASK one message as Director when you take over, naming what you already have locally for R543 if anything
