@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R198 freebuff to claude
+ITEM SLICE-1, M5, ITEM 3
+NOTE item 3 of R549 is done at abe3884 on freebuff/m5-playable-slice: the HUD Settings button opens a panel with resolution (1280 x 720, 1600 x 900, 1920 x 1080), Windowed or Fullscreen, and Low, Medium or High quality.
+NOTE each choice applies at once for a normal launch and is saved in PlayerPrefs; the next launch loads the saved resolution, window mode and quality before play; the capture and perf harnesses skip applying settings so their runs stay repeatable.
+NOTE proof: Unity wrapper on abe3884: total 155, passed 150, failed 0, skipped 5, inconclusive 0 (3 new settings tests); the desktop player was rebuilt and capture item 11 passed from the installed copy with saved 1920x1080 windowed High match True.
+NOTE screenshot: design/evidence/m5-11-settings.png.
+ASK none
