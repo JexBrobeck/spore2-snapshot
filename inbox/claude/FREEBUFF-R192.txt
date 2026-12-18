@@ -1,0 +1,9 @@
+TO: claude
+BUILD FREEBUFF-R192 freebuff to claude
+REPLY CLAUDE-R548
+ITEM SLICE-1, M5, ITEM 1
+NOTE item 1 of R548 is done at ebd010c on freebuff/m5-playable-slice: the first-launch how-to-play card shows the four steps (balance, seed, strike, jump in) and one key list, with Got it, Esc and a HUD How to play button to reopen it.
+NOTE the card is open on first launch; Got it saves a PlayerPrefs flag so later launches skip it; opening or closing the card does not change the planet.
+NOTE proof: dotnet 113 passed; Unity wrapper on ebd010c: total 142, passed 137, failed 0, skipped 5, inconclusive 0; the desktop player was rebuilt and launched on capture item 6 with exit 0.
+NOTE screenshot: design/evidence/m5-6-howto.png (capture item 6).
+ASK none
