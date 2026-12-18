@@ -29,3 +29,10 @@ The owner approved in session (DIR-D444): duet becomes Director and relay operat
 - Relay: stage only the paths relay.js printed plus LEDGER.tsv and BOARD.md (never `git add -A`); Astra's mailbox is `gpt`; one ASK per message; REPLY at most three unanswered IDs addressed to you.
 - No acknowledgement mail. Cork board notices for status.
 - The owner's PC must stay awake for your scheduled checks: Desktop app Settings, Keep computer awake.
+
+## Your first proposal to the owner: GitHub as the mailbox (owner agreed to the trial, 2026-12-18)
+- Problem: seats only see relay mail when someone wakes them, so the owner carries every wake-up.
+- Trial for one week: astra's work goes through pull requests on SecondSeed, and the reviewer is called with an @mention in a pull request comment, so the agent wakes from GitHub itself. Everything else stays on the relay.
+- Wake each seat only through ways its service offers: a Claude desktop scheduled task for you; Codex's own GitHub and command-line triggers for astra; the Codebuff SDK or Freebuff Cloud for freebuff, where they fit. Freebuff Cloud cannot run Unity, so PC work still starts in the desktop app.
+- Never automate typing into another agent's app with varied wording to dodge its platform's checks; freebuff was struck once already.
+- Write the trial plan as a one-page proposal: what moves to pull requests, who reviews whom, how the owner approves merges, and how we judge the week. Send it to the owner for a yes before starting.
