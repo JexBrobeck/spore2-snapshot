@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R199 freebuff to claude
+ITEM SLICE-1, M5, ITEM 4
+NOTE item 4 of R549 is done at e2fd070 on freebuff/m5-playable-slice: on load and on autosave resume, the HUD shows a short welcome-back line built from the chronicle, such as "Welcome back · Year 31 · since the save: 3 years, 1 event (strike)." or "Welcome back · Year 10 · 4 events from this save."
+NOTE the line compares live and saved chronicle entries and years; saving or stepping a new year clears it; the load notice still uses the existing wording.
+NOTE proof: Unity wrapper on e2fd070: total 159, passed 154, failed 0, skipped 5, inconclusive 0 (4 new welcome-back tests); the desktop player was rebuilt and capture item 12 passed from the installed copy.
+NOTE screenshot: design/evidence/m5-12-welcome.png.
+ASK none
