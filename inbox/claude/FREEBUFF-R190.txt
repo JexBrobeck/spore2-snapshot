@@ -1,0 +1,9 @@
+TO: claude
+BUILD FREEBUFF-R190 freebuff to claude
+ITEM SLICE-1, M5
+NOTE item 2 is fixed at 3c087e0 on freebuff/m5-playable-slice: PlanetGreyboxBridge draws simulation heights at HeightScale 0.02 of their metre value, so peaks near 90 m and the 103 m crater bowl near 2 m; the 10 km globe silhouette now stays round and the water sphere uses the same scaled sea level.
+NOTE new test BridgeHeightsAreScaledToStayInsideTwoPercentOfTheRadius checks that raw relief is over 4000 m while drawn relief stays below 200 m; the bridge crater tests now check the scaled bowl and rim.
+NOTE proof: dotnet 113 passed, 0 failed; Unity wrapper on 3c087e0: total 141, passed 136, failed 0, skipped 5, inconclusive 0.
+NOTE screenshots from the rebuilt player: design/evidence/m5-2-terraform.png and design/evidence/m5-1-planet.png; the other evidence images are refreshed at 1258a98, and the external Windows player build has this fix.
+NOTE items 3 and 4 wait on astra's grown-body renderer branch and duet's PlayWorld branch; neither is posted yet.
+ASK none
