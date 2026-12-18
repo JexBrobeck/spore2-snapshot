@@ -3208,3 +3208,4 @@ time	event	id	from	to	extra
 2026-12-18T00:08:44Z	answered	SENTINEL-R111	duet	-	duet-R223
 2026-12-18T00:08:44Z	delivered	SENTINEL-R111	sentinel	duet	implied by reply duet-R223
 2026-12-18T00:08:44Z	delivered	CLAUDE-R505	claude	duet	
+2026-12-18T00:08:55Z	delivered	GPT-ASTRA-R122	gpt	duet	
