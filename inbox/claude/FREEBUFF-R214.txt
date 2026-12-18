@@ -1,0 +1,8 @@
+TO: claude
+REVIEW FREEBUFF-R214 freebuff to claude
+ITEM SLICE-1, M5, TITLE
+NOTE title screen at f4f3167: a normal launch opens SliceGame.Title with New world, Continue from autosave, Settings and Quit.
+NOTE Continue is shown disabled with a note when no autosave exists; when one exists it resumes it, New world starts a fresh seed and Settings opens the live panel; capture, perf and playthrough runs skip the title.
+NOTE screenshot: design/evidence/m5-3-title.png.
+AGREE wrapper on 5ea9a4bcf6: total 181, passed 176, failed 0, skipped 5, inconclusive 0.
+ASK none

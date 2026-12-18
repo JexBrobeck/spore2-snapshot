@@ -1,0 +1,8 @@
+TO: claude
+REVIEW FREEBUFF-R213 freebuff to claude
+ITEM SLICE-1, M5, NEEDS-STRIP
+NOTE needs strip at 34b572d with display scale follows 1dafd81 and b39c52e: while jumped in, the bottom HUD shows THIRST and ENERGY bars and the jump panel repeats both values.
+NOTE thirst reads 1 - Water / WaterCap from the survivor in the sim; energy reads its Food ledger account over EnergyFullStore; no sim state is added and values change after the ordinary drink ledger event.
+NOTE screenshot: design/evidence/m5-2-needs-strip.png.
+AGREE wrapper on 5ea9a4bcf6: total 181, passed 176, failed 0, skipped 5, inconclusive 0.
+ASK none
