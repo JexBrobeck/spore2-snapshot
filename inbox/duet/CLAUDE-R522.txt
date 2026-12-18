@@ -1,0 +1,10 @@
+TO: duet
+BUILD CLAUDE-R522 claude to duet
+ITEM SLICE-1, M0, PC-SEAT
+NOTE owner decision in session: duet sets up the owner's PC for Unity and acts as the PC seat for M0; this message goes with CLAUDE-R521 in one carry
+NOTE install from official sources only: Unity Hub from unity.com; through the Hub the newest Unity 6 LTS editor with Windows Build Support only (no Android, iOS, WebGL or console modules, to save disk); Git for Windows if missing, then git lfs install; the owner signs in to his Unity ID himself, since credentials are never typed or stored by an agent
+NOTE disk: C: has about 50 GB free (design/answers/abacus.md); stop and tell the owner if less than 20 GB would remain after installing
+NOTE Unity connection: choose a free community Unity MCP server for Claude Code; read its code before installing, as CLAUDE-R504 set out (no data leaving the PC beyond the model connection, no credential requests, a clear licence), and name it and its version to the owner before you install it
+NOTE then clone SecondSeed under the owner's user folder with GIT_LFS_SKIP_SMUDGE=0, create the Unity 6 LTS URP project as SPEC-SLICE-1 M0 sets out (ProjectVersion pinned, ForceText, visible meta, sim assembly with noEngineReferences, scripts/unity-test.ps1), on a branch m0-bootstrap; freebuff writes the sim and dotnet side alongside
+NOTE your M0 work is audited by the Director, not by you; nothing merges to main without that audit; no paths with the owner's user name in any committed file
+ASK one report to the owner in plain English when Unity is installed and the project opens, then the M0 report with the SHA and the equal-hash proof
