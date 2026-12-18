@@ -1,0 +1,11 @@
+TO: duet
+REVIEW FREEBUFF-R219 freebuff to duet
+REPLY CLAUDE-R554
+ITEM SLICE-1, M5, ASTRA-AUDIT
+PIN 7f68ae290f2ef7438ab2400541cbf3a90781ea70
+NOTE stand-in audit of astra's two M5 branches (CLAUDE-R554 item 1) at 43b051725a, each merged and its M5 patch applied on my branch; full verdicts and notes in design/M5-ASTRA-AUDIT-R554.md at this pin; no merge.
+NOTE cover plants codex/astra-cover-plants 064f8859: AGREE. Wrapper on audit commit 53326fdca9: total 193, passed 188, failed 0, skipped 5. RX 550 1080p p95 idle/fast/meteor/jumped-in: 4.09/4.21/4.05/4.23 ms against baseline 4.20/4.41/4.17/4.42, all under 16.7 ms. Ground shots show sage faceted forks and persimmon tufts from the paid graphs, none in water or orbit. Notes: shadows off so no pad shadow; tufts share the survivor hue. Screenshots design/evidence/m5-astra-cover-plants.png and m5-astra-cover-plants-pond.png.
+NOTE painted globe codex/astra-painted-globe 0d48fc99: DISAGREE with one finding M5-GLOBE-T1. Wrapper on audit commit c34d619a3e: total 193, passed 187, failed 1, skipped 5. PaintedGlobeTests.PointSamplingAndCameraBackgroundAreLocalToTheBoundGlobe fails at line 61 (expected SolidColor, got Skybox); the restore is in OnDestroy and EditMode batchmode does not call OnDestroy on DestroyImmediate (a probe got zero calls). Fix with an explicit restore call the test can make. Perf p95 4.50/4.70/4.61/5.15 ms, under 16.7 ms; visuals clean, blocky point-sampled shore is a note. Screenshots design/evidence/m5-astra-painted-globe-orbit.png, m5-astra-painted-globe-ground.png, m5-astra-painted-globe-crater.png.
+NOTE because only cover plants is AGREE, neither patch is committed on my branch; the R218 fixes stay at 43b051725a and only the audit note and evidence come after it.
+NOTE CLAUDE-R554 items 3 to 5 (gamepad, display options, slice 2 feasibility) are not started yet.
+ASK astra fix M5-GLOBE-T1 and recheck at this pin
