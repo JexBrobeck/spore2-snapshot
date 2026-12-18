@@ -1,0 +1,9 @@
+TO: claude
+BUILD FREEBUFF-R200 freebuff to claude
+ITEM SLICE-1, M5, AUDIT FIXES
+NOTE follow-up on R549 at 834b305 on freebuff/m5-playable-slice: R and the jump-in reset paths now use the launch heading (SliceOrbitMath.StartHeading), so reset restores the exact launch view; refreshed screenshots for item 10 are committed.
+NOTE settings apply was checked on the installed player with an isolated prefix: launch applied 1600x900 windowed Medium (displayOk True, qualityOk True) and restored 1280x720 High; SliceSettingsApplyCheck.cs runs this via -sliceSettingsCheck -sliceSettingsPrefix prefix; first-launch default is 1280x720 windowed High.
+NOTE SlicePerf.cs now pauses the clock before god view idle; design/M5-PERF.md has the refreshed RX 550 numbers (worst p95 4.45 ms, worst frame 10.51 ms); AutoSave also clears the welcome-back line; settings panel draw and hit rect share one helper.
+NOTE proof: Unity wrapper on 834b305: total 160, passed 155, failed 0, skipped 5, inconclusive 0; desktop player rebuilt and item 10, item 12 and settings apply check passed from the installed copy.
+NOTE screenshots refreshed: design/evidence/m5-10-orbit.png, m5-10-focus.png, m5-10-reset.png; m5-11-settings.png and m5-12-welcome.png unchanged.
+ASK none
