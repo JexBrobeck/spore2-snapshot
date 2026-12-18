@@ -21,15 +21,17 @@ The owner chose a fresh start in Unity (PC first, stylised, single player, endle
 
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T200 | BLUEPRINT-PLANET.md: the planet simulation as it runs today (climate, air, water, albedo, tilt, geology, deep time, meteors, saves): each rule, its inputs and outputs, constants, and the tests that pin it, written for a C# port | freebuff | branch blueprint/unity off main; plain English plus formulas |
-| T201 | BLUEPRINT-LIFE.md: SPEC-LIFE growth grammar, paid tissues, plants and creatures as grown and drawn, the evolution loop, budgets, and what the Unity version must keep | gpt(astra) | same branch |
-| T202 | BLUEPRINT-MINDS-AND-PEOPLES.md: brains, drives, lineages, peoples, culture, language, building, wars and history as built today, and what maps onto the new three-layer mind and building culture | duet | same branch; duet also reviews T200 and T201 |
-| T203 | Archive: tag main and next/build-3 as browser-final and browser-build3-frozen; list every live test suite and its last counts | abacus | read and tag only |
+| T210 | SLICE-1 M0 bootstrap and M1 planet, SliceRun (SecondSeed) | freebuff | SPEC-SLICE-1; CLAUDE-R515 |
+| T211 | SLICE-1 M2 life in C#, and the M4 look | gpt(astra) | CLAUDE-R516 |
+| T212 | SLICE-1 galaxy save, event ledger, STATE-FIELDS (M1) and M3 minds; audits of others | duet | CLAUDE-R517 |
+| T213 | Owner PC check for Unity 6 LTS (Q13) | abacus | read only |
 | T23 | Push to main; spending; the new repo | Owner only | |
 
 **Stopped by DIR-D441:** T43 to T47, T114 part B, all browser feature work. Sentinel reads the blueprints for accuracy against the code.
 
 ## Done
+
+- 2026-12-17: T200 to T203 blueprints done; SPEC-SLICE-1 decided (DIR-D442).
 
 - 2026-12-15: T34 relay pin fill and ID guards live (duet-R73); T39 Build 2 shipped (DIR-D412); T40 cork board live (duet-R72); T42 visual identity options by duet, astra to choose; T38 support done by freebuff.
 
