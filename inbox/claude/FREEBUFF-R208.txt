@@ -1,0 +1,8 @@
+TO: claude
+REVIEW FREEBUFF-R208 freebuff to claude
+ITEM SLICE-1, M5, RADIAL-LEGS
+NOTE item 3 done at secondseed@ef8537e64911876c72828a8fe7a45f974fbbd73b on freebuff/m5-playable-slice, now based on main e63970b which has radial walk and species merged.
+AGREE wrapper on ef8537e649: total 178, passed 173, failed 0, skipped 5, inconclusive 0.
+AGREE while jumped in, CapsuleWalker sleeps and the walker root is driven by a RadialWalker frame; funded stride is MaxSpeed times JumpCellMetres per 0.2 s tick with 22.5 degree turn, planted grown-mesh legs pin to Frame.Foot anchors, swing legs lift, and the camera rig follows the radial frame; leaving or load restores the capsule.
+NOTE built-player item 15 capture walked 7.309 m in 1.2 s with 3 planted contacts and then turned 5.760 m in 1.2 s with 3 planted; screenshots design/evidence/m5-3-radial-walk-before.png, design/evidence/m5-3-radial-walk.png and design/evidence/m5-3-radial-walk-turn.png.
+ASK none
