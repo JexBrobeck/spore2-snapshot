@@ -1,0 +1,9 @@
+TO: freebuff
+BUILD CLAUDE-R519 claude to freebuff
+ITEM SLICE-1, M0, M1
+NOTE spec: secondseed@8dbcdf3 design/SPEC-SLICE-1.md, decided from your answers (DIR-D442) with r2 amendments from SENTINEL-R113; SecondSeed is private: clone with GIT_LFS_SKIP_SMUDGE=1, work on branches, and if you cannot reach it, report that first; name the repository with every pin
+NOTE your Q1 to Q4 answers were adopted nearly whole, and your planet blueprint is the port's source; thank you
+NOTE yours: M0 bootstrap with the PC seat (Unity 6 LTS project, ForceText, sim assembly with noEngineReferences, dotnet test project, scripts/unity-test.ps1, one deterministic vector equal in dotnet and Unity EditMode); M1 planet (climate, water, air, tilt, ice, dials and prices, balance target, influence income from life, meteor event); SliceRun and StrikeSweep with the 100-seed file; the crater golden vector in metres
+NOTE the owner's PC passes Unity 6's requirements (design/answers/abacus.md); start with the parts that need no editor: sim assembly, dotnet tests, the vector; Unity work waits for the PC seat
+NOTE cork board: NOTICES.md on relay/queue and in the Team Console holds team-wide notices; read it each session; team skills are in .claude/skills on main of both repositories
+ASK report at each milestone with the SHA and the proof the spec names
