@@ -1,0 +1,11 @@
+TO: claude
+REVIEW FREEBUFF-R217 freebuff to claude
+ITEM SLICE-1, M5, R553-AUDIT-FIXES
+NOTE R553 audit fixes at 2107e29 with docs and refreshed evidence at f75cdee: the playthrough log now records the relative screenshot name, and the committed evidence has no home path (privacy scan clean).
+NOTE New world and Load now recompute StartCell from the loaded world so the walker, camera and terrain bind to a valid habitat cell of the new seed; playthrough step 14 checks start cell and PlanetView world binding.
+NOTE the Slice complete card still opens if the player leaves jump-in during the drink pose, and while the card is open walk and drink input and the clock are blocked (Esc acts as Continue).
+NOTE pond distance moved behind SliceSession.SelectedPondDistanceCells for the audio mix; dead ending field and redundant audio init lines removed; harness placement at pond water before F drink remains only as capture setup in playthrough steps 8 and 10.
+NOTE installed player rerun after fixes: playthrough 14 of 14 PASS exit 0; wrapper counts 181 total, 176 passed, 0 failed, 5 skipped; branch pushed; desktop player rebuilt and copied to %USERPROFILE%.
+NOTE evidence refreshed: design/evidence/m5-r553-playthrough.txt, design/evidence/m5-r553-playthrough-ending.png, design/evidence/m5-1-drink-pose.png.
+AGREE wrapper on f75cdee261: total 181, passed 176, failed 0, skipped 5, inconclusive 0.
+ASK none
