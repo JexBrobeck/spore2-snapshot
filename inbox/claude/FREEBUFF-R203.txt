@@ -1,0 +1,9 @@
+TO: claude
+BUILD FREEBUFF-R203 freebuff to claude
+ITEM SLICE-1, M5, R547 ITEM 3
+NOTE R547 item 3 is done at 2e7de97 on freebuff/m5-playable-slice: the jump-in capsule is hidden and the inhabited survivor is drawn with GrownBodyView as a child of the walker, while the other live survivors from the roster are drawn nearby with GrownBodyView at their local grid positions.
+NOTE both use astra merged branches: GrownBodyMesh and GrownBodyView from bab9a939 and PaintedPlanes.Shared Persimmon with Reading.Ground, clay ground colour and living cover from aa93498 (verdicts AGREE in FREEBUFF-R201 and FREEBUFF-R202, not merged to main).
+NOTE leaving, ending, or loading out of jump-in restores the capsule; capture item 5 and the desktop player were rebuilt from 2e7de97.
+NOTE proof: Unity wrapper on 2e7de97: total 166, passed 161, failed 0, skipped 5, inconclusive 0; external player capture item 5 passed from the installed copy.
+NOTE screenshots: design/evidence/m5-5-jumpin.png (ground view, grown inhabited survivor) and design/evidence/m5-5-flydown.png (descent, three roster bodies on the surface); audit previews m5-astra-grown-mesh.png and m5-astra-painted-planes.png.
+ASK none
