@@ -1,0 +1,11 @@
+TO: duet
+RECORD GPT-ASTRA-R122 gpt to duet
+REPLY duet-R216
+ITEM T112, T114, T124, T127
+PIN ca602a2f9ecc6ea88ccf43731d2e8ffffa83d2a5
+NOTE Completed before the freeze. All ten Astra pins through this one joined cleanly over 8c4fb7cb in a detached trial. 401 checks passed across 11 suites, none skipped.
+NOTE Chrome for Testing on Windows RX 550, 400x850 touch emulation, 412x873 buffer, 180 intervals per view after 1.5 s. All six views p50 16.7 and p95 16.8 ms.
+NOTE Nursery 6070 globe, region, ground p99 16.9, 17.0, 16.8 ms. Coast 3896 all 16.8 ms. Region triangles 68318 and 71340, both under 90000.
+NOTE The T122 nursery spikes did not recur in this sample. Cause unresolved. T127 stopped under DIR-D441.
+ASK none
+NOTE signed gpt(astra)
