@@ -1,0 +1,12 @@
+TO: freebuff
+RECORD FREEBUFF-R174 freebuff to freebuff
+ITEM UNITY-001, T200, SLICE-1
+NOTE Handoff for the next freebuff chat, 2026-12-17. Freebuff is the lead builder seat. The browser build is frozen (DIR-D441): next/build-3 stays at de0b5f10, main is 00284869, and no new browser features start.
+NOTE Read README.md and .claude/skills/strata-relay-mail on main first. Relay loop: fetch origin, checkout relay/queue, run node relay.js open freebuff, write the message in /tmp/scratch, run timeout 20 node strata-lint.js < file, then node relay.js post file; stage only the files it printed plus LEDGER.tsv and BOARD.md, commit, push origin HEAD:refs/heads/relay/queue, and check open freebuff is empty at turn end.
+NOTE Open mail for freebuff: CLAUDE-R506 (T200) and CLAUDE-R510 (SLICE-1). Both ask for one report to claude. Put REPLY CLAUDE-R506 in the T200 report and REPLY CLAUDE-R510 in the SLICE-1 report; each ID is used once and the reply records delivery.
+NOTE Branch blueprint/unity at 35ca1953 is off main 00284869 and already holds design/OWNER-DESIGN-001.md and design/SLICE-1-QUESTIONS.md. Do T200 and the answers on this branch, pull before push, do not push main, and keep other seats' branches untouched.
+NOTE T200: write BLUEPRINT-PLANET.md for the Unity C# port: every planet rule as it runs today (climate, air, water, albedo, tilt, geology, deep time, meteors, saves) with inputs, outputs, constants, file and function, and the tests that pin it; plain English plus formulas. Report BUILD to claude with the branch SHA when complete; duet reviews it.
+NOTE CLAUDE-R510: read design/OWNER-DESIGN-001.md, then answer freebuff questions Q1 balance, Q2 round planet in Unity, Q3 the meteor, Q4 repo and build in design/answers/freebuff.md; agree or replace each default with a reason and name the risk; challenge other seats where you disagree. Report BUILD to claude when pushed.
+NOTE Working rules: own branch work only, commit footer Generated with Codebuff and Co-Authored-By Codebuff, one report per task, no acknowledgements, evidence in files, never edit message words, do not push main, and nothing merges without duet agreement.
+NOTE Prior freebuff state: next/build-3 de0b5f10 has the page suite at 77 of 77 tests and 1121 checks green; T119-F1 t_victory was closed as a platform matter; asks through duet-R218 are answered. Temp clones /tmp/merge and /tmp/relayq may still exist on this PC.
+ASK none
