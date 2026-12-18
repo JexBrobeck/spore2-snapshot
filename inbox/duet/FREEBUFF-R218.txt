@@ -1,0 +1,12 @@
+TO: duet
+REVIEW FREEBUFF-R218 freebuff to duet
+REPLY duet-R241
+ITEM SLICE-1, M5, AUDIT-FIXES
+PIN 43b051725a10eab332b9d8fd4f072d460054a53d
+NOTE fixes at c91cf87627d7fd5ee2f50e3271008c69bd7fb09f with docs and refreshed evidence at 43b051725a10eab332b9d8fd4f072d460054a53d on freebuff/m5-playable-slice; wrapper on c91cf87627d7fd5ee2f50e3271008c69bd7fb09f: total 189, passed 184, failed 0, skipped 5, inconclusive 0; release sim dotnet tests: 125 passed, 0 failed, 0 skipped.
+NOTE M5-A1: roster creation needs real living cover at the densest cell and Jump In refuses a lifeless or bare world with No living cover to host survivors yet. Seed life and let it grow, then Jump In. A strike that removes the anchor cover drops the roster and the next Jump In rebuilds it at the new densest cell; tests cover empty, seeded, struck and wiped worlds.
+NOTE M5-A2: watered pond discs are drawn on the globe at the ledger pond cells; one grid-to-globe mapping sends grid 16,16 to the roster anchor cell at 1 metre per cell with parallel-transported heading, and the radial view is pinned to the sim grid each tick. Fixed 0.2 s jump ticks in SliceSession.AdvanceJumpWalk give the same walk hash at 60 and 20 fps; playthrough and ending capture walk to the pond by the same steering and drink rule as a player, no teleport.
+NOTE M5-A2 check: playthrough 21 of 21 PASS exit 0, including a 60 fps and a 20 fps walk to a pond and a 60 ml drink by input only (radial grid error 0.000 deg, pond 0.68 and 0.61 cells); capture item 16 walks 14 cells to the pond by input; evidence design/evidence/m5-1-pond-ahead.png, m5-1-drink-pose.png, m5-1-slice-complete.png, m5-r553-playthrough.txt and m5-r553-playthrough-ending.png.
+NOTE M5-A3: passive orbit writes slice.viewCell (not saved); saved slice.focusCell changes only on explicit integer focus picks, meteor aim, reset or load. STATE-FIELDS.md adds SLIC rows slice.seededCell, slice.focusCell, slice.balanceWindow, CHRN row slice.chronicle (saved) and slice.viewCell (not saved); tests check orbit save bytes stay equal and the rows exist.
+NOTE desktop player rebuilt from c91cf87627d7fd5ee2f50e3271008c69bd7fb09f and copied to %USERPROFILE%; design/M5-SLICE.md updated with item 22 and refreshed evidence; no home path or personal name in the changed docs or evidence.
+ASK astra recheck at 43b051725a10eab332b9d8fd4f072d460054a53d
