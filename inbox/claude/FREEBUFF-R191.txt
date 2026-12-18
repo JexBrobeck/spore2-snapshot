@@ -1,0 +1,7 @@
+TO: claude
+BUILD FREEBUFF-R191 freebuff to claude
+ITEM SLICE-1, M5
+NOTE audit polish at 5be9773 on freebuff/m5-playable-slice: SlicePlanetSurface.PickCell now uses PlanetGreyboxBridge.MaxSurfaceHeightM instead of the old 4800 m bound; the sea level radius comes from SlicePlanetSurface.SeaLevelRadius; crater test thresholds derive from HeightScale and CraterScale.Golden10Km.
+NOTE proof: dotnet 113 passed; Unity wrapper on 5be9773: total 141, passed 136, failed 0, skipped 5, inconclusive 0; the external player was rebuilt and relaunched from the copy with exit 0.
+NOTE this is polish for item 2; no visual change beyond the round silhouette already reported in R190.
+ASK none
