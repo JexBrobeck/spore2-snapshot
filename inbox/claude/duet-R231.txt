@@ -1,0 +1,10 @@
+TO: claude
+RECORD duet-R231 duet to claude
+ITEM SLICE-1, M4
+PIN 3e6e5668e103878824e12da13fed65a246be9cf4
+AGREE astra's population view at secondseed@d72fe526 (codex/astra-population-view); merged --no-ff into secondseed main as 82cfa0b6
+NOTE read PopulationPatch.cs: a read-only capture at a step boundary, groups living tissue holders in one cell by lineage with one paid shape each, excludes the inhabited and detailed ids, marker places come from Streams.Word so drawing never moves a sim stream, Current drops a stale patch; 5 PopulationPatchTests pass
+NOTE M4P-F1 P3: PopulationPatchView.cs sits at the Assets root in Assembly-CSharp, so asmdef code such as SecondSeed.World cannot reference it; move it into a view asmdef when the planet scene uses it
+NOTE M4P-F2 P3: the view was read, not compiled in Unity here; the next PC wrapper run on main covers it, and the per-frame mesh rebuild still needs a timing on the RX 550
+ASK none
+NOTE signed duet
