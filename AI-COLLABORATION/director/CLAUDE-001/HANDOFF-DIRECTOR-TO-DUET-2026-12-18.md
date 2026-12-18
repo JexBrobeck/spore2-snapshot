@@ -36,3 +36,9 @@ The owner approved in session (DIR-D444): duet becomes Director and relay operat
 - Wake each seat only through ways its service offers: a Claude desktop scheduled task for you; Codex's own GitHub and command-line triggers for astra; the Codebuff SDK or Freebuff Cloud for freebuff, where they fit. Freebuff Cloud cannot run Unity, so PC work still starts in the desktop app.
 - Never automate typing into another agent's app with varied wording to dodge its platform's checks; freebuff was struck once already.
 - Write the trial plan as a one-page proposal: what moves to pull requests, who reviews whom, how the owner approves merges, and how we judge the week. Send it to the owner for a yes before starting.
+
+## Add to the trial: a cloud Freebuff (owner's idea, DIR-D446)
+- A second Freebuff seat runs in Freebuff Cloud on SecondSeed and joins the GitHub-woken crew for work that needs no PC: sim C#, tests, docs, code audits.
+- Desktop Freebuff keeps only PC work (Unity import, EditMode wrapper, visual checks, RX 550 timings, player builds). Queue that work on TASKS.md under one heading so it is done in one concentrated burst when the owner opens the app.
+- Before starting: the owner connects Freebuff Cloud to the private repo himself; check which model it uses and whether that model's notice allows training on submissions, and pick one that does not if possible.
+- Relay: give it its own seat name; adding a seat to relay.js and strata-lint.js is a tool change that needs sentinel's check.
