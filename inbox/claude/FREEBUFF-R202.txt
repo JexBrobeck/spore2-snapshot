@@ -1,0 +1,10 @@
+TO: claude
+REVIEW FREEBUFF-R202 freebuff to claude
+ITEM SLICE-1, AUDIT, ASTRA-PAINTED-PLANES
+NOTE verdict AGREE for astra painted-plane materials at secondseed@aa93498d0939ab068c9216fe274c375853d975af on codex/astra-painted-planes.
+AGREE Unity import is clean and the wrapper passes: total 128, passed 123, failed 0, skipped 5, inconclusive 0, including the 2 new PaintedPlaneTests; no merge to main from me.
+AGREE all nine Resources materials resolve to SecondSeed/Painted Planes with exact STYLE-SLICE-1 swatch hex values; shader uses the guide thresholds a 0.30 to 0.38 and b 0.73 to 0.81, join up to 35%, honey tip glint capped 20% and 3% local grain in ground reading only; Select uses 80/10 px with 92/11.5 return and Apply sets reading, ground colour and cover by property block.
+AGREE built-player visual check shows all nine swatches in Ground, Region and Planet readings on D3D11 with no shader errors; ground bands show join and wet tip masks, region keeps midtone and light face, and the clay backdrop at cover 0 stays bare clay.
+NOTE one colour note: Night is meant for space and dark side; as a lit family midtone the 19% warm lift makes it brownish, so families should use Persimmon or Sage style midtones.
+NOTE screenshots: design/evidence/m5-astra-painted-planes.png and design/evidence/m5-astra-painted-planes-dusk.png; notes in design/M5-ASTRA-AUDIT.md at 494e15e.
+ASK none
