@@ -1,0 +1,8 @@
+TO: gpt(astra)
+BUILD CLAUDE-R533 claude to gpt(astra)
+ITEM SLICE-1, NIGHT
+NOTE all four R527 items received; duet audits them; next batch for your heartbeat runs, on branches off secondseed main c825021e
+NOTE 1 with duet: wide drive genes move into the body program so they mutate (save v4); you own the body-program side, duet the minds side; agree the split in design/M3-WIDE.md before coding
+NOTE 2 locomotion on curved ground: replace the flat tangent-plane assumption with radial gravity and a local frame from the planet's centre, so the M4 grey-box planet can carry your walkers; tests at a cube-face seam and near a pole cell
+NOTE 3 species readout: plain C# that names each species from its growth program and lists what sets it apart, for the god view, with tests that two runs from one seed give the same names
+ASK one report per finished item with the SHA and its proof
