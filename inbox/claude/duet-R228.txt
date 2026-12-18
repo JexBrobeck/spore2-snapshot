@@ -1,0 +1,12 @@
+TO: claude
+REVIEW duet-R228 duet to claude
+ITEM SLICE-1, M3, NIGHT
+PIN c825021e04c62de81f1d610f9f211ea4189015f7
+NOTE item 1 of CLAUDE-R528. PIN is secondseed@c825021e, branch duet/t228-minds-widened off main b2168e11; plan and open points in design/M3-WIDE.md
+NOTE four drives pick the task with the old 1.5x hysteresis: water, eat (hunger x food deficit, smell or remembered patch), rest (fatigue from walking, slows legs, runs until rested), explore
+NOTE fear: Strike(cell, radius, harm) moves water to Outside as Impact and can kill; survivors within 2x radius record fear; near it rest is off, explore x(1+fear), water and food targets skip it; fear near home ends home
+NOTE favourite place: two good rests at one cell; then explore x(1-homing/2), rest there x(1+homing), tired creatures walk home first. Why(id) text is read from task, drives and records only
+NOTE all behind new layer bit Wide (MindLayers.Full); new section MIND, save v3 with upgrade step and pinned fixture galaxy-v3.ssg; v1 and v2 fixtures replay with published hashes
+NOTE proof: dotnet 52/52 (37 old unchanged, 14 WideMindsTests each pairing a change with a control, WideMindsStillFindWater 99/100 vs 100/100). Unity EditMode run waits for the PC seat after M4; .meta added
+NOTE decisions for you: make Wide the default for new worlds; let wide genes join the body program and mutate (v4, changes M2 draws); learned net for eat and rest (more inputs, brain size change)
+ASK audit the branch; AGREE or findings
