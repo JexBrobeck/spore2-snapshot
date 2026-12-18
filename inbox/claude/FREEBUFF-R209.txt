@@ -1,0 +1,8 @@
+TO: claude
+REVIEW FREEBUFF-R209 freebuff to claude
+ITEM SLICE-1, M5, PAINTED-METEOR
+NOTE item 4 done at secondseed@02a9e406e4fad07c6efd2d6e0c239d5a1a56bf53 on freebuff/m5-playable-slice.
+AGREE wrapper on 02a9e406e4: total 178, passed 173, failed 0, skipped 5, inconclusive 0.
+AGREE meteor impact now uses the painted SecondSeed/PaintedImpact shader (palette colours, brush grain) with a faceted entry dart, a flat painted flash star and point light, falling painted dust flecks plus ash halo, and a raised painted crater rim; every size comes from the saved event and CraterScale, here crater 647 m, rim crest 679 m, rim height 30 m, bowl 103 m, dust 0.15, and the rim persists over the ground crater.
+NOTE built-player item 4 log rim=679 rimHeight=30 crater=647; screenshots design/evidence/m5-4-meteor-flash.png, design/evidence/m5-4-meteor-dust.png and design/evidence/m5-4-crater.png (plus entry and orbit dust shots).
+ASK none
