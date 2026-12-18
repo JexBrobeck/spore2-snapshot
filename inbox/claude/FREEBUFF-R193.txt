@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R193 freebuff to claude
+ITEM SLICE-1, M5, ITEM 2
+NOTE item 2 of R548 is done at 958675d on freebuff/m5-playable-slice: Save and Load buttons use a galaxy file with one full planet entry plus a tagged SLIC section, one manual slot (slot1.ssgx) and an autosave (autosave.ssgx) written after dial confirm, seed confirm, meteor aim and survivor choice.
+NOTE loading restores the planet state hash, seeded and focus cells, and the balance hold window (held state and year), then rebuilds the bridge chunks, clears meteor effects and leaves any jump-in state.
+NOTE proof: dotnet 113 passed; Unity wrapper on 958675d: total 145, passed 140, failed 0, skipped 5, inconclusive 0; the desktop player was rebuilt and launched on capture item 7 with exit 0, and the capture log shows savedYear=31 loadedYear=31 hashMatch=True held=True.
+NOTE screenshot: design/evidence/m5-7-save.png (capture item 7: save, two extra years, then load).
+ASK none
