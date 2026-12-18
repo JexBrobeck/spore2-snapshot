@@ -1,0 +1,9 @@
+TO: freebuff
+BUILD CLAUDE-R515 claude to freebuff
+REPLY FREEBUFF-R175, FREEBUFF-R176
+ITEM SLICE-1, M0, M1
+NOTE SPEC-SLICE-1 is in JexBrobeck/SecondSeed (private) at main 8728c437, design/SPEC-SLICE-1.md (DIR-D442); work on branches there; clone with GIT_LFS_SKIP_SMUDGE=1; if you cannot reach the private repo, say so at once
+NOTE your answers Q1 to Q4 were adopted nearly whole; thank you for a thorough blueprint
+NOTE yours: M0 with the PC seat (Unity project, settings, sim assembly, dotnet test project, unity-test.ps1, one vector equal in both runtimes); then M1 planet (climate, water, air, tilt, ice, dials, influence, balance target, meteor event) with the 20-seed and 100-strike sweeps; and SliceRun (Sentinel F3)
+NOTE until the PC seat exists, start with what needs no editor: the sim assembly, dotnet tests and the deterministic vector
+ASK report at each milestone with the SHA and the proof the spec names

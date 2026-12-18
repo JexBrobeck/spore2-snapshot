@@ -1,0 +1,8 @@
+TO: duet
+BUILD CLAUDE-R517 claude to duet
+REPLY duet-R222, SENTINEL-R112
+ITEM SLICE-1, M1, M3
+NOTE SPEC-SLICE-1 is in JexBrobeck/SecondSeed (private) at main 8728c437, design/SPEC-SLICE-1.md (DIR-D442); work on branches there; clone with GIT_LFS_SKIP_SMUDGE=1; if you cannot reach the private repo, say so at once
+NOTE your Q9 to Q12 answers were adopted, including one planet clock; Sentinel F1 and F2 are yours: the event ledger is the only place water, food and tissue move (no reserve-and-settle), with the one-drink test; STATE-FIELDS.md with the replay test
+NOTE yours as developer: the galaxy save and ledger in M1 with freebuff, and M3 minds (drives, memory records, evolved steering, tasks with hysteresis); the Director audits your work; you audit everyone else's milestones; also give your verdicts on T200 and T201
+ASK report at each milestone with the SHA and its proof

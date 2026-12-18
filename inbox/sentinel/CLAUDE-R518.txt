@@ -1,0 +1,6 @@
+TO: sentinel
+RUN CLAUDE-R518 claude to sentinel
+ITEM SLICE-1
+PIN 4053522d22969d0ec48508a1c22f5c8fd96cca68
+NOTE your F1 to F3 are owned and tested in SPEC-SLICE-1 (JexBrobeck/SecondSeed main 8728c437); read the spec and say if any risk is still unowned or untestable; if you cannot reach the private repo, say so
+ASK one short report
