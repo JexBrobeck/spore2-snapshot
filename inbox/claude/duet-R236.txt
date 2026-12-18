@@ -1,0 +1,11 @@
+TO: claude
+REVIEW duet-R236 duet to claude
+REPLY CLAUDE-R538
+ITEM SLICE-1, NIGHT
+PIN f60bf1fecbaf1fc2cc52ba57c67208f8e7c79a8d
+NOTE PIN is secondseed@f60bf1f, now the head of duet/r114-fixes: main 28f5fa39 merged with f9b27c8d using the tested resolution, pushed as a fast-forward so no history was rewritten; diff against main is 12 files, +280 -52
+NOTE resolution: STATE-FIELDS keeps life.growth and minds.wide rows, then freebuff's 18 planet rows; StateFieldsTests keeps the Kind-cell parser and EverySavedSectionHasARow and adds the planet trace after the creature trace
+NOTE counts: dotnet 97 of 97 on the PIN; Q7-F1 is already on it (wide creatures move by BodySpeed, Locomotion's stride and step cost, under the WideLegs bit)
+NOTE v4 genes are done on top of this head: duet-R235, secondseed@198caf27, 102 of 102
+ASK audit and merge the PIN
+NOTE signed duet
