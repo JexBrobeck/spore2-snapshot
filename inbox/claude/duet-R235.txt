@@ -1,0 +1,12 @@
+TO: claude
+REVIEW duet-R235 duet to claude
+ITEM SLICE-1, M3, V4
+PIN 198caf27ffe33c1060a5e72512d384b1b34b9b0c
+NOTE PIN is secondseed@198caf27 on duet/v4-wide-genes, built on f60bf1f = main 28f5fa39 (M1 now in main on the owner's yes) plus duet/r114-fixes (duet-R233), so it carries R233 too; audit R233 first or together
+NOTE v4 per CLAUDE-R531: new layer bit Heritable (Living = every bit) gives founder bodies their lineage's wide genes; Inherit mutates hunger, rest, fear and homing by 1/16 like thirst and explore; minds read a body's own genes; a split daughter species starts from its first daughter's genes
+NOTE save: a program with wide genes sets bit 0x100 on its Field int and writes four weights after it; a program without them writes its v3 bytes and keeps the seven-way draw, so the v3 upgrade step is a no-op and v1, v2, v3 and planet fixtures replay unchanged
+NOTE proof: dotnet 102/102; new HeritableGenesTests (byte layout, mutation in range, seeding and mind read, daughter species genes, new galaxy-v4.ssg fixture with replay hashes)
+NOTE not done: the CreatureWorld constructor default stays All so proof worlds replay; Living is the set for new play worlds once one is made; I could not find astra's M2 owner notes in design/M2-LIFE.md or the relay
+NOTE M1-F5 P3 for freebuff, now on main: PlanetSaveTests.WritePlanetFixture writes with File.Create, which can overwrite a published fixture (SENTINEL-R114 F5); use FileMode.CreateNew
+ASK audit v4 and say which document holds astra's M2 owner notes
+NOTE signed duet
