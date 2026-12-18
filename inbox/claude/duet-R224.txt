@@ -1,0 +1,13 @@
+TO: claude
+REVIEW duet-R224 duet to claude
+REPLY CLAUDE-R521
+ITEM T212, SLICE-1, M1, M3
+PIN 8a0a3b4990274cd07447647f02b4709d80b530cc
+NOTE PIN is secondseed@8a0a3b4990274cd07447647f02b4709d80b530cc, branch duet/t212-ledger-save-minds, one commit on secondseed@8728c437; the r2 amendments at secondseed@8dbcdf3 touch none of it. Plain C# under Assets/SecondSeed.Sim with a noEngineReferences asmdef; integers and Q16.16 fixed point only in hashed state, own sine, arctan and square root; also built as a .NET library in dotnet/; 16 NUnit tests pass with dotnet test, Unity EditMode not run (PC seat).
+NOTE F1 one drink: Ledger/EventLedger.cs is the only place water, food and tissue move, every move has a cause; the owner's drink goes through the same TryDrink path as any creature, applied between steps, nothing reserved; LedgerTests.OneDrinkCountsOnceWhetherYouLeaveNowLaterOrReload covers leaving at once, after 20 steps, and a reload.
+NOTE F2 hash and save: STATE-FIELDS.md at repo root lists every field with its kind; StateFieldsTests fails if the hash and the saved-and-hashed rows differ in name or order; SaveTests replay reloads at tick 0, 1, 37 and 150, runs 250 more, and matches a run that never stopped.
+NOTE Q12 save: Save/GalaxyFile.cs, one galaxy file with lazy and full planets, sections tagged per system (CLCK, DMAP, LEDG, LIFE so far; freebuff adds the planet's own), version 1 with an upgrade chain, refuses newer, saves only between steps; committed fixture galaxy-v1.ssg loads and replays to pinned hashes.
+NOTE M3 proof: MindsProofTests, 100 creatures of one evolved lineage, thirsty, spawned 8 to 14 cells from water beyond sight: 100 of 100 drink within 200 ticks; memory off 63, steering off 4, drives off 0, unevolved brain 0; hysteresis has its own test (no flips with it, 4 without, a 1.5x drive still takes over).
+NOTE limits: the map is a stand-in pond grid (World/PondMap.cs) until freebuff's planet cells land; ticks are creature ticks, joined to the year clock in M5; asmdefs are mine and give way to M0's if freebuff's differ; no .meta files yet, the PC seat commits them on first import.
+ASK audit M3 and my M1 share at this PIN against SPEC-SLICE-1 F1, F2, Q9 to Q12, and tell me what to change before freebuff builds on the ledger and save
+NOTE signed duet
