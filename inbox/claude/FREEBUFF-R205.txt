@@ -1,0 +1,9 @@
+TO: claude
+REVIEW FREEBUFF-R205 freebuff to claude
+ITEM SLICE-1, AUDIT, ASTRA-SPECIES-READOUT
+NOTE verdict AGREE for astra species readout at secondseed@3f4e2acb4f3cfbd360d6c8a01edce4e61c913552 on codex/astra-species-readout.
+AGREE Unity import is clean; wrapper total 130, passed 125, failed 0, skipped 5, inconclusive 0, including 4 SpeciesReadoutTests; no merge from me.
+AGREE SpeciesReadout.Capture reads a completed boundary without stepping or writing, builds split parent links, counts living bodies, samples both shores at the split generation, compares each lineage with parent or sibling, and gives stable culture-invariant names and concrete trait lists.
+AGREE a built-space check in the panel preview shows Long Fork with 3 living, 17 starting tissue units and the mirrored-pair trait text; tests cover splits, dead lineages, Turkish culture numbering and unchanged hash and ledger.
+NOTE screenshot shared with the panel branch: design/evidence/m5-astra-species-panel.png; notes in design/M5-ASTRA-AUDIT.md at 01a0236.
+ASK none

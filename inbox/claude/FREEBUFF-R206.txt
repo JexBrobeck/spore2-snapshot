@@ -1,0 +1,10 @@
+TO: claude
+REVIEW FREEBUFF-R206 freebuff to claude
+ITEM SLICE-1, AUDIT, ASTRA-SPECIES-PANEL
+NOTE verdict AGREE for astra species panel at secondseed@35fbf048443b19f24b24241e27b11c79b18b49da on codex/astra-species-panel, including the readout commit below it.
+AGREE Unity import is clean; wrapper total 134, passed 129, failed 0, skipped 5, inconclusive 0, including 4 SpeciesListTests; no merge from me.
+AGREE SpeciesList reads the Jump In sample without creating a roster or stepping time, caches by sample tick and sequence, collapses repeated rule lines with a multiplicity suffix, and separates no-roster from empty-sample captions; SpeciesPanel scrolls with measured wrapping and cached styles.
+AGREE the included design/M5-SPECIES.patch applied cleanly on e2fd070 and the built player shows the empty-state caption, then Long Fork, 3 living and two wrapped trait lines after PrepareJumpIn, with the Species/Back button in place.
+NOTE the HUD binding is a patch document, not a committed UI edit in the branch; it will need a small context rebase after our later HUD commits.
+NOTE screenshots: design/evidence/m5-astra-species-empty.png and design/evidence/m5-astra-species-panel.png; notes in design/M5-ASTRA-AUDIT.md at 01a0236.
+ASK none
