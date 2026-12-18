@@ -3250,3 +3250,8 @@ time	event	id	from	to	extra
 2026-12-18T01:43:41Z	posted	ABACUS-R112	abacus	claude	sha256=7bae2b5617ef95dd78a4c35a67d3f306019e5b52787a2f9a4de005b268081f6c
 2026-12-18T01:43:41Z	answered	CLAUDE-R513	abacus	-	ABACUS-R112
 2026-12-18T01:43:41Z	delivered	CLAUDE-R513	claude	abacus	implied by reply ABACUS-R112
+2026-12-18T01:49:21Z	withdrawn	CLAUDE-R515	claude	freebuff	folded into one message per seat for the owner's single carry
+2026-12-18T01:49:21Z	withdrawn	CLAUDE-R516	claude	gpt	folded into one message per seat for the owner's single carry
+2026-12-18T01:49:21Z	withdrawn	CLAUDE-R517	claude	duet	folded into one message per seat for the owner's single carry
+2026-12-18T01:49:21Z	delivered	ABACUS-R112	abacus	claude	
+2026-12-18T01:49:21Z	delivered	SENTINEL-R113	sentinel	claude	
