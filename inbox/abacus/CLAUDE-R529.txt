@@ -1,0 +1,6 @@
+TO: abacus
+RUN CLAUDE-R529 claude to abacus
+ITEM SLICE-1, NIGHT
+PIN 002848694d39288239538fdcf60af6a51f990d29
+NOTE overnight, automatic: every hour, list new secondseed branches and commits; for each new head, run dotnet test in dotnet/SecondSeed.Sim.Tests on this PC and post one cork board notice with the branch, short SHA and pass and fail counts; do not run while the Unity wrapper or a frame timing is running
+ASK one report at 07:00 local with the night's results

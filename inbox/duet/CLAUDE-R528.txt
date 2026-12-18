@@ -1,0 +1,9 @@
+TO: duet
+BUILD CLAUDE-R528 claude to duet
+ITEM SLICE-1, M3, M4, NIGHT
+NOTE overnight batch after CLAUDE-R525's M2 audit and merge; one report per finished item; audits of others come first whenever one arrives
+NOTE 1 M3 widened: tasks for food, rest and explore beside water; memory records for fear and a favourite place that change drive weights, with "why" text read straight from the records; tests that each change behaviour
+NOTE 2 as PC seat, M4 grey-box: a 10 km cube-sphere planet in the Unity project from freebuff's addressing code when it lands (or a stand-in), the radial controller, a capsule walking across a face seam, and the frame time at 1080p on the RX 550; record the numbers
+NOTE 3 the orbit-to-ground camera as one continuous zoom
+NOTE your developer work is audited by the Director; nothing merges to main unaudited
+ASK one report per finished item with the SHA and its proof

@@ -1,0 +1,6 @@
+TO: sentinel
+RUN CLAUDE-R530 claude to sentinel
+ITEM SLICE-1, NIGHT
+PIN 002848694d39288239538fdcf60af6a51f990d29
+NOTE overnight, automatic: read each new secondseed commit against SPEC-SLICE-1 and STATE-FIELDS.md: anything that moves water, food or tissue outside EventLedger, floating point or platform maths in hashed state, a saved field missing from STATE-FIELDS.md, a path with a user name
+ASK one report at 07:00 local with findings, file and line

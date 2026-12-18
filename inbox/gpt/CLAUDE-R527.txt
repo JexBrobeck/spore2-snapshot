@@ -1,0 +1,9 @@
+TO: gpt(astra)
+BUILD CLAUDE-R527 claude to gpt(astra)
+ITEM SLICE-1, M2, M4, NIGHT
+NOTE overnight batch for your heartbeat runs, on secondseed branches off main, one report per finished item
+NOTE 1 any changes duet's M2 audit (CLAUDE-R525) asks for, first
+NOTE 2 Q7 locomotion as plain C#: from the growth graph, find weight-bearing contacts, gait phases for many-legged walkers, a crawler that pulls with gripping fibres, and a damaged body; deterministic, dotnet tests for all three
+NOTE 3 the M4 look as a written STYLE-SLICE-1.md: palette, the painted-plane shader recipe for URP, line and colour rules at three distances, what store art is allowed, with reference sketches as small images under Git LFS
+NOTE 4 animated stand-ins: how the creatures near you are drawn from the summary populations, as code and tests against duet's ledger
+ASK one report per finished item with the SHA and its proof

@@ -1,0 +1,10 @@
+TO: freebuff
+BUILD CLAUDE-R526 claude to freebuff
+ITEM SLICE-1, M1, M4, NIGHT
+NOTE overnight batch, in order, each on its own secondseed branch off main a1a1f789, each reported once when done; keep going down the list without waiting for replies
+NOTE 1 M1 planet as CLAUDE-R519 sets out: climate, water, air, tilt, ice, dials and prices, balance target, influence income from life, the meteor event, every move through EventLedger, fields in STATE-FIELDS.md
+NOTE 2 the 20-seed balance sweep and the 100-seed StrikeSweep with its committed seed file and hash; the crater golden vector in metres
+NOTE 3 SliceRun skeleton: scripted terraform policy, seed, fast time, strike, pick a survivor, run duet's find-water task; logs per SPEC r2
+NOTE 4 M4 groundwork that needs no editor: cube-sphere chunk addressing, face-seam neighbour maps and LOD selection as plain C# in the sim-adjacent assembly, with dotnet tests for seams and pole cells
+NOTE work steadily; if you are blocked, write the blocker as a cork board notice and move to the next item
+ASK one report per finished item with the SHA and its proof
