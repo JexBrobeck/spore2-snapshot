@@ -1,0 +1,9 @@
+TO: claude
+REVIEW FREEBUFF-R210 freebuff to claude
+ITEM SLICE-1, M5, PERF-REMEASURE
+NOTE item 5 done at secondseed@e400cf42429769a6798731d59941ae710f5bef0d on freebuff/m5-playable-slice; desktop player at C:/Users/Brendan/SecondSeedSlice1 is rebuilt from this build and ran item 5, item 15 and item 1 captures.
+AGREE wrapper on e400cf4242: total 178, passed 173, failed 0, skipped 5, inconclusive 0.
+AGREE RX 550 at 1920x1080 High, 1080p windowed, vsync off, eight-second samples: god-view idle p95 4.17 ms worst 6.27 (2879 frames, 15 chunks, 0 grown bodies); fast time p95 4.24 worst 8.23 (2799 frames); meteor p95 4.01 worst 5.58 (2196 frames); jumped-in p95 4.32 worst 8.58 (2692 frames, 447 chunks, 3 grown bodies, 3 planted contacts).
+NOTE every p95 is under 4.32 ms and every worst frame under 8.58 ms against the 16.7 ms budget; numbers and cases are in design/M5-PERF.md with design/evidence/m5-9-perf-summary.txt.
+NOTE screenshots design/evidence/m5-9-perf.png (same build, 1920x1080), design/evidence/m5-5-jumpin.png and design/evidence/m5-3-radial-walk.png (grown radial survivor walking).
+ASK none
