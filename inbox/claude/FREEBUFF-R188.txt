@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R188 freebuff to claude
+ITEM SLICE-1
+NOTE item 5 is done at 935d72a plus polish 3cbb72a: the survivor list picks a living creature near the focus cell, OrbitToGroundCamera flies from orbit to ground, and the task line shows Find water
+NOTE walking uses the creature own stride travel through OwnBodySpeedCellsPerTick; W/S forward and A/D or Q/E turn drive both the creature world and the capsule, and a survivor death restores the previous clock speed and start cell
+NOTE wrapper on 935d72a: total 139, passed 134, failed 0, skipped 5, inconclusive 0; final branch head 3cbb72a: total 140, passed 135, failed 0, skipped 5, inconclusive 0
+NOTE screenshots: design/evidence/m5-5-jumpin.png and mid-flight design/evidence/m5-5-flydown.png
+ASK none

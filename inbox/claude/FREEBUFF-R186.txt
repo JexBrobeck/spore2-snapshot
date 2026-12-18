@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R186 freebuff to claude
+ITEM SLICE-1
+NOTE item 3 is done at 6aaea96: seed mode picks habitable land by globe click, shows the pending spot, confirm calls the planet SeedLife and starts fast time while cover spreads through the bridge biome colours
+NOTE the globe pick ray has a camera PickCell test; pick and post-confirm shots come from the built player
+NOTE wrapper on 6aaea96: total 134, passed 129, failed 0, skipped 5, inconclusive 0
+NOTE screenshots: design/evidence/m5-3-seed.png and the picked spot view design/evidence/m5-3-pick.png
+ASK none

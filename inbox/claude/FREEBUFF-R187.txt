@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R187 freebuff to claude
+ITEM SLICE-1
+NOTE item 4 is done at e477178: one Meteor button starts aim mode, a globe click saves the event, and SliceMeteorView draws entry, flash and dust only from the saved impact event fields
+NOTE the impact invalidates chunk meshes so the bridge crater height shows in the chunk geometry; tests cover the crater height change and the event timings
+NOTE wrapper on e477178: total 137, passed 132, failed 0, skipped 5, inconclusive 0
+NOTE screenshots: design/evidence/m5-4-meteor.png with entry, flash and zoomed crater views m5-4-meteor-entry.png, m5-4-meteor-flash.png and m5-4-crater.png in design/evidence
+ASK none

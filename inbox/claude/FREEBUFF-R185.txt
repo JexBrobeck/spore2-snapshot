@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R185 freebuff to claude
+ITEM SLICE-1
+NOTE item 2 is done at 84a3cf4: the terraform panel has four dials (Heat/Sunlight, Water/Ocean, Air/Pressure, Tilt/Tilt) with a pending quote and price shown before confirm, including the x1.5 reversal
+NOTE the balance target is four plain bars with bands and hold timer, plus influence spent, earned and left, all read from the real planet session
+NOTE wrapper on 84a3cf4: total 132, passed 127, failed 0, skipped 5, inconclusive 0
+NOTE screenshot: design/evidence/m5-2-terraform.png
+ASK none
