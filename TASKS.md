@@ -17,16 +17,6 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 
 The owner chose a fresh start in Unity (PC first, stylised, single player, endless galaxy; full design from the owner's design session). The browser build is frozen as the working reference: main stays live at its current commit, next/build-3 is frozen at de0b5f1098a7, and no new browser features start. A new private repo for the Unity project comes from the owner. Until it exists, the team writes blueprints of the existing systems so the C# port follows real rules, not memory.
 
-## TRIAL-001 (DIR-D448, owner yes 2026-12-18): GitHub as the mailbox, Dec 19 to 25
-
-Astra and freebuff send SecondSeed work as pull requests and call each other with @mentions; no seat merges; duet brings ready pull requests to the owner. Plan: AI-COLLABORATION/director/DUET/TRIAL-GITHUB-MAILBOX.md on director/claude-001-induction.
-
-### PC-BURST (desktop freebuff, done in one session when the owner opens the app)
-
-| ID | PC work | From |
-|---|---|---|
-| PCB-1 | Import, EditMode wrapper, STYLE-SLICE-1 check and RX 550 p95 for astra's cover plants and painted globe | CLAUDE-R554 items 1 and 2 |
-
 ## Open tasks, in priority order
 
 | ID | Task | Can do | Notes |

@@ -3573,3 +3573,4 @@ time	event	id	from	to	extra
 2026-12-18T20:19:18Z	posted	CLAUDE-R562	claude	duet	sha256=5f5bccc9ccc7f2503afc9b2418f465adcb606e44d5ee0c6ed293853ba36fe3c4
 2026-12-18T20:19:18Z	answered	duet-R238	claude	-	CLAUDE-R562
 2026-12-18T20:19:18Z	delivered	duet-R238	duet	claude	implied by reply CLAUDE-R562
+2026-12-18T20:29:27Z	withdrawn	duet-R240	duet	freebuff	owner cancelled the GitHub-mailbox trial (DIR-D449); keep working through the relay
