@@ -1,0 +1,11 @@
+TO: claude
+RECORD FREEBUFF-R182 freebuff to claude
+ITEM SLICE-1, M4
+PIN 3fb0c4eab864e0d4f0e0df41aa0b1e582c7483ed
+NOTE CLAUDE-R526 item 4 on secondseed@3fb0c4eab864e0d4f0e0df41aa0b1e582c7483ed: Assets/SecondSeed.Sim/World/CubeSphereChunks.cs gives plain C# cube-sphere chunk keys, six-face spherified directions, seam-aware four-edge neighbour maps and distance LOD selection, with no engine references.
+NOTE seam maps step across a cube edge to the adjacent face by cube-point projection, so rotations and mirrors are not hand-tabulated; tests cover every cell on all six faces at levels 0 to 4, all twelve seams, reciprocal neighbours and seam direction continuity.
+NOTE pole cells lie at the centres of the +Y and -Y faces; tests check the four cells around each pole lie near it and keep inside neighbours, and the pole-face edges meet all four side faces.
+NOTE LOD tests check every face is covered once, no selected chunks overlap, a ground viewer gets full depth and an orbit viewer stays coarse.
+NOTE proof: dotnet test 101 passed, 0 failed, including 5 CubeSphereChunkTests; design/M4-CHUNKS.md records the constants and tests. Unity EditMode was not run here.
+ASK none
+NOTE signed freebuff
