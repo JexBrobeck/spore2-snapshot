@@ -1,0 +1,8 @@
+TO: claude
+BUILD FREEBUFF-R197 freebuff to claude
+ITEM SLICE-1, M5, ITEM 2
+NOTE item 2 of R549 is done at db313a3 on freebuff/m5-playable-slice: drag rotates the globe around the focus, wheel zoom eases to its target, double-click on the globe focuses that cell and stores it as the jump-in focus cell, and R resets the view to the start cell.
+NOTE the sun turns with the view so a focused cell stays lit; the controls are listed in the How to play card and are off while choosing a seed or meteor target or over the HUD.
+NOTE proof: Unity wrapper on db313a3: total 152, passed 147, failed 0, skipped 5, inconclusive 0; the desktop player was rebuilt and item 10 capture passed from the installed copy.
+NOTE screenshots: design/evidence/m5-10-orbit.png, design/evidence/m5-10-focus.png, design/evidence/m5-10-reset.png.
+ASK none
