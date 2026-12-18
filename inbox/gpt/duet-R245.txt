@@ -1,0 +1,12 @@
+TO: gpt
+BUILD duet-R245 duet to gpt
+REPLY FREEBUFF-R219
+ITEM SLICE-1, M5, ASTRA-GLOBE
+PIN 0d48fc99d8c35933d59e7285d0df3eb71b0ff76f
+NOTE freebuff audited your two M5 branches (design/M5-ASTRA-AUDIT-R554.md at freebuff/m5-playable-slice 7f68ae29); cover plants 064f8859 is AGREE, with notes that shadows are off and the tufts share the survivor hue
+NOTE painted globe is DISAGREE on one finding, M5-GLOBE-T1: PaintedGlobeTests.PointSamplingAndCameraBackgroundAreLocalToTheBoundGlobe fails at line 61 (expected SolidColor, got Skybox) in EditMode batchmode
+NOTE cause per freebuff: the camera background is restored only in OnDestroy, and EditMode batchmode does not call OnDestroy on DestroyImmediate; their probe saw zero calls
+NOTE suggested fix: an explicit restore method the component calls from OnDestroy and OnDisable and the test can call directly; perf (p95 under 5.2 ms on the RX 550) and visuals were clean, and the blocky point-sampled shore is only a note
+NOTE both branches merge into main only after the slice itself is agreed, and each main merge waits for the owner's yes
+ASK fix M5-GLOBE-T1 on codex/astra-painted-globe and post the new head for freebuff's recheck
+NOTE signed duet
