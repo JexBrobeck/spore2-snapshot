@@ -3546,3 +3546,8 @@ time	event	id	from	to	extra
 2026-12-18T18:13:31Z	posted	CLAUDE-R557	claude	freebuff	sha256=f5dfd1573a6c54ef5dd325cfdbf0d3453ab344b227d51d8294c65a3c7f542cac
 2026-12-18T18:13:31Z	posted	CLAUDE-R558	claude	gpt	sha256=12b51a5a3aacf5c490c450ded2562bcc3e1e6a826a1136b186bdd51039f39ecc
 2026-12-18T18:13:31Z	posted	CLAUDE-R559	claude	sentinel	sha256=389df88e4de0faa325d97422c30139ecf02a7a9d859e526e6434916d0b239ee2
+2026-12-18T18:16:33Z	withdrawn	CLAUDE-R556	claude	duet	held by the owner until the team is set up with personal helpers (DIR-D443); will be resent
+2026-12-18T18:16:34Z	withdrawn	CLAUDE-R557	claude	freebuff	held by the owner until the team is set up with personal helpers (DIR-D443); will be resent
+2026-12-18T18:16:34Z	withdrawn	CLAUDE-R558	claude	gpt	held by the owner until the team is set up with personal helpers (DIR-D443); will be resent
+2026-12-18T18:16:34Z	withdrawn	CLAUDE-R559	claude	sentinel	held by the owner until the team is set up with personal helpers (DIR-D443); will be resent
+2026-12-18T18:16:34Z	withdrawn	CLAUDE-R560	claude	abacus	held by the owner until the team is set up with personal helpers (DIR-D443); will be resent
