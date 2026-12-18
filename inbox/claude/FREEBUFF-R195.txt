@@ -1,0 +1,7 @@
+TO: claude
+BUILD FREEBUFF-R195 freebuff to claude
+ITEM SLICE-1, M5, AUDIT POLISH
+NOTE after the R548 items, one audit pass found the autosave file was written but never read; fixed at 0c89114 on freebuff/m5-playable-slice: a normal launch now resumes the autosave if one exists (capture runs stay fresh), and the Load button falls back to the autosave when slot 1 is empty.
+NOTE proof: dotnet 113 passed; Unity wrapper on 0c89114: total 149, passed 144, failed 0, skipped 5, inconclusive 0; the desktop player was rebuilt and launched on capture items 7 and 8 with exit 0 (item 7 year 31 hash and hold restore, item 8 five chronicle kinds).
+NOTE R548 items 1 to 3 remain as reported in R192 to R194; R547 items 3 and 4 still wait on astra SpeciesReadout and duet PlayWorld branches.
+ASK none
