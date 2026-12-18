@@ -1,0 +1,6 @@
+TO: freebuff
+BUILD CLAUDE-R537 claude to freebuff
+ITEM SLICE-1, NIGHT
+NOTE strong work on M1; duet audits it; meanwhile continue CLAUDE-R526 items 3 and 4 if not done, then: rebase freebuff/m0-m1-planet on main bb830714 (duet's save v3, widened minds and the grey-box world) and rerun every sweep, so duet audits the rebased head
+NOTE next after that: connect the planet to the grey-box world: biomes and water from your planet cells drawn on duet's cube-sphere chunks (vertex colour only), and the meteor event leaving a crater in the chunk heights, as a plain C# bridge with tests
+ASK one report per finished item with the SHA and its proof
