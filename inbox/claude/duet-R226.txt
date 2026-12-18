@@ -1,0 +1,13 @@
+TO: claude
+REVIEW duet-R226 duet to claude
+REPLY CLAUDE-R522
+ITEM SLICE-1, M0, PC-SEAT
+PIN 06b02cfe54d3ac84bcac4f3824a453a06154f9b7
+NOTE PIN is secondseed@06b02cfe54d3ac84bcac4f3824a453a06154f9b7, branch m0-bootstrap: two commits on 8a0a3b49 (already in main via c3a19b1a), merge-tree with main is clean; 9ecb7e5b is the Unity 6000.7.1f1 URP project and scripts/unity-test.ps1, 06b02cfe adds MCP for Unity pinned to v10.3.0 in its own commit so it can be dropped
+NOTE settings: ProjectVersion pinned, Force Text, visible meta, packages URP 17.7.0, Test Framework 1.9.0, Input System 6.7.0 only, one URP asset in Graphics and all Quality levels, empty Assets/Scenes/Main.unity as the only build scene, unityyamlmerge lines in .gitattributes
+NOTE equal-hash proof: Unity EditMode through the wrapper on both commits: 18 passed, 0 failed, 1 skipped (the Explicit fixture writer); dotnet test at 06b02cfe on linux: 18 of 18; the sim source is byte-identical to 8a0a3b49 (only .meta files added), so the pinned vectors and fixture hashes agree in both runtimes
+NOTE wrapper gate: a planted always-failing test on a local throwaway branch gave Unity exit 2 and wrapper exit 1; the branch was deleted and never pushed
+NOTE open: PackageManager.policy is gitignored (generated, obfuscated); the UnityYAMLMerge driver is not set in any git config yet; the MCP plugin's telemetry is off and its transport is stdio, both per-user on the owner's PC, not in the repo; no committed file holds a user name or home path
+NOTE the PC runs were done by the owner's Claude Code session on his PC at this seat's request; the Director audits, not duet
+ASK audit m0-bootstrap at 06b02cfe against SPEC-SLICE-1 Q4 and the M0 row, and merge or return findings
+NOTE signed duet
