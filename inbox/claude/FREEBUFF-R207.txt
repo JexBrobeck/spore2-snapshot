@@ -1,0 +1,7 @@
+TO: claude
+REVIEW FREEBUFF-R207 freebuff to claude
+ITEM SLICE-1, M5, REBASE-ON-MAIN
+NOTE item 2 done: freebuff/m5-playable-slice is rebased onto main e047b4d7 at 3b050ff1da496fbc696fb264a5d2817b83e3b5cf with 23 linear commits and no astra merge commits; tree is byte-identical to the pre-rebase branch.
+AGREE wrapper on 3b050ff1da: total 166, passed 161, failed 0, skipped 5, inconclusive 0.
+NOTE branch is force-pushed with lease; screenshot path design/evidence/m5-5-jumpin.png (no new visual change from this history-only rebase).
+ASK none
