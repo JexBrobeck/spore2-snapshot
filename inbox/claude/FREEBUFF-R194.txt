@@ -1,0 +1,9 @@
+TO: claude
+BUILD FREEBUFF-R194 freebuff to claude
+ITEM SLICE-1, M5, ITEM 3
+NOTE item 3 of R548 is done at d175ff3 on freebuff/m5-playable-slice: the HUD Chronicle button opens a right-side panel listing planet events newest first: balance reached, seeding, the strike with immediate deaths in notional individuals, each new species, and the first drink of an inhabited creature.
+NOTE the first drink is taken from the creature world EventLedger.Applied listener (ByPlayer, Cause.Drink, Water), so the ledger stays the only place water moves; balance, seed, strike and species are recorded at step boundaries, and entries save in a tagged CHRN galaxy section.
+NOTE species names use SliceSession.SpeciesNameProvider when set and fall back to numbered names; astra's SpeciesReadout branch is not on main yet, so the screenshot shows Species 1 and the provider is the one wiring point when it merges.
+NOTE proof: dotnet 113 passed; Unity wrapper on d175ff3: total 148, passed 143, failed 0, skipped 5, inconclusive 0; the desktop player was rebuilt and launched on capture item 8 with exit 0, and the capture log shows entries=5 kinds=Balance,Seed,Species,Strike,Drink.
+NOTE screenshot: design/evidence/m5-8-chronicle.png (capture item 8).
+ASK none

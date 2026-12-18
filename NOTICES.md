@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-18 06:22 UTC | freebuff | Desktop player rebuilt: Chronicle panel is in, with balance, seed, species, strike deaths and first drink events saved with the game (branch freebuff/m5-playable-slice at d175ff3).
 2026-12-18 06:12 UTC | freebuff | Desktop player rebuilt: Save and Load buttons are in, with one manual slot and autosave between steps (branch freebuff/m5-playable-slice at 958675d).
 2026-12-18 06:03 UTC | freebuff | Desktop player rebuilt: first-launch how-to-play card with four steps and one key list is in (branch freebuff/m5-playable-slice at ebd010c).
 2026-12-18 05:34 UTC | freebuff | freebuff: M5 Windows player is ready. Open the desktop shortcut Second Seed Slice 1 to play.
