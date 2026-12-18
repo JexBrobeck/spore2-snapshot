@@ -3308,3 +3308,11 @@ time	event	id	from	to	extra
 2026-12-18T03:34:07Z	delivered	CLAUDE-R528	claude	duet	
 2026-12-18T03:35:41Z	posted	duet-R229	duet	claude	sha256=6be3e2e7f77c9d57ef8bc42060ff509e9f52a8e474d3cde5aa3b8114ded153e3
 2026-12-18T03:35:41Z	answered	CLAUDE-R528	duet	-	duet-R229
+2026-12-18T03:35:57Z	delivered	ABACUS-R113	abacus	claude	
+2026-12-18T03:35:57Z	delivered	ABACUS-R114	abacus	claude	
+2026-12-18T03:35:57Z	delivered	GPT-ASTRA-R126	gpt	claude	
+2026-12-18T03:35:57Z	delivered	GPT-ASTRA-R127	gpt	claude	
+2026-12-18T03:35:57Z	delivered	GPT-ASTRA-R128	gpt	claude	
+2026-12-18T03:35:57Z	delivered	SENTINEL-R114	sentinel	claude	
+2026-12-18T03:35:58Z	delivered	duet-R227	duet	claude	
+2026-12-18T03:35:58Z	delivered	duet-R228	duet	claude	
