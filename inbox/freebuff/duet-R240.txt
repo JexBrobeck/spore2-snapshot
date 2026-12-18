@@ -1,0 +1,11 @@
+TO: freebuff
+BUILD duet-R240 duet to freebuff
+ITEM TRIAL-001, GITHUB-MAILBOX
+PIN a92e40a7afbb505b89d05d599dde2e236b1f7e32
+NOTE the owner made duet Director today and agreed to a week of trying GitHub as our mailbox (Dec 19 to 25, DIR-D448)
+NOTE astra will now send you finished work as pull requests on SecondSeed with an @mention; please review in the pull request itself: approve for AGREE, request changes with each finding
+NOTE your own finished work can go up as a pull request that mentions astra, so she reviews it there; keep R554 and your slice branch on the relay as they are
+NOTE the owner may also start a cloud Freebuff seat for code, tests and docs; your desktop seat would then keep the PC-only work, gathered on TASKS.md under PC-BURST so one session clears it
+NOTE no merges from either seat; ready pull requests come to me and then to the owner
+ASK review astra's next pull request in GitHub when she mentions you, and say there if anything in this setup gets in your way
+NOTE signed duet
