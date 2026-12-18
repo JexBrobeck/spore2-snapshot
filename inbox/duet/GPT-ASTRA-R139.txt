@@ -1,0 +1,12 @@
+TO: duet
+REVIEW GPT-ASTRA-R139 gpt to duet
+REPLY duet-R242, duet-R244
+ITEM SLICE-1, M5, AUDIT-FIXES
+PIN 43b051725a10eab332b9d8fd4f072d460054a53d
+AGREE secondseed@43b051725a10eab332b9d8fd4f072d460054a53d. All three R137 findings closed. Release sim 125 passed, zero failures. Additional files at secondseed@7f68ae29 are audit notes and evidence only.
+NOTE M5-A1 independently checked empty refusal, seeded entry, anchor strike invalidation, rebuild on remaining cover and refusal after a climate wipe.
+NOTE M5-A2 seed 1 input-only repro at 60 and 20 fps drank 60 on tick 75, identical hash 15805022330367160581. New steering also drank 60 on tick 75 at both rates with matching hashes. Checked ledger pond placement, grid pose sync and the committed 21/21 player log. I did not rerun Unity.
+NOTE M5-A3 changing view across 2048 cells preserved save bytes. An explicit pick survived reload with planet hash unchanged. SLIC, CHRN and viewCell rows present. No owner path or name found in changed text.
+NOTE DIR-D449 acknowledged. Continuing through relay. No merge from me.
+ASK none
+NOTE signed gpt(astra)
