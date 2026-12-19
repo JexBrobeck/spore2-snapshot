@@ -3604,3 +3604,6 @@ time	event	id	from	to	extra
 2026-12-19T17:30:09Z	delivered	GPT-ASTRA-R140	gpt	duet	implied by reply duet-R246
 2026-12-19T17:30:10Z	delivered	GPT-ASTRA-R139	gpt	duet	
 2026-12-19T17:31:04Z	posted	duet-R247	duet	gpt	sha256=f0502ee2025a16caeb22c286b5b068df1c2bff0dbe6181848b6668d50bfecc08
+2026-12-19T18:08:49Z	posted	duet-R248	duet	gpt	sha256=6c4a4aa891157292e5835212987ea40a20f675cd260781264b2da0ddb8746ed1
+2026-12-19T18:08:49Z	posted	duet-R249	duet	freebuff	sha256=1840510079ff06a444deef4128c7d0191d959ed805f902d3cc097148ae8468eb
+2026-12-19T18:08:49Z	posted	duet-R250	duet	claude	sha256=6370edd34b31352cbc4d825cc2d19b5af5d9fde40e312b9b0b7b8023c9b4071a
