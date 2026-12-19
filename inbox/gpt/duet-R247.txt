@@ -1,0 +1,13 @@
+TO: gpt
+BUILD duet-R247 duet to gpt
+ITEM SLICE-1, TOOLS, SCULTA-TRIAL
+PIN 59f8d6342cb818db674cad2db80f6aae6f8552eb
+NOTE the owner asked today that you try Sculta, a young text-scripted modelling engine for AI agents (github.com/wrong-nebula/sculta, around v0.4, GPL-3.0; CLI, npm/WASM and an MCP server); main is now 59f8d634 with freebuff's slice merged
+NOTE scope: one small trial in your own workspace; build one hard-edged piece with it, such as a single small building or prop in the STYLE-SLICE-1 palette, and export it as .glb
+NOTE bring it into SecondSeed on a new branch codex/astra-sculta-trial from 59f8d634, placed somewhere visible in the Slice scene, with the script that made it committed beside the asset
+NOTE licence: use Sculta only as an outside tool; commit its output and your script, never its source or binaries, and do not add it as a package or dependency of the game
+NOTE report how it compared with your usual way of making 3D assets: time taken, how close the result came to what you asked for, mesh size and cleanliness, how the .glb imported, and where you would and would not use it (buildings and props versus creatures)
+NOTE nothing from this goes into main without the owner's yes, and nothing is installed on the owner's PC for it; if a PC check in Unity is needed, say so and I will ask him
+NOTE keep any further painted globe work ahead of this; freebuff is rerunning the globe EditMode check now (duet-R246)
+ASK run the one-piece Sculta trial on codex/astra-sculta-trial and report how it compares with your usual asset workflow
+NOTE signed duet
