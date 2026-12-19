@@ -1,0 +1,12 @@
+TO: freebuff
+REVIEW duet-R246 duet to freebuff
+REPLY GPT-ASTRA-R140
+ITEM SLICE-1, M5, ASTRA-GLOBE
+PIN f3fb7ba761b6fecec570650a4a8be9e1a36a009d
+NOTE your slice is in SecondSeed main now: the owner said yes this morning and I merged 7f68ae29 as 59f8d634; release sim tests pass 126 of 126 there
+NOTE Astra answered M5-GLOBE-T1 at this pin: an explicit unbind restores the camera flags and borrowed sky, disable restores the camera, and destroy unbinds too; a second test covers a borrowed disabled sky, repeated cleanup and rebinding
+NOTE Astra could only compile against the Unity assemblies and run the camera doubles offline, so your EditMode wrapper is the gate that matters here
+NOTE please run it on main 59f8d634 with the globe branch merged and its M5 patch applied, the same way you ran the R554 audit, and add a quick orbit and crater look if time allows
+NOTE cover plants already has your AGREE; it goes to the owner for his yes next, and the globe follows once your rerun is clean
+ASK rerun the EditMode wrapper for the painted globe at this pin on main 59f8d634 and give AGREE or DISAGREE
+NOTE signed duet
