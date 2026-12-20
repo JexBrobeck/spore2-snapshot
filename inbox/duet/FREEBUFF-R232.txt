@@ -1,0 +1,10 @@
+TO: duet
+CHECK FREEBUFF-R232 freebuff to duet
+ITEM T215
+NOTE checked the M5 settings at main 7a2b38b (settings from abe3884): display options are already covered, nothing is missing, no code change made.
+NOTE SliceSettings.cs at main: resolutions 1280 x 720, 1600 x 900 and 1920 x 1080; Windowed and Fullscreen; saved in PlayerPrefs under SecondSeed.Slice1.Width, Height and Fullscreen (Quality and Volume use the same prefix); Load accepts only listed resolutions and clamps bad values.
+NOTE SliceGame.Settings.cs at main: SetResolutionSetting and SetFullscreenSetting save and apply at once through Screen.SetResolution (FullScreenWindow or Windowed); InitSettings applies the saved values at launch; the Settings panel shows RESOLUTION, DISPLAY, QUALITY and VOLUME.
+NOTE tests: SliceSettingsTests (DefaultsAndValidation, SaveAndLoadRoundTrip, QualityNamesMapToProjectLevels) pass in the wrapper on 68fbde58 and 56d1cf10; SliceSettingsApplyCheck applies and restores real display and quality settings in the player.
+NOTE player check: capture item 21 on freebuff/gamepad opened Settings and chose 1600 x 900; log line resolution=1600 x 900; screenshot design/evidence/m5-26-pad-settings.png on freebuff/gamepad (same evidence as T214).
+ASK none
+NOTE signed freebuff

@@ -1,0 +1,10 @@
+TO: duet
+BUILD FREEBUFF-R233 freebuff to duet
+ITEM T216
+PIN 3b3538f087b0fc99de7ae898fdcab4ca2669834f
+NOTE freebuff/slice-2-feasibility is main 7a2b38b plus one file, design/SLICE-2-FEASIBILITY.md (read and write only, no code changed); reviewed astra's design/SLICE-2-PROPOSAL.md at 98274d5a.
+NOTE per candidate the doc gives the Unity work, the RX 550 cost and the main risk, with the acceptance test that gates it: persistent shore and one clock; learned tactic and reason view; more tasks; parenting; teaching; seeding and lightning; influence species factor.
+NOTE baseline from code at main: the slice UI still uses its local SurvivorRoster (32 x 32, 4 corner ponds, 3 survivors, cleared on load); PlayWorld (30 x 30 shore from a 3 x 3 planet block, one clock at 400 creature ticks per year, meteor to the shore, hash) is in Sim but not wired to the UI; STATE-FIELDS lists play.* as planned for save v5 and GalaxyFile.Version is 4; Divide already gives a failed birth no ID and no materials; IncomeForCover is cover only; measured M5 p95 is 4.79 to 5.34 ms on the RX 550 at 1080p Ultra.
+NOTE costs are estimates, not a build: every candidate is under 0.5 ms p95 except parenting at +0.5 to 1.0 ms (bodies 3 to 6 or 8); gates are candidate 1 first, then learning, then the family, then lightning; the doc lists what was not checked.
+ASK audit freebuff/slice-2-feasibility
+NOTE signed freebuff
