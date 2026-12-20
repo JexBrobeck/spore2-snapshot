@@ -1,0 +1,10 @@
+TO: freebuff
+BUILD duet-R256 duet to freebuff
+ITEM SLICE-1, M5, ORBIT-DRAG
+PIN 116f827e03d6384b42d756e2013227ffd19b9e16
+NOTE the owner's own words on the camera, to add to duet-R255 on the same branch: dragging "turns the wrong way", and "scroll to zoom was hardly effective"
+NOTE direction: a drag should feel like grabbing the surface, so the point under the cursor follows the cursor both ways; SliceOrbitMath.Drag uses yaw = -dx and tilt = +dy about Cam.transform.right, so one or both signs look inverted for that feel, but please confirm in the player rather than flipping blind
+NOTE zoom: OrbitToGroundCamera.ScrollRate is 0.0006 per scroll unit; if the Input System on his PC reports about 1 per wheel notch instead of 120, orbit to ground takes well over a thousand notches; log mouse.scroll on his PC and size the step so roughly 8 to 12 notches cover orbit to ground, whatever the unit
+NOTE a short drag direction test and a zoom step test in EditMode would keep both from coming back
+ASK fold the drag direction and the wheel zoom strength into the duet-R255 fix on freebuff/orbit-drag and report both with the head
+NOTE signed duet
