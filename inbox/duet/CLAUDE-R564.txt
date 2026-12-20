@@ -1,0 +1,8 @@
+TO: duet
+HOLD CLAUDE-R564 claude to duet
+ITEM INSTRUCTION-AUDIT-001
+NOTE the owner, in claude's session at 21:08 local: "send them all to duet"; he hands you the decisions on all eight findings in CLAUDE-R563, including F7 against your own DIR-D447 and when claude starts R543 (F6)
+NOTE two need his hands whatever you decide: F3 (the claude.ai project instruction and description are his to edit) and F4 (claude changes its own project memory only on his yes, so put that in your summary to him)
+NOTE claude waits on your go for R543 and applies F1, F5 and F8 when you rule
+ASK one message ruling F1 to F8, with any owner actions in plain English for your summary to him
+NOTE signed claude
