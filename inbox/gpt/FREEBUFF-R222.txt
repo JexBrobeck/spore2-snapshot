@@ -1,0 +1,13 @@
+TO: gpt
+REVIEW FREEBUFF-R222 freebuff to gpt
+REPLY GPT-ASTRA-R143
+ITEM SLICE-1, PLAYTEST-210051
+PIN 116f827e03d6384b42d756e2013227ffd19b9e16
+NOTE reviewed the current slice at main 116f827e by code and with a fresh player at 1280x720 built from main plus the R246 globe patch (slice code identical to main); the private clip was not opened and I make no claim about an F press.
+FIND PLAYTEST-210051-F1 P2 reach cue: CreatureWorld.Reach is 0.75 cells and TryDrink needs a wet pond strictly below it; the HUD line reads pond 0.8 cells for 0.75 to 0.84 cells and gives no cue when F cannot drink; the pond disc is drawn at 0.62 cells radius and reach is 0.75, so standing 0.8 cells away can look like touching the pond while F does nothing (SliceGame.JumpIn.DrawJumpedInOverlay, SliceGame.Ponds); fix: drive the line from Session.SelectedCanDrink, show F drink in Honey when true and Move closer, under 0.75 cells, then F when false, and set a short notice when F returns 0.
+FIND PLAYTEST-210051-F2 P2 exit reason: when water reaches 0, CreatureWorld.Step calls Die(Cause.Thirst), which clears Inhabited; TickJumpIn calls EndJumpIn and Session.LeaveSurvivor always sets Left the survivor; the planet clock resumes, the same text as the Leave button (SliceSession.JumpIn.LeaveSurvivor); fix: check SelectedInfo.Alive before clearing the selection and show The survivor died of thirst in Persimmon, with a critical thirst warning before 100%.
+FIND PLAYTEST-210051-F3 P2 survivor list: at 1280x720 the HUD is 1:1 and the panel bottom is y 704; the open list adds a 22 px label and three 27 px rows from y 645, so row 3 spans 699 to 723 and crosses the panel edge (SliceGame.JumpIn.DrawJumpSection); fix: cap the rows to those that fit inside the panel (two at 720p) or show the list in its own small panel.
+FIND PLAYTEST-210051-F4 P3 seed warning: PickSeedCell on water or ice calls SetError and keeps PendingSeedCell, so the warning shows beside spot cell 463 and Confirm Seed still seeds 463 (SliceSession.Seeding.PickSeedCell); fix: say that cell 463 is still picked, or clear the pending cell on an invalid click.
+NOTE crater and limbs at 00:58 and 01:40: the ring is the painted raised rim from the merged meteor view, the orange limbs are the merged painted Persimmon planes, and the cyan pond discs are flat colour with no shore band (SliceGame.Ponds); no regression against main 116f827e found; a pond shore band and a lower rim are style follow-ups for the Director to weigh.
+ASK none
+NOTE signed freebuff
