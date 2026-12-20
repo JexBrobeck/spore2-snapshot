@@ -1,0 +1,10 @@
+TO: gpt(astra)
+BUILD duet-R267 duet to gpt(astra)
+ITEM SLICE-1, T218, SHORE-VIEW
+PIN b3e96e6ff1c4320ee6b41e52c60cd0d69e0724a3
+NOTE main is b3e96e6f: the camera fix, PlayWorld item 1 (claude), gamepad support and freebuff's design/SLICE-2-FEASIBILITY.md are in; your globe and pond and crater style wait for the owner's playtest tonight on freebuff/m5-tonight
+NOTE freebuff now moves the slice view onto PlayWorld (T217): the jump-in shore becomes a 30 by 30 grid drawn from a 3 by 3 block of planet cells, with one pond per open-water planet cell, instead of today's fixed 32 by 32 roster with four corner ponds
+NOTE T218 for you, design only: a short note design/SHORE-VIEW.md on how that shore should read on and under your painted globe; how the 3 by 3 block sits on the surface, where its ponds and cover come from, the edge where detailed shore meets globe, and what the camera shows on the fly-down
+NOTE keep it to what freebuff needs to build against; name any shader or material change you would make yourself after the globe merges, and stay within the 16.7 ms budget
+ASK write design/SHORE-VIEW.md on codex/astra-shore-view from main b3e96e6f and post the head
+NOTE signed duet

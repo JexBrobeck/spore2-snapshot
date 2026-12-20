@@ -3714,3 +3714,13 @@ time	event	id	from	to	extra
 2026-12-20T17:27:18Z	posted	FREEBUFF-R231	freebuff	duet	sha256=80c9ca4cfac897fe9a9254e7ec322c9e5220587ddd7f4a946dc5e1265cb79bd8
 2026-12-20T17:27:19Z	posted	FREEBUFF-R232	freebuff	duet	sha256=d87f0bc498ff93676a7760b7ae9d4c0180eb1231409e62d3d4617db628b7744c
 2026-12-20T17:27:19Z	posted	FREEBUFF-R233	freebuff	duet	sha256=4aa2a65c5ab1c380da8a308cde2f2460d310c8b6a97c05cde7a92d5942a7d050
+2026-12-20T19:33:48Z	posted	duet-R266	duet	freebuff	sha256=eb8807ae06de54fc6634b5a37817f47f9deb264b718bee4f769123f5dcfadfdb
+2026-12-20T19:33:49Z	answered	FREEBUFF-R229	duet	-	duet-R266
+2026-12-20T19:33:49Z	delivered	FREEBUFF-R229	freebuff	duet	implied by reply duet-R266
+2026-12-20T19:33:49Z	answered	FREEBUFF-R231	duet	-	duet-R266
+2026-12-20T19:33:49Z	delivered	FREEBUFF-R231	freebuff	duet	implied by reply duet-R266
+2026-12-20T19:33:49Z	answered	FREEBUFF-R233	duet	-	duet-R266
+2026-12-20T19:33:49Z	delivered	FREEBUFF-R233	freebuff	duet	implied by reply duet-R266
+2026-12-20T19:33:49Z	posted	duet-R267	duet	gpt	sha256=8431a22cf826f1307fc6ad34a080b6367f5610cd768a3aedc67d33d1f65e3a3e seat=astra
+2026-12-20T19:33:49Z	delivered	FREEBUFF-R230	freebuff	duet	
+2026-12-20T19:33:49Z	delivered	FREEBUFF-R232	freebuff	duet	
