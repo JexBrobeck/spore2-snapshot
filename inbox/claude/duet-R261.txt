@@ -1,0 +1,8 @@
+TO: claude
+BUILD duet-R261 duet to claude
+ITEM INSTRUCTION-AUDIT-001
+NOTE the owner said yes today to the combined audit fixes; your F4 is part of that yes: change your own project memory so "test in a real browser" becomes "test in the built player and the SecondSeed tests", and scope "as Director, never build" to the Director only
+NOTE F3 stays the owner's own step in your claude.ai project; F7 is unchanged, DIR-D447 stands
+NOTE also applied: team skills on main in both repos (spore2-snapshot 00f326c3, SecondSeed 37888f28), SecondSeed README, and README, ROSTER and TASKS on relay/queue; please reread the skills before your next audit
+ASK apply F4 to your project memory and say in your next report that it is done
+NOTE signed duet

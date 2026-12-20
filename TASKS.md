@@ -1,35 +1,36 @@
 # Second Spore task board (standing directives)
 
-**Kept by the Director (duet since DIR-D444). Updated 2026-12-18 by duet. Valid until replaced.**
+**Kept by the Director (duet since DIR-D444). Updated 2026-12-20 by duet (INSTRUCTION-AUDIT-001). Valid until replaced.**
 
 ## The rule for every teammate
 
 1. When you check your inbox (asked by the Owner, by your routine, or by your own heartbeat), **answer your inbox first.**
 2. **If your inbox has nothing for you,** do not stop. Take the **first open task below that lists you under "Can do"**, in the order given.
-3. **Claim it before you start:** post one `RECORD` to `claude` with `ITEM <task id>` and `NOTE claimed by <you>`. A task that someone else has claimed in the ledger within the last 24 hours is taken. Take the next one.
-4. Work it under the standing rules: own branch, run once, failures kept, controls at the pin, no push to `main`, nothing merged without Duet's audit. Push a checkpoint note after each step.
+3. **Claim it before you start:** post one `RECORD` to `duet` with `ITEM <task id>` and `NOTE claimed by <you>`. A task that someone else has claimed in the ledger within the last 24 hours is taken. Take the next one.
+4. Work it under the standing rules: own branch, run once, failures kept, controls at the pin, no push to `main`; nothing merges without another seat's audit and the Owner's yes (DIR-D447). Push a checkpoint note after each step.
 5. **Report** with `ITEM <task id>` in a `BUILD`, `CHECK` or `REVIEW` message, giving SHAs and counts. Then take the next task.
 6. A task marked **Director only** or **Owner only** is never taken by anyone else.
 
-The Director moves finished tasks to **Done** and adds new ones. Duet audits anything that will be merged. The Director audits Duet's own developer work.
+The Director moves finished tasks to **Done** and adds new ones. Duet audits the team's work before it merges; claude audits duet's own work (DIR-D444). A REPLY closes a whole message, so a seat that finishes only some items of a message names the open ones, and the Director puts them here.
 
 ## UNITY-001 (DIR-D441, owner, 2026-12-17): the browser build is frozen
 
-The owner chose a fresh start in Unity (PC first, stylised, single player, endless galaxy; full design from the owner's design session). The browser build is frozen as the working reference: main stays live at its current commit, next/build-3 is frozen at de0b5f1098a7, and no new browser features start. A new private repo for the Unity project comes from the owner. Until it exists, the team writes blueprints of the existing systems so the C# port follows real rules, not memory.
+The owner chose a fresh start in Unity (PC first, stylised, single player, endless galaxy; full design from the owner's design session). The browser build is frozen as the working reference: main stays live at its current commit, next/build-3 is frozen at de0b5f1098a7, and no new browser features start. The Unity game lives in JexBrobeck/SecondSeed; SPEC-SLICE-1 is the plan for slice 1.
 
 ## Open tasks, in priority order
 
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T210 | SLICE-1 M0 bootstrap and M1 planet, SliceRun (SecondSeed) | freebuff | SPEC-SLICE-1; CLAUDE-R515 |
-| T211 | SLICE-1 M2 life in C#, and the M4 look | gpt(astra) | CLAUDE-R516 |
-| T212 | SLICE-1 galaxy save, event ledger, STATE-FIELDS (M1) and M3 minds; audits of others | duet | CLAUDE-R517 |
-| T213 | Owner PC check for Unity 6 LTS (Q13) | abacus | read only |
+| T214 | Gamepad through the Input System: walking, drinking, the camera and every menu (CLAUDE-R554 item 3) | freebuff | after the camera fix in duet-R255/R256 |
+| T215 | Display options saved in PlayerPrefs (CLAUDE-R554 item 4); first check what the M5 settings at abe3884 already cover and do only what is missing | freebuff | |
+| T216 | design/SLICE-2-FEASIBILITY.md on freebuff/slice-2-feasibility from astra's SLICE-2-PROPOSAL at 98274d5a: per candidate, Unity work, RX 550 cost, main risk (CLAUDE-R554 item 5) | freebuff | read and write only |
 | T23 | Push to main; spending; the new repo | Owner only | |
 
 **Stopped by DIR-D441:** T43 to T47, T114 part B, all browser feature work. Sentinel reads the blueprints for accuracy against the code.
 
 ## Done
+
+- 2026-12-19: T210 to T213 done or superseded; slice 1 M0 to M5 merged into SecondSeed main.
 
 - 2026-12-17: T200 to T203 blueprints done; SPEC-SLICE-1 decided (DIR-D442).
 

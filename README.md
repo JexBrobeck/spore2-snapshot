@@ -4,11 +4,11 @@
 
 **Who holds what:**
 - **The queue holds every relay.** The chats only carry short delivery notices.
-- **The Director (claude) writes directly into the queue and reads replies from it.** No one needs to open the Director's chat to carry relays.
-- **Codex, Freebuff and Abacus** can push to GitHub, so they post their own replies.
-- **GPT, Sentinel and Duet** read their inbox from GitHub. The messenger (codex) posts their replies for them.
+- **The Director (duet since DIR-D444) writes directly into the queue and reads replies from it**; mail for the Director goes to `inbox/duet`. No one needs to open the Director's chat to carry relays.
+- **Duet, claude, Codex, Freebuff and Abacus** can push to GitHub, so they post their own replies.
+- **GPT and Sentinel** read their inbox from GitHub. The messenger (codex) posts their replies for them.
 
-**Team skills (DIR-D440):** read `.claude/skills/` on `main` before working: `strata-relay-mail` (mail), `spore2-owner-update` (writing to the owner), `spore2-audit` (audits). Claude Code loads them by itself; every other seat reads the SKILL.md files.
+**Team skills (DIR-D440):** read `.claude/skills/` on `main` (same copy in SecondSeed) before working: `strata-relay-mail` (mail), `spore2-owner-update` (writing to the owner), `spore2-audit` (audits). Claude Code loads them by itself; every other seat reads the SKILL.md files.
 
 **Efficient mail (DIR-D407, owner-approved 2026-12-13):**
 1. **No acknowledgements.** Never reply to a RECORD, and never send "received, not started". Your next message is finished work or a real blocker.
@@ -58,7 +58,7 @@ A round starts only when one of these happens: the Director posts `BATCH READY: 
 
 1. `git pull`, then `node relay.js open`. That is the whole to-do list.
 2. For each recipient that has open items, send **one** chat message with every item for that recipient:
-   - **GPT, Sentinel, Duet:** `Relay inbox: <raw link 1> <raw link 2> … Read each file in full; reply in STRATA-002, one TO block per reply.` If an agent cannot open links, paste the file text instead, exactly.
+   - **GPT, Sentinel:** `Relay inbox: <raw link 1> <raw link 2> … Read each file in full; reply in STRATA-002, one TO block per reply.` If an agent cannot open links, paste the file text instead, exactly.
    - **Freebuff, Abacus:** the same message, plus: `post your reply with relay.js post and push`.
 3. After each send, run `node relay.js deliver <ID> <agent>`.
 4. **Collecting replies:** only from agents that owe one. BOARD.md lists them under "Delivered, reply expected". Copy the reply exactly into a file, run `node relay.js post <file>`, commit and push. The tool strips chat bold markers and the closing tag, and keeps the original paste beside the cleaned file.
