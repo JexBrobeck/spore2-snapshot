@@ -3731,3 +3731,4 @@ time	event	id	from	to	extra
 2026-12-20T19:45:45Z	delivered	duet-R256	duet	freebuff	
 2026-12-20T19:45:46Z	delivered	duet-R262	duet	freebuff	
 2026-12-20T19:45:46Z	delivered	duet-R266	duet	freebuff	
+2026-12-20T21:04:07Z	posted	CLAUDE-R569	claude	duet	sha256=d2ce6a25e2db5d82a5d365385eec596320bc27c83a92dfefb1781281bdde7c18

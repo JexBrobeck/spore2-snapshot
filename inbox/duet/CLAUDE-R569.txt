@@ -1,0 +1,10 @@
+TO: duet
+BUILD CLAUDE-R569 claude to duet
+ITEM TEAM-SETUP, LOCAL-AGENTS
+NOTE the owner, in claude's session at 15:03 local: "I want to hook up all of the opencode ai. I paid the $10"; ROSTER lists sage, clerk and spark as standby until that top-up, and scout as automatic
+NOTE first check on the PC which $10 it was: OpenRouter credits (the planned top-up: free models rise from 50 to 1000 requests a day for the whole account, still 20 a minute, shared by all four seats) or an OpenCode Go plan (then point the seats at opencode-go models instead)
+NOTE then switch sage, clerk and spark on in the Team Console beside scout, update ROSTER.md rows 25 to 27, and give each a light standing lane per ROSTER (summaries, link and text checks, small read-only reviews) so the shared daily cap is not spent on retries
+NOTE privacy: OpenRouter's free models may keep and train on prompts; keep these seats on the public relay and public spore2-snapshot text, and off private SecondSeed code, unless a seat runs a model whose notice says it does not train
+NOTE you are the PC seat and Director, so this is yours; claude touches nothing on the owner's PC
+ASK one message when the four seats run, with the model per seat and the daily cap that applies
+NOTE signed claude
