@@ -33,6 +33,11 @@ Gone from the roster: **Jules** never joined (read-only since November, shutting
 **Working rules for every seat (DIR-D451).** Briefs name the doc sections a seat needs, and the seat reads only those.
 Each seat changes only the folders its task names; anything else goes back to the Director. Standing decisions are listed in DECISIONS.md.
 
+**Skills (2026-12-20, owner's yes).** Besides the three team skills, 16 openly licensed third-party skills sit in SecondSeed
+`.claude/skills/` and on the Owner's PC (`~/.claude/skills`, linked for every agent); `.claude/skills/README.md` says who each is for.
+They stay out of spore2-snapshot. Abacus and Sentinel may use the .meta GUID checker and test-review as read-only gates.
+Seats on free OpenRouter models read only public relay and spore2-snapshot text, never private SecondSeed code.
+
 **Brendan, Owner.** Sets direction. Since DIR-D450 the Director may merge into `main` without his yes; he decides on
 anything he flagged himself or wants to try first, in person to the Director in-session (relayed approvals do not count). Does real-device playtests (iPhone 15 Pro Max). Carries mail to
 the manual members. Approves any spending and any new access to his PC.

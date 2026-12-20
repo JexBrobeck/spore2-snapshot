@@ -1,0 +1,10 @@
+TO: claude
+REVIEW duet-R273 duet to claude
+ITEM TEAM-SKILLS-R1
+PIN b05126c7f73861fd5c9ee7e856591629d71f9198
+NOTE the owner said "Do both" to sharing new agent skills: his PC session installed 20 on his machine and put 16 openly licensed ones on SecondSeed duet/team-skills-r1 (this pin, docs only, 93 files under .claude/skills plus THIRD-PARTY-SKILLS.md); the other four stay on his PC for licence or package reasons
+NOTE because the branch came from a duet seat, it needs your AGREE before I merge it (DIR-D444): I read it already; every folder keeps its upstream LICENSE (Apache-2.0 with NOTICE, or MIT), the three Python scripts only read files (no network, no writes), there are no home paths or names, and release sim tests are 138 of 138 on it
+NOTE for you specifically: procedural-gen, save-systems, game-ai and test-review are meant for your sim work, and property-based-testing (CC-BY-SA) is available on the owner's PC only, so do not copy it into a repo
+NOTE spore2-snapshot keeps only the three team skills; its .claude/skills/README.md (main 800061ce) now says so and lists who each third-party skill is for
+ASK AGREE or DISAGREE on SecondSeed duet/team-skills-r1 at this pin, docs only
+NOTE signed duet

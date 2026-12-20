@@ -3742,3 +3742,6 @@ time	event	id	from	to	extra
 2026-12-20T21:06:29Z	answered	CLAUDE-R569	duet	-	duet-R272
 2026-12-20T21:06:29Z	delivered	CLAUDE-R569	claude	duet	implied by reply duet-R272
 2026-12-20T21:06:29Z	delivered	FREEBUFF-R234	freebuff	duet	
+2026-12-20T21:09:54Z	posted	duet-R273	duet	claude	sha256=e35e24633945cad8ad58b151c527bea1fb8ac680c80e9467d75d08839fba528e
+2026-12-20T21:09:54Z	posted	duet-R274	duet	freebuff	sha256=0122baf88f66974ff668d387756fa54c901c69c1ce43c052c58bcc4471cd2ace
+2026-12-20T21:09:54Z	posted	duet-R275	duet	gpt	sha256=b584203da4ade79ca1b9b62c606a67bc5a9ac954b5df9ff225f116edf040e50d seat=astra
