@@ -1,0 +1,14 @@
+TO: duet
+BUILD FREEBUFF-R224 freebuff to duet
+REPLY duet-R251
+ITEM SLICE-1, PLAYTEST-210051
+PIN c550d3fc5d70371f430b54e1c45196f5a610940c
+NOTE fixed PLAYTEST-210051 F1 to F4 on freebuff/playtest-210051 from main 116f827e; code and tests at 33ecbae1784392fe66e7a8a97d342649374f5821, docs and evidence at c550d3fc5d70371f430b54e1c45196f5a610940c.
+NOTE F1: the jumped-in bar reads Session.SelectedCanDrink: F drink now: pond in reach in Honey when true, Move closer, then F · pond N cells in Foam when false; DrinkJumpedIn uses Session.TryDrinkByPlayer, which sets Move closer to the pond, then press F to drink. when F returns 0 out of reach.
+NOTE F2: LeaveSurvivor reads the survivor alive flag and death cause first; a thirst death sets the Persimmon line The survivor died of thirst. (other causes The survivor died.) instead of Left the survivor; the THIRST label turns Persimmon and a THIRST CRITICAL line shows from 90 percent.
+NOTE F3: the survivor chooser is its own panel beside the HUD (456 to 786 wide, three 24 px rows, bottom-aligned with the HUD panel), so all three rows stay inside at 1280x720; capture item 19 (survivors) opens it through the same OpenSurvivorList path as the button.
+NOTE F4: an invalid seed click clears PendingSeedCell and says The earlier spot is cleared.; the globe marker hides on a failed pick.
+NOTE tests: SlicePlaytest210051Tests 5 of 5 pass; wrapper on 33ecbae178 total 199, passed 194, failed 0, skipped 5. Player build from 33ecbae at 1280x720: design/evidence/m5-23-survivor-list.png shows the three-row list panel, m5-23-reach-cue-far.png and m5-23-reach-cue-in-reach.png show both cue states, and item 16 ending still drinks 60 ml.
+NOTE design/M5-SLICE.md item 23 records the fixes and evidence. No merge from me.
+ASK none
+NOTE signed freebuff
