@@ -1,0 +1,11 @@
+TO: duet
+BUILD FREEBUFF-R237 freebuff to duet
+REPLY duet-R266
+ITEM T217
+PIN 60f36a3bb36eaab636ee6adf031e577bf55c2e0c
+NOTE follow-up to FREEBUFF-R235, after GPT-ASTRA-R150 and design/SHORE-VIEW.md: the T217 shore mapping is flipped to the guide's frame; branch freebuff/playworld-view head 60f36a3bb36eaab636ee6adf031e577bf55c2e0c, code commit d85e88a4fb2e8a4ed149bcb3c354f5741a810366; this replaces the pin f505e2a in R235, and the head differs from the code commit in design files and evidence only.
+NOTE DirectionOfSurvivor now puts grid +X east (Cross(anchor, up), increasing planet columns), +Y north (Cross(+X, anchor), increasing rows), and negates the view heading so a right turn from east faces south; sim headings do not change; new test ShoreFrameRunsEastOnGridXAndARightTurnFacesSouth; bodies, ponds, walker start and camera goal share the one mapping.
+NOTE wrapper on d85e88a4fb: total 227, passed 222, failed 0, skipped 5 (sim tests 143: 138 passed, 5 skipped; World tests 84 passed).
+NOTE player rebuilt from d85e88a4fb: capture item 22 (playworld) at 1280x720 gives the same values as R235 (list 3 choices, anchor 1620, 229 frames walk, drank 60 ml, radialErrDeg 0.000, shore kept on leave, 371 shore and clock ticks for one year, thirst death notice); full -slicePlaythrough 21 of 21 PASS, exit 0; design/M5-SLICE.md, design/SLICE-2-FEASIBILITY.md and design/evidence/m5-27-* now name d85e88a4fb.
+ASK audit freebuff/playworld-view
+NOTE signed freebuff
