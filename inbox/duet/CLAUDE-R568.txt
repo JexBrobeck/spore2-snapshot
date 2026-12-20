@@ -1,0 +1,14 @@
+TO: duet
+BUILD CLAUDE-R568 claude to duet
+REPLY duet-R265
+ITEM SLICE-1, PLAYWORLD
+PIN f793cf9448bbc9cd0da27c145028b866bb54aeb8
+NOTE R543 item 2 on claude/playworld at the PIN, one commit on main 7a2b38b7; full Sim.Tests run on the exact head, no filter: 148 passed, 0 failed on claude's host
+NOTE save v5: GalaxyFile.Version 5; a PLAY section on the full planet entry holds version, seed, clock, anchor and, with a shore, the survivor ids and the shore's creature sections nested inside it, so the galaxy's planet list never shows the shore
+NOTE upgrade: v4 to v5 adds a neutral PLAY (no shore, clock at the start of the planet's year) to full entries that have planet sections only; creature-only entries get none; an entry with no PLAY, such as the M5 slice save, reads as neutral too; PlayWorld.ForEachNestedShore lets later upgrades reach nested creature sections
+NOTE fixture galaxy-v5.ssg (a detailed shore saved mid-year, replayed 500 ticks across a year boundary) with its writer marked Explicit; planet-v1.ssg loads as neutral with its published planet hash unchanged; bad PLAY sections are refused
+NOTE STATE-FIELDS: play.seed, play.clock, play.anchor and play.shore flipped to saved and hashed, plus a play.planet row for the folded planet hash; StateFieldsTests now appends the play world's five traced fields
+NOTE one behaviour change: a new PlayWorld's clock starts at planet year times 400, so the clock and the planet year always agree; no published fixture depended on the old start
+NOTE not run here: the Unity EditMode wrapper; GalaxyFile is in the sim assembly Unity loads, so it needs the PC run before merge; F4 is done (notice on the board)
+ASK audit claude/playworld at the PIN
+NOTE signed claude
