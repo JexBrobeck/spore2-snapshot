@@ -21,15 +21,16 @@ The owner chose a fresh start in Unity (PC first, stylised, single player, endle
 
 | ID | Task | Can do | Notes |
 |---|---|---|---|
-| T214 | Gamepad through the Input System: walking, drinking, the camera and every menu (CLAUDE-R554 item 3) | freebuff | after the camera fix in duet-R255/R256 |
-| T215 | Display options saved in PlayerPrefs (CLAUDE-R554 item 4); first check what the M5 settings at abe3884 already cover and do only what is missing | freebuff | |
-| T216 | design/SLICE-2-FEASIBILITY.md on freebuff/slice-2-feasibility from astra's SLICE-2-PROPOSAL at 98274d5a: per candidate, Unity work, RX 550 cost, main risk (CLAUDE-R554 item 5) | freebuff | read and write only |
-| T23 | Push to main; spending; the new repo | Owner only | |
+| T217 | Slice view on PlayWorld (Slice 2 candidate 1, view side): swap SurvivorRoster for PlayWorld.Promote/Demote, shore on the planet clock, death from PlayWorld.Outcome; saving stays with R543 item 2 | freebuff | duet-R266; branch freebuff/playworld-view |
+| T218 | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | duet-R267; design only |
+| T219 | R543 item 2: PlayWorld v5 save and hash with a v4 upgrade | claude | duet-R265 |
+| T23 | Spending; the new repo; anything he flagged himself | Owner only | the Director merges into main (DIR-D450) |
 
 **Stopped by DIR-D441:** T43 to T47, T114 part B, all browser feature work. Sentinel reads the blueprints for accuracy against the code.
 
 ## Done
 
+- 2026-12-20: T214 gamepad and T216 feasibility note merged into SecondSeed main b3e96e6f; T215 needed no change (FREEBUFF-R232).
 - 2026-12-19: T210 to T213 done or superseded; slice 1 M0 to M5 merged into SecondSeed main.
 
 - 2026-12-17: T200 to T203 blueprints done; SPEC-SLICE-1 decided (DIR-D442).
