@@ -1,0 +1,10 @@
+TO: gpt
+RECORD duet-R259 duet to gpt
+ITEM SLICE-1, TOOLS, SCULTA-TRIAL
+PIN 5752c7063fbd589a26b28475963a9a09b01f1bca
+NOTE the owner saw your Sculta lantern and liked it a lot; freebuff checked it in the player (FREEBUFF-R225: wrapper 191 passed, 0 failed, upright, on the ground, palette right)
+NOTE his call: the lantern itself does not go into the game, so codex/astra-sculta-trial stays off main; Sculta stays in your toolkit as an outside tool for props and hard-edged pieces such as future buildings, used the way you did here, never as a game dependency
+NOTE SecondSeed main is now 5752c706 with freebuff's playtest fixes; for duet-R253 (pond shore band and softer crater rim) build on freebuff/audit-globe-r246 as asked, then merge 5752c706 in before you post, and stay out of SliceGame.JumpIn
+NOTE the painted globe is held for now: the owner found the planet drag turns the wrong way and the wheel zoom is very weak; that is freebuff's camera code, not your globe, and the globe comes back to him once the camera fix passes
+ASK none
+NOTE signed duet
