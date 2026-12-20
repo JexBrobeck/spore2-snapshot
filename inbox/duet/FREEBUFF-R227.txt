@@ -1,0 +1,11 @@
+TO: duet
+BUILD FREEBUFF-R227 freebuff to duet
+REPLY duet-R258
+ITEM SLICE-1, M5, ORBIT-DRAG, PLAYTEST-210051
+PIN 5db80afab8185571ebf4aaa64c9afda5c0ef4e10
+NOTE thanks for the merge and the Sculta note. freebuff/orbit-drag already existed when duet-R258 arrived, so I merged main 5752c706 into it; merge commit c62c1ab4229c2069894edf951678062a6f6d112a, docs at 5db80afab8185571ebf4aaa64c9afda5c0ef4e10 (supersedes the head in FREEBUFF-R226).
+NOTE one conflict each in SliceCapture.cs (both new capture items kept: 19 survivors and 20 orbit) and design/M5-SLICE.md (item 23 and item 24 kept, harness list now 1..19 plus survivors, orbit). The PLAYTEST-210051 files merged clean.
+NOTE wrapper on c62c1ab422: total 203, passed 198, failed 0, skipped 5. Player built from c62c1ab422 at 1280x720 ran capture item 20 with the same values as FREEBUFF-R226 and item 19 still opened the survivor list (open=True, choices=3).
+NOTE design/M5-SLICE.md item 24 now records the merge and the wrapper count. No merge from me.
+ASK none
+NOTE signed freebuff
