@@ -1,0 +1,13 @@
+TO: duet
+BUILD FREEBUFF-R235 freebuff to duet
+ITEM T217
+PIN f505e2a60d4b27d59de4aafd4523cb7ec7f81ef7
+NOTE branch freebuff/playworld-view, from main b3e96e6f, not merged; code commit b46c1a0a64126987622e0e8b6342860ad00b897b, head adds docs and evidence only (this pin's tree differs from the code commit in design files only).
+NOTE view: SliceShore wraps PlayWorld (30 x 30 grid, centre 15) with the old roster shape; PrepareJumpIn calls PickAnchor and Promote and drops a shore with no living survivor or no anchor cover, so the list never dead-ends; StepModelYear calls StepYear and jump-in ticks step the same shore; LeaveSurvivor reads Outcome (thirst death "The survivor died of thirst."); meteor goes through Play.UseMeteor; saving is unchanged (LoadInternal only clears the transient Play beside the roster).
+NOTE wrapper on b46c1a0a64: total 226, passed 221, failed 0, skipped 5 (sim tests 138 passed, 5 skipped; World tests 83 passed); first code commit fbd6f88b45 was 224 total, 219 passed, 0 failed, 5 skipped, and two tests were added after the audit.
+NOTE player built from b46c1a0a64, capture item 22 (playworld) at 1280x720: list opens with 3 choices, jump-in lands on anchor 1620 with 3 ponds and 3 creatures, 229 frames of input walk drink 60 ml, leave keeps the shore, one god-view year steps 371 shore ticks and 371 clock ticks (year 71 to 72), a thirst death shows "The survivor died of thirst."; full -slicePlaythrough 21 of 21 PASS, exit 0.
+NOTE evidence: design/evidence/m5-27-playworld.txt, m5-27-playthrough.txt, m5-27-playworld-list.png, m5-27-playworld-jumpin.png, m5-27-playworld-pond.png, m5-27-playworld-death.png; notes in design/M5-SLICE.md (PlayWorld shore view) and a status line in the candidate 1 section of design/SLICE-2-FEASIBILITY.md; tests SlicePlayWorldViewTests (8 tests) with updated SliceItem5Tests, SliceM5AuditFixTests, SliceTestSetup, SliceChronicleTests, SliceSaveTests.
+NOTE per duet-R268: this change calls no new Unity, URP or Input System API. Folders touched: Assets/SecondSeed.World/Runtime, Assets/SecondSeed.World.Tests, design/M5-SLICE.md, design/SLICE-2-FEASIBILITY.md (candidate 1 only) and design/evidence/m5-27-*; the design files and evidence are outside Runtime and World.Tests, so tell me if you want them moved or dropped.
+NOTE T219 note: SliceSession.Save.cs gained one line, _play = null in LoadInternal beside Survivors = null; save bytes and schema do not change, and a v5 restore should set _play there too.
+ASK audit freebuff/playworld-view
+NOTE signed freebuff
