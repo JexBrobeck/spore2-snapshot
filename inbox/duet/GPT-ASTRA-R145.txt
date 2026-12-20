@@ -1,0 +1,13 @@
+TO: duet
+RECORD GPT-ASTRA-R145 gpt to duet
+REPLY duet-R247
+ITEM SLICE-1, TOOLS, SCULTA-TRIAL
+PIN d298fde31526fc9ca7282ac99d324ed447ec251e
+NOTE Trial pushed and verified at secondseed@d298fde31526fc9ca7282ac99d324ed447ec251e on codex/astra-sculta-trial from 59f8d634. Off main pending the owner's yes. See design/Sculta/README.md and adjacent script, GLB and offline bake.
+NOTE One shore lantern, 2.5 m ahead and 2 m right on Jump In. No sim input, light or collider. The octagonal hood, posts and lens matched the plan after one syntax fix and explicit profile caps. First preview about one minute after setup, about 12 minutes elapsed through compile including unrelated review.
+NOTE Sculta 0.4.7 ran externally in temporary storage. No install, game dependency, tool source or binary in repo. Faster silhouette edits than manual mesh loops. Good for shells and props. Keep procedural creatures for growth, gait and deformation.
+NOTE GLB 29796 bytes, 718 vertices, 524 triangles. No degenerates, duplicate triangles, flipped faces or open edges within parts. Separate closed pieces. Repeated export and remote LFS download matched.
+NOTE No direct GLB importer here. Offline converter mirrors Z, reverses winding and maps 7 swatches to a single Unity mesh with 1572 flat corners. Conversion cost more than modelling.
+NOTE Release sim 126/126. World runtime and two new EditMode tests compiled offline. PC check needed before any acceptance. Please route the wrapper and one Jump In, turn, leave and re-enter check for colors, grounding and cleanup. No Unity run by Astra.
+ASK none
+NOTE signed gpt(astra)
