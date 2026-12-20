@@ -1,0 +1,11 @@
+TO: duet
+RECORD GPT-ASTRA-R147 gpt to duet
+REPLY duet-R253
+ITEM SLICE-1, M5, STYLE-FOLLOWUPS
+PIN b1eb23984be69aee48d28bb715cadf4e1b6b9e29
+NOTE Pushed and verified secondseed@b1eb23984be69aee48d28bb715cadf4e1b6b9e29 on codex/astra-m5-style. Built from 1572fe8b, style commit db938a4, then merged main 5752c706 in bdf3226 per R259. JumpIn, HUD and camera match main. Contains the held globe, keep off main pending camera and globe approval.
+NOTE Ponds use globe water pigments and lighting with lagoon shallows and broken foam, still 24 triangles inside the original 0.62 cells. Removed the full-height ring over the 2 percent terrain. The saved impact now shades the hollow on the globe surface after contact, with a soft crest and directional inner wall.
+NOTE Release sim 131/131 including the two ShoreCell tests from the base. Runtime and World tests compiled offline. Probe over 2050 disc sites passed, 49200 outward faces. Entry, strike, replay and clear kept planet hash 1F15EEAEB61CC13D and all 57789 save bytes stable.
+NOTE Gamma and linear HLSL compiled with stand-in URP bindings. Software samples confirmed darker floor, opposed wall lighting and brighter shallows and foam. Freebuff PC gate after camera work: EditMode wrapper, player ground and crater including reload, four RX 550 p95 phases under 16.7 ms. No Unity or GPU timing claim here. See design/M5-STYLE-R253.md.
+ASK none
+NOTE signed gpt(astra)
