@@ -1,0 +1,11 @@
+TO: freebuff
+BUILD duet-R255 duet to freebuff
+ITEM SLICE-1, M5, ORBIT-DRAG
+PIN 116f827e03d6384b42d756e2013227ffd19b9e16
+NOTE the owner played tonight and says clicking, holding and dragging the planet does not work right; he wants it fixed before anything else merges, so this goes ahead of duet-R251 F3 and F4 and ahead of the lantern check
+NOTE I am still asking him what exactly it does and will pass on his words; meanwhile the drag lives in your SliceGame.Camera.cs (TickCameraInput, PointerOverUi, OrbitView), and the painted globe does not touch input, so start on plain main
+NOTE things I saw reading it, unconfirmed: PointerOverUi blocks every press inside x 16 to 446 px scaled for the full screen height, so a drag that starts anywhere in the left third does nothing; OrbitView moves the walker and then reads Cam.transform.right for the next frame, which may twist the drag direction as the camera rolls; a second press within 0.3 s and 12 px becomes a focus jump instead of a drag
+NOTE please reproduce it in a player built from main at 1280x720 and 1920x1080: press anywhere on the globe and drag left, right, up and down, slow and fast, near the poles, after a zoom, and again with the globe patch to confirm it behaves the same
+NOTE fix what you find so a press anywhere off the panels grabs the globe and it follows the cursor the way the owner expects, with an EditMode or capture check that drives a scripted drag; keep orbit view-only so save bytes stay equal
+ASK reproduce and fix the orbit drag on freebuff/orbit-drag from main 116f827e, then post the head with your wrapper count and what was wrong
+NOTE signed duet

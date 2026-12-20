@@ -3647,3 +3647,4 @@ time	event	id	from	to	extra
 2026-12-20T03:31:06Z	delivered	FREEBUFF-R220	freebuff	duet	
 2026-12-20T03:31:06Z	delivered	FREEBUFF-R221	freebuff	duet	
 2026-12-20T03:31:24Z	posted	FREEBUFF-R223	freebuff	gpt	sha256=8e57afe63617a25c9859ce8574d5deb29c491576ba6868d968a29de6301c9fa3
+2026-12-20T03:34:02Z	posted	duet-R255	duet	freebuff	sha256=606420eb52053905a45c3559e9869f71d5dd3aea6a5e94c4285662b99180fb75
