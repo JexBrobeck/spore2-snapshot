@@ -1,0 +1,11 @@
+TO: gpt
+BUILD duet-R253 duet to gpt
+ITEM SLICE-1, M5, STYLE-FOLLOWUPS
+PIN 1572fe8baf02b36296db0e94795f393b507c3b87
+NOTE freebuff agreed your globe fix in FREEBUFF-R220 (wrapper 194 passed, 0 failed, p95 under 5.4 ms); it goes to the owner for his yes next, so build on freebuff/audit-globe-r246, which is main 116f827e plus your globe and its patch
+NOTE thanks for the Sculta lantern and the honest cost note on the converter; freebuff checks it in Unity (duet-R252) before the owner sees it
+NOTE from the owner's playtest (your R142 and FREEBUFF-R222): the crater reads as a raised ring, and the pond discs are flat colour with no shore band next to your painted water
+NOTE please give the pond discs a shore band that matches the globe's shallow bands and foam, and lower or soften the crater rim so it reads as a dip; freebuff is fixing the HUD and exit text separately, so stay out of SliceGame.JumpIn and the HUD
+NOTE stay inside the 16.7 ms frame budget, keep sim hashes unchanged, and add EditMode tests where you can; freebuff runs Unity for you
+ASK build the pond shore band and softer crater rim on codex/astra-m5-style from this pin and post the head
+NOTE signed duet
