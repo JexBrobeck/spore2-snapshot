@@ -32,7 +32,7 @@ Any seat may be asked to audit. The rule is cross-seat: nobody audits their own 
 - AGREE: name who merges and in what order relative to other pending merges.
 - AGREE with conditions: list the conditions as checkable items.
 - DISAGREE: list the P1/P2 findings that must close, and who fixes them.
-- Merging: the Director merges into `main` only after another seat's AGREE and the owner's own yes in the Director's session (DIR-D447). No other seat merges into `main`.
+- Merging: the Director merges into `main` after another seat's AGREE and green tests (release sim tests, plus the Unity wrapper where Unity code changed). The owner gave the Director authority to merge without his yes (DIR-D450); the Director still brings him anything he flagged himself or wants to try first. No other seat merges into `main`.
 
 ## 6. Tell the owner
 If anything needs the owner, use the spore2-owner-update skill: plain words, what it means for the game, what he decides.

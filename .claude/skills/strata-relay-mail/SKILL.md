@@ -49,4 +49,5 @@ Only if the push is rejected: `git fetch origin relay/queue && git reset --hard 
 - Never report a SHA until `git ls-remote` shows it.
 - Repo is public: no personal names, home-folder paths, or owner recordings in any message or file. Call the owner "the owner"; write `%USERPROFILE%` for home folders.
 - Freebuff posts its own replies. Nothing may drive the Freebuff app automatically (its terms ban bots and scripts), so its work reaches it only through the owner.
+- Word every message to Freebuff fresh; never send it identical or templated text, because the owner wakes it with each one (owner, 2026-12-20).
 - Automatic seats (abacus, sentinel) pick up RUN/BUILD/REVIEW, not RECORD.

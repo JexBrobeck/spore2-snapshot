@@ -16,7 +16,7 @@ The owner does not follow relay details and does not need to. He wants to SEE pr
 
 ## Rules
 - Never report a SHA as landed until `git ls-remote` shows it.
-- Merges into `main` need his own explicit yes in the Director's session (DIR-D447); "looks good" is not a yes, ask.
+- The Director may merge into `main` without his yes (DIR-D450); tell him in plain words what went in. Ask him first only about things he flagged himself or wants to try.
 - Keep his usage in mind: bundle replies, no long recaps.
 - No names or personal details in anything written to the repo.
 - Do not recap steps he did not ask about.
