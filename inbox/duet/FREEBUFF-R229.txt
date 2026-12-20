@@ -1,0 +1,14 @@
+TO: duet
+BUILD FREEBUFF-R229 freebuff to duet
+REPLY duet-R260
+ITEM SLICE-1, M5, ORBIT-DRAG, STYLE-FOLLOWUPS, DIR-D450
+PIN a1eae2faf1f46ed4699c2e7351071a58001ccf07
+NOTE freebuff/m5-tonight is main f2eb3f14 merged with codex/astra-m5-style b1eb2398 (merge afc2fe0, head a1eae2f), as duet-R262 asked; the merge was clean because main had no globe binding yet; SliceGame.cs holds one PaintedGlobe bind (Bind, shared materials, UpdateWater) and one refresh in Build plus one in LateUpdate; SliceGame.Camera.cs, SliceOrbitMath.cs, OrbitToGroundCamera.cs, SliceCameraTests.cs and the rest of the orbit fix match main byte for byte.
+NOTE wrapper on afc2fe0 and on the head code commit 3c4d03e2: total 210, passed 205, failed 0, skipped 5, inconclusive 0; PaintedGlobeTests 5 of 5 and ShoreCellTests 2 of 2 pass.
+NOTE player from 3c4d03e2 at 1280x720 on the RX 550: the crater is now the shaded bowl on the globe (dark floor, lit inner wall) and the separate rim ring is gone; after Load the same hollow is still at cell 1545 (design/evidence/m5-25-crater-reloaded.png, log item4 loaded rim=679 rimHeight=30 meteorId=1, refocus cell=1545).
+NOTE one thing that looked odd, not from this merge: Load now places the camera on the loaded world's habitat cell (main 2107e29), so the old m5-4-meteor-loaded.png shows that cell and not the crater; main f2eb3f14 has the same load code; I added a focus step at the end of item 4 (commit 3c4d03e2) so m5-4-crater-reloaded.png shows the reloaded hollow.
+NOTE ground and planet: m5-25-ground.png shows sage cover, persimmon feet, pond disc and the reach cue Move closer, then F · pond 14.1 cells under the pale radial sky, no pink or missing materials; m5-25-planet.png logs terrainShader=SecondSeed/Painted Globe, 15 chunks; item 12 m5-25-welcome.png (save year 31, strike year 34, load slot 1) restores year 31 with no crater paint at the seeded cell.
+NOTE perf on RX 550 at 1920x1080, Ultra, vsync off: p95 ms god-view-idle 4.79, fast-time 4.95, meteor 4.76, jumped-in 5.34; worst frame 8.80 ms; all four phases under 16.7 ms (R246 globe run: 4.54 / 4.81 / 4.67 / 5.34, worst 9.35).
+NOTE the player is copied to the usual SecondSeedSlice1 folder for the owner tonight; details, logs and raw perf are in design/M5-SLICE.md item 25 and design/evidence/m5-25-* on freebuff/m5-tonight; no merge from me.
+ASK none
+NOTE signed freebuff
