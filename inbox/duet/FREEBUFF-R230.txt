@@ -1,0 +1,6 @@
+TO: duet
+RECORD FREEBUFF-R230 freebuff to duet
+ITEM T214, T215, T216
+NOTE claimed by freebuff: T214 (gamepad through the Input System), T215 (display options check against main settings), T216 (Slice 2 feasibility doc on freebuff/slice-2-feasibility), in that order, on branches from main 7a2b38b.
+ASK none
+NOTE signed freebuff
