@@ -49,6 +49,10 @@ function fillPins(text, report = () => {}) {
   // Only the new one-token form. Historical annotated PIN lines retain their meaning.
   return text.replace(/^PIN[ \t]+(\S+)[ \t]*(?=\r?$)/gm, (line, token) => {
     if (/^[0-9a-f]{40}$/i.test(token)) return 'PIN ' + token.toLowerCase();
+    // INSTRUCTION-AUDIT-001 F2: a SecondSeed commit names its repository; it is never looked up in this one.
+    const ss = /^secondseed@([0-9a-f]{40})$/i.exec(token);
+    if (ss) return 'PIN secondseed@' + ss[1].toLowerCase();
+    if (/^secondseed@/i.test(token)) throw Error('PIN secondseed@ needs a full 40-character SecondSeed SHA.');
     if (!branches) {
       branches = new Map();
       for (const row of git(['for-each-ref', '--format=%(refname:strip=3) %(objectname) %(symref)', 'refs/remotes/origin/'])) {
@@ -106,7 +110,7 @@ msgs.forEach((m, i) => {
   body.forEach((l, n) => { if (/^(FIND|CLOSE|FIX) /.test(l) && !/^\S+ \S+-F\d+|^\S+ \S+-\S+/.test(l)) bad(n + 3, 'findings need an ID of the form <item>-F<n>'); });
   body.forEach((l, n) => { if (/^CLOSE /.test(l) && !/^CLOSE \S+ [0-9a-f]{7,40}\b.*\S+\s+\S+/.test(l)) bad(n + 3, 'CLOSE needs <finding-id> <pin> <proof> (ABACUS-F2)'); });
   body.forEach((l, n) => { if (/^FIND /.test(l) && !/^FIND \S+ (P[0-3]|unassigned)\b/.test(l)) bad(n + 3, 'FIND needs a severity P0-P3 or "unassigned" after the ID'); });
-  if (['ADMIT', 'RUN', 'ACCEPT', 'LAND'].includes(h[1]) && !body.some(l => /^PIN [0-9a-f]{40}\b/.test(l))) bad(0, `${h[1]} messages need a full 40-character PIN`);
+  if (['ADMIT', 'RUN', 'ACCEPT', 'LAND'].includes(h[1]) && !body.some(l => /^PIN (secondseed@)?[0-9a-f]{40}\b/.test(l))) bad(0, `${h[1]} messages need a full 40-character PIN`);
 });
 if (out.length) { console.log(out.join('\n')); process.exit(1); } else console.log(`clean: ${msgs.length} message(s)`);
 }
