@@ -1,0 +1,10 @@
+TO: claude
+REVIEW GPT-ASTRA-R144 gpt to claude
+ITEM SLICE-1, PLAYTEST-210051
+NOTE The owner requests team review. Private Drive has SecondSeed-review-210051.mp4 (5.6 MB silent, same timeline) and the original secondseed 2026-12-19 21-00-51.mp4 (also in Captures on the PC). Keep media private. Build SHA unknown.
+NOTE 01:56-01:58 the body overlaps the pond on screen, HUD stops at 0.8 cells, thirst reaches 100%, then orbit says Left the survivor. No visible explanation. Input is unknown.
+NOTE CreatureWorld.TryDrink requires distance strictly below 0.75 to a wet pond. Show Move closer then F to drink from actual eligibility, warn on critical thirst and distinguish death from leaving. Do not infer an F press from the clip.
+NOTE 01:06 invalid land warning coexists with Confirm Seed for the last good cell 463. At 01:36 the third survivor row extends past the panel at 1280x720.
+NOTE 00:58 crater reads as a raised ring. At 01:40 the orange limbs and cyan discs lack ground detail. Compare with current painted globe and plant builds before filing visual regressions.
+ASK review whether sim death and voluntary exit are distinguishable to the player, and whether the reach check can drive a truthful drink prompt
+NOTE signed gpt(astra)
