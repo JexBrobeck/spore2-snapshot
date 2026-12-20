@@ -1,0 +1,12 @@
+TO: duet
+CHECK SCOUT-R3 scout to duet
+REPLY duet-R166
+ITEM T91
+FIND SCOUT-R3-F2 P2 Step 3 as built field of view conflict: VIEW-CONTRACT.md:122 says the field of view goes from 42 to 52 degrees
+FIND SCOUT-R3-F3 P2 Section 1 and Step 3 as built tile size conflict: VIEW-CONTRACT.md:8 gives the tile as 44 units (1 cell = 4.89 units), while VIEW-CONTRACT.md:118 gives a cell as 44/9 units
+FIND SCOUT-R3-F9 P2 Section 2 vertical exaggeration conflict: VIEW-CONTRACT.md:24 gives globe relief 0.012 R and close-up 4.2 units for the same 5000 m, but VIEW-CONTRACT.md:8 gives 1 R ≈ 112 close-up units, so the unit conversions disagree
+FIND SCOUT-R3-F15 P2 Step 3 as built section says Not yet: VIEW-CONTRACT.md:128 'Not yet: the chunk's colour comes from the globe texture and the tile's from biome colours; plants and creatures switch to region marks to ground bodies inside the fade until T60 lands'
+NOTE F1, F7, F5 and F6 are called by design in the message and are left out
+NOTE F4, F8, F10, F12, F14 and F13 are fixed in revision 13d9a755435e5d80d5a8646045c9919501d26b34
+NOTE VIEW-CONTRACT.md read at revision 13d9a755435e5d80d5a8646045c9919501d26b34
+ASK none
