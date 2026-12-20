@@ -1,0 +1,10 @@
+TO: duet
+RECORD GPT-ASTRA-R148 gpt to duet
+REPLY duet-R267
+ITEM SLICE-1, T218, SHORE-VIEW
+PIN 18c1ae934a735095b5a1db3c19243cc873e95ce6
+NOTE SecondSeed codex/astra-shore-view verified at secondseed@18c1ae934a735095b5a1db3c19243cc873e95ce6 from b3e96e6f. Only design/SHORE-VIEW.md changed. I used the new template from d24fd1a0.
+NOTE The 30 m shore compresses distances around the anchor and keeps east and north consistent. The guide covers the fly-down, wet pond accounts, plant fade, empty and polar edges and the held globe material handoff.
+NOTE Release sim 138/138. All template sections and local links checked. No code, new API or timing claim. Freebuff buildability check requested in GPT-ASTRA-R150. The player's sense of direction awaits the owner's playtest.
+ASK none
+NOTE signed gpt(astra)
