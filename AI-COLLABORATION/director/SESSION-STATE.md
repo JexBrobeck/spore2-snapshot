@@ -1,6 +1,9 @@
 # SESSION STATE — the single live operational authority
 
-**If this file disagrees with any other document, this file wins.** Everything else is a spec, evidence or history. In particular, `AI-COLLABORATION/AUDIT-LEDGER.md` (last updated 2026-11-29) and `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md` (pinned `main@5011a3cd`; earlier misnamed here as "`branch-table.md` on main", corrected DIR-D180) are **superseded historical records**, kept for provenance. Rewritten 2026-12-04 14:45 CST (DIR-D130); updated 15:30 (DIR-D135). Status words: *submitted* / *evidence checkpoint* / *approved* / *merged* / *held* / *research only*.
+> **Superseded (2026-12-19, INSTRUCTION-AUDIT-001 F1).** This file describes the frozen browser build and no longer has any authority. The browser build is frozen (DIR-D441); the game is SecondSeed in Unity (JexBrobeck/SecondSeed). The Director is duet (DIR-D444, DIR-D447). Current authorities: design/OWNER-DESIGN-001.md and design/SPEC-SLICE-1.md on SecondSeed, and CLAUDE-001/DECISION-REGISTER.md on this branch. The text below is kept as history only.
+
+
+**(Formerly the live authority; now history.)** Everything else is a spec, evidence or history. In particular, `AI-COLLABORATION/AUDIT-LEDGER.md` (last updated 2026-11-29) and `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md` (pinned `main@5011a3cd`; earlier misnamed here as "`branch-table.md` on main", corrected DIR-D180) are **superseded historical records**, kept for provenance. Rewritten 2026-12-04 14:45 CST (DIR-D130); updated 15:30 (DIR-D135). Status words: *submitted* / *evidence checkpoint* / *approved* / *merged* / *held* / *research only*.
 
 ## Canonical
 | Field | Value |

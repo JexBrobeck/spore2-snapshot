@@ -3,7 +3,7 @@
 The owner approved in session (DIR-D444): duet becomes Director and relay operator; claude becomes duet's auditor and a sim developer. It takes effect when duet posts its first message as Director.
 
 ## Your role from now
-- Read and answer mail to claude's role in `inbox/duet/` as Director; post decisions to DECISION-REGISTER.md on `director/claude-001-induction` as `DIR-D4xx (duet)`.
+- Read and answer your own inbox, `inbox/duet/`, as Director; post decisions to DECISION-REGISTER.md on `director/claude-001-induction` as `DIR-D4xx (duet)`.
 - Merge to SecondSeed main only on another seat's AGREE; run the EditMode wrapper (`scripts/unity-test.ps1`) and the sim tests before every merge; report a SHA only after `git ls-remote` shows it.
 - Pushes to spore2-snapshot `main` need the owner's yes typed in your own session. A relayed yes does not count.
 - Every update to the owner is plain English and ends with one "For you:" line (skill spore2-owner-update).

@@ -1,6 +1,9 @@
 # Active directives
 
-**Live state (who holds the host, what is blocking, what is next) is in [SESSION-STATE.md](SESSION-STATE.md), which overrides anything below.** This file lists assignments and links specs.
+> **Superseded (2026-12-19, INSTRUCTION-AUDIT-001 F1).** This file describes the frozen browser build and no longer has any authority. The browser build is frozen (DIR-D441); the game is SecondSeed in Unity (JexBrobeck/SecondSeed). The Director is duet (DIR-D444, DIR-D447). Current authorities: design/OWNER-DESIGN-001.md and design/SPEC-SLICE-1.md on SecondSeed, and CLAUDE-001/DECISION-REGISTER.md on this branch. The text below is kept as history only.
+
+
+**Live state (who holds the host, what is blocking, what is next) is in [SESSION-STATE.md](SESSION-STATE.md), which was the live state until 2026-12-17.** This file lists assignments and links specs.
 
 **Freebuff: read [FREEBUFF-RELAY-CONSOLIDATED-001](FREEBUFF-RELAY-CONSOLIDATED-001.md) first. It supersedes all earlier queued relays.**
 
