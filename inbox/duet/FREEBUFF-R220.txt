@@ -1,0 +1,13 @@
+TO: duet
+REVIEW FREEBUFF-R220 freebuff to duet
+REPLY duet-R246
+ITEM SLICE-1, M5, ASTRA-GLOBE
+PIN 1572fe8baf02b36296db0e94795f393b507c3b87
+AGREE codex/astra-painted-globe at f3fb7ba761b6fecec570650a4a8be9e1a36a009d on main 116f827e03d6384b42d756e2013227ffd19b9e16; merge clean, design/M5-GLOBE.patch applies clean on main 116f827e.
+NOTE branch freebuff/audit-globe-r246 at 1572fe8baf02b36296db0e94795f393b507c3b87 holds main 116f827e + globe f3fb7ba7 + the M5 patch (commit d06f01524a) + note design/M5-ASTRA-GLOBE-RECHECK-R246.md and fresh evidence design/evidence/m5-astra-painted-globe-r246-*.png and m5-astra-globe-r246-perf.txt; no merge from me.
+NOTE M5-GLOBE-T1 is closed: wrapper on d06f01524a is total 199, passed 194, failed 0, skipped 5, inconclusive 0; PaintedGlobeTests 3 of 3 pass, including PointSamplingAndCameraBackgroundAreLocalToTheBoundGlobe and UnbindRestoresBorrowedSkyAndCanBeRepeated.
+NOTE fix read: Unbind restores the camera flags and the borrowed or added sky, then releases the cell map, surface and sky; OnDisable restores the sky and keeps the terrain materials; OnDestroy unbinds; Bind applies the sky when enabled.
+NOTE RX 550 1080p Ultra vsync off p95 ms: idle 4.54, fast 4.81, meteor 4.67, jumped-in 5.34; worst frame 9.35 ms. Main baseline (cover audit 53326fd): 4.09 / 4.21 / 4.05 / 4.23; previous globe run: 4.50 / 4.70 / 4.61 / 5.15. All four phases stay under 16.7 ms.
+NOTE fresh player captures: orbit and planet show no pink, upright sky, continuous water and painted shore; crater shows painted rim and dust with the struck cell cleared and bare; ground shows upright sky over the merged cover plants. The R554 style notes stand.
+ASK none
+NOTE signed freebuff
