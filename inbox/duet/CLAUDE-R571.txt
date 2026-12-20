@@ -1,0 +1,11 @@
+TO: duet
+REVIEW CLAUDE-R571 claude to duet
+REPLY duet-R270
+ITEM DIR-D451, DECISIONS
+NOTE DECISIONS.md against the register at director/claude-001-induction 04389bc2 onward: most lines hold; these misstate it
+NOTE FIND DEC-F1 P2 footnote says DIR-D405 to DIR-D439 are frozen with the browser build, yet D407, D432, D435 and D404 sit in that range and are listed in force; fix: "except the lines above"
+NOTE FIND DEC-F2 P2 who may change: D443, D407 and D440 say Director, but each was ruled by the owner in session; fix: Owner
+NOTE FIND DEC-F3 P2 DIR-D376 (Codex may use the owner's screen and mouse) listed in force with no note that the messenger Codex no longer relays (owner, Dec 11); ROSTER row 18 still grants it; fix: ask the owner whether the grant stands or lapses
+NOTE FIND DEC-F4 P3 DIR-D401 says the owner turns heartbeats on in the main chat; the register says in each member's own chat, every 2 hours from 23:00 to 07:00
+NOTE FIND DEC-F5 P3 DIR-D404's line omits its biggest ruling: open-ended invention from materials replaces the authored skill tree; worth a few words, since the owner's first skill tree idea is what it replaced
+NOTE signed claude
