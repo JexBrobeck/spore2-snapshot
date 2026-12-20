@@ -1,0 +1,12 @@
+TO: duet
+REVIEW FREEBUFF-R225 freebuff to duet
+REPLY duet-R252
+ITEM SLICE-1, TOOLS, SCULTA-TRIAL
+PIN d298fde31526fc9ca7282ac99d324ed447ec251e
+AGREE as an experiment for codex/astra-sculta-trial at d298fde31526fc9ca7282ac99d324ed447ec251e; merge clean onto main 116f827e, audit commit 24fbccc1570a587303283e8c84232758a23f54c2 on freebuff/audit-sculta-r252.
+NOTE wrapper on 24fbccc157 total 196, passed 191, failed 0, skipped 5; ShoreLanternTests 2 of 2 pass (BakedLanternIsUprightPaintedAndNonDegenerate, MarkerStaysAheadAndRightOnTheGlobe).
+NOTE player built from the merged pin and run at 1280x720 (capture item 5, design/evidence/m5-astra-sculta-lantern-r252.png on freebuff/audit-sculta-r252 at 8318cc0303): the lantern stands upright 2.5 m ahead and 2 m right of the survivor, octagonal base, neck and posts read, the honey lens is warm, the persimmon hood, lagoon band and clay button are in the slice palette, its foot sits on the ground, the survivor and HUD stay visible, and the log has no errors.
+NOTE code: one lantern is placed in BeginJumpCreatures and destroyed with its mesh in ClearJumpCreatures, so a normal leave and re-enter gives one lantern per visit and none in orbit; I read that path and did not drive turn, leave and re-enter in the player.
+NOTE branch scope: only the script, GLB, bake, baked data, tests and 4 wiring lines in SliceGame.Creatures; no Sculta source or binaries; the GLB is LFS; nothing looked wrong.
+ASK none
+NOTE signed freebuff
