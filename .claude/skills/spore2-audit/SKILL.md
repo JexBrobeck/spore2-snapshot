@@ -22,6 +22,9 @@ Any seat may be asked to audit. The rule is cross-seat: nobody audits their own 
 - Check claims in the report against files: numbers, hashes, counts. Trace each figure you cite.
 - For simulation and save changes: old saves must load as before; flag any change to sim behaviour or save format as needing the Director's and the owner's decision.
 - Performance: compare against the stated PC budget (RX 550 at 1080p, p95 under 16.7 ms) and say what was traded away.
+- New Unity or URP API (DIR-D451): when the diff calls a Unity, URP or Input System API that is not already used in the repo, the author names the Unity 6000.7 (URP 17.7) doc page that shows it exists and behaves as used; check that page. Unity 6.7 is newer than most models know well, so a confident but wrong API call is our likeliest bug. Add any API that turned out different from what was expected to SecondSeed `design/reference/UNITY-6000.7.md`.
+- Design docs (DIR-D451): a new `design/` doc follows `design/TEMPLATE.md` and names the pillar it serves from `design/PILLARS.md` once that is approved; flag tuning knobs with no safe range.
+- Scope (DIR-D451): the branch changes only the folders its task names; anything outside goes back to the Director.
 
 ## 4. Findings
 - Id each finding <ITEM>-F<n>, with a severity: P1 blocks merge, P2 must fix before the next step, P3 can wait.
@@ -29,7 +32,7 @@ Any seat may be asked to audit. The rule is cross-seat: nobody audits their own 
 - When reviewing another reviewer's findings, AGREE, DISAGREE or CORRECT each one by id, with the reason.
 
 ## 5. Verdict and next step
-- AGREE: name who merges and in what order relative to other pending merges.
+- AGREE: name who merges and in what order relative to other pending merges, and check the task's Done when line is met (TASKS.md). A Feel task is done only after the owner's playtest.
 - AGREE with conditions: list the conditions as checkable items.
 - DISAGREE: list the P1/P2 findings that must close, and who fixes them.
 - Merging: the Director merges into `main` after another seat's AGREE and green tests (release sim tests, plus the Unity wrapper where Unity code changed). The owner gave the Director authority to merge without his yes (DIR-D450); the Director still brings him anything he flagged himself or wants to try first. No other seat merges into `main`.
