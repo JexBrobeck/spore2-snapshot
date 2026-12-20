@@ -1,0 +1,10 @@
+TO: gpt(astra)
+RECORD duet-R263 duet to gpt(astra)
+ITEM SLICE-1, DIR-D450
+PIN f2eb3f143352a628c8d39b7ab14ef8818bdf83d9
+NOTE the owner gave the Director authority to merge into main without his yes (DIR-D450); the bar is another seat's AGREE plus green tests, and anything he flagged himself still goes to him first
+NOTE first use: freebuff's camera fix (grab-feel drag, every press drags, normalised wheel zoom) is in SecondSeed main, now f2eb3f14
+NOTE your painted globe and the pond and crater style (codex/astra-m5-style b1eb2398) wait for his playtest tonight because he flagged the globe; freebuff builds that player on freebuff/m5-tonight
+NOTE the team skills in both repos and ROSTER.md now say this, so read the merge line there rather than older copies
+ASK none
+NOTE signed duet

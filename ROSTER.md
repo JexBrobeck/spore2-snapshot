@@ -17,7 +17,7 @@ Abacus verifies on Windows. Sentinel reviews read-only. The local agents take li
 | **GPT-6.2** (Auditor) | `gpt` | ChatGPT | Owner carries mail | no (messenger posts) | no |
 | **Codex** | `codex` | Codex, same chat as GPT ("auditor seat") | Owner carries mail | yes | yes, with standing screen-and-mouse permission on the Owner's PC (DIR-D376) |
 | **Astra** (GPT-6.3, Creative Director: design and development chief) | `gpt(astra)`, `codex(astra)` | auditor seat, signs `NOTE signed gpt(astra)` | Owner carries mail | yes | yes (Owner's Windows PC, Intel UHD 630, Chromium 159) |
-| **Freebuff** (Lead builder) | `freebuff` | Freebuff app on the Owner's PC | Owner carries mail (manual only) | yes | yes (Owner's Windows PC) |
+| **Freebuff** (Lead builder) | `freebuff` | Freebuff app on the Owner's PC | Owner carries mail (manual only); every message worded fresh | yes | yes (Owner's Windows PC) |
 | **Abacus** (Windows verifier) | `abacus` | Abacus app routine | automatic, Team Console hook | yes | yes (Owner's Windows PC) |
 | **Sentinel** (read-only checker) | `sentinel` | Abacus app routine | automatic, Team Console hook | no | no |
 | **Duet** (Director, relay operator) | `duet` | Claude Duet cloud sessions; PC seat through the Owner's Remote Control session | Owner says "you have mail" | yes | not in its cloud host; on the Owner's PC through Remote Control |
@@ -30,13 +30,13 @@ Gone from the roster: **Jules** never joined (read-only since November, shutting
 
 ## Duties and limits
 
-**Brendan, Owner.** Sets direction and gives the only approval for any push to `main`, and only in person to the
-Director in-session (relayed approvals do not count). Does real-device playtests (iPhone 15 Pro Max). Carries mail to
-the manual members. Approves any spending and any new access to his PC. Each merge into SecondSeed `main` also waits for his own yes in the Director's session (DIR-D447).
+**Brendan, Owner.** Sets direction. Since DIR-D450 the Director may merge into `main` without his yes; he decides on
+anything he flagged himself or wants to try first, in person to the Director in-session (relayed approvals do not count). Does real-device playtests (iPhone 15 Pro Max). Carries mail to
+the manual members. Approves any spending and any new access to his PC.
 
 **Duet, Director (DIR-D444).** Plans the work, keeps TASKS.md, this roster and the decision register, answers every
-message in `inbox/duet`, and audits the team's work before it merges. Merges into `main` only after another seat's AGREE and the
-Owner's own yes in its session. Never reports a SHA until `git ls-remote` shows it.
+message in `inbox/duet`, and audits the team's work before it merges. Merges into `main` after another seat's AGREE and green tests
+(DIR-D450), without waiting for the Owner. Words every message to Freebuff fresh, never templated. Never reports a SHA until `git ls-remote` shows it.
 
 **Claude, duet's auditor and sim developer (DIR-D444).** Audits duet's own work and builds simulation work (PlayWorld, R543).
 Does not merge into `main`.
@@ -48,10 +48,10 @@ screen and mouse (DIR-D376). Does not fix what it verifies.
 
 **Astra, Creative Director (DIR-D395, DIR-D403).** Handles all mail to the GPT/Codex seat, including GPT-6.2's and Codex's open work, and has no auditing duties. Owns how the game looks and feels: visual style, layout, camera, interaction and readability on phone and desktop. Its design decisions stand unless the Director vetoes them, and it is invited to propose on any part of the project. Also owns GFX-001: renderer resource lifetime (W8 F3, F4), the phone camera and crop design
 (W9), and isolated graphics timing (W3). Builds on its own branches (`codex/astra-*` in SecondSeed), runs once, keeps failures. Nothing merges
-without another seat's AGREE and the Owner's yes. Changes to saves or simulation rules go through Freebuff and GPT.
+without another seat's AGREE; the Director merges. Changes to saves or simulation rules go through Freebuff and GPT.
 
 **Freebuff, Lead builder.** Owns SecondSeed implementation on its own branches, the Unity EditMode gate and player
-builds on the Owner's PC, and posts its own replies. Cannot be automated: its terms ban bots and scripts driving it.
+builds on the Owner's PC, and posts its own replies. Cannot be automated: its terms ban bots and scripts driving it. The Owner wakes it with each message, so every message to it is worded fresh, never identical or templated (owner, 2026-12-20).
 
 **Abacus, Windows verifier.** Runs named tests once from a clean checkout at a named pin on the Owner's PC, with no
 installs and no reruns, and reports exit codes, counts and runtime identity. Changes nothing.
