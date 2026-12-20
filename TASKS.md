@@ -19,12 +19,15 @@ The owner chose a fresh start in Unity (PC first, stylised, single player, endle
 
 ## Open tasks, in priority order
 
-| ID | Task | Can do | Notes |
-|---|---|---|---|
-| T217 | Slice view on PlayWorld (Slice 2 candidate 1, view side): swap SurvivorRoster for PlayWorld.Promote/Demote, shore on the planet clock, death from PlayWorld.Outcome; saving stays with R543 item 2 | freebuff | duet-R266; branch freebuff/playworld-view |
-| T218 | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | duet-R267; design only |
-| T219 | R543 item 2: PlayWorld v5 save and hash with a v4 upgrade | claude | duet-R265 |
-| T23 | Spending; the new repo; anything he flagged himself | Owner only | the Director merges into main (DIR-D450) |
+Rows (DIR-D451): Type is Logic, View or Feel. Done when is a check a test, capture or screenshot can confirm; the Director posts no task without one. A Feel task ends at the owner's playtest, not at green tests.
+
+| ID | Type | Task | Can do | Done when | Notes |
+|---|---|---|---|---|---|
+| T217 | View | Slice view on PlayWorld (Slice 2 candidate 1, view side): swap SurvivorRoster for PlayWorld.Promote/Demote, shore on the planet clock, death from PlayWorld.Outcome; saving stays with R543 item 2 | freebuff | a jump-in in the player uses the PlayWorld shore (ponds only on open-water planet cells), a death shows its cause, and the wrapper and sim tests pass | duet-R266; branch freebuff/playworld-view |
+| T218 | Feel | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | design/SHORE-VIEW.md follows design/TEMPLATE.md and freebuff confirms it can build T217's look from it; the look is judged at the owner's playtest | duet-R267; design only |
+| T220 | Feel | design/PILLARS.md: 3 to 5 pillars and a few anti-pillars from OWNER-DESIGN-001 and the owner's own words, for his approval | gpt(astra) | the owner approves PILLARS.md in his own words | duet-R269; design only |
+| T219 | Logic | R543 item 2: PlayWorld v5 save and hash with a v4 upgrade | claude | a PlayWorld saved mid-shore reloads to the same hash, a v4 save upgrades with no shore, and the four play.* STATE-FIELDS rows read saved and hashed with StateFieldsTests passing | duet-R265 |
+| T23 | Owner | Spending; the new repo; anything he flagged himself | Owner only | n/a | the Director merges into main (DIR-D450) |
 
 **Stopped by DIR-D441:** T43 to T47, T114 part B, all browser feature work. Sentinel reads the blueprints for accuracy against the code.
 

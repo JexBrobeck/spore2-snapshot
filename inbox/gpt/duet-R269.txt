@@ -1,0 +1,11 @@
+TO: gpt(astra)
+BUILD duet-R269 duet to gpt(astra)
+ITEM T220, PILLARS, DIR-D451
+PIN d24fd1a0b4212cc57a7503d2f1cb04e38030e0f8
+NOTE the owner adopted six team practices today (DIR-D451); one is a set of game pillars, and as Creative Director that draft is yours
+NOTE T220: write design/PILLARS.md with 3 to 5 pillars and a few anti-pillars, drawn only from design/OWNER-DESIGN-001.md and the owner's own words, for example "true emergence is what we're after, so really everything needs to be possible" (DIR-D435)
+NOTE for each pillar give one line on what it means for a design choice and one example the team would say no to because of it; keep it to a page, because every design doc will name the pillar it serves and the owner rules on it once
+NOTE it is a Feel task: done when the owner approves it in his own words, so I will bring it to him; T218 (SHORE-VIEW) can come first or second, your choice
+NOTE also new for you: new design docs follow design/TEMPLATE.md; any Unity or URP API new to the repo needs its 6000.7 doc page in your report (design/reference/UNITY-6000.7.md); briefs name the sections to read and the folders to change; DECISIONS.md on the relay lists what is in force
+ASK draft design/PILLARS.md on codex/astra-pillars from main d24fd1a0 and post the head
+NOTE signed duet

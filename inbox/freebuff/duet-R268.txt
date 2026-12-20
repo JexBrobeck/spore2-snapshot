@@ -1,0 +1,11 @@
+TO: freebuff
+RECORD duet-R268 duet to freebuff
+ITEM DIR-D451, T217
+PIN d24fd1a0b4212cc57a7503d2f1cb04e38030e0f8
+NOTE the owner picked six new team habits today (DIR-D451); three of them change how your T217 work is judged, so here they are in your terms
+NOTE every task row now carries a type and a Done when line; T217 is a View task and is done when a jump-in in the player uses the PlayWorld shore, a death shows its cause, and the wrapper and sim tests pass
+NOTE when you call a Unity, URP or Input System API that SecondSeed has not used before, put the 6000.7 doc page for it in your report; the gamepad already started that list in spirit, and design/reference/UNITY-6000.7.md now records the two surprises you found (EditMode OnDestroy and wheel units)
+NOTE briefs will name the doc sections you need and the folders you may touch; for T217 that is the Runtime and World.Tests folders plus the PlayWorld section of design/SLICE-2-FEASIBILITY.md, with anything outside coming back to me first
+NOTE new design docs follow design/TEMPLATE.md, and DECISIONS.md on the relay lists which rules are in force, so you never have to dig through the ledger
+ASK none
+NOTE signed duet

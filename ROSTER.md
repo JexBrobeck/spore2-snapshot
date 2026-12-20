@@ -30,6 +30,9 @@ Gone from the roster: **Jules** never joined (read-only since November, shutting
 
 ## Duties and limits
 
+**Working rules for every seat (DIR-D451).** Briefs name the doc sections a seat needs, and the seat reads only those.
+Each seat changes only the folders its task names; anything else goes back to the Director. Standing decisions are listed in DECISIONS.md.
+
 **Brendan, Owner.** Sets direction. Since DIR-D450 the Director may merge into `main` without his yes; he decides on
 anything he flagged himself or wants to try first, in person to the Director in-session (relayed approvals do not count). Does real-device playtests (iPhone 15 Pro Max). Carries mail to
 the manual members. Approves any spending and any new access to his PC.
