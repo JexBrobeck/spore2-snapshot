@@ -1,5 +1,7 @@
 # Standing decisions
 
+> **Read-only archive since 2026-12-21 (DIR-D468).** The owner called the cut-over: the team is now the lead agent (Claude Code on the owner's PC), Codex and duet, working from GitHub issues on the SecondSeed repository. Do not post or carry relay mail. Freebuff, claude and Abacus are out of the build loop and may be asked later for audits. Live decisions: `design/DECISIONS.md` in SecondSeed.
+
 The short list of decisions every seat works under, with their status (DIR-D451). The full text of each is in
 DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits this file; the owner changes any line.
 "Last confirmed" is the date someone checked the line still holds.

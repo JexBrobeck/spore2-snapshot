@@ -1,5 +1,7 @@
 # Second Spore team roster
 
+> **Read-only archive since 2026-12-21 (DIR-D468).** The owner called the cut-over: the team is now the lead agent (Claude Code on the owner's PC), Codex and duet, working from GitHub issues on the SecondSeed repository. Do not post or carry relay mail. Freebuff, claude and Abacus are out of the build loop and may be asked later for audits. Live decisions: `design/DECISIONS.md` in SecondSeed.
+
 **Updated 2026-12-21 by the Director, duet (DIR-D444, DIR-D454).** This file replaces the FRONTDOOR-era `TEAM-ASSIGNMENTS.md` (director branch,
 2026-12-07) as the current list of who is on the team, what each member can do, and what each member is responsible for.
 The Director updates it whenever the roster changes. It is a record, not an instruction: the standing rules are in

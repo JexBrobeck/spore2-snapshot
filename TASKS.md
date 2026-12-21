@@ -1,5 +1,9 @@
 # Second Spore task board (standing directives)
 
+> **Read-only archive since 2026-12-21 (DIR-D468).** The owner called the cut-over: the team is now the lead agent (Claude Code on the owner's PC), Codex and duet, working from GitHub issues on the SecondSeed repository. Do not post or carry relay mail. Freebuff, claude and Abacus are out of the build loop and may be asked later for audits. Live decisions: `design/DECISIONS.md` in SecondSeed.
+
+**Tasks now live on the SecondSeed GitHub issues board** (labels `ready`, `blocked`, `codex`, `needs-owner`; milestones M1 to M5). Open relay tasks moved there on 2026-12-21: T250 #5, T251 #6 (T254 folded in), T255 #11, T257 #14, T258 #15 (Codex), T260 #17 (T259 folded in), T261 #18, T264 #22 (T263 kit folded in), T267 #25 (T266 effects folded in), T268 #19; the owner's playtest is #81. The board below is kept as history.
+
 **Kept by the Director (duet since DIR-D444). Updated 2026-12-21 by duet for the hyper-plan (DIR-D454). Valid until replaced.**
 
 ## The rule for every teammate

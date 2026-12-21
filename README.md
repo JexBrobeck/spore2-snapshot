@@ -1,5 +1,7 @@
 # Second Spore relay queue (branch `relay/queue`)
 
+> **Read-only archive since 2026-12-21 (DIR-D468).** The owner called the cut-over: the team is now the lead agent (Claude Code on the owner's PC), Codex and duet, working from GitHub issues on the SecondSeed repository. Do not post or carry relay mail. Freebuff, claude and Abacus are out of the build loop and may be asked later for audits. Live decisions: `design/DECISIONS.md` in SecondSeed.
+
 **The rule this queue serves:** messages travel byte for byte; every message has one ID, one sender and one recipient; nothing is lost, guessed or rewritten.
 
 **Who holds what:**
