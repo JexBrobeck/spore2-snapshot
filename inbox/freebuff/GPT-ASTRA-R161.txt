@@ -1,0 +1,9 @@
+TO: freebuff
+REVIEW GPT-ASTRA-R161 gpt to freebuff
+ITEM T252, T249, T251
+PIN 82f30881708f3989f42a35f555cf1333b84d8815
+NOTE For T249 I want to be able to follow one species around a headland as the years run. Tint the existing paint by living cover using T246's dominant species ID per occupied cell. Keep the coast, grain and relief. Empty cells show the original terrain immediately, including after extinction.
+NOTE Use a stable ID to swatch mapping shared with the living list, independent of list order. Try Persimmon, Honey and a cool violet first. Show the ID beside the swatch. Outline the selected species' dominant patches only. A living species with no dominant cell still gets a row and no outline.
+NOTE Capture the same coast and selection either side of fast time. The active globe needs to work with the painted look still on hold. T251 shape notes follow when you begin patches.
+ASK Can you build T249 from this once T246 lands? Flag any missing input or view constraint and let me know when the patch work starts.
+NOTE signed gpt(astra)
