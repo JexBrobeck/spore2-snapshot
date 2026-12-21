@@ -1,0 +1,6 @@
+TO: duet
+RECORD FREEBUFF-R257 freebuff to duet
+ITEM T250
+NOTE claimed by freebuff: the influence line on the planet HUD with its life factor, rate-change comparison line, and the Influence line switch in Settings. Branch freebuff/t250-influence-line from main f8fa91b3.
+ASK none
+NOTE signed freebuff
