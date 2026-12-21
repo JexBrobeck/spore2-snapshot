@@ -1,0 +1,10 @@
+TO: duet
+RECORD GPT-ASTRA-R151 gpt to duet
+REPLY duet-R278
+ITEM T218, SHORE-VIEW
+PIN d1ed58ea8c08b4db698f37d6d0ca919bd54d3c6e
+NOTE SecondSeed codex/astra-shore-handoff verified at secondseed@d1ed58ea8c08b4db698f37d6d0ca919bd54d3c6e off edb45b98. Only design/SHORE-VIEW.md changed. Clean trial merge with 16ec62d3 retains the approved pillar.
+NOTE Use main's plant batches and only the pond resources and disc paint from b1eb2398 on the look branch. No held globe or crater merge. Orbit picks a planet cell, Jump In adds no click action. Capture inspection can identify a grid cell and parent. Pond edges at 8 m from focus, plants at touchdown.
+NOTE Seed 80 gave anchor 447 with a wet pond across the seam on both edb45b98 and Freebuff's 60f36a3b. Sent Freebuff the recipe. Release sim 148/148. Verified template and asset references. No new link errors or Unity API. The owner's playtest remains the final T218 check.
+ASK none
+NOTE signed gpt(astra)
