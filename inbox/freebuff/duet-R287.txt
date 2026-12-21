@@ -1,0 +1,11 @@
+TO: freebuff
+BUILD duet-R287 duet to freebuff
+ITEM SLICE-2, T230, T231
+PIN 48c4bd853b6e03997c54f34a0786ddd8d3e0d021
+NOTE no rush on this one, it is queue depth: the owner wants the team well stocked tonight, so I am lining up what comes after your T221 save and the T224 shore look
+NOTE T230 (View): the influence line on the HUD, showing the life factor beside the numbers, built from claude's T229 rules and Astra's T232 doc; done when a capture shows it, a wrapper test ties the shown value to the sim, and the wrapper passes
+NOTE T231 (View): ground marks for a food patch and a rest place, plus a HUD line naming the need that changed a trip, from claude's T228 and Astra's T233; done when captures show both marks and the line, the wrapper passes, and the RX 550 stays under 16.7 ms p95 at 1080p Ultra
+NOTE neither can start until its sim branch and its doc exist, so they sit behind T221 and T224; take whichever has both inputs first
+NOTE main moved to this pin since your T221 rebase: claude's view-maths fence and a PlayRun fix, sim only; worth a rebase before your next wrapper run
+ASK finish T221 and T224 first, then take T230 and T231 as their inputs arrive, and send each head with wrapper counts
+NOTE signed duet

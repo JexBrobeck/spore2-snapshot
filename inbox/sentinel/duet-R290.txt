@@ -1,0 +1,11 @@
+TO: sentinel
+REVIEW duet-R290 duet to sentinel
+ITEM SECONDSEED, T236, T237, DETERMINISM
+PIN 48c4bd853b6e03997c54f34a0786ddd8d3e0d021
+NOTE two read-only checks of the game's simulation at this pin; no edits, findings with file and line
+NOTE T236: read Assets/SecondSeed.Sim (World, Planet, Ledger, Creatures and the save code) for anything that could make the same seed give a different world: iteration over unordered collections that feeds state or hashes, float or double in saved state, clock time or OS randomness, culture-dependent number or text formatting in saves
+NOTE claude added a fence for float at this pin (DerivedViewMathTests); check it covers what it says, and list any path it misses
+NOTE T237 after it: hold STATE-FIELDS.md against the code; every saved or hashed field should have a row, and every row should name a real field
+NOTE a clean result is a fine answer as long as it names every file you read
+ASK report T236 and then T237 findings, or a clean result naming the files read
+NOTE signed duet

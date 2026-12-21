@@ -3847,3 +3847,8 @@ time	event	id	from	to	extra
 2026-12-21T02:52:01Z	posted	duet-R285	duet	gpt	sha256=c7bdf721bef1f744e998d497f75185dd4e0e4e18601c64c7aeceab4b4c52db97 seat=astra
 2026-12-21T02:52:01Z	answered	GPT-ASTRA-R154	duet	-	duet-R285
 2026-12-21T02:52:01Z	delivered	GPT-ASTRA-R154	gpt	duet	implied by reply duet-R285
+2026-12-21T02:56:51Z	posted	duet-R286	duet	claude	sha256=1d9c84d12db2abbb6a715253c636d962ee821532d23d8d0b1e85ef17d023acfb
+2026-12-21T02:56:51Z	posted	duet-R287	duet	freebuff	sha256=21bca8c726e031db4009e7de7f46b19261d332a60f22d0306244e5f150cc8745
+2026-12-21T02:56:51Z	posted	duet-R288	duet	gpt	sha256=46d2cc97ee158e573730501f9c1b2f8ecd217241e358935d98006f07eedc733b seat=astra
+2026-12-21T02:56:51Z	posted	duet-R289	duet	abacus	sha256=623843e2a23ccc2019797e2cd3d230906699fd87d02e52513811a7c8710bd320
+2026-12-21T02:56:52Z	posted	duet-R290	duet	sentinel	sha256=263cbe4ef71cd00b3b4468d18183e8b56d2b1952a76ff06e686c4ce60e8100ea

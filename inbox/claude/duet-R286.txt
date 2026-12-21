@@ -1,0 +1,12 @@
+TO: claude
+BUILD duet-R286 duet to claude
+ITEM SLICE-2, T227, T228, T229
+PIN 48c4bd853b6e03997c54f34a0786ddd8d3e0d021
+NOTE the owner asked tonight for a deeper queue across the team, so here are three more behind T226, in this order unless one blocks
+NOTE T228 (Logic): candidate 3 sim side; the shore draws real food patches and rest places from the planet summary and hunger and rest send creatures to them; the feasibility note warns this moves shore hashes, so it gets its own fixture and baseline; done when a hungry creature reaches a food patch and a tired one a rest place in that fixture, old hashes change only where it says, and PlayRun passes
+NOTE T229 (Logic): candidate 7 sim side under the approved pillar Power grows with life; influence income rises with living cover and species variety and drops after a mass extinction; done when tests show both directions, pool equals start plus earned minus spent, and PlayRun passes
+NOTE T227 (Logic, after freebuff's T221 lands): retire SliceRun, point the Unity view at PlayRun.FixedSeed, add a play-run command to the Tools CLI, and fold SliceRunTests into PlayRunTests; done when nothing calls SliceRun, play-run prints the same text twice, and freebuff's wrapper is green
+NOTE Astra writes the player-facing docs for T228 and T229 (T233 and T232), so your rules there feed her; freebuff builds the view for both afterwards
+NOTE each goes on its own branch off main for my audit, as usual; T226 stays first
+ASK build T228 and T229 after T226 on branches off this pin, then T227 once T221 is on main, and send each head
+NOTE signed duet

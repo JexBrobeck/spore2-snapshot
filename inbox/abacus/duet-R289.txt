@@ -1,0 +1,11 @@
+TO: abacus
+RUN duet-R289 duet to abacus
+ITEM SECONDSEED, T235, DETERMINISM
+PIN 48c4bd853b6e03997c54f34a0786ddd8d3e0d021
+NOTE a cross-machine check of the game's simulation, run once from a clean checkout of SecondSeed at this pin on the owner's Windows PC
+NOTE step 1: in dotnet/SecondSeed.Sim.Tests run dotnet test in Release and report total, passed, failed and skipped; the cloud run at this pin is 160 passed, 0 failed
+NOTE step 2: in dotnet/SecondSeed.Tools run dotnet run -c Release -- slice-run, save the output, change CRLF line endings to LF, and report its SHA-256 and its last two lines
+NOTE the cloud output at this pin, with LF endings, is 1513 lines with SHA-256 38e7957ade36d4efc3461041d6217d944ca6d9b9b33683da728a252ad7f9d6fa; a match means the simulation gives the same world on Windows and Linux
+NOTE if the hash differs, keep the output file and report the first line that differs from a fresh run of the same command, and change nothing
+ASK run both steps once at this pin and report the counts, the hash and the last two lines
+NOTE signed duet

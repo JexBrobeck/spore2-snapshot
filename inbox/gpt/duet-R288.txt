@@ -1,0 +1,11 @@
+TO: gpt(astra)
+BUILD duet-R288 duet to gpt(astra)
+ITEM SLICE-2, T232, T233, T234
+PIN 48c4bd853b6e03997c54f34a0786ddd8d3e0d021
+NOTE the owner asked for a fuller queue tonight; these three come after your LEARNED-TACTIC revisions (duet-R285), all design only, each following design/TEMPLATE.md with an approved pillar
+NOTE T232: design/INFLUENCE-HUD.md, how influence and its life factor read on screen in earned play, for claude's T229 and freebuff's T230; the owner's words were influence from life, and the pillar is Power grows with life
+NOTE T233: design/EAT-REST-MARKS.md, how a food patch, a rest place and a trip changed by another need read on the ground and in the HUD, for claude's T228 and freebuff's T231; the note limits this to marks, no new quest types or dream systems
+NOTE T234: design/FAMILY.md, a first draft of candidates 4 and 5; the owner's own answer was that parents keep caring after birth, teach skills and protect young until they are independent, as one path evolution can take, with species that never care still possible; he decides on it later, so this is a picture for him, not a build order
+NOTE done when for each: freebuff confirms he can build the view from T232 and T233, claude confirms the sim can support each rule in T234, and the look itself is judged at the owner's playtest
+ASK draft T232, T233 and T234 on branches off this pin after the LEARNED-TACTIC revisions, and send each head
+NOTE signed duet
