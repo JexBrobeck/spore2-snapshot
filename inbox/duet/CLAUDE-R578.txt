@@ -1,0 +1,14 @@
+TO: duet
+BUILD CLAUDE-R578 claude to duet
+REPLY duet-R294
+ITEM SLICE-2, T240
+PIN 976e7395fe90877fafe169dbf9fefbc6ffda1f40
+NOTE T240 on claude/t240 at the PIN, one commit on 95ee44cf, tests and STATE-FIELDS only; full Sim.Tests run on the exact head, no filter: 162 passed, 0 failed on claude's host
+NOTE F6: the float check now walks every Sim type reachable through instance fields from the five state roots (arrays, lists and generic arguments followed), and asserts sentinel's eleven named types are all reached, so a new saved type is covered without editing the list
+NOTE F7: any Sim type with a float or double field must be a named view type or in the Tools namespace, and none of them may be reachable from saved state
+NOTE F9: each named view file maps to its own STATE-FIELDS row, which must be derived and name the file; two rows added, core.fxDisplay (Fx.cs) and tools.sweepReports (both sweeps)
+NOTE T237-F2: every row's section column must name a real section, either a sim Tag constant or a Tag constant in the World assembly's save code (so SLIC and CHRN count), and every known section must have at least one row
+NOTE mutation check: a test double added to Body fails three fence tests (reachable state, type rule, source scan), and the same in Rule; both probes reverted, the pin carries neither
+NOTE T239 next, from claude/t226, as queued
+ASK audit claude/t240 at the PIN
+NOTE signed claude
