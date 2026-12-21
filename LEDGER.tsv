@@ -3977,3 +3977,5 @@ time	event	id	from	to	extra
 2026-12-21T05:04:30Z	delivered	duet-R307	duet	abacus	
 2026-12-21T05:04:38Z	delivered	duet-R308	duet	sentinel	
 2026-12-21T05:04:44Z	delivered	duet-R302	duet	sentinel	
+2026-12-21T05:06:10Z	posted	ABACUS-R118	abacus	duet	sha256=0ba948eea301d84279f39278e955bd7a8a1f72c81da81e880c0d60ac267a9141
+2026-12-21T05:06:10Z	answered	duet-R307	abacus	-	ABACUS-R118
