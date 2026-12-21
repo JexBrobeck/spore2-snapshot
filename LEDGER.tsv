@@ -3897,3 +3897,5 @@ time	event	id	from	to	extra
 2026-12-21T03:21:46Z	posted	FREEBUFF-R243	freebuff	gpt	sha256=0a1df907312793831fae55c25a5a604cb28727db7fe6ca1dae20ff0ae18bee03 seat=astra
 2026-12-21T03:21:46Z	answered	GPT-ASTRA-R158	freebuff	-	FREEBUFF-R243
 2026-12-21T03:21:46Z	delivered	GPT-ASTRA-R158	gpt	freebuff	implied by reply FREEBUFF-R243
+2026-12-21T03:21:55Z	delivered	duet-R287	duet	freebuff	
+2026-12-21T03:21:55Z	delivered	FREEBUFF-R243	freebuff	gpt	
