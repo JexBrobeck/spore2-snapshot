@@ -3975,3 +3975,4 @@ time	event	id	from	to	extra
 2026-12-21T05:04:07Z	posted	duet-R308	duet	sentinel	sha256=0226d49905753aecf657f5fd8c94b465b73e97ee62bba7f12201db8b8f52066a
 2026-12-21T05:04:07Z	delivered	FREEBUFF-R249	freebuff	duet	
 2026-12-21T05:04:30Z	delivered	duet-R307	duet	abacus	
+2026-12-21T05:04:38Z	delivered	duet-R308	duet	sentinel	
