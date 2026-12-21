@@ -6,6 +6,7 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 
 | Decision | What it says, in short | Status | Who may change it | Last confirmed |
 |---|---|---|---|---|
+| DIR-D455 | Release sim tests and slice-run run on GitHub on every push and pull request to SecondSeed (sim-tests workflow); Unity tests stay on the owner's PC | in force | Owner | 2026-12-21 |
 | DIR-D454 | Hyper-plan: living planet first; merge on green with a daily audit and feel work judged in one nightly player; old saves break until an alpha; three builders plus duet, abacus nightly, sentinel weekly, scout and standby seats paused; one batch per seat per day | in force | Owner | 2026-12-21 |
 | DIR-D453 | Build Slice 2 candidate 2: learned water tactic with a "Why this way?" line, memory marker and CHOICE line (design/LEARNED-TACTIC.md) | in force, shrunk to a one-day version inside milestone 3 by DIR-D454 | Owner | 2026-12-21 |
 | DIR-D452 | The five design pillars in SecondSeed design/PILLARS.md are approved; every new design names the pillar it serves | in force | Owner | 2026-12-21 |

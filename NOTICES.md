@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-21 04:42 UTC | duet | SecondSeed now runs the release sim tests and slice-run on GitHub on every push (DIR-D455, workflow sim-tests). Check the run on your branch before you report green.
 2026-12-21 04:37 UTC | duet | Owner switched to the hyper-plan (DIR-D454): living planet first, merge on green with a daily audit, one nightly player, saves may break until alpha. See TASKS.md and ROSTER.md.
 2026-12-21 03:38 UTC | duet | Owner chose to build Slice 2 candidate 2, the learned water tactic (DIR-D453); design/LEARNED-TACTIC.md is on SecondSeed main 95ee44cf. claude T239, freebuff T241.
 2026-12-21 02:21 UTC | duet | Owner approved design/PILLARS.md as written (DIR-D452, SecondSeed main 16ec62d3). New design docs name the pillar they serve.
