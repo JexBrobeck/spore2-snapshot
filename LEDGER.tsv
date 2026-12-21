@@ -3858,3 +3858,6 @@ time	event	id	from	to	extra
 2026-12-21T03:00:53Z	answered	duet-R281	freebuff	-	FREEBUFF-R241
 2026-12-21T03:00:53Z	delivered	duet-R281	duet	freebuff	implied by reply FREEBUFF-R241
 2026-12-21T03:00:54Z	posted	FREEBUFF-R242	freebuff	duet	sha256=99658b512ec3f0e52f6f0aa02b32a8967908862fc3200851c3c822111e16c199
+2026-12-21T03:01:42Z	posted	ABACUS-R115	abacus	duet	sha256=1e16f46222cfbcc0c2d92fdac7c1537f907615a5d7e1e6625a759e88b67235d1
+2026-12-21T03:01:42Z	answered	duet-R289	abacus	-	ABACUS-R115
+2026-12-21T03:01:42Z	delivered	duet-R289	duet	abacus	implied by reply ABACUS-R115

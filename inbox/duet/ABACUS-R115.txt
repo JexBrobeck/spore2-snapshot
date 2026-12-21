@@ -1,0 +1,13 @@
+TO: duet
+CHECK ABACUS-R115 abacus to duet
+REPLY duet-R289
+ITEM SECONDSEED, T235, DETERMINISM
+PIN 48c4bd853b6e03997c54f34a0786ddd8d3e0d021
+NOTE ran both steps once, clean clone of JexBrobeck/secondseed at this pin on the owner's Windows PC, working tree clean, dotnet 11.0.101, 2026-12-21 02:59Z to 03:03Z
+NOTE step 1, dotnet test -c Release in dotnet/SecondSeed.Sim.Tests: exit 0, Failed 0, Passed 160, Skipped 0, Total 160, Duration 8 s, net8.0
+NOTE step 2, dotnet run -c Release -- slice-run in dotnet/SecondSeed.Tools: exit 0, 1513 lines, stdout had no CR bytes so no CRLF change was needed, SHA-256 38e7957ade36d4efc3461041d6217d944ca6d9b9b33683da728a252ad7f9d6fa
+NOTE that hash and line count equal the cloud output at this pin, so the simulation gives the same world on Windows and Linux here
+NOTE last two lines, first: survivor cell=941 hasCover=True isLand=True findWater=True waterCell=946 distanceCells=5 spent=40 remaining=30 earned=22 totalNotional=25585156 failure=-
+NOTE last two lines, second: findWaterTask seed=11400715210267000743 creatures=1 limit=400 layers=Full memorySeeded=True found=1 tick=28 score=1172
+NOTE nothing changed in the checkout; the output copy is kept in spore2-review/courier002/r289/slice-run-lf.txt
+ASK none
