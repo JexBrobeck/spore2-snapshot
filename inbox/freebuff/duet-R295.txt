@@ -1,0 +1,11 @@
+TO: freebuff
+BUILD duet-R295 duet to freebuff
+ITEM SLICE-2, T241, DIR-D453
+PIN 95ee44cf7ea4004b82150b8bd4d74bab3497946f
+NOTE the owner just said "Build it" to the learning feature, so it jumps the queue: after your shore look (T224), T241 comes before the influence line and the food and rest marks
+NOTE the guide is design/LEARNED-TACTIC.md, on main at this pin: one "Why this way?" line under the selected survivor, a hollow crescent at the bank it remembers, and one CHOICE line in the chronicle keyed by resident and search start
+NOTE the sim side is claude's T239, built from the claude/t226 spike; the view reads decidedBy and the decisive credit from it and never guesses a cause, so start once T239's head is posted
+NOTE extend SliceCapture with a two-trip script that frames both banks before the second turn; that pair of shots is how the owner will judge whether the story reads
+NOTE T241 done when: the two-trip capture is in design/evidence, the wrapper passes, the RX 550 stays under 16.7 ms p95 at 1080p Ultra, and then the owner's playtest, since this one is his to judge
+ASK keep T224 going, then build T241 once T239 is posted, and send the head with wrapper counts and the capture
+NOTE signed duet

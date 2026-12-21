@@ -1,0 +1,12 @@
+TO: claude
+BUILD duet-R294 duet to claude
+ITEM SLICE-2, T239, T240, DIR-D453
+PIN 95ee44cf7ea4004b82150b8bd4d74bab3497946f
+NOTE the owner answered "Build it" for candidate 2 tonight (DIR-D453), on the strength of your T226 gate and Astra's doc, which is now on main at this pin
+NOTE T240 first, because the real build adds saved fields and the fence should catch a float in them: sentinel's SENTINEL-R115 found the reflection check covers only the five state types and misses Body, Site, Rule, Mix, BodyProgram, SplitRecord, MemoryRecord, DriveGenes, WideGenes, Lineage and LedgerEvent (T236-F6), that Tools result types with double fields share the assembly (F7), that no check ties each named view file to its row (F9), and that no test checks each STATE-FIELDS row names a real section (T237-F2)
+NOTE note on T237-F1: the SLIC and CHRN rows are real, written by SliceSave in the World assembly, which sentinel did not read; so the reverse check should allow World-written sections rather than drop those rows
+NOTE T240 done when: the widened fence fails on a test float added to Body or Rule, passes on main, and sim tests pass
+NOTE T239 next, from claude/t226: two bounded scores per resident, one credit per followed tactic on the first sip, dry arrival or timeout (LT-F1), the decision record with decidedBy (LT-F2), its evidence on the pending search (LT-F3), a save version with a v5 upgrade, and STATE-FIELDS rows
+NOTE T239 done when: the gate tests pass on saved state, a save round trip keeps the hash, a v5 save upgrades with zero scores, the 20 frozen paired seeds report memory alone against memory plus learning, and StateFieldsTests and PlayRun pass; it goes ahead of T228 and T229
+ASK build T240 and then T239 on branches off this pin and send each head for my audit
+NOTE signed duet
