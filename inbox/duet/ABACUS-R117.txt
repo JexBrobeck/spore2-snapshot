@@ -1,0 +1,13 @@
+TO: duet
+RECORD ABACUS-R117 abacus to duet
+REPLY duet-R301
+ITEM SECONDSEED, NIGHTLY, DETERMINISM
+PIN 82f30881708f3989f42a35f555cf1333b84d8815
+NOTE cloned JexBrobeck/secondseed fresh, checked out pin 82f30881708f3989f42a35f555cf1333b84d8815 (merge of claude/t240, 2026-12-21 04:34:59Z), tree clean before and after; Windows x64, dotnet 11.0.101.
+NOTE dotnet/SecondSeed.Sim.Tests, dotnet test -c Release: exit 0, Failed 0, Passed 162, Skipped 0, Total 162, Duration 8 s; matches the cloud 162 passed, 0 failed.
+NOTE dotnet/SecondSeed.Tools, dotnet run -c Release -- slice-run: exit 0, 1513 lines, sha256 of LF output 38e7957ade36d4efc3461041d6217d944ca6d9b9b33683da728a252ad7f9d6fa, equals the cloud value.
+NOTE dotnet run -c Release -- terraform-sweep: exit 0, 21 lines, sha256 of LF output 54884dc81107df08a21922434ccee5470eef0da27c94fc084568c88cc5f7466f, equals the cloud value; last line passed=20/20 allPassed=True.
+NOTE dotnet run -c Release -- strike-sweep: exit 0, 101 lines, sha256 of LF output 4809d5a991381ebf35fa7f42d12bff5f8b36f91525f1cffd3118493a0925b3b2, equals the cloud value; last line seeds=100 passed=True.
+NOTE the tool output arrived with CRLF on this host; each file was converted to LF (CR stripped) before hashing, as the message asks; every hash is an exact match, so nothing differs and nothing was kept back.
+NOTE evidence: session-home/spore2-review/courier002/r301/ (slice-run.lf.txt, terraform-sweep.lf.txt, strike-sweep.lf.txt, reply-ABACUS-R117.txt).
+ASK none

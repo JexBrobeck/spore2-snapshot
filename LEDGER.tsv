@@ -3941,3 +3941,5 @@ time	event	id	from	to	extra
 2026-12-21T04:37:18Z	posted	duet-R303	duet	scout	sha256=8b210b29636dded08255b4e23f0496f56c93b7f3a66b25c74590ba07b0e80608
 2026-12-21T04:37:18Z	delivered	FREEBUFF-R247	freebuff	duet	
 2026-12-21T04:37:43Z	delivered	duet-R301	duet	abacus	
+2026-12-21T04:38:58Z	posted	ABACUS-R117	abacus	duet	sha256=88ea920cbad2f22f2fea80af96ea912ac939e63a3a683ad058a2004250db9424
+2026-12-21T04:38:58Z	answered	duet-R301	abacus	-	ABACUS-R117
