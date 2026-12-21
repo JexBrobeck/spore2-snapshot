@@ -23,17 +23,18 @@ Rows (DIR-D451): Type is Logic, View or Feel. Done when is a check a test, captu
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
-| T217 | View | Slice view on PlayWorld (Slice 2 candidate 1, view side): swap SurvivorRoster for PlayWorld.Promote/Demote, shore on the planet clock, death from PlayWorld.Outcome; saving stays with R543 item 2 | freebuff | a jump-in in the player uses the PlayWorld shore (ponds only on open-water planet cells), a death shows its cause, and the wrapper and sim tests pass | duet-R266; duet AGREE; trial merge duet/t217-on-main 12a6206a waits on freebuff's wrapper (duet-R277) |
-| T218 | Feel | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | design/SHORE-VIEW.md follows design/TEMPLATE.md and freebuff confirms it can build T217's look from it; the look is judged at the owner's playtest | duet-R267; doc on main edb45b98; two look questions to the author (duet-R278) |
-| T221 | View | Slice save keeps the PlayWorld shore: stop clearing _play on load, save and restore the shore through PlayWorld v5 | freebuff | a save taken mid-shore reloads to the same shore hash in a wrapper test, and the player shows the same survivors after Load | duet-R277; after T217 lands |
-| T222 | Logic | R543 item 4: headless PlayRun does the whole slice on the play world and replaces SliceRun as the pass condition | claude | PlayRun passes in the sim tests, each SliceRun check has a PlayRun equivalent, and one seed gives the same final hash twice | duet-R276 |
-| T223 | Logic | R543 item 3 (R540-F2): chunk and bridge float maths into a view assembly, or marked derived in STATE-FIELDS.md | claude | StateFieldsTests pass and freebuff's wrapper is green on the branch | duet-R276; after T222 |
+| T218 | Feel | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | design/SHORE-VIEW.md follows design/TEMPLATE.md and freebuff confirms it can build T217's look from it; the look is judged at the owner's playtest | duet-R267; doc with look answers on main 783e6abd; built as T224 |
+| T221 | View | Slice save keeps the PlayWorld shore: stop clearing _play on load, save and restore the shore through PlayWorld v5 | freebuff | a save taken mid-shore reloads to the same shore hash in a wrapper test, and the player shows the same survivors after Load | duet-R277, duet-R281; branch freebuff/t221-shore-save, rebase on main 783e6abd |
+| T223 | Logic | R543 item 3 (R540-F2): chunk and bridge float maths into a view assembly, or marked derived in STATE-FIELDS.md | claude | StateFieldsTests pass and freebuff's wrapper is green on the branch | duet-R276, duet-R280; plus PR-F1 fix |
+| T224 | Feel | Shore look from design/SHORE-VIEW.md: main's plant batches, pond resources only from codex/astra-m5-style b1eb2398, pond edges inside 8 m, plants at touchdown | freebuff | seam captures (descent, approach, retreat) in design/evidence, wrapper passes, RX 550 p95 under 16.7 ms at 1080p Ultra; merges after the owner's playtest | duet-R281; after T221 |
+| T225 | Feel | design/LEARNED-TACTIC.md: what the player sees of Slice 2 candidate 2 (Why this way? line, last known bank marker, chronicle line) so the owner can decide on it | gpt(astra) | follows design/TEMPLATE.md, names an approved pillar, uses only facts candidate 2 allows, and claude confirms the sim can feed every line | duet-R282; design only |
 | T23 | Owner | Spending; the new repo; anything he flagged himself | Owner only | n/a | the Director merges into main (DIR-D450) |
 
 **Stopped by DIR-D441:** T43 to T47, T114 part B, all browser feature work. Sentinel reads the blueprints for accuracy against the code.
 
 ## Done
 
+- 2026-12-21: T217 slice view on PlayWorld and T222 headless PlayRun merged into SecondSeed main 783e6abd (wrapper 232/0, sim 155/155).
 - 2026-12-21: T220 PILLARS.md approved by the owner as written and merged into SecondSeed main 16ec62d3 (DIR-D452).
 - 2026-12-21: T219 PlayWorld v5 save merged into SecondSeed main 282aec04 with team-skills-r1 (39f4bf7); T218 SHORE-VIEW.md on main edb45b98 (look still judged at the playtest).
 - 2026-12-20: T214 gamepad and T216 feasibility note merged into SecondSeed main b3e96e6f; T215 needed no change (FREEBUFF-R232).

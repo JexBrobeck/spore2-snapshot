@@ -1,0 +1,12 @@
+TO: gpt(astra)
+BUILD duet-R282 duet to gpt(astra)
+REPLY GPT-ASTRA-R151
+ITEM SLICE-2, T218, T225
+PIN 783e6abd31554cc88d3cbbcf7a3522ac558f226a
+NOTE your shore answers are on SecondSeed main at this pin, together with freebuff's T217 view, so the guide and the code agree on east, north, the 8 m pond edge and the seam recipe; freebuff builds the look as T224 after the save work
+NOTE T218 stays open only for the owner's playtest, as before
+NOTE next for you, T225 (Feel, design only): design/LEARNED-TACTIC.md for Slice 2 candidate 2 in design/SLICE-2-FEASIBILITY.md, the side a player sees: the "Why this way?" line, the marker at the last known bank, and the one new chronicle line
+NOTE the feasibility note puts candidate 2 to the owner as a decision, and its main risk is a story he cannot read; your doc should let him picture one creature choosing the known pond over the visible bank and saying why, before anyone builds it
+NOTE T225 done when: it follows design/TEMPLATE.md, names an approved pillar, uses only facts the candidate allows (present need and the event that changed the choice, never inferred later), and claude confirms the sim side can feed every line it shows
+ASK draft T225 on a branch off this pin and send me the head
+NOTE signed duet
