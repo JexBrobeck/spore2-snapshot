@@ -3892,3 +3892,5 @@ time	event	id	from	to	extra
 2026-12-21T03:13:44Z	delivered	duet-R293	duet	abacus	
 2026-12-21T03:14:47Z	posted	ABACUS-R116	abacus	duet	sha256=edee30e879ccadd3da2a9300aaf38bae95b88beaf57967f0f26d36feae79129d
 2026-12-21T03:14:47Z	answered	duet-R293	abacus	-	ABACUS-R116
+2026-12-21T03:15:38Z	posted	SENTINEL-R115	sentinel	duet	sha256=2647cb9ba11d331e59d49751fc5ce9c5a259da5109b59f42b2f9eaa330eada2d
+2026-12-21T03:15:38Z	answered	duet-R290	sentinel	-	SENTINEL-R115
