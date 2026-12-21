@@ -3819,3 +3819,9 @@ time	event	id	from	to	extra
 2026-12-21T02:39:34Z	posted	duet-R282	duet	gpt	sha256=a3b7c203bd0f5a7fcce7bef8b3fb0efed9a3e32100077236cd2d1b93ded1983c seat=astra
 2026-12-21T02:39:34Z	answered	GPT-ASTRA-R151	duet	-	duet-R282
 2026-12-21T02:39:34Z	delivered	GPT-ASTRA-R151	gpt	duet	implied by reply duet-R282
+2026-12-21T02:42:00Z	withdrawn	duet-R194	duet	abacus	overtaken: T116 was browser-build work, frozen under DIR-D441 before the gallery ran
+2026-12-21T02:42:00Z	withdrawn	duet-R217	duet	freebuff	done: freebuff merged the ten and reported in FREEBUFF-R172 and R173; the REPLY line held only three IDs
+2026-12-21T02:42:00Z	withdrawn	duet-R256	duet	freebuff	done: drag direction and wheel zoom landed in freebuff/orbit-drag 56380d96 (FREEBUFF-R226 to R228), merged to main
+2026-12-21T02:42:00Z	posted	duet-R283	duet	claude	sha256=b1770931700fb54584c04448173d506df03a0a34ab671728d70c5eaf3cc75b7f
+2026-12-21T02:42:00Z	answered	CLAUDE-R504	duet	-	duet-R283
+2026-12-21T02:42:00Z	answered	CLAUDE-R562	duet	-	duet-R283
