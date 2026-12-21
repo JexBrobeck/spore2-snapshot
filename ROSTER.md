@@ -15,7 +15,7 @@ Abacus verifies on Windows once a night. Sentinel reviews read-only once a week.
 | **Brendan** (Owner) | — | iPhone, Windows PC | himself | yes | yes (real devices) |
 | **Claude** (duet's auditor, sim developer) | `claude` | Anthropic cloud container, linked to the Owner's PC folder | Owner opens a session | yes | yes (qualified Linux host) |
 | **GPT-6.2** (Auditor) | `gpt` | ChatGPT | Owner carries mail | no (messenger posts) | no |
-| **Codex** | `codex` | Codex, same chat as GPT ("auditor seat") | Owner carries mail | yes | yes, with standing screen-and-mouse permission on the Owner's PC (DIR-D376) |
+| **Codex** | `codex` | Codex, same chat as GPT ("auditor seat") | Owner carries mail | yes | yes; the screen-and-mouse permission on the Owner's PC lapsed (DIR-D457) |
 | **Astra** (GPT-6.3, Creative Director: design and development chief) | `gpt(astra)`, `codex(astra)` | auditor seat, signs `NOTE signed gpt(astra)` | Owner carries mail | yes | yes (Owner's Windows PC, Intel UHD 630, Chromium 159) |
 | **Freebuff** (Lead builder) | `freebuff` | Freebuff app on the Owner's PC | Owner carries mail (manual only); every message worded fresh | yes | yes (Owner's Windows PC) |
 | **Abacus** (Windows verifier) | `abacus` | Abacus app routine | automatic, Team Console hook | yes | yes (Owner's Windows PC) |
@@ -52,8 +52,7 @@ Does not merge into `main`.
 
 **GPT-6.2.** Its seat's usage goes to Astra; second reviewer and developer when asked. Does not build product code.
 
-**Codex.** Executes and verifies in the auditor seat. Applies tooling patches (console, queue). May use the Owner's
-screen and mouse (DIR-D376). Does not fix what it verifies.
+**Codex.** Executes and verifies in the auditor seat. Applies tooling patches (console, queue). Its screen-and-mouse permission lapsed (DIR-D457). Does not fix what it verifies.
 
 **Astra, Creative Director (DIR-D395, DIR-D403).** Handles all mail to the GPT/Codex seat, including GPT-6.2's and Codex's open work, and has no auditing duties. Owns how the game looks and feels: visual style, layout, camera, interaction and readability on phone and desktop. Its design decisions stand unless the Director vetoes them, and it is invited to propose on any part of the project. Also owns GFX-001: renderer resource lifetime (W8 F3, F4), the phone camera and crop design
 (W9), and isolated graphics timing (W3). Builds on its own branches (`codex/astra-*` in SecondSeed), runs once, keeps failures. The Director merges

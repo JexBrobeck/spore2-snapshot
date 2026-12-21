@@ -6,6 +6,8 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 
 | Decision | What it says, in short | Status | Who may change it | Last confirmed |
 |---|---|---|---|---|
+| DIR-D457 | DIR-D376 (Codex screen and mouse on the owner's PC) lapses; any new access to his PC is his to grant | in force | Owner | 2026-12-21 |
+| DIR-D456 | Families: design/FAMILY.md adopted (care and teaching, care as a heritable weight, sight by range for now), decided by the Director on the owner's delegation | in force | Director | 2026-12-21 |
 | DIR-D455 | Release sim tests and slice-run run on GitHub on every push and pull request to SecondSeed (sim-tests workflow); Unity tests stay on the owner's PC | in force | Owner | 2026-12-21 |
 | DIR-D454 | Hyper-plan: living planet first; merge on green with a daily audit and feel work judged in one nightly player; old saves break until an alpha; three builders plus duet, abacus nightly, sentinel weekly, scout and standby seats paused; one batch per seat per day | in force | Owner | 2026-12-21 |
 | DIR-D453 | Build Slice 2 candidate 2: learned water tactic with a "Why this way?" line, memory marker and CHOICE line (design/LEARNED-TACTIC.md) | in force, shrunk to a one-day version inside milestone 3 by DIR-D454 | Owner | 2026-12-21 |
@@ -28,6 +30,6 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 | DIR-D402, DIR-D396 | duet as standing auditor | replaced by DIR-D444 (duet audits the team; claude audits duet) | | 2026-12-20 |
 | DIR-D401 | Overnight heartbeats allowed, set in each member's own chat, every 2 hours from 23:00 to 07:00 | in force | Owner | 2026-12-20 |
 | DIR-D384, DIR-D381 | Automatic relay delivery for Sentinel and Abacus | in force | Owner | 2026-12-20 |
-| DIR-D376 | Codex may use the owner's screen and mouse for the relay (the messenger Codex no longer relays; asked the owner whether this stands) | in force, under question | Owner | 2026-12-20 |
+| DIR-D376 | Codex may use the owner's screen and mouse for the relay (the messenger Codex no longer relays; asked the owner whether this stands) | lapsed (DIR-D457) | Owner | 2026-12-20 |
 
 Browser-build decisions (DIR-D405 to DIR-D439 and earlier build rulings), except the lines above, are frozen with the browser build under DIR-D441.

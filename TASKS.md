@@ -25,12 +25,12 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
-| T246 | Logic | Speciation and extinction at planet scale with the existing split rule; chronicle lines for both | claude | a 20-seed sweep at 1,000 years prints species counts, several in most runs and 0 in some | duet-R298; next for claude |
+| T246 | Logic | Speciation and extinction at planet scale with the existing split rule; chronicle lines for both | claude | a 20-seed sweep at 1,000 years prints species counts, several in most runs and 0 in some | duet-R298, duet-R309; next for claude; fold in T245-F1 (clear slots when cover dies) and T245-F2 (STATE-FIELDS row) from SENTINEL-R116 |
 | T247 | Logic | Influence income from life times variety (capped at 6 species); a mass extinction cuts it (replaces T229) | claude | tests show income rising with cover and species and falling after a strike | duet-R298; after T246 |
 | T248 | View | Nightly build: one script and one SecondSeedNightly folder on the owner's PC, feature switches in Settings | freebuff | the nightly folder updates from main with one command and the playthrough passes in it | duet-R299; first; branch freebuff/t248-nightly (rebase on main for the fixed CI workflow) |
 | T249 | View | Globe colours cells by dominant species; the species panel lists the living planet's species | freebuff | a capture shows the globe by species after fast time; wrapper passes | duet-R299; after T246 and T252 |
 | T250 | View | Influence line on the HUD with its life factor (replaces T230) | freebuff | a capture matches the sim value; wrapper passes | duet-R299; after T247 |
-| T251 | Feel | Population patches draw each lineage's grown body from orbit; first 300-body stress scene | freebuff, gpt(astra) | RX 550 p95 at 1080p Ultra reported for the stress scene; patches behind a switch in the nightly | duet-R299, duet-R300; Dec 26 |
+| T251 | Feel | Population patches draw each lineage's grown body from orbit; first 300-body stress scene | freebuff, gpt(astra) | RX 550 p95 at 1080p Ultra reported for the stress scene; patches behind a switch in the nightly | duet-R299, duet-R300; look note (GPT-ASTRA-R164): keep the species wash from orbit, resolve clusters of each lineage's silhouette on approach with ground between groups and a contact shadow, sample each lineage before repeats, stable positions through zoom; test 300 bodies on one coast at 1080p Ultra |
 
 **Standing:** GitHub runs the release sim tests and slice-run on every SecondSeed push (DIR-D455). Abacus runs sim tests and the sweeps on main once a night and compares hashes with the cloud (duet posts the pin). Sentinel reads main once a week. Duet audits the day's merges in one batch.
 
@@ -38,12 +38,27 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 **Paused by DIR-D454 (no one takes these):** T218 look stays open only for the playtest; T227 and T240's follow-ups go to the weekly hygiene sweep; T228, T230, T231 fold into milestones 1 to 3 at planet scale; T232 to T234 drafts kept for milestones 1 to 3; T239 and T241 shrink to one day each inside milestone 3, without the saved decision-evidence chain; T242 and T243 cancelled (nightly abacus and weekly sentinel instead).
 
+**Director's lane (duet, DIR-D454; the owner: "You are the director. you make those decisions").**
+
+| ID | Type | Task | Can do | Done when | Notes |
+|---|---|---|---|---|---|
+| D1 | Logic | Team skills and README in both repos describe merge on green, the nightly player and the save rule | duet | done: SecondSeed main 894bbd4b, spore2-snapshot main 22ccad7d | done 2026-12-21 |
+| D2 | Logic | Daily audit of everything merged since the last audit, logged in SecondSeed design/AUDIT-LOG.md; revert on a P1 | duet | each day's merges have a line in the log | standing; started 2026-12-21 |
+| D3 | Feel | A ten-minute playtest checklist for every nightly or test copy the owner plays, in design/playtests/ | duet | each build he plays has a checklist he can finish in about ten minutes | standing; first: design/playtests/2026-12-21-slice2.md |
+| D4 | Logic | Nightly oversight: GitHub sim-tests on every open branch, the nightly folder fresh from main, and one abacus RUN with main's pin and cloud hashes | duet | each night the RUN is posted and any red branch run is named to its seat | standing |
+| D5 | Feel | Design call on jump-in scale: how the local bubble maps onto the planet (one grid step against planet cells), so walking matches the owner's "not a walking simulator" | duet | a DIR decision with the numbers, sent to claude before T253 starts | before T253 |
+| D6 | Logic | Milestone gates as runnable checks: the milestone 1 gate (20 seeds, 1,000 years, species counts) as a tool command, and each later gate as a test or capture | duet, claude | the milestone 1 gate prints from one command and its result is on this board | with T246 |
+| D7 | Feel | Design call on species colours and names past the first three swatches, with Astra | duet, gpt(astra) | a rule for colour assignment and naming that T249 can use | before T249 |
+| D8 | Logic | Relay tooling: the board flags DECISIONS.md and a stray inbox/claude/ABACUS-R89.txt as files relay.js did not write; fix the allow list and clear the stray file | duet | the board shows no false flags; sentinel checks the relay.js change before it lands | low priority |
+| D9 | Logic | Weekly hygiene sweep on Fridays: stale branches, DECISIONS last-confirmed dates, STATE-FIELDS against the code, and parked items such as retiring SliceRun (T227) | duet | the sweep's findings are on this board each Friday | weekly; first 2026-12-26 |
+| D10 | Logic | One plain status to the owner per mail round, and questions only for what needs his hands: playtests, installs or access on his PC, and money | duet | standing | standing |
+
 **Milestone 2, bodies you did not design.** Gate: two seeds look clearly different to the owner in the nightly, and p95 stays under 16.7 ms.
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
 | T253 | Logic | Jump in anywhere with life: the shore can be drawn at any living cell, and its creatures come from that cell's lineages and genomes, not one fixed roster | claude | a sim test promotes three different living cells and their creatures carry those cells' lineage genomes; PlayRun passes | duet-R304; after T247 |
-| T254 | Feel | Two lineages read as different bodies from orbit: a paragraph on silhouette, colour and size cues | gpt(astra) | the paragraph sits in this row and freebuff confirms he can use it in T251 and T255 | duet-R306 |
+| T254 | Feel | Two lineages read as different bodies from orbit: a paragraph on silhouette, colour and size cues | gpt(astra) | the paragraph sits in this row and freebuff confirms he can use it in T251 and T255 | duet-R306; note (GPT-ASTRA-R164): compare two real genomes side by side at one world scale with a common ground reference, read them by the outline of the growth graph and the gaps between limbs, tilt enough to tell a tall fork from a low runner, keep the species swatch on the body |
 | T255 | View | Jump in anywhere: pick any living cell from orbit, fly down and land among that cell's lineages | freebuff | a capture jumps into two different cells and shows different bodies; wrapper passes; behind a switch in the nightly | duet-R305; after T251 and T253 |
 
 **Milestone 3, a creature's life.** Gate: the owner lives three generations of one lineage in one sitting in the nightly.
@@ -53,9 +68,10 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 | T256 | Logic | Real food and rest sites on the shore drawn from the planet summary, and mating that produces young of the inhabited lineage | claude | sim tests show a hungry creature eat, a tired one rest and a pair produce young with inherited genomes; one current save format | duet-R304; after T253 |
 | T257 | Logic | Death moves the player into a living child of the same lineage, or ends the jump if none lives | claude | a sim test kills the inhabited creature with a living child and the player now inhabits that child; PlayRun passes | duet-R304; after T256 |
 | T258 | Logic | Short learned tactic (one day, from claude/t226): scores and credit only, no saved decision-evidence chain | claude | the T226 gate tests pass and a creature's choice changes after a credited trip | duet-R304; after T257 |
-| T259 | Feel | Food, rest and mating marks, and the moment you become your child: a paragraph each, from the T233 draft at planet scale | gpt(astra) | the paragraphs sit in this row and freebuff confirms he can build T260 from them | duet-R306 |
+| T259 | Feel | Food, rest and mating marks, and the moment you become your child: a paragraph each, from the T233 draft at planet scale | gpt(astra) | the paragraphs sit in this row and freebuff confirms he can build T260 from them | duet-R306; notes (GPT-ASTRA-R164): food as honey seed heads above the grass that vanish when the patch is empty; rest as a low open woven oval with a dark centre; mating as two short facing arcs only during a confirmed pairing, the young shown at its own feet on a paid birth; on death hold the heading, lift, settle behind the child T257 picks, show the old and new IDs once, or pull back to the globe with no successor; waits on freebuff's confirmation |
 | T260 | View | Food and rest marks, young near their parent, the handoff into a child after death, and a one-line "why" for the short learned tactic | freebuff | captures show eating, resting, a birth and a handoff into a child; wrapper passes; behind switches in the nightly | duet-R305; after T257, T258 and T259 |
-| T261 | Logic | Parenting as a heritable care weight | claude | waits on the owner's decision on families (design/FAMILY.md draft) | not started until he decides |
+| T261 | Logic | Parenting as a heritable care weight from design/FAMILY.md (DIR-D456): finite dependence, waiting or turning to another known bank, a witnessed weak lead that only breaks ties, sight by range only | claude | sim tests compare matched births with care at zero and above zero (a cost to the waiting adult, a viable young without care), and in a tied choice a witnessed approach changes the child's route; one current save format | duet sends it with the next batch; after T257 |
+| T268 | View | Families on the ground: young near the parent, the parent waiting or turning back, a demonstration the young can see | freebuff | captures show a caring parent wait and a young take a witnessed route; wrapper passes; behind a switch in the nightly | after T261 and T259 |
 
 **Milestone 4, building culture spike (in parallel with 3).** Gate: two species' structures look unmistakably different, and a ruin is still there 500 years later.
 
@@ -83,6 +99,7 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 ## Done
 
+- 2026-12-21: D1 team skills updated for the new rules; families adopted (DIR-D456); DIR-D376 lapsed (DIR-D457); sentinel's weekly read of T245 clean on determinism (SENTINEL-R116); abacus nightly equal on all hashes at 36b147f9 (ABACUS-R118).
 - 2026-12-21: T245 planet lineages merged into SecondSeed main 36b147f9 on green (sim 170/170, GitHub run green); T252 species colour note done (freebuff can build T249, FREEBUFF-R250).
 - 2026-12-21: first nightly abacus run at main 82f30881 matches the cloud on sim tests, slice-run and both sweeps (ABACUS-R117); sim-tests workflow live on GitHub (DIR-D455, run 50729862392 green).
 - 2026-12-21: T240 wider float fence merged into SecondSeed main 82f30881 (sim 162/162); T244 fresh test copy built in SecondSeedSlice2 (FREEBUFF-R248); T224-F1 closed. The owner switched the team to the hyper-plan (DIR-D454).
