@@ -25,7 +25,6 @@ Rows (DIR-D451): Type is Logic, View or Feel. Done when is a check a test, captu
 |---|---|---|---|---|---|
 | T217 | View | Slice view on PlayWorld (Slice 2 candidate 1, view side): swap SurvivorRoster for PlayWorld.Promote/Demote, shore on the planet clock, death from PlayWorld.Outcome; saving stays with R543 item 2 | freebuff | a jump-in in the player uses the PlayWorld shore (ponds only on open-water planet cells), a death shows its cause, and the wrapper and sim tests pass | duet-R266; duet AGREE; trial merge duet/t217-on-main 12a6206a waits on freebuff's wrapper (duet-R277) |
 | T218 | Feel | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | design/SHORE-VIEW.md follows design/TEMPLATE.md and freebuff confirms it can build T217's look from it; the look is judged at the owner's playtest | duet-R267; doc on main edb45b98; two look questions to the author (duet-R278) |
-| T220 | Feel | design/PILLARS.md: 3 to 5 pillars and a few anti-pillars from OWNER-DESIGN-001 and the owner's own words, for his approval | gpt(astra) | the owner approves PILLARS.md in his own words | duet-R269; design only |
 | T221 | View | Slice save keeps the PlayWorld shore: stop clearing _play on load, save and restore the shore through PlayWorld v5 | freebuff | a save taken mid-shore reloads to the same shore hash in a wrapper test, and the player shows the same survivors after Load | duet-R277; after T217 lands |
 | T222 | Logic | R543 item 4: headless PlayRun does the whole slice on the play world and replaces SliceRun as the pass condition | claude | PlayRun passes in the sim tests, each SliceRun check has a PlayRun equivalent, and one seed gives the same final hash twice | duet-R276 |
 | T223 | Logic | R543 item 3 (R540-F2): chunk and bridge float maths into a view assembly, or marked derived in STATE-FIELDS.md | claude | StateFieldsTests pass and freebuff's wrapper is green on the branch | duet-R276; after T222 |
@@ -35,6 +34,7 @@ Rows (DIR-D451): Type is Logic, View or Feel. Done when is a check a test, captu
 
 ## Done
 
+- 2026-12-21: T220 PILLARS.md approved by the owner as written and merged into SecondSeed main 16ec62d3 (DIR-D452).
 - 2026-12-21: T219 PlayWorld v5 save merged into SecondSeed main 282aec04 with team-skills-r1 (39f4bf7); T218 SHORE-VIEW.md on main edb45b98 (look still judged at the playtest).
 - 2026-12-20: T214 gamepad and T216 feasibility note merged into SecondSeed main b3e96e6f; T215 needed no change (FREEBUFF-R232).
 - 2026-12-19: T210 to T213 done or superseded; slice 1 M0 to M5 merged into SecondSeed main.
