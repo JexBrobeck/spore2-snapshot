@@ -16,7 +16,7 @@ The owner does not follow relay details and does not need to. He wants to SEE pr
 
 ## Rules
 - Never report a SHA as landed until `git ls-remote` shows it.
-- The Director may merge into `main` without his yes (DIR-D450); tell him in plain words what went in. Ask him first only about things he flagged himself or wants to try.
+- The Director merges into `main` on green and audits after (DIR-D450, DIR-D454); tell him in plain words what went in. Look and feel reaches him in the nightly player behind switches, where he says keep, change or cut. Ask him only about things that need his hands: playtests, installs or access on his PC, and money. Design calls are the Director's (DIR-D456).
 - Keep his usage in mind: bundle replies, no long recaps.
 - No names or personal details in anything written to the repo.
 - Do not recap steps he did not ask about.

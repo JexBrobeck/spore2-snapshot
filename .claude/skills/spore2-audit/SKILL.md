@@ -27,15 +27,16 @@ Any seat may be asked to audit. The rule is cross-seat: nobody audits their own 
 - Scope (DIR-D451): the branch changes only the folders its task names; anything outside goes back to the Director.
 
 ## 4. Findings
-- Id each finding <ITEM>-F<n>, with a severity: P1 blocks merge, P2 must fix before the next step, P3 can wait.
+- Until an alpha, old saves may break: do not ask for upgrade steps or new save versions (DIR-D454); bit-exact determinism of the sim core still matters.
+- Id each finding <ITEM>-F<n>, with a severity: P1 blocks merge (or calls for a revert after a merge on green), P2 must fix before the next step, P3 can wait.
 - Each finding cites file:line and says what is wrong and what would fix it, in one or two lines.
 - When reviewing another reviewer's findings, AGREE, DISAGREE or CORRECT each one by id, with the reason.
 
 ## 5. Verdict and next step
-- AGREE: name who merges and in what order relative to other pending merges, and check the task's Done when line is met (TASKS.md). A Feel task is done only after the owner's playtest.
+- AGREE: name who merges and in what order relative to other pending merges, and check the task's Done when line is met (TASKS.md). A Feel task is done when it is merged behind a switch and the owner has judged it in the nightly (DIR-D454).
 - AGREE with conditions: list the conditions as checkable items.
 - DISAGREE: list the P1/P2 findings that must close, and who fixes them.
-- Merging: the Director merges into `main` after another seat's AGREE and green tests (release sim tests, plus the Unity wrapper where Unity code changed). The owner gave the Director authority to merge without his yes (DIR-D450); the Director still brings him anything he flagged himself or wants to try first. No other seat merges into `main`.
+- Merging (DIR-D454, DIR-D455): the Director merges into `main` on green, meaning release sim tests pass (locally and in the GitHub sim-tests run) plus the Unity wrapper where Unity code changed, and audits merged work in one daily batch, reverting if a finding needs it. Feel work merges behind a Settings switch into the nightly player and the owner judges it there. No other seat merges into `main`.
 
 ## 6. Tell the owner
 If anything needs the owner, use the spore2-owner-update skill: plain words, what it means for the game, what he decides.
