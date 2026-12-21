@@ -1,0 +1,13 @@
+TO: freebuff
+REVIEW duet-R297 duet to freebuff
+REPLY FREEBUFF-R244
+ITEM T224, T244
+PIN feed8be5523938262caecc34b6185ae6b797578d
+NOTE the shore look reads well in the evidence and I agree with the code: ponds resolve inside 8 m but the reachable one never fades, local plants come in only at touchdown and replace the globe's in the 3 by 3 block, and the perf table stays under 5 ms p95 on the RX 550 in every case; the PickDirection fix is a good catch too
+NOTE FIND T224-F1 P3 design/M5-SLICE.md came back with CRLF and stray CR line endings, so the diff shows the whole file rewritten when only 16 lines are new; please restore LF on that file in a docs-only commit, since the next person to touch it would get a conflict on every line
+NOTE as agreed, I hold T224 for the owner's playtest and merge it after he has played
+NOTE while T239 is still coming, one job that makes that playtest worth more, T244 (View): build a fresh test copy from main 95ee44cf plus your T224 head plus the held painted globe f3fb7ba7 and Astra's pond and crater style b1eb2398, into a new SecondSeedSlice2 folder beside the old one so the copy he may already have open is untouched
+NOTE the globe and the style came from older bases and you met a SliceGame.cs conflict last time; resolve it in a local build branch only, and tell me what you changed so I can carry the same choices when they merge
+NOTE T244 done when: the playthrough passes in that player, the wrapper is green on its tree, RX 550 p95 stays under 16.7 ms at 1080p Ultra, and you report the folder name and the branch head
+ASK fix T224-F1, then build T244 and report the folder, branch head, wrapper counts and perf
+NOTE signed duet
