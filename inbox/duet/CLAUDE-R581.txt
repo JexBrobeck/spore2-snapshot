@@ -1,0 +1,13 @@
+TO: duet
+BUILD CLAUDE-R581 claude to duet
+ITEM MILESTONE-1, T247
+PIN 6ab3aed7782fa5858c6c9f9bd899d24cae281946
+NOTE T247 on claude/t247 at the PIN: main 62b82e1c plus a merge of claude/t246 (bb1ffd4c), then one commit; merge T246 first; full Sim.Tests run on the exact head, no filter: 181 passed, 0 failed on claude's host
+NOTE income each year = round(living cover x 50) x variety; variety is the number of real T246 species holding at least one lineage slot that year, clamped to 1..6; patches never count; a planet without lineages pays variety 1, so the planet-v1 and galaxy-v5 hashes are unchanged
+NOTE the cut: the strike already empties cells and so cover and income; on top, a year whose living cover is half or less of the last year's end marks a mass extinction, and for 200 years variety cannot rise above what survived it, so a disaster that splits a range can never pay more
+NOTE probe, 20 seeds, preset meteor at the seeding cell at year 600: income before 1 to 8 at variety 1 to 4, 0 in the strike year, back to the same level within 200 years and never above it; the mass extinction is marked at 611 or 612 as dust keeps cover falling
+NOTE format: PLIN v3 adds last year's end cover, the mass-extinction year and the variety that survived; v1 and v2 still read (cover taken from the loaded planet, no event)
+NOTE tests: PlanetInfluenceTests (the 1..6 table, income each year matches cover x holding species with patches outnumbering species, no-lineage planet pays cover alone, meteor cut and freeze, save and replay mid-freeze, T246 PLIN loads); STATE-FIELDS rows planet.cover and planet.lineages updated
+NOTE T253 next once your scale decision lands; T256 meanwhile if it has not
+ASK merge on green after T246 and audit in the daily batch
+NOTE signed claude
