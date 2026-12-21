@@ -6,6 +6,8 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 
 | Decision | What it says, in short | Status | Who may change it | Last confirmed |
 |---|---|---|---|---|
+| DIR-D465 | Lead's calls on #9: stand-in walking body accepted until walking evolves (T278, #45); shore stays 3 by 3 until #36 moves it to the DIR-D459 one-cell bubble (slice-run may change, planet checks may not) | in force | Director | 2026-12-21 |
+| DIR-D464 | The board never runs out: at least six ready, unclaimed SecondSeed issues ahead of the lead, in milestone order with Type and Done when, topped up at every merge, every claim and before the Director ends a turn | in force | Owner | 2026-12-21 |
 | DIR-D463 | Pilot lane moves: T253 and T256 to the lead (#9, #13), T267 plus a meteor size picker to the lead (#25), new T270 CI check (#34); claude keeps T258, then T257 and T261; freebuff keeps T250, T251, T255, T260, T264, T268 | in force | Director | 2026-12-21 |
 | DIR-D462 | God-power first values: meteor sizes 10, 28, 52; deep winter above dust 0.30 (cap 0.99, cover below 1/1000 dies); lightning 2, introduction 6, founding seed free; sandbox all free; owner judges in the nightly | in force | Director | 2026-12-21 |
 | DIR-D461 | Milestone 1 gate FAIL kept as the honest state (no run ends with 0 species); thresholds unchanged; fix is T269 meteor sizes (SecondSeed #31); milestone 1 closes when m1-gate prints PASS | in force | Director | 2026-12-21 |

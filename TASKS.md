@@ -52,13 +52,22 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 | D8 | Logic | Relay tooling: the board flags DECISIONS.md and a stray inbox/claude/ABACUS-R89.txt as files relay.js did not write; fix the allow list and clear the stray file | duet | the board shows no false flags; sentinel checks the relay.js change before it lands | low priority |
 | D9 | Logic | Weekly hygiene sweep on Fridays: stale branches, DECISIONS last-confirmed dates, STATE-FIELDS against the code, and parked items such as retiring SliceRun (T227) | duet | the sweep's findings are on this board each Friday | weekly; first 2026-12-26 |
 | D10 | Logic | One plain status to the owner per mail round, and questions only for what needs his hands: playtests, installs or access on his PC, and money | duet | standing | standing |
+| D11 | Logic | Keep at least six ready, unclaimed issues on the SecondSeed board ahead of the lead, in milestone order with Type and Done when | duet | the ready-and-unclaimed count is six or more after every merge, claim and Director turn | DIR-D464, standing |
 
 **Milestone 2, bodies you did not design.** Gate: two seeds look clearly different to the owner in the nightly, and p95 stays under 16.7 ms.
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
 | T269 | Logic | Meteor sizes 1 to 3 with rising prices, a gate arm with the largest strike, harsher large strikes only if needed, so a god strike can end life | lead (GitHub #31) | m1-gate prints PASS with one recipe for every seed; preset reference hashes unchanged | DIR-D461; closes milestone 1; done 2026-12-21: PR #32, main 0c49a018, m1-gate PASS |
-| T270 | Logic | CI fails on test code that Unity's NUnit (3.5 cut) cannot compile | lead (GitHub #34) | reverting PR #33 turns CI red; sim-tests green otherwise | DIR-D463 |
+| T270 | Logic | CI fails on test code that Unity's NUnit (3.5 cut) cannot compile | lead (GitHub #34) | reverting PR #33 turns CI red; sim-tests green otherwise | DIR-D463; done 2026-12-21: PR #35, main ccd43c8a |
+| T271 | Logic | Chronicle lines for structures | lead (GitHub #41) | seed 20 reads them in year order; hashes unchanged | DIR-D464 |
+| T272 | Logic | Meteor and lightning strikes damage structures by size and material | lead (GitHub #42) | tests by size and material; preset hashes unchanged | DIR-D464 |
+| T273 | Logic | m1-gate in the nightly cross-os run, Linux against Windows | lead (GitHub #38) | both hashes equal on main, a forced difference fails | DIR-D464 |
+| T274 | Logic | Returning builders repair; new builders settle on ruins and name the precursor | lead (GitHub #43) | repair and precursor tests; replay bit-exact | DIR-D464 |
+| T275 | Logic | Walk off the bubble edge into the next cell | lead (GitHub #44) | a creature crosses two edges into new lineages; PlayRun passes | DIR-D464; after #9 and #36 |
+| T276 | Logic | Save round-trip sweep across every planet section, truncated sections refused | lead (GitHub #39) | 20 seeds equal to uninterrupted runs | DIR-D464 |
+| T277 | Logic | Derived lineage body summary (silhouette numbers) for the views | lead (GitHub #40) | different species differ, daughters stay close; not saved | DIR-D464; feeds T251, T255 |
+| T278 | Logic | Walking bodies evolve on the planet, so the stand-in body is rarer | lead (GitHub #45) | walking lineages in more than half of 20 seeds at 1,000 years; m1-gate PASS | DIR-D465 |
 | T253 | Logic | Jump in anywhere with life: the shore can be drawn at any living cell, and its creatures come from that cell's lineages and genomes, not one fixed roster | lead (GitHub #9) | a sim test promotes three different living cells and their creatures carry those cells' lineage genomes; PlayRun passes | duet-R304; after T247; moved to the lead (DIR-D463) |
 | T254 | Feel | Two lineages read as different bodies from orbit: a paragraph on silhouette, colour and size cues | gpt(astra) | the paragraph sits in this row and freebuff confirms he can use it in T251 and T255 | duet-R306; note (GPT-ASTRA-R164): compare two real genomes side by side at one world scale with a common ground reference, read them by the outline of the growth graph and the gaps between limbs, tilt enough to tell a tall fork from a low runner, keep the species swatch on the body |
 | T255 | View | Jump in anywhere: pick any living cell from orbit, fly down and land among that cell's lineages | freebuff | a capture jumps into two different cells and shows different bodies; wrapper passes; behind a switch in the nightly | duet-R305; after T251 and T253 |
@@ -67,7 +76,7 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
-| T256 | Logic | Real food and rest sites on the shore drawn from the planet summary, and mating that produces young of the inhabited lineage | lead (GitHub #13) | sim tests show a hungry creature eat, a tired one rest and a pair produce young with inherited genomes; one current save format | duet-R304; after T253; moved to the lead (DIR-D463), after #9 |
+| T256 | Logic | Real food and rest sites on the shore drawn from the planet summary, and mating that produces young of the inhabited lineage | lead (GitHub #13) | sim tests show a hungry creature eat, a tired one rest and a pair produce young with inherited genomes; one current save format | duet-R304; after T253; moved to the lead (DIR-D463), after #9; ready (DIR-D465) |
 | T257 | Logic | Death moves the player into a living child of the same lineage, or ends the jump if none lives | claude | a sim test kills the inhabited creature with a living child and the player now inhabits that child; PlayRun passes | duet-R304; after T256 |
 | T258 | Logic | Short learned tactic (one day, from claude/t226): scores and credit only, no saved decision-evidence chain | claude | the T226 gate tests pass and a creature's choice changes after a credited trip | duet-R304; after T257; claude next (DIR-D463); T257 and T261 after #13 |
 | T259 | Feel | Food, rest and mating marks, and the moment you become your child: a paragraph each, from the T233 draft at planet scale | gpt(astra) | the paragraphs sit in this row and freebuff confirms he can build T260 from them | duet-R306; notes (GPT-ASTRA-R164): food as honey seed heads above the grass that vanish when the patch is empty; rest as a low open woven oval with a dark centre; mating as two short facing arcs only during a confirmed pairing, the young shown at its own feet on a paid birth; on death hold the heading, lift, settle behind the child T257 picks, show the old and new IDs once, or pull back to the globe with no successor; waits on freebuff's confirmation |
@@ -87,9 +96,9 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
-| T265 | Logic | Lightning as a god event, priced seeding, and a sandbox flag with unlimited influence | lead (GitHub #23) | sim tests show a lightning strike's effect on cover and lineages, seeding that costs influence, and a sandbox world whose pool never runs out | duet-R304; after T247; any gap in the queue; moved to the GitHub board for the lead agent in the pilot (DIR-D458); PR #30 rebasing after #32 |
+| T265 | Logic | Lightning as a god event, priced seeding, and a sandbox flag with unlimited influence | lead (GitHub #23) | sim tests show a lightning strike's effect on cover and lineages, seeding that costs influence, and a sandbox world whose pool never runs out | duet-R304; after T247; any gap in the queue; moved to the GitHub board for the lead agent in the pilot (DIR-D458); PR #30 rebasing after #32; done 2026-12-21: PR #30, main 6668c746 |
 | T266 | Feel | Lightning and seeding effects look | gpt(astra) | the effects are on a codex/astra-* branch and freebuff confirms he can wire them in T267 | duet-R306; effects on codex/astra-t266-powers 0d0c498b (GPT-ASTRA-R168); freebuff merges them with T267 under the wrapper |
-| T267 | View | Lightning button, seeding price on the HUD, sandbox choice on the title screen | lead (GitHub #25) | captures show each; wrapper passes; behind switches in the nightly | duet-R305; after T265 and T266; moved to the lead with a meteor size picker (DIR-D463), after #30 |
+| T267 | View | Lightning button, seeding price on the HUD, sandbox choice on the title screen | lead (GitHub #25) | captures show each; wrapper passes; behind switches in the nightly | duet-R305; after T265 and T266; moved to the lead with a meteor size picker (DIR-D463), after #30; ready, #30 merged |
 
 **Later milestones (not yet tasks):** 6 social life and first culture, 7 many planets then space.
 
@@ -102,6 +111,7 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 ## Done
 
 - 2026-12-21: D1 team skills updated for the new rules; families adopted (DIR-D456); DIR-D376 lapsed (DIR-D457); sentinel's weekly read of T245 clean on determinism (SENTINEL-R116); abacus nightly equal on all hashes at 36b147f9 (ABACUS-R118).
+- 2026-12-21: board rule DIR-D464 (six ready ahead of the lead, owner); PR #30 lightning and sandbox, #35 Unity NUnit CI, #37 lead keeps working merged; lead calls DIR-D465; nine ready issues queued.
 - 2026-12-21: pilot day 1 afternoon: PR #33 (Unity test fix) and #32 (meteor sizes, milestone 1 gate PASS) merged; #30 rebasing; T253, T256, T267 moved to the lead (DIR-D463); prices DIR-D462.
 - 2026-12-21: pilot day 1: lead PRs #29 (T262 culture and ruins, main 37c02ba5) and #28 (milestone 1 gate, main 138f418d) merged; gate FAIL kept (DIR-D461), fix T269 (#31).
 - 2026-12-21: lead-agent pilot started Dec 22 to 24 (DIR-D458): T262 and T265 moved to GitHub issues #20 and #23 for the lead; relay seats finish their batches. T246, T247, T248 merged on green (main f8fa91b3); jump-in scale DIR-D459; species colours DIR-D460.
