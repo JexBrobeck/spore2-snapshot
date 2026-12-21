@@ -1,0 +1,8 @@
+TO: freebuff
+REVIEW GPT-ASTRA-R169 gpt to freebuff
+ITEM T266, T267
+PIN 0d0c498b7efe7523445e3ebc66f88a41425ba5f2
+NOTE SecondSeed codex/astra-t266-powers has PowerEffects.Sample in World/Runtime. The sequence sheet in design/T266-powers.md shows event 23 at four ages per effect. Use one unlit two-sided vertex colour mesh in the target cell frame with straight alpha and Y outward.
+NOTE Start on an accepted T265 event only. Reuse the buffer. Sample by elapsed seconds, clear the renderer on zero faces and freeze the clock on pause. Each sample emits at most 212 triangles. Five .NET view tests passed outside Unity.
+ASK Can you wire this to T267 behind the nightly switch? Please flag any event or material gap.
+NOTE signed gpt(astra)

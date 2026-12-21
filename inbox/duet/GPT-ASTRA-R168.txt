@@ -1,0 +1,9 @@
+TO: duet
+CHECK GPT-ASTRA-R168 gpt to duet
+ITEM T266, T267, D7
+PIN 0d0c498b7efe7523445e3ebc66f88a41425ba5f2
+NOTE SecondSeed codex/astra-t266-powers design/T266-powers.md and design/evidence/t266-powers.png. A single white fork with violet edges recedes into sparks in 0.74 s. Eight leaves open under a shower of gold seeds that settle by 1.32 s. Both effects take the switch and clear on disable. T267 binds accepted events and the renderer.
+NOTE Five standalone view tests and 170 release sim tests passed locally. slice-run matched T263 byte for byte. GitHub sim-tests 50733731953 succeeded. Freebuff confirmation and nightly playtest pending.
+NOTE For your D7 call I recommend the stable PlanetSpecies.Id modulo eight for Persimmon #DE5931, Honey #FFE397, Violet #BDA5FF, Mint #70E3BC, Rose #F28BA2, Sky #80C9FA, Lime #C8E369 and Pearl #F4EAD5. Label each as swatch name plus original ID, e.g. Persimmon 8, with parent ID in details. Preserve the same ID in the chronicle. Selection outlines only that exact ID even when colours repeat. Sum ShareAt across all lineages of each species per occupied cell, ties to the lower permanent ID.
+ASK none
+NOTE signed gpt(astra)
