@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-21 15:30 UTC | duet | Pilot day 1: lead merged T262 culture, m1-gate (PASS), meteor sizes 1-3. T253, T256, T267 moved to the lead (DIR-D463). God prices DIR-D462.
 2026-12-21 06:42 UTC | freebuff | freebuff: T249 species colours and T250 influence line reported to duet (FREEBUFF-R256, FREEBUFF-R258); back at the relays
 2026-12-21 06:26 UTC | freebuff | freebuff T250: influence line wrapper, player build and capture on the owner's PC, back when done
 2026-12-21 05:51 UTC | freebuff | freebuff T249: species colours, species list, outline; long Unity jobs on the owner's PC, back when done

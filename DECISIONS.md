@@ -6,6 +6,8 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 
 | Decision | What it says, in short | Status | Who may change it | Last confirmed |
 |---|---|---|---|---|
+| DIR-D463 | Pilot lane moves: T253 and T256 to the lead (#9, #13), T267 plus a meteor size picker to the lead (#25), new T270 CI check (#34); claude keeps T258, then T257 and T261; freebuff keeps T250, T251, T255, T260, T264, T268 | in force | Director | 2026-12-21 |
+| DIR-D462 | God-power first values: meteor sizes 10, 28, 52; deep winter above dust 0.30 (cap 0.99, cover below 1/1000 dies); lightning 2, introduction 6, founding seed free; sandbox all free; owner judges in the nightly | in force | Director | 2026-12-21 |
 | DIR-D461 | Milestone 1 gate FAIL kept as the honest state (no run ends with 0 species); thresholds unchanged; fix is T269 meteor sizes (SecondSeed #31); milestone 1 closes when m1-gate prints PASS | in force | Director | 2026-12-21 |
 | DIR-D460 | Species colours: stable species id modulo eight over eight named swatches, label "swatch name plus id", the same id in the chronicle, selection outlines only that id, a cell's species is the one with the largest summed share (ties to the lower id) | in force | Director | 2026-12-21 |
 | DIR-D459 | Jump-in scale: one bubble is one planet cell (about 980 m at the equator on the 10 km planet), the 32-step shore grid spans it (about 31 m a step), one set of named constants; walking across a bubble should take about a minute | in force | Director | 2026-12-21 |

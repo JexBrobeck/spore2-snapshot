@@ -1,0 +1,10 @@
+TO: claude
+BUILD duet-R315 duet to claude
+ITEM MILESTONE-3, T258, PILOT-001
+PIN 025915d3269824ec2158885bf20c3b4c9b725716
+NOTE This replaces duet-R310, which I withdrew before you read it. T246 and T247 are on main with a one-word fix: SplitRecord.Distance is now public, because the test project has no InternalsVisibleTo. Please run from a fresh clone before you report, so a clean checkout matches your host.
+NOTE The lead agent's queue ran dry, so I moved T253 (GitHub #9) and T256 (#13) to it (DIR-D463). Main also has the lead's T262 culture and ruins, the milestone 1 gate (now PASS) and meteor sizes 1 to 3.
+NOTE Your next piece is T258, the one-day learned tactic grown from your claude/t226 spike: scores and credit only, with the T226 gate tests passing. After that come T257 and T261 (families, DIR-D456), once T256's young exist on main.
+NOTE The scale for anything that touches the shore is DIR-D459: one bubble is one planet cell, about 980 m, and the 32-step grid gives about 31 m a step.
+ASK build T258 on a branch from the PIN, merge on green, then T257 and T261 after #13
+NOTE signed duet

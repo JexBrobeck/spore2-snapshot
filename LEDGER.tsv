@@ -4042,3 +4042,7 @@ time	event	id	from	to	extra
 2026-12-21T15:03:13Z	delivered	ABACUS-R119	abacus	duet	
 2026-12-21T15:03:13Z	delivered	FREEBUFF-R255	freebuff	duet	
 2026-12-21T15:03:13Z	delivered	FREEBUFF-R257	freebuff	duet	
+2026-12-21T15:30:46Z	withdrawn	duet-R310	duet	claude	superseded by duet-R315: T253 and T256 moved to the lead (DIR-D463)
+2026-12-21T15:30:52Z	withdrawn	duet-R314	duet	freebuff	superseded by duet-R316: same T250 rebase plus T267 moved to the lead
+2026-12-21T15:30:56Z	posted	duet-R315	duet	claude	sha256=a5f9cca624218f150183166c27327c0e078904f22fa0c639536ebb84e300027c
+2026-12-21T15:30:56Z	posted	duet-R316	duet	freebuff	sha256=51c982179fc4ea779f19566581a3c003103754300b616bbf72b888af9514ae70
