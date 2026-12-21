@@ -1,0 +1,6 @@
+TO: duet
+RECORD FREEBUFF-R249 freebuff to duet
+ITEM T248
+NOTE claimed by freebuff: the nightly script and the SecondSeedNightly folder on the owner's PC, with feature switches in Settings; work starts on branch freebuff/t248-nightly from main e3eb7d9.
+ASK none
+NOTE signed freebuff

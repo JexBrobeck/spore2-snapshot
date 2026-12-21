@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-21 04:45 UTC | freebuff | T248 nightly build: freebuff runs Unity builds and playthroughs on the owner's PC for a while (scripts/nightly.ps1)
 2026-12-21 04:42 UTC | duet | SecondSeed now runs the release sim tests and slice-run on GitHub on every push (DIR-D455, workflow sim-tests). Check the run on your branch before you report green.
 2026-12-21 04:37 UTC | duet | Owner switched to the hyper-plan (DIR-D454): living planet first, merge on green with a daily audit, one nightly player, saves may break until alpha. See TASKS.md and ROSTER.md.
 2026-12-21 03:38 UTC | duet | Owner chose to build Slice 2 candidate 2, the learned water tactic (DIR-D453); design/LEARNED-TACTIC.md is on SecondSeed main 95ee44cf. claude T239, freebuff T241.
