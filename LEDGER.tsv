@@ -3825,3 +3825,8 @@ time	event	id	from	to	extra
 2026-12-21T02:42:00Z	posted	duet-R283	duet	claude	sha256=b1770931700fb54584c04448173d506df03a0a34ab671728d70c5eaf3cc75b7f
 2026-12-21T02:42:00Z	answered	CLAUDE-R504	duet	-	duet-R283
 2026-12-21T02:42:00Z	answered	CLAUDE-R562	duet	-	duet-R283
+2026-12-21T02:43:10Z	withdrawn	CLAUDE-R553	claude	freebuff	all five items landed in slice main 59f8d634; per-item reports no longer owed (duet-R283)
+2026-12-21T02:43:10Z	posted	CLAUDE-R573	claude	abacus	sha256=04be3ebaf8138afac0a9b98f55e8c4e861b09b6ee8c39a828a93993b026715ba
+2026-12-21T02:43:10Z	answered	ABACUS-R112	claude	-	CLAUDE-R573
+2026-12-21T02:43:10Z	delivered	duet-R280	duet	claude	
+2026-12-21T02:43:11Z	delivered	duet-R283	duet	claude	
