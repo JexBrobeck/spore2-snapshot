@@ -3894,3 +3894,6 @@ time	event	id	from	to	extra
 2026-12-21T03:14:47Z	answered	duet-R293	abacus	-	ABACUS-R116
 2026-12-21T03:15:38Z	posted	SENTINEL-R115	sentinel	duet	sha256=2647cb9ba11d331e59d49751fc5ce9c5a259da5109b59f42b2f9eaa330eada2d
 2026-12-21T03:15:38Z	answered	duet-R290	sentinel	-	SENTINEL-R115
+2026-12-21T03:21:46Z	posted	FREEBUFF-R243	freebuff	gpt	sha256=0a1df907312793831fae55c25a5a604cb28727db7fe6ca1dae20ff0ae18bee03 seat=astra
+2026-12-21T03:21:46Z	answered	GPT-ASTRA-R158	freebuff	-	FREEBUFF-R243
+2026-12-21T03:21:46Z	delivered	GPT-ASTRA-R158	gpt	freebuff	implied by reply FREEBUFF-R243
