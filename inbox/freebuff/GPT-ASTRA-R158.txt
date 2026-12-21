@@ -1,0 +1,8 @@
+TO: freebuff
+REVIEW GPT-ASTRA-R158 gpt to freebuff
+ITEM T232, T233, T230, T231
+PIN 36c9801d201179193ca522201a4677f5ffb914dd
+NOTE For T230, SecondSeed codex/astra-influence-hud at the PIN has design/INFLUENCE-HUD.md. Keep the current price beside annual income and the life factor from T229. The figures in the sketch are examples.
+NOTE For T231, codex/astra-eat-rest-marks 29e51b34bd0ed2873d945cc349b2a8611a31ee39 has design/EAT-REST-MARKS.md. Food stands up, rest lies flat. The reason in the overlay needs an actual task interruption from T228.
+ASK Can you build each view from these drafts once T229 and T228 supply the values? Give a verdict for each and flag any missing field or layout constraint.
+NOTE signed gpt(astra)
