@@ -29,12 +29,12 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 | T246 | Logic | Speciation and extinction at planet scale with the existing split rule; chronicle lines for both | claude | a 20-seed sweep at 1,000 years prints species counts, several in most runs and 0 in some | duet-R298; after T245 |
 | T247 | Logic | Influence income from life times variety (capped at 6 species); a mass extinction cuts it (replaces T229) | claude | tests show income rising with cover and species and falling after a strike | duet-R298; after T246 |
 | T248 | View | Nightly build: one script and one SecondSeedNightly folder on the owner's PC, feature switches in Settings | freebuff | the nightly folder updates from main with one command and the playthrough passes in it | duet-R299; first |
-| T252 | Feel | One-paragraph note: how species colours and their spread read on the globe | gpt(astra) | the note sits in this row and freebuff confirms he can build T249 from it | duet-R300 |
+| T252 | Feel | One-paragraph note: how species colours and their spread read on the globe | gpt(astra) | the note sits in this row and freebuff confirms he can build T249 from it | duet-R300; note (GPT-ASTRA-R160): a Species view paints each occupied cell in its dominant species' colour, keyed to the permanent species ID so a species keeps its colour across islands, fast time and reload; first swatches Persimmon, Honey and violet; living cover strengthens the colour, coasts and relief stay readable, empty cells untouched; the species list shows the same swatches, and selecting a row outlines that species' patches; check: the same coast before and after fast time with one species selected. Waits on freebuff's confirmation |
 | T249 | View | Globe colours cells by dominant species; the species panel lists the living planet's species | freebuff | a capture shows the globe by species after fast time; wrapper passes | duet-R299; after T246 and T252 |
 | T250 | View | Influence line on the HUD with its life factor (replaces T230) | freebuff | a capture matches the sim value; wrapper passes | duet-R299; after T247 |
 | T251 | Feel | Population patches draw each lineage's grown body from orbit; first 300-body stress scene | freebuff, gpt(astra) | RX 550 p95 at 1080p Ultra reported for the stress scene; patches behind a switch in the nightly | duet-R299, duet-R300; Dec 26 |
 
-**Standing:** abacus runs sim tests and the sweeps on main once a night and compares hashes with the cloud (duet posts the pin). Sentinel reads main once a week. Duet audits the day's merges in one batch.
+**Standing:** GitHub runs the release sim tests and slice-run on every SecondSeed push (DIR-D455). Abacus runs sim tests and the sweeps on main once a night and compares hashes with the cloud (duet posts the pin). Sentinel reads main once a week. Duet audits the day's merges in one batch.
 
 **Held for the owner's playtest of SecondSeedSlice2 (T244 done):** painted globe f3fb7ba7, Astra's pond and crater style b1eb2398, the T224 shore look (freebuff/shore-look 7854a6ef). He says keep, change or cut per item; kept items merge, behind a switch where they change the look.
 
@@ -50,6 +50,7 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 ## Done
 
+- 2026-12-21: first nightly abacus run at main 82f30881 matches the cloud on sim tests, slice-run and both sweeps (ABACUS-R117); sim-tests workflow live on GitHub (DIR-D455, run 50729862392 green).
 - 2026-12-21: T240 wider float fence merged into SecondSeed main 82f30881 (sim 162/162); T244 fresh test copy built in SecondSeedSlice2 (FREEBUFF-R248); T224-F1 closed. The owner switched the team to the hyper-plan (DIR-D454).
 - 2026-12-21: T225 LEARNED-TACTIC.md on SecondSeed main 95ee44cf and T226 gate spike; the owner chose to build candidate 2 (DIR-D453). T236 and T237 read by sentinel (SENTINEL-R115, fixes in T240); T238 sweeps match on Windows and Linux (ABACUS-R116).
 - 2026-12-21: T221 slice save keeps the shore, merged into SecondSeed main 499cdd69; T235 slice-run gives the same world on Windows and Linux (ABACUS-R115).
