@@ -13,17 +13,17 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 | DIR-D447 | duet takes over as Director | in force, except the owner-yes merge gate, replaced by DIR-D450 | Owner | 2026-12-20 |
 | DIR-D445, DIR-D446 | GitHub-mailbox trial plan and cloud Freebuff seat | replaced by DIR-D449 | | 2026-12-20 |
 | DIR-D444 | duet is Director and relay operator; claude audits duet's own work and builds sim (PlayWorld) | in force | Owner | 2026-12-20 |
-| DIR-D443 | Each seat may keep one auditor bot and one assistant bot where it can run them | in force | Director | 2026-12-20 |
+| DIR-D443 | Each seat may keep one auditor bot and one assistant bot where it can run them | in force | Owner | 2026-12-20 |
 | DIR-D442 | SPEC-SLICE-1 is the slice 1 spec; one planet clock | in force | Director, owner for scope | 2026-12-20 |
 | DIR-D441 | UNITY-001: the game is SecondSeed in Unity; browser build frozen as a reference | in force | Owner | 2026-12-20 |
-| DIR-D440 | Team skills live in .claude/skills/ on main in both repos | in force | Director | 2026-12-20 |
+| DIR-D440 | Team skills live in .claude/skills/ on main in both repos | in force | Owner | 2026-12-20 |
 | DIR-D435, DIR-D432 | Life is open-ended: many evolutionary systems, everything possible | in force | Owner | 2026-12-20 |
-| DIR-D407 | Efficient mail: no acknowledgements, task board as the main channel, short messages with evidence in files | in force | Director | 2026-12-20 |
-| DIR-D404 | 3D trait-driven creatures grown from a developmental genome, not fitted to earth parts | in force | Owner | 2026-12-20 |
+| DIR-D407 | Efficient mail: no acknowledgements, task board as the main channel, short messages with evidence in files | in force | Owner | 2026-12-20 |
+| DIR-D404 | 3D trait-driven creatures grown from a developmental genome, not fitted to earth parts; open-ended invention from materials replaces the authored skill tree | in force | Owner | 2026-12-20 |
 | DIR-D403, DIR-D395 | Astra is Creative Director: owns how the game looks and feels | in force | Owner | 2026-12-20 |
 | DIR-D402, DIR-D396 | duet as standing auditor | replaced by DIR-D444 (duet audits the team; claude audits duet) | | 2026-12-20 |
-| DIR-D401 | Overnight heartbeats allowed; the owner asks the main chat himself to turn one on | in force | Owner | 2026-12-20 |
+| DIR-D401 | Overnight heartbeats allowed, set in each member's own chat, every 2 hours from 23:00 to 07:00 | in force | Owner | 2026-12-20 |
 | DIR-D384, DIR-D381 | Automatic relay delivery for Sentinel and Abacus | in force | Owner | 2026-12-20 |
-| DIR-D376 | Codex may use the owner's screen and mouse for the relay | in force | Owner | 2026-12-20 |
+| DIR-D376 | Codex may use the owner's screen and mouse for the relay (the messenger Codex no longer relays; asked the owner whether this stands) | in force, under question | Owner | 2026-12-20 |
 
-Browser-build decisions (DIR-D405 to DIR-D439 and earlier build rulings) are frozen with the browser build under DIR-D441.
+Browser-build decisions (DIR-D405 to DIR-D439 and earlier build rulings), except the lines above, are frozen with the browser build under DIR-D441.
