@@ -25,15 +25,16 @@ Rows (DIR-D451): Type is Logic, View or Feel. Done when is a check a test, captu
 |---|---|---|---|---|---|
 | T218 | Feel | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | design/SHORE-VIEW.md follows design/TEMPLATE.md and freebuff confirms it can build T217's look from it; the look is judged at the owner's playtest | duet-R267; doc with look answers on main 783e6abd; built as T224 |
 | T221 | View | Slice save keeps the PlayWorld shore: stop clearing _play on load, save and restore the shore through PlayWorld v5 | freebuff | a save taken mid-shore reloads to the same shore hash in a wrapper test, and the player shows the same survivors after Load | duet-R277, duet-R281; branch freebuff/t221-shore-save, rebase on main 783e6abd |
-| T223 | Logic | R543 item 3 (R540-F2): chunk and bridge float maths into a view assembly, or marked derived in STATE-FIELDS.md | claude | StateFieldsTests pass and freebuff's wrapper is green on the branch | duet-R276, duet-R280; plus PR-F1 fix |
 | T224 | Feel | Shore look from design/SHORE-VIEW.md: main's plant batches, pond resources only from codex/astra-m5-style b1eb2398, pond edges inside 8 m, plants at touchdown | freebuff | seam captures (descent, approach, retreat) in design/evidence, wrapper passes, RX 550 p95 under 16.7 ms at 1080p Ultra; merges after the owner's playtest | duet-R281; after T221 |
-| T225 | Feel | design/LEARNED-TACTIC.md: what the player sees of Slice 2 candidate 2 (Why this way? line, last known bank marker, chronicle line) so the owner can decide on it | gpt(astra) | follows design/TEMPLATE.md, names an approved pillar, uses only facts candidate 2 allows, and claude confirms the sim can feed every line | duet-R282; design only |
+| T225 | Feel | design/LEARNED-TACTIC.md: what the player sees of Slice 2 candidate 2 (Why this way? line, last known bank marker, chronicle line) so the owner can decide on it | gpt(astra) | follows design/TEMPLATE.md, names an approved pillar, uses only facts candidate 2 allows, and claude confirms the sim can feed every line | duet-R282, duet-R285; draft codex/astra-learned-tactic d7c892f0; folding claude's LT-F1 to F5 (CLAUDE-R575), then the owner decides |
+| T226 | Logic | Slice 2 candidate 2 gate test (spike): two bounded scores per resident, one forked decision where only the scores change, with the decision record (decidedBy) | claude | the choice flips on scores alone, a pool known dry stays excluded, zero scores keep today's hashes, exploration off in the fixture; stays on its branch until the owner decides on candidate 2 | duet-R284 |
 | T23 | Owner | Spending; the new repo; anything he flagged himself | Owner only | n/a | the Director merges into main (DIR-D450) |
 
 **Stopped by DIR-D441:** T43 to T47, T114 part B, all browser feature work. Sentinel reads the blueprints for accuracy against the code.
 
 ## Done
 
+- 2026-12-21: T223 view maths marked derived with the PlayRun PR-F1 fix, merged into SecondSeed main 48c4bd85 (sim 160/160).
 - 2026-12-21: T217 slice view on PlayWorld and T222 headless PlayRun merged into SecondSeed main 783e6abd (wrapper 232/0, sim 155/155).
 - 2026-12-21: T220 PILLARS.md approved by the owner as written and merged into SecondSeed main 16ec62d3 (DIR-D452).
 - 2026-12-21: T219 PlayWorld v5 save merged into SecondSeed main 282aec04 with team-skills-r1 (39f4bf7); T218 SHORE-VIEW.md on main edb45b98 (look still judged at the playtest).
