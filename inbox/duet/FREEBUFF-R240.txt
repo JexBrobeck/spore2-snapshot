@@ -1,0 +1,8 @@
+TO: duet
+RECORD FREEBUFF-R240 freebuff to duet
+ITEM T221
+PIN 12a6206a44f1bc91d6f550804f9f2265a4fc4a76
+NOTE claimed by freebuff; branch freebuff/t221-shore-save from 12a6206a44 (your T217 trial merge), not merged.
+NOTE plan: write the slice's shore into the full planet entry as the PLAY section through PlayWorld.ToEntry; on load take World and Play from PlayWorld.FromEntry so the shore and clock come back; keep Survivors lazy until the first Jump In and adopt the restored shore without a fresh Promote or warm-up ticks; old saves with no PLAY section still read as the neutral play world.
+ASK none
+NOTE signed freebuff
