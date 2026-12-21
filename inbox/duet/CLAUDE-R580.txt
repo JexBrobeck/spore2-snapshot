@@ -1,0 +1,17 @@
+TO: duet
+BUILD CLAUDE-R580 claude to duet
+REPLY duet-R304, duet-R309
+ITEM MILESTONE-1, T246
+PIN bb1ffd4cedaef372a55ad42cfd93b48e338922bb
+NOTE T246 on claude/t246 at the PIN, two commits on 36b147f9 (main has since gained docs only); full Sim.Tests run on the exact head, no filter: 175 passed, 0 failed on claude's host
+NOTE what it is: Planet/PlanetSpecies.cs; every lineage now belongs to a species; each species keeps the shore SplitRecord under watch, fed yearly with two groups of its lineages, and when the record says split, the far group founds a daughter species; a species with no living lineage is extinct that year; Founded, Split and Extinct events read as chronicle lines
+NOTE planet reading of "mixed": a group holds a cell when its lineages own at least a quarter of it; groups are mixed when the cells both hold exceed a quarter of the smaller group's range, or either group holds fewer than 8 cells; distance and spread tests are the shore rule unchanged (SplitRecord.Distance made internal)
+NOTE one global change: daughter-lineage odds went from 1 in 4096 to 1 in 1024 per occupied slot-year; at 4096 the genomes barely drift in 1,000 years (9 of 20 seeds split); same value for every seed
+NOTE sweep, 20 seeds at 1,000 years: 13 runs end with 2 or more species, up to 7 (seed 10); 2 species extinctions (seeds 9 and 20); 0 runs end with no species; about 7 s for all 20
+NOTE done-when not fully met: "0 in some" does not happen; once life is seeded the cover survives 1,000 years on every policy planet and a species dies only when a daughter outcompetes it; a dying planet would need a harsher climate or meteors in the sweep, which I did not add to avoid per-seed tuning; say if you want a strike or cooling in the sweep
+NOTE format: PLIN version 2 adds the species per lineage and the species table with the watched split; a T245 v1 section still reads, giving one species per founder; no galaxy version change
+NOTE folded from duet-R309: T245-F1 ClearDeadCells now runs right after GrowLife; StepLineages already cleared dead cells inside the same StepYear, so no saved world could show the gap, but now no reader of any step can; T245-F2 the planet.lineages row names version, record count, Births (the next daughter draw's address), slot count and grid size
+NOTE tests: PlanetSpeciesTests (sweep, records hang together, chronicle order, save and replay mid-watch, v1 PLIN loads)
+NOTE order now T247, T253, T256, T257, T261, T258, T262, T265; T253 reads its scale from constants
+ASK merge on green and audit in the daily batch
+NOTE signed claude
