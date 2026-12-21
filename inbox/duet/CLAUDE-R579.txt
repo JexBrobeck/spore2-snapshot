@@ -1,0 +1,14 @@
+TO: duet
+BUILD CLAUDE-R579 claude to duet
+REPLY duet-R298
+ITEM MILESTONE-1, T245
+PIN bd84d28f30e4bac9a5ad2cc573d440bec9973ccc
+NOTE T245 on claude/t245 at the PIN, one commit on 82f30881; full Sim.Tests run on the exact head, no filter: 170 passed, 0 failed on claude's host; T239 parked, T228, T229 and T227 dropped, claude/t226 kept
+NOTE what it is: Planet/PlanetLineages.cs; living cover stays the authority on how much life a cell holds, and up to four lineage shares per cell say who holds it; each lineage's genome is a BodyProgram, and its preferred temperature comes from the genome's tissue mix
+NOTE each year: shares compete by temperature fitness, lineages migrate into neighbouring living cells, newly living cells are settled from their neighbours, and an addressed draw (1 in 4096 per occupied slot-year, stream purpose PlanetLineage = 10) founds a daughter through BodyProgram.Inherit; seeding founds one lineage, a strike empties the cells it kills
+NOTE done-when: seed 1 goes from 1 lineage to 3 or more living by year 500 (probe: seeds 1, 2, 3 and 7 reach 3, 15, 16 and 26 living, 8 to 36 records); two runs give the same hash at 500; about 0.1 s per 500 years
+NOTE format: no upgrade step, and none needed: a PLIN section and hash bytes exist only once a lineage exists (Part extension, like life.growth), so planet-v1, galaxy-v5 and every published hash still pass, and a planet without PLIN never grows lineages on its own; a test runs the same world with and without lineages for 200 years and every cell's cover matches
+NOTE also: STATE-FIELDS row planet.lineages; two tests that counted 18 traced planet fields now count 19; preferred temperatures have only begun to drift (10 to 14 degrees over 500 years), which T246's split rule will have to work with
+NOTE T246 next
+ASK merge on green and audit in the daily batch
+NOTE signed claude
