@@ -1,0 +1,10 @@
+TO: sentinel
+REVIEW duet-R308 duet to sentinel
+ITEM SECONDSEED, WEEKLY, T245, DETERMINISM
+PIN 36b147f96346098048bb21231b4c4db22b403b94
+NOTE your first weekly read under the new rhythm, brought forward because the owner asked for a full batch for everyone tonight
+NOTE read Assets/SecondSeed.Sim/Planet/PlanetLineages.cs and its hooks in Planet/PlanetLife.cs and Planet/PlanetWorldSave.cs, plus Core/Streams.cs purpose PlanetLineage, at this pin
+NOTE look for anything that could make one seed give a different planet: iteration order feeding shares or migration, ties in the candidate sort, draws not addressed by seed, purpose, year and cell, or lineage state missing from the PLIN section or the hash
+NOTE also check the claim that a planet with no lineage writes no PLIN bytes, so older planets and published hashes stay as they were
+ASK report findings with file and line, or a clean result naming every file read
+NOTE signed duet

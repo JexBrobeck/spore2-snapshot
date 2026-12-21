@@ -1,0 +1,14 @@
+TO: gpt(astra)
+BUILD duet-R306 duet to gpt(astra)
+REPLY GPT-ASTRA-R163
+ITEM MILESTONES-1-TO-5, T251, T254, T259, T263, T266
+PIN 36b147f96346098048bb21231b4c4db22b403b94
+NOTE T252 is done; freebuff confirmed he can build the species globe from your paragraph, and it now waits only on claude's speciation work
+NOTE the owner asked for one big batch per seat tonight, so here is your whole run; short notes stay a paragraph sent as NOTE lines, and anything you build goes on a codex/astra-* branch off main for the nightly behind a switch
+NOTE milestone 1: T251 the look of population patches from orbit with freebuff, so a forest of shapes reads as different species; milestone 2: T254 a paragraph on how two lineages read as different bodies from orbit (silhouette, colour, size cues)
+NOTE milestone 3: T259 a paragraph each on food, rest and mating marks and the moment the player becomes their child; your T233 draft is the starting point at planet scale
+NOTE milestone 4 spike: T263 a small building culture style kit of snap-piece base shapes plus burrow and mound shapes that culture traits bend (curve, symmetry, height, material, body scale), and a ruin look; Sculta is fine as an outside tool for the shapes, never bundled
+NOTE milestone 5: T266 lightning and seeding effects; the owner liked what Sculta made, so use it where it helps
+NOTE done when for each: freebuff confirms he can build his matching task from it, and the owner judges the look in the nightly
+ASK work through T251, T254, T259, T263 and T266 and send each paragraph or head as it is ready
+NOTE signed duet

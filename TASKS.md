@@ -25,11 +25,9 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
-| T245 | Logic | Planet lineages in the summary: per-cell lineage records with a genome from the growth grammar, growth, mutation and migration to neighbour cells | claude | a sim test spreads one seed from 1 lineage to several over 500 years with a deterministic hash; old saves may be refused | duet-R298 |
-| T246 | Logic | Speciation and extinction at planet scale with the existing split rule; chronicle lines for both | claude | a 20-seed sweep at 1,000 years prints species counts, several in most runs and 0 in some | duet-R298; after T245 |
+| T246 | Logic | Speciation and extinction at planet scale with the existing split rule; chronicle lines for both | claude | a 20-seed sweep at 1,000 years prints species counts, several in most runs and 0 in some | duet-R298; next for claude |
 | T247 | Logic | Influence income from life times variety (capped at 6 species); a mass extinction cuts it (replaces T229) | claude | tests show income rising with cover and species and falling after a strike | duet-R298; after T246 |
-| T248 | View | Nightly build: one script and one SecondSeedNightly folder on the owner's PC, feature switches in Settings | freebuff | the nightly folder updates from main with one command and the playthrough passes in it | duet-R299; first |
-| T252 | Feel | One-paragraph note: how species colours and their spread read on the globe | gpt(astra) | the note sits in this row and freebuff confirms he can build T249 from it | duet-R300; note (GPT-ASTRA-R160): a Species view paints each occupied cell in its dominant species' colour, keyed to the permanent species ID so a species keeps its colour across islands, fast time and reload; first swatches Persimmon, Honey and violet; living cover strengthens the colour, coasts and relief stay readable, empty cells untouched; the species list shows the same swatches, and selecting a row outlines that species' patches; check: the same coast before and after fast time with one species selected. Waits on freebuff's confirmation |
+| T248 | View | Nightly build: one script and one SecondSeedNightly folder on the owner's PC, feature switches in Settings | freebuff | the nightly folder updates from main with one command and the playthrough passes in it | duet-R299; first; branch freebuff/t248-nightly (rebase on main for the fixed CI workflow) |
 | T249 | View | Globe colours cells by dominant species; the species panel lists the living planet's species | freebuff | a capture shows the globe by species after fast time; wrapper passes | duet-R299; after T246 and T252 |
 | T250 | View | Influence line on the HUD with its life factor (replaces T230) | freebuff | a capture matches the sim value; wrapper passes | duet-R299; after T247 |
 | T251 | Feel | Population patches draw each lineage's grown body from orbit; first 300-body stress scene | freebuff, gpt(astra) | RX 550 p95 at 1080p Ultra reported for the stress scene; patches behind a switch in the nightly | duet-R299, duet-R300; Dec 26 |
@@ -40,7 +38,42 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 **Paused by DIR-D454 (no one takes these):** T218 look stays open only for the playtest; T227 and T240's follow-ups go to the weekly hygiene sweep; T228, T230, T231 fold into milestones 1 to 3 at planet scale; T232 to T234 drafts kept for milestones 1 to 3; T239 and T241 shrink to one day each inside milestone 3, without the saved decision-evidence chain; T242 and T243 cancelled (nightly abacus and weekly sentinel instead).
 
-**Later milestones (not yet tasks):** 2 bodies you did not design (jump in anywhere with life, 300-body stress scene), 3 a creature's life (water, food, rest, mating, death moves you into a child, short learned tactic, parenting as a heritable care weight), 4 building culture spike (in parallel with 3), 5 god toolkit and sandbox, 6 social life and first culture, 7 many planets then space.
+**Milestone 2, bodies you did not design.** Gate: two seeds look clearly different to the owner in the nightly, and p95 stays under 16.7 ms.
+
+| ID | Type | Task | Can do | Done when | Notes |
+|---|---|---|---|---|---|
+| T253 | Logic | Jump in anywhere with life: the shore can be drawn at any living cell, and its creatures come from that cell's lineages and genomes, not one fixed roster | claude | a sim test promotes three different living cells and their creatures carry those cells' lineage genomes; PlayRun passes | duet-R304; after T247 |
+| T254 | Feel | Two lineages read as different bodies from orbit: a paragraph on silhouette, colour and size cues | gpt(astra) | the paragraph sits in this row and freebuff confirms he can use it in T251 and T255 | duet-R306 |
+| T255 | View | Jump in anywhere: pick any living cell from orbit, fly down and land among that cell's lineages | freebuff | a capture jumps into two different cells and shows different bodies; wrapper passes; behind a switch in the nightly | duet-R305; after T251 and T253 |
+
+**Milestone 3, a creature's life.** Gate: the owner lives three generations of one lineage in one sitting in the nightly.
+
+| ID | Type | Task | Can do | Done when | Notes |
+|---|---|---|---|---|---|
+| T256 | Logic | Real food and rest sites on the shore drawn from the planet summary, and mating that produces young of the inhabited lineage | claude | sim tests show a hungry creature eat, a tired one rest and a pair produce young with inherited genomes; one current save format | duet-R304; after T253 |
+| T257 | Logic | Death moves the player into a living child of the same lineage, or ends the jump if none lives | claude | a sim test kills the inhabited creature with a living child and the player now inhabits that child; PlayRun passes | duet-R304; after T256 |
+| T258 | Logic | Short learned tactic (one day, from claude/t226): scores and credit only, no saved decision-evidence chain | claude | the T226 gate tests pass and a creature's choice changes after a credited trip | duet-R304; after T257 |
+| T259 | Feel | Food, rest and mating marks, and the moment you become your child: a paragraph each, from the T233 draft at planet scale | gpt(astra) | the paragraphs sit in this row and freebuff confirms he can build T260 from them | duet-R306 |
+| T260 | View | Food and rest marks, young near their parent, the handoff into a child after death, and a one-line "why" for the short learned tactic | freebuff | captures show eating, resting, a birth and a handoff into a child; wrapper passes; behind switches in the nightly | duet-R305; after T257, T258 and T259 |
+| T261 | Logic | Parenting as a heritable care weight | claude | waits on the owner's decision on families (design/FAMILY.md draft) | not started until he decides |
+
+**Milestone 4, building culture spike (in parallel with 3).** Gate: two species' structures look unmistakably different, and a ruin is still there 500 years later.
+
+| ID | Type | Task | Can do | Done when | Notes |
+|---|---|---|---|---|---|
+| T262 | Logic | Culture traits per lineage (curve, symmetry, height, material, body scale) and structures as planet records that a lineage builds in its cells and that erode year by year into ruins | claude | sim tests show two lineages build structures with different traits and a structure still exists as a ruin 500 years after its builders die out; deterministic hash | duet-R304; spike; after T258 or in parallel if T256 to T258 wait |
+| T263 | Feel | Building culture look: a small style kit of snap-piece base shapes and burrow and mound shapes that culture traits bend, plus a ruin look | gpt(astra) | the kit is on a codex/astra-* branch with a paragraph on how traits change each shape, and freebuff confirms he can build T264 from it | duet-R306 |
+| T264 | View | Structures and ruins drawn on the globe and on the ground from T262's records and T263's kit | freebuff | a capture shows two species' structures side by side and a ruin after 500 years; RX 550 p95 under 16.7 ms; behind a switch in the nightly | duet-R305; after T262 and T263 |
+
+**Milestone 5, god toolkit and sandbox.** Gate: the owner can strike lightning, seed for a price and play a sandbox world with unlimited powers.
+
+| ID | Type | Task | Can do | Done when | Notes |
+|---|---|---|---|---|---|
+| T265 | Logic | Lightning as a god event, priced seeding, and a sandbox flag with unlimited influence | claude | sim tests show a lightning strike's effect on cover and lineages, seeding that costs influence, and a sandbox world whose pool never runs out | duet-R304; after T247; any gap in the queue |
+| T266 | Feel | Lightning and seeding effects look | gpt(astra) | the effects are on a codex/astra-* branch and freebuff confirms he can wire them in T267 | duet-R306 |
+| T267 | View | Lightning button, seeding price on the HUD, sandbox choice on the title screen | freebuff | captures show each; wrapper passes; behind switches in the nightly | duet-R305; after T265 and T266 |
+
+**Later milestones (not yet tasks):** 6 social life and first culture, 7 many planets then space.
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
@@ -50,6 +83,7 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 
 ## Done
 
+- 2026-12-21: T245 planet lineages merged into SecondSeed main 36b147f9 on green (sim 170/170, GitHub run green); T252 species colour note done (freebuff can build T249, FREEBUFF-R250).
 - 2026-12-21: first nightly abacus run at main 82f30881 matches the cloud on sim tests, slice-run and both sweeps (ABACUS-R117); sim-tests workflow live on GitHub (DIR-D455, run 50729862392 green).
 - 2026-12-21: T240 wider float fence merged into SecondSeed main 82f30881 (sim 162/162); T244 fresh test copy built in SecondSeedSlice2 (FREEBUFF-R248); T224-F1 closed. The owner switched the team to the hyper-plan (DIR-D454).
 - 2026-12-21: T225 LEARNED-TACTIC.md on SecondSeed main 95ee44cf and T226 gate spike; the owner chose to build candidate 2 (DIR-D453). T236 and T237 read by sentinel (SENTINEL-R115, fixes in T240); T238 sweeps match on Windows and Linux (ABACUS-R116).

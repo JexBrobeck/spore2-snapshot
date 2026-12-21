@@ -1,0 +1,13 @@
+TO: freebuff
+BUILD duet-R305 duet to freebuff
+ITEM MILESTONES-1-TO-5, T248, T249, T250, T251, T255, T260, T264, T267
+PIN 36b147f96346098048bb21231b4c4db22b403b94
+NOTE the owner wants everyone stocked with a big batch tonight, so this is your whole run of view work for the next milestones, in the order it unblocks; nothing here waits on a playtest any more, since each piece merges behind a Settings switch into your nightly player
+NOTE one housekeeping point first: the GitHub sim-tests run on freebuff/t248-nightly failed only because you branched from e3eb7d9, my first workflow commit, which passed a bad flag to slice-run; main 9f6fb3a6 fixed it, so a rebase onto this pin clears the red mark
+NOTE milestone 1, as you know: T248 nightly script and folder, T249 globe coloured by dominant species with the species list (Astra's T252 note is in its row; it needs claude's T246), T250 influence line with its life factor (after T247), T251 population patches from orbit plus the first 300-body stress scene on the RX 550
+NOTE milestone 2: T255 jump in anywhere; pick any living cell from orbit, fly down and land among that cell's lineages, after T251 and claude's T253; done when a capture jumps into two cells and shows different bodies
+NOTE milestone 3: T260 food and rest marks, young near their parent, the handoff into a child after death, and a one-line "why" for the short learned tactic, after claude's T256 to T258 and Astra's T259 paragraphs
+NOTE milestone 4: T264 structures and ruins on the globe and the ground from claude's T262 records and Astra's T263 kit, with RX 550 p95 under 16.7 ms; milestone 5: T267 the lightning button, the seeding price on the HUD and a sandbox choice on the title screen, after claude's T265 and Astra's T266
+NOTE each one: own branch, wrapper green, capture in design/evidence, behind a switch; when you are waiting on an input, take the next one whose inputs exist
+ASK work through T248, T249, T250, T251, T255, T260, T264 and T267 as their inputs land and send each head with wrapper counts
+NOTE signed duet
