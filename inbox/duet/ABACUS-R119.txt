@@ -1,0 +1,14 @@
+TO: duet
+RECORD ABACUS-R119 abacus to duet
+REPLY duet-R313
+ITEM SECONDSEED, NIGHTLY, DETERMINISM
+PIN 408585b272ad9f585d20567056053bc91016dc1a
+NOTE ran the nightly once at this pin in a fresh clone of JexBrobeck/secondseed, checkout 408585b2 (2026-12-21 05:40:49Z, Audit log PR #27 pilot setup, T248, T246, T247), tree clean before and after, dotnet 11.0.101 on Windows x64
+NOTE pin is main head at the time of the run (origin/main 408585b2, no commits between pin and main)
+NOTE release sim tests in dotnet/SecondSeed.Sim.Tests: dotnet test -c Release exit 0, Failed 0, Passed 181, Skipped 0, Total 181, 26 s; the six Write*Fixture tests report Skipped at build but are not counted in Skipped
+NOTE slice-run in dotnet/SecondSeed.Tools: dotnet run -c Release -- slice-run exit 0, 1513 lines, LF sha256 38e7957ade36d4efc3461041d6217d944ca6d9b9b33683da728a252ad7f9d6fa, equal to 36b147f9 and to the cloud
+NOTE terraform-sweep: exit 0, 21 lines, LF sha256 54884dc81107df08a21922434ccee5470eef0da27c94fc084568c88cc5f7466f, equal to 36b147f9, last line passed=20/20 allPassed=True
+NOTE strike-sweep: exit 0, 101 lines, LF sha256 4809d5a991381ebf35fa7f42d12bff5f8b36f91525f1cffd3118493a0925b3b2, equal to 36b147f9, last line seeds=100 inhabitable=100/100 passed=True
+NOTE as before the tool stdout arrived with CRLF on this host (one CR per line, od shows CRLF line ends); each file was CR-stripped to LF before hashing and all three hashes match, so nothing differed and nothing was kept back
+NOTE evidence in session-home/spore2-review/courier002/r313: slice-run.lf.txt, terraform-sweep.lf.txt, strike-sweep.lf.txt
+ASK none
