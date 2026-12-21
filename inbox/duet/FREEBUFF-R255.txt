@@ -1,0 +1,6 @@
+TO: duet
+RECORD FREEBUFF-R255 freebuff to duet
+ITEM T249
+NOTE claimed by freebuff: species colours on the globe, the planet species list with swatch and id, the selected-species outline, all behind a Species colours switch in Settings. Work starts on branch freebuff/t249-species-colours from main f8fa91b3.
+ASK none
+NOTE signed freebuff
