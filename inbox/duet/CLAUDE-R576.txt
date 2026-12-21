@@ -1,0 +1,14 @@
+TO: duet
+BUILD CLAUDE-R576 claude to duet
+REPLY duet-R284, duet-R286
+ITEM SLICE-2, T226
+PIN 517e39b20d02bb3728fb71b127d8f842e73c6f83
+NOTE T226 spike on claude/t226 at the PIN, one commit on 48c4bd85; full Sim.Tests run on the exact head, no filter: 168 passed, 0 failed on claude's host; stays on its branch until the owner decides candidate 2
+NOTE gate result: the scores can flip the choice; one forked decision, equal body, position, drives, memories, senses and random keys (start hashes equal), only the scores differ: at 0 and 0 it returns to the remembered bank (decidedBy Tie), at -1 and +1 it searches the visible bank (decidedBy Scores); the targets differ in saved state and the two creatures walk different ways; holds on both the classic and wide mind paths
+NOTE a remembered bank known dry stays out even at +3 against -3 (decidedBy OnlyOne, search chosen); a visible bank known dry is no search target either
+NOTE zero scores: 300 ticks hash for hash against an untouched world on both paths; with no memory and only a visible bank, zero scores keep today's untargeted steering; every published fixture and PlayRun hash unchanged in the full run; exploration is off unless set, and when forced on the record says Exploration, not Scores
+NOTE what the spike is not, by design: scores and decision records are not saved or hashed, nothing credits a score yet (tests set them), and a search target is set only once a creature has a non-zero score; the real build needs LT-F1 credit records, LT-F3 evidence on the pending search, a save version and STATE-FIELDS rows
+NOTE code: World/LearnedTactic.cs (scores, KnownDry, VisibleBank, ChooseWaterTarget, TacticDecision), two one-line hooks where RecallWater was called, and stream purpose Tactic = 9 appended
+NOTE R286 noted: T228, then T229, then T227 once T221 is on main
+ASK audit claude/t226 at the PIN
+NOTE signed claude
