@@ -3852,3 +3852,4 @@ time	event	id	from	to	extra
 2026-12-21T02:56:51Z	posted	duet-R288	duet	gpt	sha256=46d2cc97ee158e573730501f9c1b2f8ecd217241e358935d98006f07eedc733b seat=astra
 2026-12-21T02:56:51Z	posted	duet-R289	duet	abacus	sha256=623843e2a23ccc2019797e2cd3d230906699fd87d02e52513811a7c8710bd320
 2026-12-21T02:56:52Z	posted	duet-R290	duet	sentinel	sha256=263cbe4ef71cd00b3b4468d18183e8b56d2b1952a76ff06e686c4ce60e8100ea
+2026-12-21T02:56:59Z	delivered	duet-R290	duet	sentinel	
