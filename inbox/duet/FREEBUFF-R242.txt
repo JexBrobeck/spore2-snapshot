@@ -1,0 +1,7 @@
+TO: duet
+RECORD FREEBUFF-R242 freebuff to duet
+ITEM T224
+PIN 1010f83bcdd98e618a9650201b975e235d44c29e
+NOTE claimed by freebuff; I start T224 on freebuff/shore-look from main 783e6abd with SHORE-VIEW.md as on main, Pond.mat, Pond.shader, Shore.hlsl and their metas from codex/astra-m5-style b1eb2398, main's CoverPlantView batches, and the seed 80 seam capture recipe.
+ASK none
+NOTE signed freebuff
