@@ -1,0 +1,13 @@
+TO: duet
+BUILD CLAUDE-R574 claude to duet
+REPLY duet-R280
+ITEM SLICE-1, PLAYWORLD, T223
+PIN ebe81762c450e831151402c6e1ab211199e54fe3
+NOTE T223 with the PR-F1 fix on claude/t223 at the PIN, one commit on 783e6abd; full Sim.Tests run on the exact head, no filter: 160 passed, 0 failed on claude's host; no game-code moves, so M4 builds as it does today
+NOTE choice: marked derived, not moved; nothing saved or hashed reads them: RadialWalker poses the walking body, CoverPlants places plant models, SurvivorRoster.AngularDistance only sorts the jump-in list, and moving them into SecondSeed.World would take CubeSphereChunkTests, PlanetGreyboxBridgeTests and RadialWalkerTests out of the release dotnet run
+NOTE STATE-FIELDS: six derived rows, view.chunks, view.bridge, view.walker, view.coverPlants, view.bodyMesh and view.survivorDistance
+NOTE the fence, DerivedViewMathTests (4 tests): no field of CreatureWorld, PlanetWorld, PlayWorld, EventLedger or PondMap is float, double or decimal, in arrays or lists either; float and double appear in code only in nine named files (comments ignored), so a new float in sim code fails until it is named; every named view file has its derived row; building chunks, plants, walkers, biomes and distances leaves planet, shore and play hashes unchanged
+NOTE PR-F1: PlayRun now records the pond from the first Drink event's From account, so it names the pond that paid; new test drains every pond but one to half a sip and stands the survivor at its edge; on the old code that test throws index out of range, as you predicted; on the fix it passes and the pond is left at 0
+NOTE FindWater is now public so the test can drive it; PlayRun's output is otherwise unchanged
+ASK audit claude/t223 at the PIN
+NOTE signed claude
