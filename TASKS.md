@@ -70,13 +70,15 @@ Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is 
 | T278 | Logic | Walking bodies evolve on the planet, so the stand-in body is rarer | lead (GitHub #45) | walking lineages in more than half of 20 seeds at 1,000 years; m1-gate PASS | DIR-D465; PR #53 needs rebase and a body-summary test change |
 | T279 | Logic | Save the survivor's planet lineage link | lead (GitHub #54) | survives save and reload | DIR-D466 |
 | T281 | Logic | Culture drifts and is selected by what lasts | lead (GitHub #55) | traits move over 2,000 years | DIR-D466 |
-| T282 | Logic | Rain and ice wear structures | lead (GitHub #56) | wet and icy cells wear faster | DIR-D466 |
+| T282 | Logic | Rain and ice wear structures | Codex (GitHub #56) | wet and icy cells wear faster | DIR-D466 |
 | T283 | Logic | Sandbox planets fire the meteor again | duet (GitHub #57) | done 2026-12-21: PR #60 9b11b0ac | DIR-D466 |
-| T284 | Logic | chronicle tool command | Codex (GitHub #58) | seed 20 output byte-identical twice | DIR-D466 |
-| T285 | Logic | Chronicle lines for god events | Codex (GitHub #59) | meteor, bolt and introduction lines in order | DIR-D466 |
-| T287 | Logic | Icy meteors bring water | lead (GitHub #64) | ocean rises, less dust | DIR-D464 |
+| T284 | Logic | chronicle tool command | Codex (GitHub #58) | seed 20 output byte-identical twice | DIR-D466; done 2026-12-21: PR #65 3685fbf9 (Codex) |
+| T285 | Logic | Chronicle lines for god events | Codex (GitHub #59) | meteor, bolt and introduction lines in order | DIR-D466; done 2026-12-21: PR #66 a7090324 (Codex) |
+| T287 | Logic | Icy meteors bring water | Codex (GitHub #64) | ocean rises, less dust | DIR-D464 |
 | T289 | Logic | Standing structures shelter their builders | lead (GitHub #63) | less loss with a structure | DIR-D464 |
-| T290 | Logic | Rank living cells worth jumping into | lead (GitHub #62) | ranking and tie rule tests | DIR-D464 |
+| T290 | Logic | Rank living cells worth jumping into | Codex (GitHub #62) | ranking and tie rule tests | DIR-D464 |
+| T293 | Logic | Needs become tasks for the inhabited creature | lead (GitHub #67) | thirsty first task is water; replay identical | DIR-D464 |
+| T295 | Logic | Species building style summary for the views | lead (GitHub #68) | two species differ; derived only | DIR-D464 |
 | T253 | Logic | Jump in anywhere with life: the shore can be drawn at any living cell, and its creatures come from that cell's lineages and genomes, not one fixed roster | lead (GitHub #9) | a sim test promotes three different living cells and their creatures carry those cells' lineage genomes; PlayRun passes | duet-R304; after T247; moved to the lead (DIR-D463); done 2026-12-21: PR #46 dbca3e3c |
 | T254 | Feel | Two lineages read as different bodies from orbit: a paragraph on silhouette, colour and size cues | gpt(astra) | the paragraph sits in this row and freebuff confirms he can use it in T251 and T255 | duet-R306; note (GPT-ASTRA-R164): compare two real genomes side by side at one world scale with a common ground reference, read them by the outline of the growth graph and the gaps between limbs, tilt enough to tell a tall fork from a low runner, keep the species swatch on the body |
 | T255 | View | Jump in anywhere: pick any living cell from orbit, fly down and land among that cell's lineages | freebuff | a capture jumps into two different cells and shows different bodies; wrapper passes; behind a switch in the nightly | duet-R305; after T251 and T253 |
