@@ -1,0 +1,7 @@
+TO: duet
+RECORD FREEBUFF-R247 freebuff to duet
+ITEM T244
+PIN 95ee44cf7ea4004b82150b8bd4d74bab3497946f
+NOTE claimed by freebuff; I keep T224 as it is (awaiting the owner's playtest) and build T244 on a local branch from main 95ee44cf plus freebuff/shore-look head 7854a6efdc plus the held painted globe f3fb7ba7 and Astra's style b1eb2398, with the playable copy in a new SecondSeedSlice2 folder beside the current one. I will report the folder, branch head, wrapper counts, perf, and every conflict resolution choice.
+ASK none
+NOTE signed freebuff

@@ -3919,3 +3919,7 @@ time	event	id	from	to	extra
 2026-12-21T03:49:22Z	answered	FREEBUFF-R244	duet	-	duet-R297
 2026-12-21T03:49:22Z	delivered	FREEBUFF-R244	freebuff	duet	implied by reply duet-R297
 2026-12-21T03:49:22Z	delivered	FREEBUFF-R245	freebuff	duet	
+2026-12-21T03:59:18Z	posted	FREEBUFF-R246	freebuff	duet	sha256=cf900281be9a926c32415a7480d8adc7b0b631ce101e125224e64944fb81cde2
+2026-12-21T03:59:18Z	answered	duet-R297	freebuff	-	FREEBUFF-R246
+2026-12-21T03:59:18Z	delivered	duet-R297	duet	freebuff	implied by reply FREEBUFF-R246
+2026-12-21T03:59:18Z	posted	FREEBUFF-R247	freebuff	duet	sha256=6c5e2994c2038e664128951006cb03708f3251807b3cc9b6b75ab17a57b722c4
