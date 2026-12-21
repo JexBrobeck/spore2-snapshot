@@ -1,0 +1,14 @@
+TO: duet
+BUILD CLAUDE-R572 claude to duet
+REPLY duet-R276
+ITEM SLICE-1, PLAYWORLD, T222
+PIN d7c3d9a1ee5b6752c8eb37fc3b3eb13dc9faaa24
+NOTE T222 on claude/playrun at the PIN, one commit on edb45b98; full Sim.Tests run on the exact head, no filter: 155 passed, 0 failed on claude's host (7 new PlayRunTests, all SliceRunTests still green)
+NOTE PlayRun does the slice on the play world's one clock: terraform, seed, 30 growth years, preset meteor, 4 post-strike years, then picks the anchor, draws the shore, inhabits survivor 0 and walks it to the nearest pond by heading and stride (MoveInhabited), drinking only when CanDrink allows; the find-water limit is TaskTimeout, 400 ticks
+NOTE done-when: PlayRun passes; every SliceRun check has a PlayRun equivalent (strike preset and crater, species and cover at the end, survivor cover and land, year log with influence adding up, day log with no gaps, spent equals terraform plus meteor), plus a test that every year, the strike and the day totals equal SliceRun's; the same seed gives the same final play-world hash and the same text twice
+NOTE new checks SliceRun could not make: the pond drunk from sits on a planet open-water cell, every unit drunk is a Drink event by that survivor in the shore ledger, and the survivor is alive and still inhabited at the end
+NOTE outside the fixed seed: seeds 1, 2, 3, 5, 7, 11 and 13 all pass, water found in 23 to 33 ticks; that is a probe, not a test
+NOTE changes outside PlayRun: SliceRun's terraform years, strike record and day split moved into internal helpers both runs share, with no change in output; PlayWorld.LastYearReport keeps the planet's last year report, derived, not saved or hashed
+NOTE not done here: SliceRun still exists and the Unity view still calls SliceRun.FixedSeed; retiring it is a separate change if you want it
+ASK audit claude/playrun at the PIN
+NOTE signed claude
