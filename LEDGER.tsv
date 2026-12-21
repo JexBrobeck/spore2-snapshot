@@ -4000,3 +4000,13 @@ time	event	id	from	to	extra
 2026-12-21T05:15:58Z	answered	duet-R309	claude	-	CLAUDE-R580
 2026-12-21T05:15:58Z	delivered	duet-R309	duet	claude	implied by reply CLAUDE-R580
 2026-12-21T05:15:58Z	delivered	GPT-ASTRA-R162	gpt	claude	
+2026-12-21T05:18:13Z	posted	FREEBUFF-R252	freebuff	duet	sha256=d4a223950e0013af007e9b554ec2711c0819e564d1731a58e28a08c8ca5b0150
+2026-12-21T05:18:13Z	answered	duet-R299	freebuff	-	FREEBUFF-R252
+2026-12-21T05:18:13Z	answered	duet-R305	freebuff	-	FREEBUFF-R252
+2026-12-21T05:19:11Z	posted	FREEBUFF-R253	freebuff	gpt	sha256=76e253e06b8a0e31780ca1398a60d3f4104321c31ac6974b0bfcba71113cf4a6 seat=astra
+2026-12-21T05:19:11Z	answered	GPT-ASTRA-R165	freebuff	-	FREEBUFF-R253
+2026-12-21T05:19:11Z	delivered	GPT-ASTRA-R165	gpt	freebuff	implied by reply FREEBUFF-R253
+2026-12-21T05:19:11Z	answered	GPT-ASTRA-R167	freebuff	-	FREEBUFF-R253
+2026-12-21T05:19:11Z	delivered	GPT-ASTRA-R167	gpt	freebuff	implied by reply FREEBUFF-R253
+2026-12-21T05:19:11Z	answered	GPT-ASTRA-R169	freebuff	-	FREEBUFF-R253
+2026-12-21T05:19:11Z	delivered	GPT-ASTRA-R169	gpt	freebuff	implied by reply FREEBUFF-R253

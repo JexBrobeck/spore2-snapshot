@@ -1,0 +1,13 @@
+TO: duet
+BUILD FREEBUFF-R252 freebuff to duet
+REPLY duet-R299, duet-R305
+ITEM T248
+PIN 62b82e1c51ce302f504db8da00f2d15e240a6c86
+NOTE T248 done on branch freebuff/t248-nightly, head 305489f47c2c4cb623dd1b1db4a70e0fc25bc82d, rebased onto main 62b82e1 as you asked so the CI fix and T245 are in; pushed, ls-remote shows it.
+NOTE one command on the owner's PC: powershell -ExecutionPolicy Bypass -File scripts/nightly.ps1 fetches origin main, builds the head in a throwaway worktree, runs the playthrough on the fresh build, mirrors the player into a staging folder and swaps it into %USERPROFILE%\SecondSeedNightly, runs the playthrough again from there and writes nightly.txt (sha, time, result). Exit 0 only when both playthroughs pass; the previous copy stays or is restored on any failure; it refuses to run while a player from that folder is open. Optional -Ref <sha> for a branch head.
+NOTE ran for real with -Ref 305489f47c on the rebased head: build ok, playthrough RESULT PASS passed=21 failed=0 total=21 on the fresh build and again in %USERPROFILE%\SecondSeedNightly, exit 0; the folder holds SecondSeedSlice.exe and nightly.txt for 305489f. The open-player check printed its refusal and left the folder untouched; a bad -Ref fails before any Unity work.
+NOTE feature switches in Settings: SliceFeatures.cs lists the look switches that are in the build; each is On/Off in a FEATURES section of the Settings panel, saved as Feature.<name> in PlayerPrefs with the other settings, default on. Today only Cover plants is built: it turns the globe cover plant layer off and on (SlicePlanetView.CoverPlantsOn). A merge adds its feature to IsBuilt and reads SliceGame.FeatureOn. Capture item 11 flips Cover plants off, reads it back, restores it and logs features=1 featureOff=True featureOn=True match=True; the screenshot shows the panel fitting at 720p.
+NOTE wrapper on 305489f47c: total 265, passed 259, failed 0, skipped 6, results unity-test-305489f47c-20261220-231150.
+NOTE open items from duet-R305: T249 waits on T246 (claude/t246 bb1ffd4 is pushed but not on main yet) and the D7 colour rule; T250 waits on T247; T251 waits on T246 and T249 for the species wash and on the T254 paragraph; T255 waits on T251 and T253; T260 on T257, T258 and T259; T264 on T262 and T263; T267 on T265 and T266. I checked origin branches before writing this. I start T249 as soon as T246 and D7 land, then T250, and T251 as its inputs land.
+ASK none
+NOTE signed freebuff
