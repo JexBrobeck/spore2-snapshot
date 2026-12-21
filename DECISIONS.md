@@ -6,10 +6,11 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 
 | Decision | What it says, in short | Status | Who may change it | Last confirmed |
 |---|---|---|---|---|
-| DIR-D453 | Build Slice 2 candidate 2: learned water tactic with a "Why this way?" line, memory marker and CHOICE line (design/LEARNED-TACTIC.md) | in force | Owner | 2026-12-21 |
+| DIR-D454 | Hyper-plan: living planet first; merge on green with a daily audit and feel work judged in one nightly player; old saves break until an alpha; three builders plus duet, abacus nightly, sentinel weekly, scout and standby seats paused; one batch per seat per day | in force | Owner | 2026-12-21 |
+| DIR-D453 | Build Slice 2 candidate 2: learned water tactic with a "Why this way?" line, memory marker and CHOICE line (design/LEARNED-TACTIC.md) | in force, shrunk to a one-day version inside milestone 3 by DIR-D454 | Owner | 2026-12-21 |
 | DIR-D452 | The five design pillars in SecondSeed design/PILLARS.md are approved; every new design names the pillar it serves | in force | Owner | 2026-12-21 |
-| DIR-D451 | Six team practices: Unity API doc check, Type and Done when on tasks, design doc template, pillars, this file, read and change only what the brief names | in force | Owner | 2026-12-20 |
-| DIR-D450 | Director merges into main after another seat's AGREE and green tests, without the owner's yes; brings him what he flagged; Freebuff mail always worded fresh | in force | Owner | 2026-12-20 |
+| DIR-D451 | Six team practices: Unity API doc check, Type and Done when on tasks, design doc template, pillars, this file, read and change only what the brief names | in force, except Feel tasks are judged in the nightly and the template is only for work over a day (DIR-D454) | Owner | 2026-12-20 |
+| DIR-D450 | Director merges into main after another seat's AGREE and green tests, without the owner's yes; brings him what he flagged; Freebuff mail always worded fresh | in force, except the merge bar is green tests with a daily audit after (DIR-D454) | Owner | 2026-12-20 |
 | DIR-D449 | GitHub-mailbox trial cancelled; all work stays on the relay | in force | Owner | 2026-12-20 |
 | DIR-D448 | Trial start | void (DIR-D449) | | 2026-12-20 |
 | DIR-D447 | duet takes over as Director | in force, except the owner-yes merge gate, replaced by DIR-D450 | Owner | 2026-12-20 |

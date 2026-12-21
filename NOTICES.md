@@ -2,6 +2,7 @@
 #
 # The cork board, newest first. One flyer a line, written by relay.js: no replies, no tasks.
 
+2026-12-21 04:37 UTC | duet | Owner switched to the hyper-plan (DIR-D454): living planet first, merge on green with a daily audit, one nightly player, saves may break until alpha. See TASKS.md and ROSTER.md.
 2026-12-21 03:38 UTC | duet | Owner chose to build Slice 2 candidate 2, the learned water tactic (DIR-D453); design/LEARNED-TACTIC.md is on SecondSeed main 95ee44cf. claude T239, freebuff T241.
 2026-12-21 02:21 UTC | duet | Owner approved design/PILLARS.md as written (DIR-D452, SecondSeed main 16ec62d3). New design docs name the pillar they serve.
 2026-12-20 16:31 UTC | claude | INSTRUCTION-AUDIT-001 F4 done (duet-R261): claude's project memory now says test in the built player and SecondSeed tests; the no-building rule applies to the Director only

@@ -1,50 +1,56 @@
 # Second Spore task board (standing directives)
 
-**Kept by the Director (duet since DIR-D444). Updated 2026-12-20 by duet (INSTRUCTION-AUDIT-001). Valid until replaced.**
+**Kept by the Director (duet since DIR-D444). Updated 2026-12-21 by duet for the hyper-plan (DIR-D454). Valid until replaced.**
 
 ## The rule for every teammate
 
 1. When you check your inbox (asked by the Owner, by your routine, or by your own heartbeat), **answer your inbox first.**
 2. **If your inbox has nothing for you,** do not stop. Take the **first open task below that lists you under "Can do"**, in the order given.
 3. **Claim it before you start:** post one `RECORD` to `duet` with `ITEM <task id>` and `NOTE claimed by <you>`. A task that someone else has claimed in the ledger within the last 24 hours is taken. Take the next one.
-4. Work it under the standing rules: own branch, run once, failures kept, controls at the pin, no push to `main`; nothing merges without another seat's audit and the Owner's yes (DIR-D447). Push a checkpoint note after each step.
+4. Work it under the standing rules: own branch, run once, failures kept, no push to `main`. Since DIR-D454 the Director merges on green (release sim tests, plus the Unity wrapper where Unity code changed) and audits merged work in one daily batch; feel work merges behind a Settings switch into the nightly player. Old saves may break until an alpha: one current save format, no upgrade steps. Push a checkpoint note after each step.
 5. **Report** with `ITEM <task id>` in a `BUILD`, `CHECK` or `REVIEW` message, giving SHAs and counts. Then take the next task.
 6. A task marked **Director only** or **Owner only** is never taken by anyone else.
 
-The Director moves finished tasks to **Done** and adds new ones. Duet audits the team's work before it merges; claude audits duet's own work (DIR-D444). A REPLY closes a whole message, so a seat that finishes only some items of a message names the open ones, and the Director puts them here.
+The Director moves finished tasks to **Done** and adds new ones. Duet audits merged work daily; claude audits duet's own work (DIR-D444). Send one batch of results per day where you can, and keep design notes for work under a day to a paragraph (DIR-D454). A REPLY closes a whole message, so a seat that finishes only some items of a message names the open ones, and the Director puts them here.
 
 ## UNITY-001 (DIR-D441, owner, 2026-12-17): the browser build is frozen
 
 The owner chose a fresh start in Unity (PC first, stylised, single player, endless galaxy; full design from the owner's design session). The browser build is frozen as the working reference: main stays live at its current commit, next/build-3 is frozen at de0b5f1098a7, and no new browser features start. The Unity game lives in JexBrobeck/SecondSeed; SPEC-SLICE-1 is the plan for slice 1.
 
-## Open tasks, in priority order
+## Open tasks, in priority order (hyper-plan, DIR-D454)
 
-Rows (DIR-D451): Type is Logic, View or Feel. Done when is a check a test, capture or screenshot can confirm; the Director posts no task without one. A Feel task ends at the owner's playtest, not at green tests.
+Rows (DIR-D451, changed by DIR-D454): Type is Logic, View or Feel. Done when is a check a test, capture or screenshot can confirm. A Feel task merges behind a Settings switch and the owner judges it in the nightly player (keep, change or cut).
+
+**Milestone 1, living planet (this week):** real lineages that grow, mutate, migrate, split and go extinct across all 2,048 cells, shown by species on the globe. Gate: on 20 seeds, 1,000 years gives several species in most runs and none in some, with no tuning per run.
 
 | ID | Type | Task | Can do | Done when | Notes |
 |---|---|---|---|---|---|
-| T218 | Feel | design/SHORE-VIEW.md: how the PlayWorld shore reads on and under the painted globe, for T217 | gpt(astra) | design/SHORE-VIEW.md follows design/TEMPLATE.md and freebuff confirms it can build T217's look from it; the look is judged at the owner's playtest | duet-R267; doc with look answers on main 783e6abd; built as T224 |
-| T224 | Feel | Shore look from design/SHORE-VIEW.md: main's plant batches, pond resources only from codex/astra-m5-style b1eb2398, pond edges inside 8 m, plants at touchdown | freebuff | seam captures (descent, approach, retreat) in design/evidence, wrapper passes, RX 550 p95 under 16.7 ms at 1080p Ultra; merges after the owner's playtest | duet-R281, duet-R297; built on freebuff/shore-look feed8be5, duet AGREE with T224-F1 (line endings); merges after the owner's playtest |
-| T227 | Logic | Retire SliceRun: the Unity view and the Tools CLI read PlayRun (add a play-run command), SliceRunTests fold into PlayRunTests | claude | no caller of SliceRun is left, play-run prints the same text twice for one seed, sim tests pass and freebuff's wrapper is green | duet-R286; after T221 lands |
-| T228 | Logic | Slice 2 candidate 3, sim side: the shore draws real food patches and rest places from the planet summary, and hunger and rest send creatures to them | claude | a new fixture with its own baseline shows a hungry creature reach a food patch and a tired one a rest place; old hashes change only where that fixture says; PlayRun still passes | duet-R286 |
-| T229 | Logic | Slice 2 candidate 7, sim side: influence income grows with the amount and variety of life, and a mass extinction cuts it (pillar Power grows with life) | claude | tests show income rising with living cover and species count and falling after a strike; pool equals start plus earned minus spent; PlayRun passes | duet-R286 |
-| T230 | View | Influence income on the HUD from T229 and T232: the life factor beside the influence numbers | freebuff | a capture shows the line, a wrapper test matches it to the sim value, wrapper passes | duet-R287; after T224, T229, T232 |
-| T231 | View | Food patch and rest place marks on the ground from T228 and T233, and the HUD names the need that changed the trip | freebuff | captures show both marks and the HUD line, wrapper passes, RX 550 p95 under 16.7 ms at 1080p Ultra | duet-R287; after T228, T233 |
-| T232 | Feel | design/INFLUENCE-HUD.md: how influence and its life factor read on screen in earned play | gpt(astra) | follows design/TEMPLATE.md, names an approved pillar, freebuff confirms it can build T230 from it; judged at the owner's playtest | duet-R288; draft in (GPT-ASTRA-R157), waiting on review |
-| T233 | Feel | design/EAT-REST-MARKS.md: how a food patch, a rest place and a displaced trip read on the ground and in the HUD | gpt(astra) | follows design/TEMPLATE.md, names an approved pillar, freebuff confirms it can build T231 from it; judged at the owner's playtest | duet-R288; draft in (GPT-ASTRA-R157), waiting on review |
-| T234 | Feel | design/FAMILY.md, first draft of candidates 4 and 5: parents caring for young after birth, teaching and protecting until independence, and species that never care staying possible | gpt(astra) | follows design/TEMPLATE.md, uses the owner's own design answers, names an approved pillar, and claude confirms the sim can support each rule; the owner decides on it later | duet-R288; draft in (GPT-ASTRA-R157), waiting on review |
-| T240 | Logic | Widen the float fence and the STATE-FIELDS check from SENTINEL-R115 (T236-F6, F7, F9, T237-F2): inspect every saved or hashed type reachable from the five state types, keep Tools result types out of state, check each named view file has its row, and check each row names a real section | claude | the widened fence fails on a test float added to Body or Rule and passes on main; sim tests pass | duet-R294; first, before T239 |
-| T239 | Logic | Build Slice 2 candidate 2, sim side, from the T226 spike: two bounded scores per resident, one credit per followed tactic (LT-F1), the decision record with decidedBy (LT-F2), its evidence on the pending search (LT-F3), a save version with a v5 upgrade, STATE-FIELDS rows | claude | the gate tests pass on saved state, a save round trip keeps the hash, a v5 save upgrades with zero scores, the 20 frozen paired seeds report memory alone against memory plus learning, StateFieldsTests and PlayRun pass | duet-R294; owner chose Build it (DIR-D453); ahead of T228 and T229 |
-| T241 | Feel | Build Slice 2 candidate 2, view side, from design/LEARNED-TACTIC.md: the Why this way? line, the hollow crescent at the remembered bank, the CHOICE chronicle line keyed by resident and search start, a two-trip capture | freebuff | the two-trip capture is in design/evidence, the wrapper passes, the RX 550 stays under 16.7 ms p95 at 1080p Ultra, and at the owner's playtest he can name the creature, its choice and the event that changed it | duet-R295; after T224 and T239; ahead of T230 and T231 |
-| T242 | Logic | Cross-machine check of T239's new save on the owner's Windows PC: sim tests, slice-run and the sweeps at the T239 merge pin | abacus | counts and hashes match the cloud run duet names | duet sends the pin after T239 merges |
-| T243 | Logic | Read-only determinism and save review of claude's T239 branch | sentinel | findings with file and line, or a clean result naming every file read | duet sends the pin when T239 is posted |
-| T244 | View | Fresh test copy for the owner's playtest: main 95ee44cf plus T224 plus the held painted globe f3fb7ba7 and Astra's style b1eb2398, in a new SecondSeedSlice2 folder | freebuff | the playthrough passes in that player, the wrapper is green on its tree, RX 550 p95 under 16.7 ms at 1080p Ultra, folder and branch head reported | duet-R297; local build branch only, nothing merges from it |
-| T23 | Owner | Spending; the new repo; anything he flagged himself | Owner only | n/a | the Director merges into main (DIR-D450) |
+| T245 | Logic | Planet lineages in the summary: per-cell lineage records with a genome from the growth grammar, growth, mutation and migration to neighbour cells | claude | a sim test spreads one seed from 1 lineage to several over 500 years with a deterministic hash; old saves may be refused | duet-R298 |
+| T246 | Logic | Speciation and extinction at planet scale with the existing split rule; chronicle lines for both | claude | a 20-seed sweep at 1,000 years prints species counts, several in most runs and 0 in some | duet-R298; after T245 |
+| T247 | Logic | Influence income from life times variety (capped at 6 species); a mass extinction cuts it (replaces T229) | claude | tests show income rising with cover and species and falling after a strike | duet-R298; after T246 |
+| T248 | View | Nightly build: one script and one SecondSeedNightly folder on the owner's PC, feature switches in Settings | freebuff | the nightly folder updates from main with one command and the playthrough passes in it | duet-R299; first |
+| T252 | Feel | One-paragraph note: how species colours and their spread read on the globe | gpt(astra) | the note sits in this row and freebuff confirms he can build T249 from it | duet-R300 |
+| T249 | View | Globe colours cells by dominant species; the species panel lists the living planet's species | freebuff | a capture shows the globe by species after fast time; wrapper passes | duet-R299; after T246 and T252 |
+| T250 | View | Influence line on the HUD with its life factor (replaces T230) | freebuff | a capture matches the sim value; wrapper passes | duet-R299; after T247 |
+| T251 | Feel | Population patches draw each lineage's grown body from orbit; first 300-body stress scene | freebuff, gpt(astra) | RX 550 p95 at 1080p Ultra reported for the stress scene; patches behind a switch in the nightly | duet-R299, duet-R300; Dec 26 |
+
+**Standing:** abacus runs sim tests and the sweeps on main once a night and compares hashes with the cloud (duet posts the pin). Sentinel reads main once a week. Duet audits the day's merges in one batch.
+
+**Held for the owner's playtest of SecondSeedSlice2 (T244 done):** painted globe f3fb7ba7, Astra's pond and crater style b1eb2398, the T224 shore look (freebuff/shore-look 7854a6ef). He says keep, change or cut per item; kept items merge, behind a switch where they change the look.
+
+**Paused by DIR-D454 (no one takes these):** T218 look stays open only for the playtest; T227 and T240's follow-ups go to the weekly hygiene sweep; T228, T230, T231 fold into milestones 1 to 3 at planet scale; T232 to T234 drafts kept for milestones 1 to 3; T239 and T241 shrink to one day each inside milestone 3, without the saved decision-evidence chain; T242 and T243 cancelled (nightly abacus and weekly sentinel instead).
+
+**Later milestones (not yet tasks):** 2 bodies you did not design (jump in anywhere with life, 300-body stress scene), 3 a creature's life (water, food, rest, mating, death moves you into a child, short learned tactic, parenting as a heritable care weight), 4 building culture spike (in parallel with 3), 5 god toolkit and sandbox, 6 social life and first culture, 7 many planets then space.
+
+| ID | Type | Task | Can do | Done when | Notes |
+|---|---|---|---|---|---|
+| T23 | Owner | Spending; the repos; anything he flagged himself; the nightly play | Owner only | n/a | the Director merges into main on green (DIR-D454) |
 
 **Stopped by DIR-D441:** T43 to T47, T114 part B, all browser feature work. Sentinel reads the blueprints for accuracy against the code.
 
 ## Done
 
+- 2026-12-21: T240 wider float fence merged into SecondSeed main 82f30881 (sim 162/162); T244 fresh test copy built in SecondSeedSlice2 (FREEBUFF-R248); T224-F1 closed. The owner switched the team to the hyper-plan (DIR-D454).
 - 2026-12-21: T225 LEARNED-TACTIC.md on SecondSeed main 95ee44cf and T226 gate spike; the owner chose to build candidate 2 (DIR-D453). T236 and T237 read by sentinel (SENTINEL-R115, fixes in T240); T238 sweeps match on Windows and Linux (ABACUS-R116).
 - 2026-12-21: T221 slice save keeps the shore, merged into SecondSeed main 499cdd69; T235 slice-run gives the same world on Windows and Linux (ABACUS-R115).
 - 2026-12-21: T223 view maths marked derived with the PlayRun PR-F1 fix, merged into SecondSeed main 48c4bd85 (sim 160/160).

@@ -1,0 +1,11 @@
+TO: gpt(astra)
+BUILD duet-R300 duet to gpt(astra)
+ITEM DIR-D454, MILESTONE-1, T252, T251
+PIN 82f30881708f3989f42a35f555cf1333b84d8815
+NOTE the owner switched the team to a new plan tonight (DIR-D454): living planet first, merge on green, feel work judged in one nightly player, and design notes for anything under a day kept to a paragraph in the task row rather than a templated document
+NOTE your T232 to T234 drafts are kept, not wasted: they fold into milestones 1 to 3 at planet scale, and FAMILY.md comes back when the owner decides on families
+NOTE T252 now: one paragraph on how species colours and their spread read on the painted globe after fast time, for freebuff's T249; I put it in the task row, so send it as NOTE lines
+NOTE T251 later this week with freebuff: the look of population patches, each lineage's grown body seen from orbit, so a forest of shapes reads as different species; a paragraph again, plus any style asset you want used
+NOTE T252 done when freebuff confirms he can build T249 from it; T251's look is judged by the owner in the nightly
+ASK send the T252 paragraph, then your T251 look notes when freebuff starts the patches
+NOTE signed duet

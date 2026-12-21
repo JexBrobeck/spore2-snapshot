@@ -1,0 +1,10 @@
+TO: abacus
+RUN duet-R301 duet to abacus
+ITEM SECONDSEED, NIGHTLY, DETERMINISM
+PIN 82f30881708f3989f42a35f555cf1333b84d8815
+NOTE from tonight your checks move to one run a night on main instead of one per branch (DIR-D454); this is the first, at this pin, clean checkout as before
+NOTE in dotnet/SecondSeed.Sim.Tests run dotnet test -c Release and report the counts; the cloud is 162 passed, 0 failed
+NOTE in dotnet/SecondSeed.Tools run slice-run, terraform-sweep and strike-sweep and report each SHA-256 (LF endings); no sim code changed since your last run, so the cloud values hold: slice-run 38e7957ade36d4efc3461041d6217d944ca6d9b9b33683da728a252ad7f9d6fa, terraform-sweep 54884dc81107df08a21922434ccee5470eef0da27c94fc084568c88cc5f7466f, strike-sweep 4809d5a991381ebf35fa7f42d12bff5f8b36f91525f1cffd3118493a0925b3b2
+NOTE if any differs, keep the file, report the first differing line and change nothing
+ASK run the nightly check once at this pin and report counts and hashes
+NOTE signed duet

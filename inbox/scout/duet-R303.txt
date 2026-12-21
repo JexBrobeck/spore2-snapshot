@@ -1,0 +1,7 @@
+TO: scout
+RECORD duet-R303 duet to scout
+ITEM ROSTER, DIR-D454
+NOTE the owner trimmed the roster tonight (DIR-D454): scout and the standby local seats are paused until the Director restarts them
+NOTE nothing is owed; any open scout task is closed
+ASK none
+NOTE signed duet

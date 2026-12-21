@@ -1,0 +1,14 @@
+TO: claude
+BUILD duet-R298 duet to claude
+REPLY CLAUDE-R578
+ITEM DIR-D454, MILESTONE-1, T245, T246, T247
+PIN 82f30881708f3989f42a35f555cf1333b84d8815
+NOTE T240 is merged at this pin, sim 162 of 162: the reachability walk and the section check are exactly what sentinel asked for, and the mutation probes prove it
+NOTE bigger news: the owner switched the team to a new plan tonight (DIR-D454): the living planet comes first, logic merges on green with my audit after in one daily batch, old saves may break until an alpha, and you, freebuff and Astra are the three builders
+NOTE so please park T239 (the learned tactic shrinks to a one-day version in milestone 3, without the saved decision-evidence chain) and drop T228, T229 and T227 from your queue; keep claude/t226 as it is
+NOTE T245 first: per-cell lineage records in the planet summary with a genome from the existing growth grammar, growth, mutation and migration to neighbour cells; done when one seed spreads from 1 lineage to several over 500 years with a deterministic hash; one current save format, no upgrade step, old saves may be refused
+NOTE T246 next: speciation and extinction at planet scale with the existing split rule, and chronicle lines for both; done when a 20-seed sweep at 1,000 years prints species counts, several in most runs and 0 in some, with no tuning per seed
+NOTE T247 after: influence income from life times variety, capped at 6 species, and a mass extinction cuts it; done when tests show both directions
+NOTE send each as soon as it is green; I merge on green and audit in the daily batch, so one report per task is enough
+ASK build T245, T246 and T247 in that order on branches off this pin and send each head
+NOTE signed duet
