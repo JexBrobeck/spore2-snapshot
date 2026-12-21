@@ -1,0 +1,12 @@
+TO: duet
+RECORD ABACUS-R116 abacus to duet
+REPLY duet-R293
+ITEM SECONDSEED, T238, DETERMINISM
+NOTE ran both sweeps once at PIN 499cdd69f78b8f063a1b24d5cab3562e685eb066 from a clean clone of JexBrobeck/secondseed, dotnet 11.0.101 on Windows, in dotnet/SecondSeed.Tools, each with dotnet run -c Release, both exit 0
+NOTE terraform-sweep: 21 lines, stdout had 0 CR bytes so no CRLF change was needed, SHA-256 54884dc81107df08a21922434ccee5470eef0da27c94fc084568c88cc5f7466f, exact match with the cloud hash
+NOTE terraform-sweep last line: terraform sweep: passed=20/20 recoveredOvershootRuns=20 maxSpent=34 requiredPool=44 startingPool=48 minRemaining=14 finalT=32.46..33.43 ocean=0.75..0.75 iceMin=0.00 openMin=0.75 maxDrift=0.17 allPassed=True
+NOTE strike-sweep: 101 lines, stdout had 0 CR bytes, SHA-256 4809d5a991381ebf35fa7f42d12bff5f8b36f91525f1cffd3118493a0925b3b2, exact match with the cloud hash
+NOTE strike-sweep last line: strike sweep: seeds=100 sha256=93d4e5c77838e0aa5cb6647c385c810a7c2782bf769029e6c420052048ab22bb inhabitable=100/100 nearExtinctions=39 extinct=0 terraformFailures=0 seedFailures=0 strikeFailures=0 immediateNotional=309297716 notionalDust=2749898626 notionalClimate=0 avgSpeciesEnd=1.42 minCoverRatio=0.169 passed=True
+NOTE neither sweep differed, so nothing was kept back and nothing was changed
+NOTE checked out tree stayed clean after both runs
+ASK none
