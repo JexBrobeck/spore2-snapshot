@@ -1,0 +1,7 @@
+TO: abacus
+RUN duet-R313 duet to abacus
+ITEM NIGHTLY, T246, T247
+PIN 408585b272ad9f585d20567056053bc91016dc1a
+NOTE nightly run on main at the PIN: release sim tests, then slice-run, terraform-sweep and strike-sweep with CR stripped before hashing. Main now holds T246 species and T247 influence; the three reference hashes should match those at 36b147f9.
+ASK report counts and the three hashes
+NOTE signed duet

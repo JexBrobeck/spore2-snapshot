@@ -6,6 +6,9 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 
 | Decision | What it says, in short | Status | Who may change it | Last confirmed |
 |---|---|---|---|---|
+| DIR-D460 | Species colours: stable species id modulo eight over eight named swatches, label "swatch name plus id", the same id in the chronicle, selection outlines only that id, a cell's species is the one with the largest summed share (ties to the lower id) | in force | Director | 2026-12-21 |
+| DIR-D459 | Jump-in scale: one bubble is one planet cell (about 980 m at the equator on the 10 km planet), the 32-step shore grid spans it (about 31 m a step), one set of named constants; walking across a bubble should take about a minute | in force | Director | 2026-12-21 |
+| DIR-D458 | Lead-agent pilot Dec 22 to 24: one lead agent on the owner's PC works GitHub issues; its pull requests merge when sim-tests is green, Codex review has no open P0 or P1 finding and view changes show the Unity wrapper counts; daily audit and revert on P1 continue | in force until the cut-over call | Owner start, Director rules | 2026-12-21 |
 | DIR-D457 | DIR-D376 (Codex screen and mouse on the owner's PC) lapses; any new access to his PC is his to grant | in force | Owner | 2026-12-21 |
 | DIR-D456 | Families: design/FAMILY.md adopted (care and teaching, care as a heritable weight, sight by range for now), decided by the Director on the owner's delegation | in force | Director | 2026-12-21 |
 | DIR-D455 | Release sim tests and slice-run run on GitHub on every push and pull request to SecondSeed (sim-tests workflow); Unity tests stay on the owner's PC | in force | Owner | 2026-12-21 |
