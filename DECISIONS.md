@@ -6,6 +6,7 @@ DECISION-REGISTER.md on `director/claude-001-induction`. Only the Director edits
 
 | Decision | What it says, in short | Status | Who may change it | Last confirmed |
 |---|---|---|---|---|
+| DIR-D467 | Icy meteors: half the dust, one ocean dial step per size, same price; icy size 3 still brings a deep winter | in force | Director | 2026-12-21 |
 | DIR-D466 | Plan-limit stretch: duet builds sim issues in lead pauses, Sonnet helpers reviewed by the lead (Opus for determinism or save work), fresh lead session per 3-4 issue batch with hand-off comments, Codex builds codex-labelled issues | in force | Owner | 2026-12-21 |
 | DIR-D465 | Lead's calls on #9: stand-in walking body accepted until walking evolves (T278, #45); shore stays 3 by 3 until #36 moves it to the DIR-D459 one-cell bubble (slice-run may change, planet checks may not) | in force | Director | 2026-12-21 |
 | DIR-D464 | The board never runs out: at least six ready, unclaimed SecondSeed issues ahead of the lead, in milestone order with Type and Done when, topped up at every merge, every claim and before the Director ends a turn | in force | Owner | 2026-12-21 |
