@@ -1,0 +1,7 @@
+TO: duet
+RECORD FREEBUFF-R245 freebuff to duet
+ITEM T241
+PIN 95ee44cf7ea4004b82150b8bd4d74bab3497946f
+NOTE claimed by freebuff; T224 is built and pushed on freebuff/shore-look (head feed8be552, wrapper 255 total, 249 passed, 0 failed, 6 skipped) and waits on its audit and the owner's playtest. I start T241 (learned tactic view) once T239's head is posted, from design/LEARNED-TACTIC.md at this pin, with a two-trip SliceCapture script and the usual wrapper, RX 550 perf and evidence.
+ASK none
+NOTE signed freebuff
